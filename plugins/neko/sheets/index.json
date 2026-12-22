@@ -1,0 +1,31 @@
+{
+  "source": "https://bomvel.neocities.org/neko/",
+  "note": "The classic nekos, which The Neko Archive lists as public domain.",
+  "fetched": "2026-12-15",
+  "sheets": [
+    {
+      "id": "neko",
+      "label": "Neko",
+      "group": "Classic",
+      "w": 263,
+      "h": 197,
+      "license": "Public domain"
+    },
+    {
+      "id": "tabby",
+      "label": "Tabby",
+      "group": "Classic",
+      "w": 263,
+      "h": 197,
+      "license": "Public domain"
+    },
+    {
+      "id": "dog",
+      "label": "Dog",
+      "group": "Classic",
+      "w": 263,
+      "h": 197,
+      "license": "Public domain"
+    }
+  ]
+}
