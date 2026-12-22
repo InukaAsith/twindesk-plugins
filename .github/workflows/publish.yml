@@ -1,0 +1,42 @@
+# A plugin merged into main: packed, released, and listed in the signed index.json TwinDesk reads.
+# STORE_KEY (the store's private key, a PEM) is a secret of the "store" environment, which only main may use.
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: ['plugins/**']
+  workflow_dispatch:
+concurrency: publish
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: store
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node tools/build.js pack
+      - name: Release the new versions
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          shopt -s nullglob
+          for f in dist/*.tdplugin; do
+            tag=$(basename "$f" .tdplugin)
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "" --target "$GITHUB_SHA"
+            gh release upload "$tag" "$f" --clobber
+          done
+      - name: Sign the index
+        env: { STORE_KEY: '${{ secrets.STORE_KEY }}' }
+        run: node tools/build.js index
+      - name: Commit the index
+        run: |
+          git add index.json index.json.sig
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m "Index"
+          git push
