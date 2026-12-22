@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "serial": 1,
+  "plugins": [
+    {
+      "id": "ping",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "905cf8521d745a303fc624ecd35c8ca356c6f9055588b8b7c4c44e6ed7460927",
+          "twindesk": "",
+          "needs": [
+            "peer",
+            "notify"
+          ],
+          "notes": "",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.0.0/ping-1.0.0.tdplugin",
+              "sha256": "10f789240356a6acf5eff091351029bf0d4c4245bbde06c9675a4786439fbb67",
+              "size": 1666
+            }
+          ]
+        }
+      ],
+      "name": "Ping",
+      "description": "How long a message takes to reach each of your computers and come back. Also the example to start a plugin from.",
+      "author": "icariantk",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ping"
+    }
+  ]
+}
