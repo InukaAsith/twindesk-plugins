@@ -1,0 +1,25 @@
+{
+  "id": "command-palette",
+  "name": "Command palette",
+  "version": "1.0.0",
+  "description": "A shortcut opens a small window over any app: type to find an action, device, contact, phone app, notification, setting or page, and Enter to run it. Contacts, notifications and copies are read only while it is open. Anything that sends or calls asks first.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/command-palette",
+  "engines": { "api": 1, "twindesk": ">=3.4.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["window", "shortcuts", "actions", "control", "phone"],
+  "wants": ["files", "notify"],
+  "contributes": { "general": [{ "id": "main", "title": "Command palette" }] },
+  "settings": [
+    { "key": "actions", "type": "bool", "label": "Actions", "hint": "The Deck’s actions: sound, windows, apps, scripts, and what a phone can be told", "default": true },
+    { "key": "devices", "type": "bool", "label": "Devices and layouts", "default": true },
+    { "key": "settings", "type": "bool", "label": "TwinDesk’s settings and pages", "default": true },
+    { "key": "people", "type": "bool", "label": "Contacts", "hint": "From your phone, with Calls on in TwinDesk", "default": true },
+    { "key": "apps", "type": "bool", "label": "Phone apps", "default": true },
+    { "key": "notifs", "type": "bool", "label": "Notifications", "default": true },
+    { "key": "clips", "type": "bool", "label": "Recent copies", "hint": "What is in Clipboard’s Recent", "default": false },
+    { "key": "size", "type": "choice", "label": "Size", "default": "normal", "options": [{ "value": "small", "label": "Small" }, { "value": "normal", "label": "Normal" }, { "value": "large", "label": "Large" }] }
+  ]
+}
