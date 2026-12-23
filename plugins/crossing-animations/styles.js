@@ -24,6 +24,7 @@ function oval(c, a, w, rx, ry, n = 22, wobble = () => 1) {
   for (let i = 0; i < n; i++) { const t = (i / n) * TAU, k = wobble(i, t); p.push(Math.cos(t) * rx * k, Math.sin(t) * ry * k); }
   return [SHAPE, c, a, w, ...p];
 }
+const blend = (a, b, k) => [16, 8, 0].reduce((n, s) => n | (Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s), 0);
 // n directions: into the screen from an edge, all round without one.
 const way = (i, n, o) => (o.spot ? (i / n) * TAU + rnd(i) * 0.4 : ((i + 0.5) / n - 0.5) * Math.PI * 0.94 + (rnd(i) - 0.5) * 0.2);
 
@@ -93,7 +94,7 @@ const STYLES = {
 
   // Paper confetti.
   confetti: { name: 'Confetti', ms: 950, draw(u, o) {
-    const list = [], t = o.leaving ? 1 - u : u, mix = [o.main, o.light, 0xffc53d, 0xff5d8f, 0x3ddc97];
+    const list = [], t = o.leaving ? 1 - u : u, mix = o.own ? [o.main, o.light, blend(o.main, o.light, 0.33), blend(o.main, o.light, 0.67), o.main] : [o.main, o.light, 0xffc53d, 0xff5d8f, 0x3ddc97];
     for (let i = 0; i < 26; i++) {
       const w = way(i, 26, o), r = 8 + (55 + 110 * rnd(i + 20)) * out(t * 1.15), a = Math.min(1, u * 9, (1 - u) * 4), s = 4 + 3.5 * rnd(i + 90);
       const cx = Math.cos(w) * r, cy = Math.sin(w) * r + (o.spot ? 34 * t * t : 0), turn = rnd(i + 3) * TAU + t * 9 * (rnd(i + 8) - 0.5), h = s * 0.55 * Math.cos(t * 11 + i), c = Math.cos(turn), n = Math.sin(turn), p = [];
@@ -147,20 +148,23 @@ const STYLES = {
 const COLOURS = {
   system: ['Match the system', -1, 0xffffff, 0x10131c], blue: ['Blue', 0x2f8cff, 0xd6ecff, 0x07172e], violet: ['Violet', 0x9b5cff, 0xeadcff, 0x170a2e],
   pink: ['Pink', 0xff4f9a, 0xffe0ee, 0x2c0718], ember: ['Ember', 0xff7a1a, 0xffe9a8, 0x2b0d02], lime: ['Lime', 0x58d64b, 0xeaffd6, 0x06230a], ice: ['Ice', 0x35d6e8, 0xffffff, 0x04222b],
+  custom: ['Your own'], // the settings main and second
 };
 const SIZES = { small: 0.7, normal: 1, large: 1.3 };
 const SPEEDS = { quick: 0.7, normal: 1, slow: 1.4 };
 
+const rgb = (hex, d) => (/^#[0-9a-f]{6}$/i.test(hex) ? parseInt(hex.slice(1), 16) : d);
 const tidy = (v, d) => { const k = 10 ** d; return Math.round(v * k) / k || 0; }; // || 0: no -0
 
 // → what ctx.crossing.set() takes.
-function make({ style, colour = 'system', size = 'normal', speed = 'normal' }) {
+function make({ style, colour = 'system', size = 'normal', speed = 'normal', main: first, second }) {
   const s = STYLES[style];
   if (!s) return null;
-  const [, main, light, dark] = COLOURS[colour] || COLOURS.system;
+  const own = colour === 'custom';
+  const [, main, light, dark] = own ? ['', rgb(first, 0x2f8cff), rgb(second, 0xffffff)] : COLOURS[colour] || COLOURS.system;
   const k = SIZES[size] || 1, ms = Math.round(s.ms * (SPEEDS[speed] || 1)), top = Math.min(44, Math.round(ms / FRAME_MS));
   const clip = (leaving, spot, n) => ({
-    ms, frames: Array.from({ length: n }, (_, i) => s.draw(i / (n - 1), { leaving, spot, main, light, dark }).filter((x) => x[2] > 0.01)
+    ms, frames: Array.from({ length: n }, (_, i) => s.draw(i / (n - 1), { leaving, spot, main, light, dark, own }).filter((x) => x[2] > 0.01)
       .map(([kind, c, a, w, ...p]) => [kind, c, tidy(clamp(a), 2), tidy(w * k, 1), ...p.map((v) => tidy(Math.min(199, Math.max(-199, v * k)), 0))])),
   });
   // As many frames as TwinDesk takes (200 KB in all).
