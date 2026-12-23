@@ -1,0 +1,24 @@
+{
+  "id": "ai-agents",
+  "name": "AI agents",
+  "version": "1.0.0",
+  "description": "Lets AI agents on this computer (Claude, Cursor, Codex, VS Code and others) use your phones, your computers and TwinDesk, only as far as you allow. Runs a server only this computer can reach, off until you turn it on. What an agent reads goes to its AI provider.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ai-agents",
+  "engines": { "api": 1, "twindesk": ">=3.4.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["phone", "control", "actions", "events", "confirm", "window", "devices", "clipboard", "files", "notify", "net"],
+  "page": { "title": "AI agents" },
+  "contributes": {
+    "pages": [{ "id": "main", "title": "AI agents", "desc": "Let AI agents on this computer use your devices, as far as you allow", "icon": "link", "color": "#7a5af8" }]
+  },
+  "settings": [
+    { "key": "on", "type": "bool", "label": "Let AI agents use TwinDesk", "hint": "Nothing runs until this is on and an agent is added", "default": false },
+    { "key": "readonly", "type": "bool", "label": "Read only", "hint": "No agent can change or send anything", "default": false },
+    { "key": "sign", "type": "bool", "label": "Show a sign while an agent works", "hint": "A small window in the corner, with Stop", "default": true },
+    { "key": "wait", "type": "number", "label": "A question waits (seconds)", "hint": "No answer by then is a no. Many agents give up after 60", "default": 50, "min": 15, "max": 300 },
+    { "key": "port", "type": "number", "label": "Port", "hint": "0: TwinDesk picks one and keeps it", "default": 0, "min": 0, "max": 65535 }
+  ]
+}
