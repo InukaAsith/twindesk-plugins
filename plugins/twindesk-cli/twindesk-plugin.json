@@ -1,0 +1,15 @@
+{
+  "id": "twindesk-cli",
+  "name": "TwinDesk CLI",
+  "version": "1.0.0",
+  "description": "A twindesk command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings. Uses: control and actions for what it does, a private pipe on this computer (network), and programs to add it to your PATH when you ask.",
+  "author": "TwinDesk",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/twindesk-cli",
+  "engines": { "api": 1, "twindesk": ">=3.5.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["control", "net"],
+  "wants": ["exec", "actions", "events", "phone", "notify"],
+  "contributes": { "general": [{ "id": "cli", "title": "TwinDesk CLI" }] }
+}
