@@ -1,0 +1,22 @@
+{
+  "id": "localsend",
+  "name": "LocalSend",
+  "version": "1.0.0",
+  "description": "Send files and text to, and receive them from, devices on your network that run LocalSend. Uses the network to find and reach those devices only, never the internet. Asks you before a file arrives, in a window of its own.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend",
+  "engines": { "api": 1, "twindesk": ">=3.4.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["net", "files", "window"],
+  "wants": ["notify", "open", "clipboard"],
+  "contributes": {
+    "pages": [{ "id": "main", "title": "LocalSend", "desc": "Files and text to and from devices running LocalSend", "icon": "files", "color": "#0f9d8a" }]
+  },
+  "settings": [
+    { "key": "receive", "type": "bool", "label": "Receive files and text", "hint": "Devices on your network can find this computer. You're asked before a file is saved.", "default": false },
+    { "key": "name", "type": "text", "label": "Name others see", "hint": "Empty: this computer's name", "max": 40, "default": "" },
+    { "key": "port", "type": "number", "label": "Port", "hint": "LocalSend's own is 53317. If it's taken, the next free one is used.", "default": 53317, "min": 1024, "max": 65525 }
+  ]
+}
