@@ -5,6 +5,7 @@
 'use strict';
 if (!process.versions.electron) { console.log('editor-window: run with Electron'); return; }
 const { app, BrowserWindow } = require('electron');
+for (const n of ['uncaughtException', 'unhandledRejection']) process.on(n, (e) => { console.error(e); app.exit(1); }); // never Electron's dialog on the person's screen
 const assert = require('assert');
 const { EventEmitter } = require('events');
 const fs = require('fs');
