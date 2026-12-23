@@ -118,7 +118,7 @@ async function inApp() {
     deps: () => ({ settings, helper, actions: { hub() {} }, notifs: { history: [] }, phone: { info: { battery: 50 } }, hub: () => null }),
   });
   const kept = {};
-  const host = new PluginHost({ system: 'win', version: '3.5.0', dir: plugins, dataDir: path.join(tmp, 'data'), log() {}, services: { v2: (c, h) => services.v2(c, h), stopped() {}, notify: (...a) => shown.push(a), clipboard: { read: async () => '', write() {} }, pick: async () => [] },
+  const host = new PluginHost({ system: 'win', version: '3.4.0', dir: plugins, dataDir: path.join(tmp, 'data'), log() {}, services: { v2: (c, h) => services.v2(c, h), stopped() {}, notify: (...a) => shown.push(a), clipboard: { read: async () => '', write() {} }, pick: async () => [] },
     store: { settings: (id) => kept[id], saveSettings() {}, secret: () => '', saveSecret() {} } });
   host.attach({ link });
   const intervals = [], real = [global.setInterval, global.setTimeout];
