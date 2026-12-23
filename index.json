@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "serial": 5,
+  "serial": 6,
   "plugins": [
     {
       "id": "key-mapping",
@@ -456,6 +456,25 @@
       "id": "crossing-animations",
       "versions": [
         {
+          "version": "1.1.0",
+          "src": "11be5ee234cf7fe231993d75b5e54d407d7ca88c9b4564966ad18e672b6e5af4",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "crossing"
+          ],
+          "notes": "Colours of your own: set Colour to Your own, then pick the main and the second one.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.1.0/crossing-animations-1.1.0.tdplugin",
+              "sha256": "b1ce612990d8899509d857f817b783f2d520221b8a9f7dd7b9aff31821d75179",
+              "size": 6889
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
           "version": "1.0.0",
           "src": "1a7d688af94f487eb1e20d17ea4a7a21a1ec571e27e8abd320e569692db44b55",
           "twindesk": ">=3.4.0",
@@ -488,11 +507,28 @@
           "sha256": "42ba769730e26d346080f77ef1bf3a6215795c8202d04e5a46fa58a6cd1a0068"
         }
       ],
-      "about": "## What you get\n\n- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.\n- **Your colour, size and speed.** The system's accent colour or one of six.\n- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.\n- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.\n\n## Use it\n\nMouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.\n*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.\n- With animations turned off in Windows or macOS, none is shown."
+      "about": "## What you get\n\n- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.\n- **Your colour, size and speed.** The system's accent colour, one of six, or two colours of your own.\n- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.\n- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.\n\n## Use it\n\nMouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.\nFor colours of your own, set Colour to *Your own* and pick the two under it.\n*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.\n- With animations turned off in Windows or macOS, none is shown."
     },
     {
       "id": "pastels",
       "versions": [
+        {
+          "version": "1.1.0",
+          "src": "8d56e78f5e59a53ee88b0cc61e25b2089da312aa66ea87e6c59d5157f8f4d077",
+          "twindesk": ">=3.4.0",
+          "needs": [],
+          "notes": "Its own accent colours: mint, peach, lavender, sky, rose and butter.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/pastels-1.1.0/pastels-1.1.0.tdplugin",
+              "sha256": "22efb28a09f59cc5193aa93092329fd567c9f5f2bb6f745ab0164d263aeb9849",
+              "size": 1451
+            }
+          ],
+          "date": "2026-12-23"
+        },
         {
           "version": "1.0.0",
           "src": "0a5a554ff3f97417d9748bfe964c6e20e68718997b16e8bfc7b48220847ac486",
@@ -529,7 +565,7 @@
           "sha256": "d8ada14527fe4963c432636ef81123be0f4267fca23a2f5b963a134bf16ca692"
         }
       ],
-      "about": "## What you get\n\n- **Three soft colours** taking turns on the sidebar's icons and the tiles that are on.\n- **Rounded, quiet cards**, near black in dark and warm white in light.\n- **Your own accent colour still works.** Without one, it's mint.\n- **Only colours.** Nothing runs, so it costs nothing.\n\n## Use it\n\nIn TwinDesk 3.4 or later: Plugins › Themes, Install, then Use. Or pick it later in General › Appearance › Style.",
+      "about": "## What you get\n\n- **Three soft colours** taking turns on the sidebar's icons and the tiles that are on.\n- **Rounded, quiet cards**, near black in dark and warm white in light.\n- **Six accent colours of its own**: mint, peach, lavender, sky, rose and butter, in General › Appearance › Accent colour.\n- **Only colours.** Nothing runs, so it costs nothing.\n\n## Use it\n\nIn TwinDesk 3.4 or later: Plugins › Themes, Install, then Use. Or pick it later in General › Appearance › Style.",
       "theme": true
     }
   ]
