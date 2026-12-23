@@ -1,1 +1,1 @@
-Neko now has its own page in TwinDesk’s sidebar, where you pick a cat by its picture.
+Its own icon in the sidebar.

@@ -30,7 +30,7 @@ const talk = (address, say) => new Promise((resolve) => {
     const p = T.profile('fresh'), a = T.app(p);
     await new Promise((r) => setTimeout(r, 100));
     assert.deepStrictEqual(fs.readdirSync(p.dir), [], 'no pipe, no file');
-    const s = a.host.surface('twindesk-cli', 'general', 'cli');
+    const s = a.host.surface('twindesk-cli', 'page', 'cli');
     assert.ok(s.running && s.cards[0].rows[0].buttons[0].confirm, 'asks before it adds');
     const r = await T.run(p, ['status']);
     assert.deepStrictEqual([r.code, r.out], [3, '']);

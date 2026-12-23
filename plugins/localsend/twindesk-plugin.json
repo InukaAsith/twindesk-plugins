@@ -1,7 +1,7 @@
 {
   "id": "localsend",
   "name": "LocalSend",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Send and receive files, folders and text with nearby devices that run LocalSend. Transfers stay on your local network, and incoming files require your approval unless you trust the device.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -12,7 +12,7 @@
   "needs": ["net", "files", "window"],
   "wants": ["notify", "open", "clipboard"],
   "contributes": {
-    "pages": [{ "id": "main", "title": "LocalSend", "desc": "Files and text to and from devices running LocalSend", "icon": "files", "color": "#0f9d8a" }]
+    "pages": [{ "id": "main", "title": "LocalSend", "desc": "Files and text to and from devices running LocalSend", "icon": {"line": "M10 32 53 13 43 52 30 38zM30 38 53 13"}, "color": "#0f9d8a" }]
   },
   "settings": [
     { "key": "receive", "type": "bool", "label": "Receive files and text", "hint": "Devices on your network can find this computer. You're asked before a file is saved.", "default": false },

@@ -59,11 +59,11 @@ or sleeping, and before switching off something that only you can switch on agai
 
 ## Setup
 
-General › Command palette in TwinDesk (after the restart it asks for), or the plugin's page in Plugins & Modules: the
+Command palette in TwinDesk's sidebar (after the restart it asks for): the
 shortcut, what is searched, the size, and Clear history. The shortcut is Ctrl+Alt+Enter at first, Ctrl+Shift+Space on a Mac.
 If another app has it, that is said there.
 
-**Wayland** lets no app have a shortcut that works everywhere. General shows a command instead: add a shortcut of your own that
+**Wayland** lets no app have a shortcut that works everywhere. The page shows a command instead: add a shortcut of your own that
 runs it in your system's keyboard settings. It takes a moment longer, as the system starts it each time, and some desktops
 open the window without giving it the keyboard.
 
