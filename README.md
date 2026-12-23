@@ -7,15 +7,21 @@ in here. Every plugin and every update is a pull request that's read before it's
 
 | | |
 |---|---|
+| <a href="plugins/key-mapping"><img src="media/key-mapping/editor.png" width="360" alt="Key mapping"></a> | <img src="media/key-mapping/icon.svg" width="28" align="top" alt=""> **[Key mapping](plugins/key-mapping)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Play phone games with your keyboard, mouse or controller. |
 | <a href="plugins/ai-agents"><img src="media/ai-agents/agents.png" width="360" alt="AI agents"></a> | <img src="media/ai-agents/icon.svg" width="28" align="top" alt=""> **[AI agents](plugins/ai-agents)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Let Claude, Cursor and other AI agents use your phone and TwinDesk, as far as you allow. |
 | <a href="plugins/automations"><img src="media/automations/automations.png" width="360" alt="Automations"></a> | <img src="media/automations/icon.svg" width="28" align="top" alt=""> **[Automations](plugins/automations)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>When this happens, do that: for your computers and phones. |
 | <a href="plugins/command-palette"><img src="media/command-palette/home.png" width="360" alt="Command palette"></a> | <img src="media/command-palette/icon.svg" width="28" align="top" alt=""> **[Command palette](plugins/command-palette)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>One shortcut finds and runs anything in TwinDesk. |
 | <a href="plugins/crossing-animations"><img src="media/crossing-animations/styles.png" width="360" alt="Crossing animations"></a> | <img src="media/crossing-animations/icon.svg" width="28" align="top" alt=""> **[Crossing animations](plugins/crossing-animations)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Eight more animations for when your pointer crosses to another computer. |
-| <a href="plugins/key-mapping"><img src="media/key-mapping/editor.png" width="360" alt="Key mapping"></a> | <img src="media/key-mapping/icon.svg" width="28" align="top" alt=""> **[Key mapping](plugins/key-mapping)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Play phone games with your keyboard, mouse or controller. |
 | <a href="plugins/localsend"><img src="media/localsend/send.png" width="360" alt="LocalSend"></a> | <img src="media/localsend/icon.svg" width="28" align="top" alt=""> **[LocalSend](plugins/localsend)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Send files and text to any device with LocalSend, and receive them, right in TwinDesk. |
 | <a href="plugins/neko"><img src="media/neko/screens.png" width="360" alt="Neko"></a> | <img src="media/neko/icon.svg" width="28" align="top" alt=""> **[Neko](plugins/neko)**<br>by [icariantk](https://github.com/icariantk)<br><br>A little pixel cat that chases your pointer, from one computer’s screen to the next. |
 | <a href="plugins/twindesk-cli"><img src="media/twindesk-cli/examples.png" width="360" alt="TwinDesk CLI"></a> | <img src="media/twindesk-cli/icon.svg" width="28" align="top" alt=""> **[TwinDesk CLI](plugins/twindesk-cli)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>TwinDesk from your terminal and your scripts. |
 | <a href="plugins/ping"><img src="media/ping/ping.png" width="360" alt="Ping"></a> | <img src="media/ping/icon.svg" width="28" align="top" alt=""> **[Ping](plugins/ping)**<br>by [icariantk](https://github.com/icariantk)<br><br>Measure the response time of your connected computers. Also a sample project for plugin developers. |
+
+## Themes
+
+| | |
+|---|---|
+| <a href="plugins/pastels"><img src="media/pastels/dark.png" width="360" alt="Pastels"></a> | <img src="media/pastels/icon.svg" width="28" align="top" alt=""> **[Pastels](plugins/pastels)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Mint, peach and lavender on quiet, rounded cards. Light and dark. |
 
 All of them are free and open source: the code that runs is the code you see here.
 
@@ -36,6 +42,10 @@ All of them are free and open source: the code that runs is the code you see her
 - It works, or says why not, on every system in `platforms`, one-to-one and in Multi-device.
 - Nothing is collected or sent anywhere the person wasn't told about.
 - A licence compatible with GPL-3.0.
+
+## The order in the store
+
+What's in `featured.json` comes first, in its order. Then the most downloaded.
 
 ## How it's published
 

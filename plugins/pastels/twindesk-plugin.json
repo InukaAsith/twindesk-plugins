@@ -1,0 +1,19 @@
+{
+  "id": "pastels",
+  "name": "Pastels",
+  "version": "1.0.0",
+  "description": "A theme for TwinDesk’s window: mint, peach and lavender on quiet, rounded cards. Light and dark.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/pastels",
+  "engines": { "api": 1, "twindesk": ">=3.4.0" },
+  "platforms": ["mac", "win", "linux"],
+  "contributes": {
+    "themes": [{
+      "id": "pastels", "name": "Pastels", "radius": 16,
+      "colors": ["#b5ead1", "#ffccab", "#d3b8fb"],
+      "light": { "background": "#f4f3f0", "sidebar": "#ebeae6", "card": "#fdfdfc", "control": "#f1f0ed", "text": "#1c1c1e", "muted": "#63636a", "accent": "#257a58", "good": "#2c8f63", "warn": "#b8691f", "bad": "#cf4a4f" },
+      "dark": { "background": "#17181a", "sidebar": "#111214", "card": "#202123", "control": "#2c2d30", "text": "#f5f5f3", "muted": "#a3a3a8", "accent": "#b5ead1", "good": "#8fdcb8", "warn": "#ffccab", "bad": "#ff9a9a" }
+    }]
+  }
+}

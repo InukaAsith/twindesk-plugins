@@ -95,8 +95,9 @@ const dayOf = (id) => { try { return require('child_process').execFileSync('git'
 
 function check() {
   const index = readIndex();
-  const all = plugins();
-  for (const { m, data, src } of all) {
+  const list = plugins();
+  featured();
+  for (const { m, data, src } of list) {
     shown(m.id);
     const p = index.plugins.find((x) => x.id === m.id);
     const v = p && p.versions.find((x) => x.version === m.version);
@@ -104,7 +105,7 @@ function check() {
     if (p && !v && p.versions.some((x) => M.compare(x.version, m.version) >= 0)) throw new Error(`${m.id} ${m.version} isn’t newer than what’s published`);
     console.log(`${m.id} ${m.version}: ok, ${data.length} bytes${v ? '' : ', new'}`);
   }
-  return all.filter(({ m }) => !((index.plugins.find((x) => x.id === m.id) || { versions: [] }).versions.some((x) => x.version === m.version)));
+  return list.filter(({ m }) => !((index.plugins.find((x) => x.id === m.id) || { versions: [] }).versions.some((x) => x.version === m.version)));
 }
 
 const nameOf = (m) => `${m.id}-${m.version}`;
@@ -115,7 +116,31 @@ function pack() {
   for (const { m, data } of check()) fs.writeFileSync(path.join(DIST, `${nameOf(m)}.tdplugin`), data);
 }
 
-function index() {
+// The store's order, which TwinDesk keeps: featured.json's plugins first, as listed there, then the most downloaded
+// (a plugin's releases together, as GitHub counts them), then by name.
+function featured() {
+  const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'featured.json'), 'utf8'));
+  if (!Array.isArray(list)) throw new Error('featured.json: a list of plugin ids');
+  for (const id of list) if (!fs.existsSync(path.join(ROOT, 'plugins', String(id)))) throw new Error(`featured.json: there is no ${id}`);
+  return list;
+}
+async function downloads() {
+  const out = {};
+  if (process.env.STORE_ROOT) return out; // a test store has no releases
+  for (let page = 1; page <= 50; page++) {
+    const r = await fetch(`https://api.github.com/repos/InukaAsith/twindesk-plugins/releases?per_page=100&page=${page}`, { headers: { accept: 'application/vnd.github+json', ...(process.env.GH_TOKEN ? { authorization: `Bearer ${process.env.GH_TOKEN}` } : {}) }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`the download counts: GitHub answered ${r.status}`);
+    const list = await r.json();
+    for (const a of list.flatMap((x) => x.assets)) {
+      const m = /^([a-z][a-z0-9-]*?)-\d+\.\d+\.\d+.*\.tdplugin$/.exec(a.name);
+      if (m) out[m[1]] = (out[m[1]] || 0) + a.download_count;
+    }
+    if (list.length < 100) break;
+  }
+  return out;
+}
+
+async function index() {
   const pem = process.env.STORE_KEY || fs.readFileSync(process.env.STORE_KEY_FILE, 'utf8');
   const v = readIndex();
   const fresh = check();
@@ -138,7 +163,19 @@ function index() {
     Object.assign(p, shown(p.id));
     if (!p.versions[0].date) p.versions[0].date = dayOf(p.id);
   }
-  kept.sort((a, b) => (a.id < b.id ? -1 : 1));
+  const first = featured();
+  let got = {};
+  try { got = await downloads(); } catch (e) { // no counts: the order it had
+    console.log(`index: ${e.message}`);
+    v.plugins.forEach((p, i) => { got[p.id] = v.plugins.length - i; });
+  }
+  const themes = new Set(plugins().filter(({ m }) => M.onlyThemes(m)).map(({ m }) => m.id));
+  for (const p of kept) {
+    if (first.includes(p.id)) p.featured = true; else delete p.featured;
+    if (themes.has(p.id)) p.theme = true; else delete p.theme; // the Themes tab
+  }
+  const place = (p) => (p.featured ? first.indexOf(p.id) : first.length);
+  kept.sort((a, b) => place(a) - place(b) || (got[b.id] || 0) - (got[a.id] || 0) || (a.id < b.id ? -1 : 1));
   if (JSON.stringify(kept) === was && fs.existsSync(INDEX + '.sig')) return console.log('index: nothing new');
   const text = JSON.stringify({ format: 1, serial: v.serial + 1, plugins: kept }, null, 2) + '\n';
   fs.writeFileSync(INDEX, text);
@@ -153,7 +190,7 @@ function keygen(file) {
 }
 
 const [, , cmd, arg] = process.argv;
-try {
-  if (cmd === 'check') check(); else if (cmd === 'pack') pack(); else if (cmd === 'index') index(); else if (cmd === 'keygen' && arg) keygen(arg);
+(async () => {
+  if (cmd === 'check') check(); else if (cmd === 'pack') pack(); else if (cmd === 'index') await index(); else if (cmd === 'keygen' && arg) keygen(arg);
   else throw new Error('check | pack | index | keygen <file>');
-} catch (e) { console.error(e.message); process.exit(1); }
+})().catch((e) => { console.error(e.message); process.exit(1); });

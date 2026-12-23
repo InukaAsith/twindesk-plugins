@@ -4,7 +4,9 @@ name: Publish
 on:
   push:
     branches: [main]
-    paths: ['plugins/**', 'media/**', 'tools/**']
+    paths: ['plugins/**', 'media/**', 'tools/**', 'featured.json']
+  schedule:
+    - cron: '17 3 * * 1' # the order by downloads, once a week; nothing is committed when it's the same
   workflow_dispatch:
 concurrency: publish
 permissions:
@@ -31,7 +33,7 @@ jobs:
             gh release upload "$tag" "$f" --clobber
           done
       - name: Sign the index
-        env: { STORE_KEY: '${{ secrets.STORE_KEY }}' }
+        env: { STORE_KEY: '${{ secrets.STORE_KEY }}', GH_TOKEN: '${{ github.token }}' }
         run: node tools/build.js index
       - name: Commit the index
         run: |
