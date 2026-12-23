@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "serial": 2,
+  "serial": 3,
   "plugins": [
     {
       "id": "ai-agents",
@@ -175,6 +175,35 @@
       "author": "inukaasith",
       "license": "GPL-3.0",
       "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend"
+    },
+    {
+      "id": "neko",
+      "versions": [
+        {
+          "version": "1.6.0",
+          "src": "80cdf17ac442c7fe362a43a9e990cf0224f21b7db5ecc09677769e175fb8bdd4",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "peer",
+            "exec"
+          ],
+          "notes": "",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.6.0/neko-1.6.0.tdplugin",
+              "sha256": "5a605ee024e1f627a6b7916801f81ee417007b218e95c31019c90fab46a1144a",
+              "size": 70493
+            }
+          ]
+        }
+      ],
+      "name": "Neko",
+      "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. Each computer runs a small window to draw it: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
+      "author": "icariantk",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko"
     },
     {
       "id": "ping",
