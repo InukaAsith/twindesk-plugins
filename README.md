@@ -32,7 +32,10 @@ All of them are free and open source: the code that runs is the code you see her
 2. Try it: General › Plugins & Modules › Open › Advanced › *Developer mode*, then *Load plugin*.
 3. Say what it does in its `README.md`, with pictures in `media/<your-id>` (made-up people and devices only).
    TwinDesk shows both on the plugin's page, with `media/<your-id>/icon.svg` as its icon and `author` from the manifest.
-4. `node tools/build.js check`, then open a pull request. An update raises `version`; what's new goes in `CHANGES.md`.
+   A page in the sidebar has the same drawing as lines, in the manifest: `"icon": { "line": "M8 33h11l6-15…" }`. TwinDesk
+   draws it in its own style and in the colours of the theme used.
+4. A theme needs no code: only colours, checked so every text can be read. Copy `plugins/pastels`. `accents` is up to you.
+5. `node tools/build.js check`, then open a pull request. An update raises `version`; what's new goes in `CHANGES.md`.
 
 ## What's accepted
 

@@ -60,6 +60,8 @@ function plugins() {
     if (!r.ok) throw new Error(`${id}: ${r.why}`);
     const { m } = r;
     if (m.id !== id) throw new Error(`${id}: its manifest says ${m.id}`);
+    // In the sidebar a plugin is known by its own icon, not one of TwinDesk's.
+    if (((m.contributes && m.contributes.pages) || []).some((p) => typeof p.icon !== 'object')) throw new Error(`${id}: contributes.pages: icon: its own drawing, {"line": "M…"} on 64 × 64 (the lines of media/${id}/icon.svg)`);
     for (const k of ['description', 'author', 'license']) if (!m[k]) throw new Error(`${id}: ${k} is missing`);
     const list = files(at);
     for (const f of list) {
@@ -99,6 +101,7 @@ function check() {
   featured();
   for (const { m, data, src } of list) {
     shown(m.id);
+    if (!fs.existsSync(path.join(ROOT, 'media', m.id, 'icon.svg'))) throw new Error(`media/${m.id}/icon.svg is missing`);
     const p = index.plugins.find((x) => x.id === m.id);
     const v = p && p.versions.find((x) => x.version === m.version);
     if (v && v.src !== src) throw new Error(`${m.id} changed but is still ${m.version}: raise its version`);
