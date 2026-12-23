@@ -1,7 +1,116 @@
 {
   "format": 1,
-  "serial": 4,
+  "serial": 5,
   "plugins": [
+    {
+      "id": "key-mapping",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "4d88e3f90c7b2a479c86d1c5fc5dc792037e0a1b7c2b0ac3b4fc2380be721f14",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "phonewindow",
+            "files",
+            "open"
+          ],
+          "notes": "The first version: thirteen kinds of control for keyboard, mouse and controller, an editor over the phone’s picture, four starting layouts, import and export.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/key-mapping-1.0.0/key-mapping-1.0.0.tdplugin",
+              "sha256": "33e93ab02b3c41ee9b725e8dc6046322fc653aee89d4105bf5e2f5f540197fb7",
+              "size": 41949
+            }
+          ],
+          "date": "2026-12-23"
+        }
+      ],
+      "name": "Key mapping",
+      "description": "Play phone games with a keyboard, mouse or controller. Place controls on the phone’s screen and save a layout for each game. Input is read only in your phone’s windows.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/key-mapping",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZjZiODEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMDI0NWUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAyMGgyNGExMSAxMSAwIDAgMSAxMSAxMXY1YTkgOSAwIDAgMS0xNiA1LjUwMGgtMTRBOSA5IDAgMCAxIDkgMzZ2LTVhMTEgMTEgMCAwIDEgMTEtMTF6Ii8+PHBhdGggZD0iTTIxIDI2djhNMTcgMzBoOCIvPjxwYXRoIGQ9Ik00MC41MDAgMjdoLjFNNDUgMzJoLjEiIHN0cm9rZS13aWR0aD0iNS41MDAiLz48L2c+Cjwvc3ZnPgo=",
+      "pictures": [
+        {
+          "file": "media/key-mapping/editor.png",
+          "text": "The editor with the Shooter layout. The picture stands in for a game",
+          "sha256": "203346b8d32f32ba1b97f2d89d9a86f409d431e495ecf4588823b1f149305da0"
+        },
+        {
+          "file": "media/key-mapping/start.png",
+          "text": "Starting a layout for a new app",
+          "sha256": "a946c2c5ec03ae616746f6bb666e604bd2854b3728f8aafa5ce6f3e449c367f4"
+        },
+        {
+          "file": "media/key-mapping/playing.png",
+          "text": "Playing, with the keys shown on the picture",
+          "sha256": "06d4ca90122265992aea0f6536d6e2260a3b29851cbe7fbb1feab6f0b7f9fb36"
+        }
+      ],
+      "about": "## What you get\n\n- **Drag, press, play.** Put a control on the picture and press the key for it.\n- **Start from a layout** for shooters, MOBAs, racing or platformers.\n- **More than taps.** Movement stick, mouse aim, free look, swipes, zoom, skill pads and small scripts.\n- **Each game keeps its own keys**, for the phone held sideways and upright.\n- **Share them.** A layout is one readable file.\n\n## In detail\n\nPlay phone games with this computer's keyboard, mouse or controller: they become touches in TwinDesk's windows of your phone's screen and apps.\n\n**Some online games don't allow key mapping and may ban accounts for it. Check the game's rules first.** This plugin does nothing to hide itself from games.\n\n## Setup\n\n1. Open the phone's screen or an app here. Press the controller button at the top of that window.\n2. Start with an empty scheme or a general one (shooter, MOBA, racing, platformer). Drag controls onto the picture and press a key for each. Right click for more.\n3. Save and close. The scheme now belongs to that app and plays whenever it opens. Apps without one are untouched.\n\n`` ` `` (left of 1) switches between playing and typing. Settings are in Camera & Controller › Controller.\n\n## Controls\n\nTap spot, repeated tap, D-pad, aim/pan/shoot, free look, swipe, zoom, rotate, MOBA movement and skill pad, edge scroll, scroll, and script (touch, wait and key steps only). Keys, up to three together, mouse buttons, the wheel, and a controller's buttons and sticks can be used.\n\n## Files\n\nA scheme is one readable JSON file (`\"format\": \"twindesk-keymap\", \"version\": 1`) with its own controls for a sideways and an upright picture. Places are 0 to 1 of the picture, lengths parts of its shorter side. Files are checked in full before they are used. NectarLink's profiles can be imported too. Export saves to Downloads.\n\n## Limits\n\n- Several fingers at once need wireless debugging or the USB cable to an Android phone. Any other connection, and an iPhone, holds one.\n- No tilt: it is a sensor, and touches can't imitate it.\n- TwinDesk can't tell when a text field opens on the phone, so switching to typing is your key press.\n- Text is in English.",
+      "featured": true
+    },
+    {
+      "id": "ping",
+      "versions": [
+        {
+          "version": "1.1.0",
+          "src": "ecdef0a9f479e02696273f7787654c08754862d956a9ba9c96293c9819da3c98",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "peer",
+            "notify"
+          ],
+          "notes": "Ping now has its own page in the sidebar.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.1.0/ping-1.1.0.tdplugin",
+              "sha256": "5fee8568bf9d42722afb9ceea545de266e1cf9a127eb463626a779d93b388e9d",
+              "size": 2512
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.0.0",
+          "src": "905cf8521d745a303fc624ecd35c8ca356c6f9055588b8b7c4c44e6ed7460927",
+          "twindesk": "",
+          "needs": [
+            "peer",
+            "notify"
+          ],
+          "notes": "",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.0.0/ping-1.0.0.tdplugin",
+              "sha256": "10f789240356a6acf5eff091351029bf0d4c4245bbde06c9675a4786439fbb67",
+              "size": 1666
+            }
+          ]
+        }
+      ],
+      "name": "Ping",
+      "description": "Measure the response time of your connected computers. Also a sample project for plugin developers.",
+      "author": "icariantk",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ping",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1ZmUwN2QiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyOGE3NDUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDMzaDExbDYtMTUgMTEgMjkgNy0yMCA0IDZoOSIvPjwvZz4KPC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/ping/ping.png",
+          "text": "Ping with one computer connected",
+          "sha256": "1c311b3caac75ea7620e578be9fffa4c79d35ebb387c31e0530d53cd6efb56f9"
+        }
+      ],
+      "about": "## What you get\n\n- **Response time** for every connected computer that has Ping, at the press of a button.\n- **Regular checks**, if you want them, as often as you choose.\n- **A notification** when a computer stops answering.\n\n## For plugin developers\n\nThis is the sample to start from: one short file with settings, a page in the sidebar and messages between computers.\nCopy `plugins/ping`, change the id, and read [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md)."
+    },
     {
       "id": "ai-agents",
       "versions": [
@@ -179,56 +288,6 @@
       "about": "## What you get\n\n- **Type a few letters.** Find actions, devices, contacts, phone apps, notifications, settings and pages.\n- **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.\n- **It learns.** What you use often comes first, and you can pin the rest.\n- **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.\n- **It asks before it sends or calls**, and forgets contacts and notifications when it closes.\n\n## In detail\n\nA shortcut opens a small window over whatever is open. Type to find something, Enter to run it. It works on Windows, Mac and\nLinux, one-to-one and in Multi-device.\n\n## What it finds\n\n| | |\n|---|---|\n| Actions `>` | what the Deck can do on this computer (sound, media, windows, apps, websites, files, scripts, OBS Studio) and what a phone can be told. What one needs is asked for step by step |\n| Devices `>` | connect one that is near, open a phone's screen, ring, lock, send files or the clipboard, move the keyboard and mouse there (Multi-device) |\n| Layouts `>` | one-to-one: where the other computer is. Multi-device: save the layout under a name, and go back to it |\n| Contacts `@` | message or call |\n| Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |\n| Phone apps `/` | open in a window here |\n| Notifications `!` | copy the code, reply, the app's own buttons, dismiss |\n| Recent copies | put one back on the clipboard. Off at first |\n| Sums | `2*(3+4)`: Enter copies the result |\n\nThe sign in front keeps only that kind. Words can be in any order, without accents, shortened (`clpbrd`) or with one letter\nwrong. What you use often and lately comes first; what you pinned is at the top before you type.\n\n**Keys**: arrows, Enter, Tab for what else can be done with an entry (also to pin it), Esc back and close, Ctrl or Command\nwith 1 to 9 for the first nine. The mouse works too.\n\n**It asks first** before it sends or calls, before an app's own notification button, before running a script, closing a window\nor sleeping, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.\n\n## Setup\n\nGeneral › Command palette in TwinDesk (after the restart it asks for), or the plugin's page in Plugins & Modules: the\nshortcut, what is searched, the size, and Clear history. The shortcut is Ctrl+Alt+Enter at first, Ctrl+Shift+Space on a Mac.\nIf another app has it, that is said there.\n\n**Wayland** lets no app have a shortcut that works everywhere. General shows a command instead: add a shortcut of your own that\nruns it in your system's keyboard settings. It takes a moment longer, as the system starts it each time, and some desktops\nopen the window without giving it the keyboard.\n\n## Private\n\nContacts, notifications, phone apps and copies are read when the palette opens and dropped when it closes; the phone is asked\nfor its contacts only once you type, or when one of them is among what you used or pinned. What you used and\npinned is kept in one file on this computer; devices, contacts and phone apps are in it only as a salted hash, notifications,\ncopies and what you typed never. Only a layout you save has its name and its devices' ids there. Nothing goes to the internet.\n\n## Limits\n\n- Contacts, phone apps, reply and the phone's screen need an Android phone and those switches on in TwinDesk. The palette\n  never switches them on.\n- Settings that let another device in can only be switched on in TwinDesk; the palette opens the page.\n- Connecting is for devices that are already paired.\n- A Bluetooth device or sound output is asked for by its id; for an output, empty goes to the next one.\n\n## What it costs\n\nClosed: one shortcut. No timer, no listener, no message. The window is made at the first use, hidden after, and let go after\n3 minutes unused.\n\n## Permissions\n\nWindows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, choosing files and a\nnotification when something didn't work after the palette closed."
     },
     {
-      "id": "key-mapping",
-      "versions": [
-        {
-          "version": "1.0.0",
-          "src": "4d88e3f90c7b2a479c86d1c5fc5dc792037e0a1b7c2b0ac3b4fc2380be721f14",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "phonewindow",
-            "files",
-            "open"
-          ],
-          "notes": "The first version: thirteen kinds of control for keyboard, mouse and controller, an editor over the phone’s picture, four starting layouts, import and export.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/key-mapping-1.0.0/key-mapping-1.0.0.tdplugin",
-              "sha256": "33e93ab02b3c41ee9b725e8dc6046322fc653aee89d4105bf5e2f5f540197fb7",
-              "size": 41949
-            }
-          ],
-          "date": "2026-12-23"
-        }
-      ],
-      "name": "Key mapping",
-      "description": "Play phone games with a keyboard, mouse or controller. Place controls on the phone’s screen and save a layout for each game. Input is read only in your phone’s windows.",
-      "author": "inukaasith",
-      "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/key-mapping",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZjZiODEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMDI0NWUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMCAyMGgyNGExMSAxMSAwIDAgMSAxMSAxMXY1YTkgOSAwIDAgMS0xNiA1LjUwMGgtMTRBOSA5IDAgMCAxIDkgMzZ2LTVhMTEgMTEgMCAwIDEgMTEtMTF6Ii8+PHBhdGggZD0iTTIxIDI2djhNMTcgMzBoOCIvPjxwYXRoIGQ9Ik00MC41MDAgMjdoLjFNNDUgMzJoLjEiIHN0cm9rZS13aWR0aD0iNS41MDAiLz48L2c+Cjwvc3ZnPgo=",
-      "pictures": [
-        {
-          "file": "media/key-mapping/editor.png",
-          "text": "The editor with the Shooter layout. The picture stands in for a game",
-          "sha256": "203346b8d32f32ba1b97f2d89d9a86f409d431e495ecf4588823b1f149305da0"
-        },
-        {
-          "file": "media/key-mapping/start.png",
-          "text": "Starting a layout for a new app",
-          "sha256": "a946c2c5ec03ae616746f6bb666e604bd2854b3728f8aafa5ce6f3e449c367f4"
-        },
-        {
-          "file": "media/key-mapping/playing.png",
-          "text": "Playing, with the keys shown on the picture",
-          "sha256": "06d4ca90122265992aea0f6536d6e2260a3b29851cbe7fbb1feab6f0b7f9fb36"
-        }
-      ],
-      "about": "## What you get\n\n- **Drag, press, play.** Put a control on the picture and press the key for it.\n- **Start from a layout** for shooters, MOBAs, racing or platformers.\n- **More than taps.** Movement stick, mouse aim, free look, swipes, zoom, skill pads and small scripts.\n- **Each game keeps its own keys**, for the phone held sideways and upright.\n- **Share them.** A layout is one readable file.\n\n## In detail\n\nPlay phone games with this computer's keyboard, mouse or controller: they become touches in TwinDesk's windows of your phone's screen and apps.\n\n**Some online games don't allow key mapping and may ban accounts for it. Check the game's rules first.** This plugin does nothing to hide itself from games.\n\n## Setup\n\n1. Open the phone's screen or an app here. Press the controller button at the top of that window.\n2. Start with an empty scheme or a general one (shooter, MOBA, racing, platformer). Drag controls onto the picture and press a key for each. Right click for more.\n3. Save and close. The scheme now belongs to that app and plays whenever it opens. Apps without one are untouched.\n\n`` ` `` (left of 1) switches between playing and typing. Settings are in Camera & Controller › Controller.\n\n## Controls\n\nTap spot, repeated tap, D-pad, aim/pan/shoot, free look, swipe, zoom, rotate, MOBA movement and skill pad, edge scroll, scroll, and script (touch, wait and key steps only). Keys, up to three together, mouse buttons, the wheel, and a controller's buttons and sticks can be used.\n\n## Files\n\nA scheme is one readable JSON file (`\"format\": \"twindesk-keymap\", \"version\": 1`) with its own controls for a sideways and an upright picture. Places are 0 to 1 of the picture, lengths parts of its shorter side. Files are checked in full before they are used. NectarLink's profiles can be imported too. Export saves to Downloads.\n\n## Limits\n\n- Several fingers at once need wireless debugging or the USB cable to an Android phone. Any other connection, and an iPhone, holds one.\n- No tilt: it is a sensor, and touches can't imitate it.\n- TwinDesk can't tell when a text field opens on the phone, so switching to typing is your key press.\n- Text is in English."
-    },
-    {
       "id": "localsend",
       "versions": [
         {
@@ -345,64 +404,6 @@
       "about": "## What you get\n\n- **A cat that follows your pointer.** It runs after it, sits when it stops, washes itself, yawns and falls asleep.\n- **It changes computers with you.** When your pointer goes to another computer, the cat runs to that edge of the screen, scratches it, and comes in on the next one.\n- **Four looks**: Neko, Tabby, Dog and a cat drawn for this plugin, or your own sprite sheet.\n- **Zoomies.** One button, and it runs laps around the screen for 10 seconds.\n- **Out of the way when you want.** *Only on the desktop* keeps it on your wallpaper, behind every window.\n\n## On its page\n\n- **Call the cat** brings it to this computer.\n- **Look, Size and Speed** are the same on every computer.\n- **Your computers** says where Neko is on, and why if it isn't running there.\n- **Paths between screens** are learned as your pointer moves from one computer to another. *Forget paths* starts over.\n\n## How it works\n\nThe cat is a small window of its own, drawn from the readable files in `helper/`: PowerShell on Windows, `osascript` on the Mac,\nand `python3` with GTK 3 on Linux. Nothing is downloaded, and nothing goes to the internet.\n\n## Limits\n\n- On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.\n- Linux needs `python3` with GTK 3.\n\n## Permissions\n\n- **Other computers**: the cat's place, its look and the paths between your screens.\n- **Run programs**: the window that draws the cat.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk). Neko, Tabby and Dog are classic sheets that\n[The Neko Archive](https://bomvel.neocities.org/neko/) lists as public domain."
     },
     {
-      "id": "ping",
-      "versions": [
-        {
-          "version": "1.1.0",
-          "src": "ecdef0a9f479e02696273f7787654c08754862d956a9ba9c96293c9819da3c98",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "peer",
-            "notify"
-          ],
-          "notes": "Ping now has its own page in the sidebar.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.1.0/ping-1.1.0.tdplugin",
-              "sha256": "5fee8568bf9d42722afb9ceea545de266e1cf9a127eb463626a779d93b388e9d",
-              "size": 2512
-            }
-          ],
-          "date": "2026-12-23"
-        },
-        {
-          "version": "1.0.0",
-          "src": "905cf8521d745a303fc624ecd35c8ca356c6f9055588b8b7c4c44e6ed7460927",
-          "twindesk": "",
-          "needs": [
-            "peer",
-            "notify"
-          ],
-          "notes": "",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.0.0/ping-1.0.0.tdplugin",
-              "sha256": "10f789240356a6acf5eff091351029bf0d4c4245bbde06c9675a4786439fbb67",
-              "size": 1666
-            }
-          ]
-        }
-      ],
-      "name": "Ping",
-      "description": "Measure the response time of your connected computers. Also a sample project for plugin developers.",
-      "author": "icariantk",
-      "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ping",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1ZmUwN2QiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyOGE3NDUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDMzaDExbDYtMTUgMTEgMjkgNy0yMCA0IDZoOSIvPjwvZz4KPC9zdmc+Cg==",
-      "pictures": [
-        {
-          "file": "media/ping/ping.png",
-          "text": "Ping with one computer connected",
-          "sha256": "1c311b3caac75ea7620e578be9fffa4c79d35ebb387c31e0530d53cd6efb56f9"
-        }
-      ],
-      "about": "## What you get\n\n- **Response time** for every connected computer that has Ping, at the press of a button.\n- **Regular checks**, if you want them, as often as you choose.\n- **A notification** when a computer stops answering.\n\n## For plugin developers\n\nThis is the sample to start from: one short file with settings, a page in the sidebar and messages between computers.\nCopy `plugins/ping`, change the id, and read [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md)."
-    },
-    {
       "id": "twindesk-cli",
       "versions": [
         {
@@ -450,6 +451,86 @@
         }
       ],
       "about": "## What you get\n\n- **Twenty-four commands** for layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n- **Made for scripts.** `--json` with every command, clear exit codes, and `watch` to follow what happens.\n- **Works while TwinDesk is closed** for settings and layouts. They apply when it starts.\n- **Nothing else to install**, and completion for your shell.\n- **Private.** It uses a pipe on this computer, not the network, and never shows keys or passwords.\n\n## In detail\n\nA `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n\n## Setup\n\n1. Install the plugin and restart TwinDesk.\n2. General, TwinDesk CLI: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.\n3. Open a new terminal: `twindesk help`.\n\nOn Windows it writes `twindesk.cmd` in the plugin's data folder and adds that folder to your own PATH, keeping the rest of it and its type as they are; the PATH from before is kept in `path-backup.json`. On Mac and Linux it writes `~/.local/bin/twindesk` and never edits a shell's profile: it shows the line to add if your terminal doesn't find the command. Press Remove before you uninstall the plugin.\n\n## Examples\n\n```\ntwindesk status\ntwindesk layout set \"Work PC\" left            twindesk layout save desk\ntwindesk mouse speed 1.5                      twindesk settings list\ntwindesk kvm to Mac                           twindesk clipboard send \"hello\"\ntwindesk send report.pdf --to \"Work PC\"       twindesk share start --mode extend\ntwindesk watch --json                         twindesk completion powershell\n```\n\n`--json` works with every command. Exit codes: 0 done, 1 refused or failed, 2 wrong command line, 3 needs TwinDesk running, 4 settings file damaged or busy.\n\n## With and without TwinDesk running\n\n- **Running:** the command asks TwinDesk, and changes apply at once.\n- **Not running:** settings, layouts, the paired devices and the last known monitors work on TwinDesk's own files, through its own checks, with a copy in the data folder's `backup`. Changes apply when TwinDesk starts. When another computer connects, values the two share can still come from that one.\n- **Only while it runs:** moving the keyboard and mouse, the pointer lock, connecting, the clipboard, sending files, notifications, phones, actions, plugins, watch and screen sharing. `twindesk start --hidden` starts it in the background; `share start` does so itself.\n\n## Does it start Electron?\n\nIt starts TwinDesk's own program file, which is Electron, with `ELECTRON_RUN_AS_NODE=1`. That makes it a plain Node.js: no window, no Chromium, no graphics process, and it ends with the command. So you need no Node.js of your own. Measured on a Windows 11 PC with Electron 44: `twindesk status` took about 0.1 s and 41 MB while it ran (the first one after a while can take over a second).\n\n## Limits\n\n- Pairing, and switching on what lets another device in, need you at TwinDesk's window. Keys, tokens and passwords are never shown.\n- One-to-one has a side and an offset; the grid, the map and `kvm to` are Multi-device's.\n- TwinDesk has no settings for pointer acceleration or screen corners.\n- cmd replaces `%NAME%` in what you type, and Windows PowerShell drops double quotes inside a word. For such text use `-` and standard input: `Get-Content note.txt | twindesk clipboard set -`.\n- TwinDesk Portable unpacks itself for each run, so its command works only while it runs.\n\n## Private\n\nWhile the plugin is on and the command was added, TwinDesk listens on a pipe of this computer (a Unix socket on Mac and Linux), not on the network. Its key is in a file in your own profile, new at each start, and both ends prove they know it without sending it. Any program that runs as you can read that file, as it can your other files."
+    },
+    {
+      "id": "crossing-animations",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "1a7d688af94f487eb1e20d17ea4a7a21a1ec571e27e8abd320e569692db44b55",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "crossing"
+          ],
+          "notes": "First version: eight animations, with colour, size and speed.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.0.0/crossing-animations-1.0.0.tdplugin",
+              "sha256": "51cdc8f6de3e879b7d77e9ac019edf6c8d230a696c064ff8805b6bdce442cf43",
+              "size": 6499
+            }
+          ],
+          "date": "2026-12-23"
+        }
+      ],
+      "name": "Crossing animations",
+      "description": "Eight more animations for when your pointer crosses to another computer: tide, aurora, petals, stars, confetti, sound bars, frost and fireflies, in the colour, size and speed you like.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/crossing-animations",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzZWM4ZjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjc3ZDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNCAxM3YzOCIvPjxwYXRoIGQ9Ik0yNCAyM2M1IDUgNSAxMyAwIDE4IiBvcGFjaXR5PSIuOSIvPjxwYXRoIGQ9Ik0zMiAxNmM5IDkgOSAyMyAwIDMyIiBvcGFjaXR5PSIuNiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Im00NCAyNiA5IDYtOSA2eiIvPjwvZz4KPC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/crossing-animations/styles.png",
+          "text": "The eight animations: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies",
+          "sha256": "42ba769730e26d346080f77ef1bf3a6215795c8202d04e5a46fa58a6cd1a0068"
+        }
+      ],
+      "about": "## What you get\n\n- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.\n- **Your colour, size and speed.** The system's accent colour or one of six.\n- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.\n- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.\n\n## Use it\n\nMouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.\n*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.\n- With animations turned off in Windows or macOS, none is shown."
+    },
+    {
+      "id": "pastels",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "0a5a554ff3f97417d9748bfe964c6e20e68718997b16e8bfc7b48220847ac486",
+          "twindesk": ">=3.4.0",
+          "needs": [],
+          "notes": "The first version.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/pastels-1.0.0/pastels-1.0.0.tdplugin",
+              "sha256": "7eae29fae04cf73091f8d51cac3fd3b46427161d87afcbb08b32582fc63f002b",
+              "size": 1277
+            }
+          ],
+          "date": "2026-12-23"
+        }
+      ],
+      "name": "Pastels",
+      "description": "A theme for TwinDesk’s window: mint, peach and lavender on quiet, rounded cards. Light and dark.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/pastels",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzE4MWEiLz48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2I1ZWFkMSIvPjxyZWN0IHg9IjEyIiB5PSIyNi41IiB3aWR0aD0iMjkiIGhlaWdodD0iMTEiIHJ4PSI1LjUiIGZpbGw9IiNmZmNjYWIiLz48cmVjdCB4PSIxMiIgeT0iNDEiIHdpZHRoPSIzNSIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2QzYjhmYiIvPjwvc3ZnPgo=",
+      "pictures": [
+        {
+          "file": "media/pastels/dark.png",
+          "text": "Pastels, dark",
+          "sha256": "ee34b6a53fd4ad0649cf6f1faa533bb4839a9e19418439db29abb0410a9b094d"
+        },
+        {
+          "file": "media/pastels/light.png",
+          "text": "Pastels, light",
+          "sha256": "d8ada14527fe4963c432636ef81123be0f4267fca23a2f5b963a134bf16ca692"
+        }
+      ],
+      "about": "## What you get\n\n- **Three soft colours** taking turns on the sidebar's icons and the tiles that are on.\n- **Rounded, quiet cards**, near black in dark and warm white in light.\n- **Your own accent colour still works.** Without one, it's mint.\n- **Only colours.** Nothing runs, so it costs nothing.\n\n## Use it\n\nIn TwinDesk 3.4 or later: Plugins › Themes, Install, then Use. Or pick it later in General › Appearance › Style.",
+      "theme": true
     }
   ]
 }
