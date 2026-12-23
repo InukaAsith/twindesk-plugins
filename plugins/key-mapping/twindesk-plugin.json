@@ -1,0 +1,25 @@
+{
+  "id": "key-mapping",
+  "name": "Key mapping",
+  "version": "1.0.0",
+  "description": "Play phone games with a keyboard, mouse or controller: keys become touches in your phone’s windows. It sees the keys and mouse of those windows only, asks for files when you import a layout, and opens its folder of layouts.",
+  "author": "InukaAsith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/key-mapping",
+  "engines": { "api": 1, "twindesk": ">=3.4.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["phonewindow"],
+  "wants": ["files", "open"],
+  "contributes": { "cards": [{ "id": "keys", "page": "camera", "tab": "controller", "title": "Key mapping" }] },
+  "settings": [
+    { "key": "on", "type": "bool", "label": "Key mapping in phone windows", "hint": "A button in each phone window opens the editor", "default": true },
+    { "key": "typeKey", "type": "text", "label": "Key to switch between playing and typing", "default": "Backquote", "max": 40 },
+    { "key": "overlay", "type": "bool", "label": "Show the keys on the picture", "default": true },
+    { "key": "opacity", "type": "number", "label": "How strongly the keys show (percent)", "default": 60, "min": 10, "max": 100 },
+    { "key": "sens", "type": "number", "label": "Mouse sensitivity (percent)", "default": 100, "min": 10, "max": 400 },
+    { "key": "invertY", "type": "bool", "label": "Turn up and down round when looking", "default": false },
+    { "key": "padSens", "type": "number", "label": "Controller stick sensitivity (percent)", "default": 100, "min": 10, "max": 400 },
+    { "key": "dead", "type": "number", "label": "Controller stick dead zone (percent)", "default": 15, "min": 0, "max": 60 }
+  ]
+}
