@@ -26,7 +26,7 @@ jobs:
           shopt -s nullglob
           for f in dist/*.tdplugin; do
             tag=$(basename "$f" .tdplugin)
-            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "" --target "$GITHUB_SHA"
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "$(node tools/notes.js "$tag")" --target "$GITHUB_SHA"
             gh release upload "$tag" "$f" --clobber
           done
       - name: Sign the index

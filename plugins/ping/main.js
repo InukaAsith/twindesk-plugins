@@ -37,7 +37,7 @@ exports.activate = (ctx) => {
 
   ctx.handle('now', pingAll); // the page's button
 
-  ctx.page(() => {
+  const draw = () => {
     const devices = ctx.peer.devices();
     return [
       {
@@ -51,5 +51,7 @@ exports.activate = (ctx) => {
       },
       { rows: [{ label: 'Ping every connected device', button: { label: 'Ping now', op: 'now', primary: true } }, { setting: 'every' }, { setting: 'alert' }] },
     ];
-  });
+  };
+  ctx.ui.page('main', draw); // its place in the sidebar
+  ctx.page(draw);
 };

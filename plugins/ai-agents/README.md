@@ -1,5 +1,33 @@
 # AI agents
 
+**Let Claude, Cursor and other AI agents use your phone and TwinDesk, as far as you allow.**
+
+![The AI agents page with two agents added](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/agents.png)
+
+## What you get
+
+- **Your phone, for your agent.** It can look up a message, find a contact, save a photo or send a file, from the chat you already have open.
+- **You decide each thing.** Every permission is Off, Ask or Allow, for all devices or one.
+- **It asks before it acts.** A window shows the exact text, number or file. No answer means no.
+- **You see everything.** A sign with Stop shows while an agent works, and Activity lists what each one did.
+- **Off until you turn it on**, and only programs on this computer can reach it.
+
+## Install
+
+In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+
+## Pictures
+
+![What one agent may do, each set to Off, Ask or Allow](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/permissions.png)
+*What one agent may do, each set to Off, Ask or Allow*
+
+![The question before an agent sends a text](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/question.png)
+*The question before an agent sends a text*
+
+The devices, people and messages in the pictures are made up.
+
+## In detail
+
 Lets AI agents on this computer (Claude Code, Claude Desktop, Cursor, Codex, VS Code and any other that speaks MCP) use
 your phones, your computers and TwinDesk, as far as you allow each one.
 

@@ -2,7 +2,7 @@
   "id": "ai-agents",
   "name": "AI agents",
   "version": "1.0.0",
-  "description": "Lets AI agents on this computer (Claude, Cursor, Codex, VS Code and others) use your phones, your computers and TwinDesk, only as far as you allow. Runs a server only this computer can reach, off until you turn it on. What an agent reads goes to its AI provider.",
+  "description": "Connect AI agents such as Claude, Cursor and Codex to your phones and computers. Set permissions for each agent, and approve sensitive actions before they run. Runs locally and is off by default. Data an agent reads is sent to its AI provider.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ai-agents",

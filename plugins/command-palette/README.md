@@ -1,5 +1,36 @@
 # Command palette
 
+**One shortcut finds and runs anything in TwinDesk.**
+
+![The palette as it opens](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/home.png)
+
+## What you get
+
+- **Type a few letters.** Find actions, devices, contacts, phone apps, notifications, settings and pages.
+- **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.
+- **It learns.** What you use often comes first, and you can pin the rest.
+- **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.
+- **It asks before it sends or calls**, and forgets contacts and notifications when it closes.
+
+## Install
+
+In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+
+## Pictures
+
+![Switching a setting without leaving it](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/settings.png)
+*Switching a setting without leaving it*
+
+![What can be done with a contact](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/more.png)
+*What can be done with a contact*
+
+![The question before a text is sent](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/question.png)
+*The question before a text is sent*
+
+The devices, people and messages in the pictures are made up.
+
+## In detail
+
 A shortcut opens a small window over whatever is open. Type to find something, Enter to run it. It works on Windows, Mac and
 Linux, one-to-one and in Multi-device.
 

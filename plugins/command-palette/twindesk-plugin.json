@@ -2,7 +2,7 @@
   "id": "command-palette",
   "name": "Command palette",
   "version": "1.0.0",
-  "description": "A shortcut opens a small window over any app: type to find an action, device, contact, phone app, notification, setting or page, and Enter to run it. Contacts, notifications and copies are read only while it is open. Anything that sends or calls asks first.",
+  "description": "Find and run actions, devices, contacts, phone apps, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts and notifications are read only while it is open.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/command-palette",

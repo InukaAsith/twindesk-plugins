@@ -1,5 +1,30 @@
 # TwinDesk CLI
 
+**TwinDesk from your terminal and your scripts.**
+
+![A few commands and their answers](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/twindesk-cli/examples.png)
+
+## What you get
+
+- **Twenty-four commands** for layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.
+- **Made for scripts.** `--json` with every command, clear exit codes, and `watch` to follow what happens.
+- **Works while TwinDesk is closed** for settings and layouts. They apply when it starts.
+- **Nothing else to install**, and completion for your shell.
+- **Private.** It uses a pipe on this computer, not the network, and never shows keys or passwords.
+
+## Install
+
+In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+
+## Pictures
+
+![Every command](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/twindesk-cli/commands.png)
+*Every command*
+
+The devices, people and messages in the pictures are made up.
+
+## In detail
+
 A `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.
 
 ## Setup

@@ -1,5 +1,33 @@
 # Key mapping
 
+**Play phone games with your keyboard, mouse or controller.**
+
+![The editor with the Shooter layout. The picture stands in for a game](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/editor.png)
+
+## What you get
+
+- **Drag, press, play.** Put a control on the picture and press the key for it.
+- **Start from a layout** for shooters, MOBAs, racing or platformers.
+- **More than taps.** Movement stick, mouse aim, free look, swipes, zoom, skill pads and small scripts.
+- **Each game keeps its own keys**, for the phone held sideways and upright.
+- **Share them.** A layout is one readable file.
+
+## Install
+
+In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+
+## Pictures
+
+![Starting a layout for a new app](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/start.png)
+*Starting a layout for a new app*
+
+![Playing, with the keys shown on the picture](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/playing.png)
+*Playing, with the keys shown on the picture*
+
+The devices, people and messages in the pictures are made up.
+
+## In detail
+
 Play phone games with this computer's keyboard, mouse or controller: they become touches in TwinDesk's windows of your phone's screen and apps.
 
 **Some online games don't allow key mapping and may ban accounts for it. Check the game's rules first.** This plugin does nothing to hide itself from games.

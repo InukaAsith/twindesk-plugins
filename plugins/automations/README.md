@@ -1,7 +1,34 @@
 # Automations
 
-"When this happens, do this", for your computers and phones. A page in TwinDesk's sidebar (after a restart; until then
-General › Plugins & Modules › Automations › Open).
+**When this happens, do that: for your computers and phones.**
+
+![Five automations, four of them on](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/automations.png)
+
+## What you get
+
+- **Start from a ready-made one.** Lock when you walk away, mute for a call, copy sign-in codes, and nine more.
+- **Many things can start one.** Calls, messages, notifications, files, battery, Wi-Fi, the app in front, a time or a shortcut.
+- **Do several steps.** Run actions, ask you, wait, repeat, send, copy, or choose between steps.
+- **Try it first.** Test runs the steps with made-up values, and History says why a run did nothing.
+- **Costs nothing while off**, and watches only what your automations use.
+
+## Install
+
+In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+
+## Pictures
+
+![Editing the one that copies sign-in codes](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/editor.png)
+*Editing the one that copies sign-in codes*
+
+![The ready-made ones](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/ready-made.png)
+*The ready-made ones*
+
+The devices, people and messages in the pictures are made up.
+
+## In detail
+
+"When this happens, do this", for your computers and phones. A page in TwinDesk's sidebar.
 
 - **When**: a device connects, leaves, is nearby or no longer is; a call rings, starts or ends; a text message or a
   notification, from someone or some app, or with some text; a file arrives, by name or type; battery levels and

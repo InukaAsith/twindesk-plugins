@@ -1,5 +1,34 @@
 # LocalSend
 
+**Send files and text to any device with LocalSend, and receive them, right in TwinDesk.**
+
+![Sending a text to a computer nearby](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/send.png)
+
+## What you get
+
+- **Reach devices without TwinDesk.** Phones, tablets and computers that have the free LocalSend app.
+- **Files, folders and text**, to one device or several at once.
+- **You are asked first.** See who sends what, and leave out the files you don’t want.
+- **Favourites and a PIN** for the devices you trust and the ones you don’t.
+- **No app on the other side?** Share a link that opens in a browser.
+- **Stays on your network.** Nothing goes over the internet.
+
+## Install
+
+In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+
+## Pictures
+
+![Receiving, with a folder and a PIN](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/receive.png)
+*Receiving, with a folder and a PIN*
+
+![The question before files are saved](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/question.png)
+*The question before files are saved*
+
+The devices, people and messages in the pictures are made up.
+
+## In detail
+
 Sends files, folders and text to devices on your network that run [LocalSend](https://localsend.org), and receives
 them, without the LocalSend app on this computer. Works on Windows, Mac and Linux, one-to-one and in Multi-device.
 It isn't made by LocalSend's authors: it speaks their [protocol](https://github.com/localsend/protocol), v2.2 and v1,
@@ -7,7 +36,7 @@ written from the specification.
 
 ## Use
 
-The LocalSend page is in the sidebar after a restart.
+The LocalSend page is in the sidebar.
 
 - **Send**: choose files, a folder or a text, switch on one or more devices, Send. A device that isn't listed: Search,
   or add its address under Favourites.

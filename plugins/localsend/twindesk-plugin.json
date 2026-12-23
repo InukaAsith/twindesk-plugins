@@ -2,7 +2,7 @@
   "id": "localsend",
   "name": "LocalSend",
   "version": "1.0.0",
-  "description": "Send files and text to, and receive them from, devices on your network that run LocalSend. Uses the network to find and reach those devices only, never the internet. Asks you before a file arrives, in a window of its own.",
+  "description": "Send and receive files, folders and text with nearby devices that run LocalSend. Transfers stay on your local network, and incoming files require your approval unless you trust the device.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend",
