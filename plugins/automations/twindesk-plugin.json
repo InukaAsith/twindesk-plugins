@@ -6,7 +6,7 @@
   "author": "TwinDesk",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/automations",
-  "engines": { "api": 1, "twindesk": ">=3.5.0" },
+  "engines": { "api": 1, "twindesk": ">=3.4.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",
   "needs": ["actions", "events", "confirm"],
