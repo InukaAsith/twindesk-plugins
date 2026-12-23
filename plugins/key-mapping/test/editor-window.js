@@ -32,7 +32,7 @@ async function main() {
   const S = { el: require('electron'), units: () => [{ id: 'p', views }], phoneIds: () => ['p'], onUp: () => () => {}, hear: () => () => {}, log: (x) => logs.push(x) };
   const pw = new PhoneWindows(S);
   const saved = {};
-  const host = new PluginHost({ system: 'win', version: '3.5.0', dir, dataDir: path.join(tmp, 'data'), log: (...x) => logs.push(x.join(' ')), push: () => {},
+  const host = new PluginHost({ system: 'win', version: '3.4.0', dir, dataDir: path.join(tmp, 'data'), log: (...x) => logs.push(x.join(' ')), push: () => {},
     store: { settings: (id) => saved[id], saveSettings: (id, v) => { saved[id] = v; }, secret: () => '', saveSecret() {} }, services: { v2: (cap, h) => (cap === 'phonewindow' ? pw.api(h) : null) } });
 
   const win = new BrowserWindow({ show: false, width: 1240, height: 512, useContentSize: true, frame: false, webPreferences: { preload: path.join(APP, mode, 'preload-phoneview.js'), contextIsolation: true, nodeIntegration: false, offscreen: true, backgroundThrottling: false } });

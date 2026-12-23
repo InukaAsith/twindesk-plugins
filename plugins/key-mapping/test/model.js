@@ -83,7 +83,7 @@ async function hosted() {
   };
   const saved = {}, opened = [];
   let picks = [];
-  const host = new PluginHost({ system: 'win', version: '3.5.0', dir, dataDir: path.join(tmp, 'data'), log: () => {}, push: () => {},
+  const host = new PluginHost({ system: 'win', version: '3.4.0', dir, dataDir: path.join(tmp, 'data'), log: () => {}, push: () => {},
     store: { settings: (id) => saved[id], saveSettings: (id, v) => { saved[id] = v; }, secret: () => '', saveSecret() {} }, services: { v2: (cap) => (cap === 'phonewindow' ? phoneWindow : null), open: (x) => opened.push(x), pick: async () => picks } });
   const call = async (op, args) => { const r = await host.call('key-mapping', op, args); return r; };
   const ok = async (op, args) => { const r = await call(op, args); assert.ok(r.ok, r.error); return r.value; };
