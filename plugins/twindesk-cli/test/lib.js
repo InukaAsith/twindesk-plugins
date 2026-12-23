@@ -67,7 +67,7 @@ function app(p, o = {}) {
       devctl: { do: (c) => calls.push(['devctl', c]), remote: {} }, api: { ...(o.api || {}), control: { kvm: { get: () => ({ mode: kvm.mode, partner: '' }) }, audio: { get: () => ({}) }, pair: { get: () => ({}) } } } }),
   });
   const logs = [];
-  const host = new PluginHost({ system, version: '3.5.0', dir: path.join(p.user, 'plugins'), dataDir: path.join(p.user, 'plugin-data'), log: (...a) => logs.push(a.join(' ')),
+  const host = new PluginHost({ system, version: '3.4.0', dir: path.join(p.user, 'plugins'), dataDir: path.join(p.user, 'plugin-data'), log: (...a) => logs.push(a.join(' ')),
     store: { settings: () => ({}), saveSettings() {}, secret: () => '', saveSecret() {} }, services: { name: () => 'My PC', id: () => 'me', language: () => 'en', notify: (...a) => shown.push(a), v2: (c, h) => services.v2(c, h), stopped() {} } });
   host.attach(o.mesh ? { hub } : { link });
   const r = host.run('twindesk-cli');
@@ -86,6 +86,6 @@ const wait = async (fn, what, ms = 5000) => { const end = Date.now() + ms; for (
 const listening = (p) => wait(() => fs.existsSync(path.join(p.dir, 'link.json')), 'the pipe');
 
 // cli.json as a start of the app leaves it.
-const left = (p, x = {}) => fs.writeFileSync(path.join(p.dir, 'cli.json'), JSON.stringify({ v: 1, app: APP, system: 'win', version: '3.5.0', id: 'me', name: 'My PC', start: '', args: [], monitors: [{ device: '', id: '1', name: 'Main', x: 0, y: 0, width: 1920, height: 1080, scale: 1, primary: true }], ...x }));
+const left = (p, x = {}) => fs.writeFileSync(path.join(p.dir, 'cli.json'), JSON.stringify({ v: 1, app: APP, system: 'win', version: '3.4.0', id: 'me', name: 'My PC', start: '', args: [], monitors: [{ device: '', id: '1', name: 'Main', x: 0, y: 0, width: 1920, height: 1080, scale: 1, primary: true }], ...x }));
 
 module.exports = { PLUGIN, APP, EXE, TMP, HERE, profile, run, app, added, wait, listening, left };
