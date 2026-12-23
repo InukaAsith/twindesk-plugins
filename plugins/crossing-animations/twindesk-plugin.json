@@ -1,7 +1,7 @@
 {
   "id": "crossing-animations",
   "name": "Crossing animations",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Eight more animations for when your pointer crosses to another computer: tide, aurora, petals, stars, confetti, sound bars, frost and fireflies, in the colour, size and speed you like.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -16,7 +16,9 @@
       { "value": "none", "label": "TwinDesk’s own" }, { "value": "tide", "label": "Tide" }, { "value": "aurora", "label": "Aurora" }, { "value": "petals", "label": "Petals" }, { "value": "stars", "label": "Constellation" },
       { "value": "confetti", "label": "Confetti" }, { "value": "bars", "label": "Sound bars" }, { "value": "frost", "label": "Frost" }, { "value": "fireflies", "label": "Fireflies" }] },
     { "key": "colour", "type": "choice", "label": "Colour", "default": "system", "options": [
-      { "value": "system", "label": "Match the system" }, { "value": "blue", "label": "Blue" }, { "value": "violet", "label": "Violet" }, { "value": "pink", "label": "Pink" }, { "value": "ember", "label": "Ember" }, { "value": "lime", "label": "Lime" }, { "value": "ice", "label": "Ice" }] },
+      { "value": "system", "label": "Match the system" }, { "value": "blue", "label": "Blue" }, { "value": "violet", "label": "Violet" }, { "value": "pink", "label": "Pink" }, { "value": "ember", "label": "Ember" }, { "value": "lime", "label": "Lime" }, { "value": "ice", "label": "Ice" }, { "value": "custom", "label": "Your own" }] },
+    { "key": "main", "type": "color", "label": "Main colour", "default": "#2f8cff" },
+    { "key": "second", "type": "color", "label": "Second colour", "default": "#ffffff" },
     { "key": "size", "type": "choice", "label": "Size", "default": "normal", "options": [{ "value": "small", "label": "Small" }, { "value": "normal", "label": "Normal" }, { "value": "large", "label": "Large" }] },
     { "key": "speed", "type": "choice", "label": "Speed", "default": "normal", "options": [{ "value": "quick", "label": "Quick" }, { "value": "normal", "label": "Normal" }, { "value": "slow", "label": "Slow" }] }
   ]

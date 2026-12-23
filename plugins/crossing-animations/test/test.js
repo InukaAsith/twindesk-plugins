@@ -20,6 +20,14 @@ for (const style of Object.keys(S.STYLES)) for (const size of Object.keys(S.SIZE
   assert.ok(a.leave.frames.length >= 24, `${style}: smooth enough`);
 }
 assert.strictEqual(S.make({ style: 'none' }), null);
+// Colours of your own: only those two (and what's between them, in confetti).
+for (const style of Object.keys(S.STYLES)) {
+  const a = S.make({ style, colour: 'custom', main: '#102030', second: '#a0b0c0' });
+  const used = new Set(Object.values(a).flatMap((c) => c.frames.flat().map((x) => x[1])));
+  assert.deepStrictEqual(clean(a), a);
+  assert.ok(used.has(0x102030) && used.has(0xa0b0c0), `${style}: both colours`);
+  assert.strictEqual(used.size, style === 'confetti' ? 4 : 2, `${style}: no others`);
+}
 
 const set = [], ops = {};
 let settings = { style: 'frost', colour: 'blue', size: 'normal', speed: 'normal' }, changed = null, card = null, why = '';
@@ -28,7 +36,14 @@ require('../main.js').activate({ settings: () => settings, onSettings: (f) => { 
 assert.strictEqual(set.length, 1);
 changed();
 assert.strictEqual(set.length, 1, 'the same settings: not made again');
-settings = { ...settings, style: 'none' };
+settings = { ...settings, colour: 'custom', main: '#ff0000', second: '#00ff00' };
+changed();
+assert.strictEqual(card().rows.filter((r) => ['main', 'second'].includes(r.setting)).length, 2, 'its two colours');
+settings = { ...settings, main: '#0000ff' };
+changed();
+assert.strictEqual(set.length, 3, 'a new colour: made again');
+set.splice(1);
+settings = { ...settings, colour: 'blue', style: 'none' };
 changed();
 assert.strictEqual(set[1], null);
 assert.strictEqual(card().rows.length, 4, 'no preview of TwinDesk’s own');
