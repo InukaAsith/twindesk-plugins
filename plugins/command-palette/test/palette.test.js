@@ -278,12 +278,13 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   await w.call('hide');
   w.taken = 'Alt+Space';
   await w.call('shortcut', { value: 'Alt+Space' });
-  let g = w.host.surface('command-palette', 'general', 'main').cards[0];
+  let g = w.host.surface('command-palette', 'page', 'main').cards[0];
   assert.match(g.note.text, /Alt\+Space doesn’t work: Another app uses it/);
   assert.strictEqual(w.keys.size, 0);
   await w.call('default');
-  g = w.host.surface('command-palette', 'general', 'main').cards[0];
-  assert.ok(!g.note && w.keys.has('Control+Alt+Enter') && g.rows.filter((x) => x.switch).length === 7);
+  g = w.host.surface('command-palette', 'page', 'main').cards[0];
+  assert.ok(!g.note && w.keys.has('Control+Alt+Enter'));
+  assert.strictEqual(w.host.surface('command-palette', 'page', 'main').cards[1].rows.filter((x) => x.switch).length, 7);
 
   // ---- off: nothing of it stays ----
   w.host.stop('command-palette');
@@ -319,7 +320,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
     process.env.XDG_SESSION_TYPE = 'wayland';
     const m = setup({ system: 'linux' });
     assert.ok(m.host.run('command-palette').ok);
-    const c = m.host.surface('command-palette', 'general', 'main').cards[0];
+    const c = m.host.surface('command-palette', 'page', 'main').cards[0];
     assert.ok(/Wayland/.test(c.note.text) && !c.rows.some((x) => x.keys) && /--plugin=command-palette\/open/.test(c.rows[0].hint));
     m.services.runCommand('command-palette/open');
     assert.strictEqual(m.windows.length, 1);

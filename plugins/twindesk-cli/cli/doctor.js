@@ -15,7 +15,7 @@ async function doctor(t, { USER, DIR, open, appOf, isOn, json }) {
   const shim = path.join(bin, win ? 'twindesk.cmd' : 'twindesk');
   let made = false;
   try { made = fs.readFileSync(shim, 'utf8').includes(MARK); } catch (_) { /* not there */ }
-  say('The command is added', made, made ? shim : 'General, TwinDesk CLI in TwinDesk');
+  say('The command is added', made, made ? shim : 'TwinDesk CLI in TwinDesk’s sidebar');
   const plain = (s) => { const p = path.resolve(s.replace(/"/g, '')); return win ? p.toLowerCase() : p; };
   const found = (process.env.PATH || process.env.Path || '').split(path.delimiter).filter(Boolean).some((p) => plain(p) === plain(bin));
   say('This terminal finds it', found, found ? '' : win ? 'Open a new terminal' : 'Add to your shell’s profile: export PATH="$HOME/.local/bin:$PATH"');

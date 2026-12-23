@@ -30,7 +30,7 @@ A `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboa
 ## Setup
 
 1. Install the plugin and restart TwinDesk.
-2. General, TwinDesk CLI: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.
+2. TwinDesk CLI in the sidebar: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.
 3. Open a new terminal: `twindesk help`.
 
 On Windows it writes `twindesk.cmd` in the plugin's data folder and adds that folder to your own PATH, keeping the rest of it and its type as they are; the PATH from before is kept in `path-backup.json`. On Mac and Linux it writes `~/.local/bin/twindesk` and never edits a shell's profile: it shows the line to add if your terminal doesn't find the command. Press Remove before you uninstall the plugin.

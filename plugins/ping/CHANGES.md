@@ -1,1 +1,1 @@
-Ping now has its own page in the sidebar.
+Its own icon in the sidebar.

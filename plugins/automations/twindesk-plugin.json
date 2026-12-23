@@ -1,7 +1,7 @@
 {
   "id": "automations",
   "name": "Automations",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Automate your computers and phones with triggers, conditions and actions. Includes twelve ready-made automations. The internet is used only for web addresses you enter in a step.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -13,6 +13,6 @@
   "wants": ["phone", "control", "shortcuts", "window", "notify", "clipboard", "files", "devices", "net"],
   "page": { "title": "Automations" },
   "contributes": {
-    "pages": [{ "id": "main", "title": "Automations", "desc": "When this happens, do this", "icon": "activity", "color": "#ff9500", "html": "ui/index.html" }]
+    "pages": [{ "id": "main", "title": "Automations", "desc": "When this happens, do this", "icon": {"line": "M35 10 17 36h13l-2 18 19-27H33z", "fill": "M35 10 17 36h13l-2 18 19-27H33z"}, "color": "#ff9500", "html": "ui/index.html" }]
   }
 }

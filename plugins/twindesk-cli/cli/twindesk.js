@@ -39,13 +39,13 @@ async function open(quick) {
   const c = await online(0);
   if (c) return c;
   const info = json(path.join(DIR, 'cli.json'));
-  if (!info) throw need('Press Add for the command in TwinDesk’s General page first');
+  if (!info) throw need('Press Add for the command on its page in TwinDesk’s sidebar first');
   if (!isOn()) throw need('TwinDesk CLI is switched off. Switch it on in Plugins & Modules');
   const { Files, running } = require('./offline.js');
   if (running(USER)) {
     const late = quick ? null : await online(8); // plugins start a few seconds after TwinDesk
     if (late) return late;
-    if (running(USER)) throw need('TwinDesk is running but doesn’t answer. Is TwinDesk CLI on in Plugins & Modules, and added in General?');
+    if (running(USER)) throw need('TwinDesk is running but doesn’t answer. Is TwinDesk CLI on in Plugins & Modules, and added on its page there?');
   }
   const app = appOf(info);
   if (!app) throw need('TwinDesk isn’t where it was. Start it once, then try again');

@@ -48,11 +48,13 @@ exports.activate = (ctx) => {
   ctx.handle('add', async () => { await install.add(); trouble = ''; listen(); ctx.ui.refresh(); });
   ctx.handle('remove', async () => { await install.remove(); quiet(); ctx.ui.refresh(); });
 
-  ctx.ui.general('cli', () => {
+  // Its page in the sidebar.
+  ctx.ui.page('cli', () => {
     const on = install.on, win = system === 'win';
     const where = win ? 'your PATH' : '~/.local/bin';
-    if (win && !ctx.can('exec')) return { rows: [{ label: 'The twindesk command', hint: 'Allow Programs for this plugin first: it needs PowerShell to change your PATH' }] };
-    return {
+    if (win && !ctx.can('exec')) return [{ title: 'Command', rows: [{ label: 'The twindesk command', hint: 'Allow Programs for this plugin first: it needs PowerShell to change your PATH' }] }];
+    return [{
+      title: 'Command',
       note: trouble ? { kind: 'bad', text: trouble } : null,
       rows: [
         { label: 'The twindesk command', hint: on ? 'Open a new terminal and type twindesk help' : `Adds it to ${where}, for you only`, ...(on ? { value: 'Added', kind: 'good' } : {}),
@@ -61,7 +63,7 @@ exports.activate = (ctx) => {
         ...(on && !win ? [{ label: 'If your terminal doesn’t find it', hint: 'Add this line to your shell’s profile: export PATH="$HOME/.local/bin:$PATH"' }] : []),
         ...(on ? [{ label: 'Before you uninstall this plugin', hint: 'Press Remove first' }] : []),
       ],
-    };
+    }];
   });
 
   ctx.onStop(quiet);

@@ -1,1 +1,1 @@
-The first version: twenty-four commands, JSON output, shell completion, and settings and layouts while TwinDesk is closed.
+A page of its own in the sidebar.
