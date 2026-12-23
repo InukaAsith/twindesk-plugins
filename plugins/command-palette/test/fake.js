@@ -77,7 +77,7 @@ function setup({ system = 'win', people = PEOPLE, windows, electron = {}, mesh =
   });
   const { PluginHost } = shared('plugin-host.js');
   const host = w.host = new PluginHost({
-    system, version: '3.5.0', dir: path.join(dir, 'plugins'), dataDir: path.join(dir, 'data'), log: (s) => w.logs.push(s),
+    system, version: '3.4.0', dir: path.join(dir, 'plugins'), dataDir: path.join(dir, 'data'), log: (s) => w.logs.push(s),
     services: { v2: (c, h) => services.v2(c, h), stopped() {}, notify: (t, b) => w.notes.push([t, b]), pick: async () => w.picks },
     store: { settings: () => w.settings, saveSettings: (_id, v) => { w.settings = v; }, secret: () => '', saveSecret() {} },
   });
