@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- TwinDesk plugins, Command palette. GPL-3.0, see LICENSE. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <title>Command palette</title>
+  <link rel="stylesheet" href="palette.css">
+</head>
+<body>
+  <header>
+    <img src="../icon.svg" alt="" width="22" height="22">
+    <button type="button" id="back" aria-label="Back" title="Back (Esc)" hidden></button>
+    <div id="where" hidden></div>
+    <input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="list" aria-autocomplete="list" aria-label="Find an action, device, contact or setting" placeholder="Find an action, device, contact or setting" spellcheck="false" autocomplete="off">
+    <textarea id="long" rows="1" spellcheck="true" hidden></textarea>
+  </header>
+  <p id="note" role="status" hidden></p>
+  <div id="list" role="listbox" aria-label="Results"></div>
+  <p id="empty" hidden></p>
+  <div id="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" hidden>
+    <h1 id="ask-title"></h1>
+    <pre id="ask-text" tabindex="0"></pre>
+    <div class="buttons"><button type="button" id="no">Cancel</button><button type="button" id="yes"></button></div>
+  </div>
+  <footer><span id="hint"></span><span id="keys"></span></footer>
+  <span id="count" class="only-read" role="status"></span>
+  <script src="search.js"></script>
+  <script src="calc.js"></script>
+  <script src="palette.js"></script>
+</body>
+</html>
