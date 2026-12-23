@@ -173,17 +173,21 @@ exports.activate = (ctx) => {
   ctx.handle('clear', () => { used.clear(); });
   ctx.handle('command', () => { ctx.control.clipboard.set(command); });
 
-  const rows = () => {
+  // Its page in the sidebar.
+  const draw = () => {
     const wayland = !!taken && /Wayland/.test(taken);
     const out = [];
     if (!wayland) out.push({ label: 'Shortcut', hint: `Opens the palette over any app. At first ${SHORTCUT[ctx.system.os]}.`, keys: { op: 'shortcut', value: shortcut() }, buttons: used.shortcut === null ? [] : [{ label: 'As at first', op: 'default' }] });
     else if (command) out.push({ label: 'Command for a shortcut of your system', hint: `In your system’s settings, under Keyboard, add a shortcut of your own that runs: ${command}`, button: { label: 'Copy it', op: 'command' } });
     out.push({ label: 'Open the palette', button: { label: 'Open', op: 'open' } });
-    for (const key of ['actions', 'devices', 'settings', 'people', 'apps', 'notifs', 'clips', 'size']) out.push({ setting: key });
-    out.push({ label: 'History', hint: 'What you ran, to show it first. What you pinned stays.', button: { label: 'Clear history', op: 'clear', confirm: 'Clear what the palette learned from use?' } });
+    const learned = { label: 'History', hint: 'What you ran, to show it first. What you pinned stays.', button: { label: 'Clear history', op: 'clear', confirm: 'Clear what the palette learned from use?' } };
     const text = !taken ? '' : wayland ? (command ? 'Wayland lets no app have a shortcut that works everywhere. Your system can have one that opens the palette.' : 'Wayland lets no app have a shortcut that works everywhere, so the palette opens only from here.') : `${shortcut()} doesn’t work: ${taken}. Record another one.`;
-    return { note: text ? { kind: 'warn', text } : null, rows: out };
+    return [
+      { title: 'Shortcut', note: text ? { kind: 'warn', text } : null, rows: out },
+      { title: 'What it finds', rows: ['actions', 'devices', 'settings', 'people', 'apps', 'notifs', 'clips'].map((key) => ({ setting: key })) },
+      { title: 'Look and history', rows: [{ setting: 'size' }, learned] },
+    ];
   };
-  ctx.ui.general('main', rows);
-  ctx.page(() => [{ title: 'Command palette', ...rows(), rows: rows().rows.filter((r) => !r.setting) }]); // its settings are beside it there
+  ctx.ui.page('main', draw);
+  ctx.page(draw);
 };

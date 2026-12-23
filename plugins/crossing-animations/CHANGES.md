@@ -1,1 +1,1 @@
-Colours of your own: set Colour to Your own, then pick the main and the second one.
+Multicolour, every animation as a picture on the Mouse page, any colour you like, and a second colour.

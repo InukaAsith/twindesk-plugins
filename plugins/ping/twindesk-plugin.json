@@ -1,7 +1,7 @@
 {
   "id": "ping",
   "name": "Ping",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Measure the response time of your connected computers. Also a sample project for plugin developers.",
   "author": "icariantk",
   "license": "GPL-3.0",
@@ -13,7 +13,7 @@
   "wants": ["notify"],
   "page": { "title": "Ping" },
   "contributes": {
-    "pages": [{ "id": "main", "title": "Ping", "desc": "How long a message takes to your computers and back", "icon": "activity", "color": "#34c759" }]
+    "pages": [{ "id": "main", "title": "Ping", "desc": "How long a message takes to your computers and back", "icon": {"line": "M8 33h11l6-15 11 29 7-20 4 6h9"}, "color": "#34c759" }]
   },
   "settings": [
     { "key": "every", "type": "number", "label": "Ping every (seconds)", "hint": "0: only when you press Ping now", "default": 0, "min": 0, "max": 3600 },

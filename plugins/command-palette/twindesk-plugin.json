@@ -1,7 +1,7 @@
 {
   "id": "command-palette",
   "name": "Command palette",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Find and run actions, devices, contacts, phone apps, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts and notifications are read only while it is open.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -11,7 +11,7 @@
   "main": "main.js",
   "needs": ["window", "shortcuts", "actions", "control", "phone"],
   "wants": ["files", "notify"],
-  "contributes": { "general": [{ "id": "main", "title": "Command palette" }] },
+  "contributes": { "pages": [{ "id": "main", "title": "Command palette", "desc": "Find and run anything with one shortcut", "icon": {"line": "M18 13h28a7 7 0 0 1 0 14H18a7 7 0 0 1 0-14zM15 37h34M15 48h21"}, "color": "#5e5ce6" }] },
   "settings": [
     { "key": "actions", "type": "bool", "label": "Actions", "hint": "The Deck’s actions: sound, windows, apps, scripts, and what a phone can be told", "default": true },
     { "key": "devices", "type": "bool", "label": "Devices and layouts", "default": true },

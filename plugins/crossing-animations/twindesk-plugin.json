@@ -1,7 +1,7 @@
 {
   "id": "crossing-animations",
   "name": "Crossing animations",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Eight more animations for when your pointer crosses to another computer: tide, aurora, petals, stars, confetti, sound bars, frost and fireflies, in the colour, size and speed you like.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -15,10 +15,10 @@
     { "key": "style", "type": "choice", "label": "Animation", "hint": "For this computer only", "default": "aurora", "options": [
       { "value": "none", "label": "TwinDesk’s own" }, { "value": "tide", "label": "Tide" }, { "value": "aurora", "label": "Aurora" }, { "value": "petals", "label": "Petals" }, { "value": "stars", "label": "Constellation" },
       { "value": "confetti", "label": "Confetti" }, { "value": "bars", "label": "Sound bars" }, { "value": "frost", "label": "Frost" }, { "value": "fireflies", "label": "Fireflies" }] },
-    { "key": "colour", "type": "choice", "label": "Colour", "default": "system", "options": [
-      { "value": "system", "label": "Match the system" }, { "value": "blue", "label": "Blue" }, { "value": "violet", "label": "Violet" }, { "value": "pink", "label": "Pink" }, { "value": "ember", "label": "Ember" }, { "value": "lime", "label": "Lime" }, { "value": "ice", "label": "Ice" }, { "value": "custom", "label": "Your own" }] },
-    { "key": "main", "type": "color", "label": "Main colour", "default": "#2f8cff" },
-    { "key": "second", "type": "color", "label": "Second colour", "default": "#ffffff" },
+    { "key": "colour", "type": "color", "label": "Colour", "default": "multi", "options": [
+      { "value": "multi", "label": "Multicolour", "colors": ["#ff5d8f", "#ffc53d", "#3ddc97", "#2f8cff", "#9b5cff"] }, { "value": "system", "label": "Match the system" }, { "value": "blue", "label": "Blue", "color": "#2f8cff" }, { "value": "violet", "label": "Violet", "color": "#9b5cff" }, { "value": "pink", "label": "Pink", "color": "#ff4f9a" }, { "value": "ember", "label": "Ember", "color": "#ff7a1a" }, { "value": "lime", "label": "Lime", "color": "#58d64b" }, { "value": "ice", "label": "Ice", "color": "#35d6e8" }] },
+    { "key": "second", "type": "color", "label": "Second colour", "hint": "For the small details", "default": "auto", "options": [
+      { "value": "multi", "label": "Multicolour", "colors": ["#ff5d8f", "#ffc53d", "#3ddc97", "#2f8cff", "#9b5cff"] }, { "value": "auto", "label": "Automatic", "colors": ["#ffffff", "#b4bccb"] }, { "value": "#ffffff", "label": "White" }, { "value": "#ffd60a", "label": "Yellow" }, { "value": "#ff9f0a", "label": "Orange" }, { "value": "#ff5d8f", "label": "Rose" }, { "value": "#b18cff", "label": "Lavender" }, { "value": "#3ddc97", "label": "Mint" }] },
     { "key": "size", "type": "choice", "label": "Size", "default": "normal", "options": [{ "value": "small", "label": "Small" }, { "value": "normal", "label": "Normal" }, { "value": "large", "label": "Large" }] },
     { "key": "speed", "type": "choice", "label": "Speed", "default": "normal", "options": [{ "value": "quick", "label": "Quick" }, { "value": "normal", "label": "Normal" }, { "value": "slow", "label": "Slow" }] }
   ]

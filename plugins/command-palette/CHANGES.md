@@ -1,1 +1,1 @@
-The first version: search and run actions, devices, layouts, contacts, settings, phone apps, notifications and sums from one shortcut.
+A page of its own in the sidebar, with the shortcut, what it finds, its size and its history.
