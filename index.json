@@ -1,10 +1,203 @@
 {
   "format": 1,
-  "serial": 1,
+  "serial": 2,
   "plugins": [
+    {
+      "id": "ai-agents",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "2d3118723d328b0c3e81d2f660397e46c909f1aabeb1fefd48c38a48e2bfa7de",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "phone",
+            "control",
+            "actions",
+            "events",
+            "confirm",
+            "window",
+            "devices",
+            "clipboard",
+            "files",
+            "notify",
+            "net"
+          ],
+          "notes": "The first version: agents over MCP, permissions for each agent and device, questions before anything is sent, a sign with Stop, and an activity list.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ai-agents-1.0.0/ai-agents-1.0.0.tdplugin",
+              "sha256": "a20f1001c752c920f1d1f900c993ac9d00f83eb48f40aba66c98baaa4aca9155",
+              "size": 52171
+            }
+          ]
+        }
+      ],
+      "name": "AI agents",
+      "description": "Connect AI agents such as Claude, Cursor and Codex to your phones and computers. Set permissions for each agent, and approve sensitive actions before they run. Runs locally and is off by default. Data an agent reads is sent to its AI provider.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ai-agents"
+    },
+    {
+      "id": "automations",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "51ca785eeba2541b6abb500f1d6bfdcd869705a5535eaa913df0c87832dfc77e",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "actions",
+            "events",
+            "confirm",
+            "phone",
+            "control",
+            "shortcuts",
+            "window",
+            "notify",
+            "clipboard",
+            "files",
+            "devices",
+            "net"
+          ],
+          "notes": "The first version: triggers, conditions and steps for computers and phones, twelve ready-made automations, import and export, and a history.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/automations-1.0.0/automations-1.0.0.tdplugin",
+              "sha256": "31f5cba9f23532833039f743f7cc380cbce8109cdc024825b3f370d6eed7d98e",
+              "size": 47155
+            }
+          ]
+        }
+      ],
+      "name": "Automations",
+      "description": "Automate your computers and phones with triggers, conditions and actions. Includes twelve ready-made automations. The internet is used only for web addresses you enter in a step.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/automations"
+    },
+    {
+      "id": "command-palette",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "bda929d8d1d750cf1bb721c14477730b5798083355e20719112097a25be4669c",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "window",
+            "shortcuts",
+            "actions",
+            "control",
+            "phone",
+            "files",
+            "notify"
+          ],
+          "notes": "The first version: search and run actions, devices, layouts, contacts, settings, phone apps, notifications and sums from one shortcut.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/command-palette-1.0.0/command-palette-1.0.0.tdplugin",
+              "sha256": "1a916bb190944a14b58b1532be7538a79023381ff648cc8c32954afcb7f89350",
+              "size": 30968
+            }
+          ]
+        }
+      ],
+      "name": "Command palette",
+      "description": "Find and run actions, devices, contacts, phone apps, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts and notifications are read only while it is open.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/command-palette"
+    },
+    {
+      "id": "key-mapping",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "4d88e3f90c7b2a479c86d1c5fc5dc792037e0a1b7c2b0ac3b4fc2380be721f14",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "phonewindow",
+            "files",
+            "open"
+          ],
+          "notes": "The first version: thirteen kinds of control for keyboard, mouse and controller, an editor over the phone’s picture, four starting layouts, import and export.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/key-mapping-1.0.0/key-mapping-1.0.0.tdplugin",
+              "sha256": "33e93ab02b3c41ee9b725e8dc6046322fc653aee89d4105bf5e2f5f540197fb7",
+              "size": 41949
+            }
+          ]
+        }
+      ],
+      "name": "Key mapping",
+      "description": "Play phone games with a keyboard, mouse or controller. Place controls on the phone’s screen and save a layout for each game. Input is read only in your phone’s windows.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/key-mapping"
+    },
+    {
+      "id": "localsend",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "4fe4940390d0bf4ab5452ab86959219842b6ffddda4f6eab3fed32b46c934511",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "net",
+            "files",
+            "window",
+            "notify",
+            "open",
+            "clipboard"
+          ],
+          "notes": "The first version: send and receive files, folders and text, favourites, PIN, and a link for a browser.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/localsend-1.0.0/localsend-1.0.0.tdplugin",
+              "sha256": "6d611657111272d4dbec28e021fddf4757fb63d7a37e7212a0f1f3aab0812774",
+              "size": 39292
+            }
+          ]
+        }
+      ],
+      "name": "LocalSend",
+      "description": "Send and receive files, folders and text with nearby devices that run LocalSend. Transfers stay on your local network, and incoming files require your approval unless you trust the device.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend"
+    },
     {
       "id": "ping",
       "versions": [
+        {
+          "version": "1.1.0",
+          "src": "ecdef0a9f479e02696273f7787654c08754862d956a9ba9c96293c9819da3c98",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "peer",
+            "notify"
+          ],
+          "notes": "Ping now has its own page in the sidebar.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.1.0/ping-1.1.0.tdplugin",
+              "sha256": "5fee8568bf9d42722afb9ceea545de266e1cf9a127eb463626a779d93b388e9d",
+              "size": 2512
+            }
+          ]
+        },
         {
           "version": "1.0.0",
           "src": "905cf8521d745a303fc624ecd35c8ca356c6f9055588b8b7c4c44e6ed7460927",
@@ -26,10 +219,44 @@
         }
       ],
       "name": "Ping",
-      "description": "How long a message takes to reach each of your computers and come back. Also the example to start a plugin from.",
+      "description": "Measure the response time of your connected computers. Also a sample project for plugin developers.",
       "author": "icariantk",
       "license": "GPL-3.0",
       "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ping"
+    },
+    {
+      "id": "twindesk-cli",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "c8367aec4b451c4adaa51e273df8594a09b02a854e17632802320978909a72b0",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "control",
+            "net",
+            "exec",
+            "actions",
+            "events",
+            "phone",
+            "notify"
+          ],
+          "notes": "The first version: twenty-four commands, JSON output, shell completion, and settings and layouts while TwinDesk is closed.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/twindesk-cli-1.0.0/twindesk-cli-1.0.0.tdplugin",
+              "sha256": "e8a266f5835591cbe46aaf6de9f8ada34fe6e77596b91408a6c3f2437131116a",
+              "size": 41188
+            }
+          ]
+        }
+      ],
+      "name": "TwinDesk CLI",
+      "description": "Control TwinDesk from your terminal: layouts, mouse and keyboard, sound, clipboard, files, screen sharing and settings. Includes JSON output for scripts. The command is added to your PATH only when you choose.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/twindesk-cli"
     }
   ]
 }
