@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>Automations</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <img src="icon.svg" alt="" width="28" height="28">
+  <nav id="tabs" role="tablist" aria-label="Automations"></nav>
+  <label class="inline" id="pausedBox"><span>Pause all</span><input type="checkbox" class="switch" id="paused"></label>
+  <button class="btn danger" id="stopAll" hidden>Stop all</button>
+</header>
+<p id="note" role="status" hidden></p>
+<main id="main" tabindex="-1"></main>
+<dialog id="ask"></dialog>
+<script src="app.js"></script>
+</html>
