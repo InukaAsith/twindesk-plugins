@@ -1,0 +1,78 @@
+{
+  "id": "neko",
+  "name": "Neko",
+  "version": "1.6.0",
+  "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. Each computer runs a small window to draw it: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
+  "author": "icariantk",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko",
+  "engines": {
+    "api": 1,
+    "twindesk": ">=3.4.0"
+  },
+  "platforms": [
+    "win",
+    "mac",
+    "linux"
+  ],
+  "main": "main.js",
+  "needs": [
+    "peer",
+    "exec"
+  ],
+  "page": {
+    "title": "Neko",
+    "desc": "A cat that chases your pointer across your computers.",
+    "html": "ui/looks.html"
+  },
+  "settings": [
+    {
+      "key": "scale",
+      "type": "choice",
+      "label": "Size",
+      "default": "1.5",
+      "options": [
+        {
+          "value": "1",
+          "label": "Small"
+        },
+        {
+          "value": "1.5",
+          "label": "Normal"
+        },
+        {
+          "value": "2",
+          "label": "Big"
+        },
+        {
+          "value": "3",
+          "label": "Huge"
+        }
+      ]
+    },
+    {
+      "key": "speed",
+      "type": "number",
+      "label": "Speed",
+      "hint": "How fast it runs, 4 to 30: the same on every computer",
+      "default": 10,
+      "min": 4,
+      "max": 30
+    },
+    {
+      "key": "behind",
+      "type": "bool",
+      "label": "Only on the desktop",
+      "hint": "The cat walks on your wallpaper, behind every window: a window over it hides it. On every computer.",
+      "default": false
+    },
+    {
+      "key": "sheet",
+      "type": "text",
+      "label": "Your own sprite sheet",
+      "hint": "Optional, instead of the cat picked above: the full path of a PNG laid out like The Neko Archive's sheets or like oneko.gif (8 × 4 frames), or a GIF like oneko.gif.",
+      "default": "",
+      "max": 500
+    }
+  ]
+}
