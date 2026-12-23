@@ -66,7 +66,7 @@ function fakeMesh() {
       },
       onSettings: (fn) => r.onSet.push(fn),
       handle: (op, fn) => r.handlers.set(op, fn),
-      page: (fn) => { r.pages = fn; }, refresh: () => { r.refreshes += 1; },
+      ui: { page: (id, fn) => { assert.strictEqual(id, 'main'); r.pages = fn; } }, refresh: () => { r.refreshes += 1; },
       state: (fn) => { r.state = fn; }, t: (s) => s,
       every: (ms, fn) => { const h = setInterval(fn, ms); r.timers.add(h); return () => { clearInterval(h); r.timers.delete(h); }; },
       after: (ms, fn) => { const h = setTimeout(fn, ms); r.timers.add(h); return () => { clearTimeout(h); r.timers.delete(h); }; },
@@ -263,18 +263,16 @@ const lookOf = (node) => node.r.state().skin;
 
   // ---- the look picker on the page ----
   {
-    const looks = await A.r.handlers.get('looks')({});
-    const items = looks.groups.flatMap((g) => g.items);
-    assert.strictEqual(items.length, 4, 'every look is in the picker: the 3 sheets and the built-in cat');
-    assert.deepStrictEqual(looks.groups.map((g) => g.items.length), [3, 1], 'in their groups');
-    assert.strictEqual(looks.current, 'neko', 'it knows the one shown');
-    for (const it of items) {
-      assert.ok(it.thumb && it.thumb.w === 32 && it.thumb.h === 32, it.id + ': a picture');
-      const px = Buffer.from(it.thumb.rgba, 'base64');
-      assert.strictEqual(px.length, 32 * 32 * 4, it.id + ': its pixels');
+    const items = ['neko', 'tabby', 'dog', 'builtin'].map((id) => ({ id }));
+    const rows = () => A.r.pages().find((c) => c.title === 'Look').rows.filter((r) => r.icon);
+    assert.strictEqual(rows().length, 4, 'every look is on the page: the 3 sheets and the built-in cat');
+    assert.deepStrictEqual(rows().map((r) => (r.button ? r.button.args.skin : r.value)), ['Picked', 'tabby', 'dog', 'builtin'], 'it says the one shown');
+    for (const r of rows()) {
+      const img = skins.decodePng(Buffer.from(r.icon.replace('data:image/png;base64,', ''), 'base64'));
+      assert.ok(img.w === 32 && img.h === 32, r.label + ': a picture');
       let opaque = 0;
-      for (let i = 3; i < px.length; i += 4) if (px[i] > 127) opaque += 1;
-      assert.ok(opaque > 30, it.id + ': a cat in its picture');
+      for (let i = 3; i < img.px.length; i += 4) if (img.px[i] > 127) opaque += 1;
+      assert.ok(opaque > 30, r.label + ': a cat in its picture');
     }
     // Every look can be picked.
     for (const it of items) {
@@ -305,12 +303,7 @@ const lookOf = (node) => node.r.state().skin;
     await A.r.handlers.get('pick')({ skin: 'neko' });
     await tick(30);
     assert.strictEqual(lookOf(B), 'neko', 'back to Neko');
-    // The page's own HTML calls only ops the plugin has, and never goes online.
-    const html = fs.readFileSync(path.join(ROOT, manifest.page.html), 'utf8');
-    assert.ok(!/_td\//.test(html) && !/https?:/.test(html), 'only its own files: TwinDesk gives the page its bridge');
-    const js = fs.readFileSync(path.join(ROOT, 'ui', 'looks.js'), 'utf8');
-    for (const m of js.matchAll(/TwinDesk\.call\('([a-z]+)'/g)) assert.ok(A.r.handlers.has(m[1]), 'the page’s op ' + m[1] + ' is handled');
-    assert.ok(!/fetch\(|XMLHttpRequest|WebSocket/.test(js), 'the page never goes online');
+    assert.ok(manifest.contributes.pages[0].id === 'main' && !manifest.page, 'its page is in the sidebar');
     assert.ok(!manifest.settings.some((s) => s.key === 'skin'), 'the look isn’t a choice setting');
   }
 

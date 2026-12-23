@@ -1,7 +1,7 @@
 {
   "id": "neko",
   "name": "Neko",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. Each computer runs a small window to draw it: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
   "author": "icariantk",
   "license": "GPL-3.0",
@@ -20,10 +20,8 @@
     "peer",
     "exec"
   ],
-  "page": {
-    "title": "Neko",
-    "desc": "A cat that chases your pointer across your computers.",
-    "html": "ui/looks.html"
+  "contributes": {
+    "pages": [{ "id": "main", "title": "Neko", "desc": "A cat that chases your pointer across your computers.", "icon": "cursor", "color": "#ff6f9c" }]
   },
   "settings": [
     {

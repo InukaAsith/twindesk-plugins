@@ -4,7 +4,7 @@ name: Publish
 on:
   push:
     branches: [main]
-    paths: ['plugins/**']
+    paths: ['plugins/**', 'media/**', 'tools/**']
   workflow_dispatch:
 concurrency: publish
 permissions:
@@ -17,6 +17,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the day each plugin last changed
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: node tools/build.js pack

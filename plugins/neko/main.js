@@ -8,7 +8,7 @@
 // to the edge the pointer left by, a scratch at the wall, then it comes in at the edge the pointer came in on, on
 // the next computer.
 // Its looks: the classic nekos (public domain) in sheets/ (skins.js), the built-in cat, or the person's own,
-// picked on its page (ui/looks.html). The look picked is kept in its data folder (look.json), not in a
+// picked on its page in TwinDesk's sidebar. The look picked is kept in its data folder (look.json), not in a
 // setting, so every computer gets the same one.
 // Only on the desktop (the behind setting): the cat's window sits just above the wallpaper, under every window.
 // The same on every computer, as the look.
@@ -28,7 +28,6 @@ const SIDE_WORDS = { left: 'left', right: 'right', top: 'top', bottom: 'bottom' 
 const STRAIGHT_MS = 1500;
 const BUILTIN = 'builtin';
 const DEFAULT_SKIN = 'neko';
-const GROUPS = ['Classic'];
 const SYSTEMS = ['win', 'mac', 'linux'];
 // The cat's window that stops is started again: soon the first times, then once a minute (a display that went
 // away, e.g. Xwayland restarting, comes back later).
@@ -88,19 +87,19 @@ exports._lastWords = lastWords;
 
 const validSkin = (id) => typeof id === 'string' && (id === BUILTIN || !!skins.find(id));
 
-// The sitting cat of a look (the windows' idle frame), as raw RGBA for the picker's canvas.
+// The sitting cat of a look (the windows' idle frame), as the picture beside its name on the page.
 const thumbs = new Map();
 function thumbOf(id) {
   if (thumbs.has(id)) return thumbs.get(id);
-  let t = null;
+  let t = '';
   try {
     const img = id === BUILTIN ? skins.decodePng(sprites.sheetPng()) : skins.toCatLayout(skins.decodePng(skins.archivePng(id)));
     const w = img.w / 8;
     const h = img.h / 4;
     const px = Buffer.alloc(w * h * 4);
     for (let y = 0; y < h; y++) img.px.copy(px, y * w * 4, ((3 * h + y) * img.w + 3 * w) * 4, ((3 * h + y) * img.w + 4 * w) * 4);
-    t = { w, h, rgba: px.toString('base64') };
-  } catch (e) { t = null; }
+    t = 'data:image/png;base64,' + skins.encodePng({ w, h, px }).toString('base64');
+  } catch (e) { /* the name alone */ }
   thumbs.set(id, t);
   return t;
 }
@@ -738,18 +737,7 @@ exports.activate = (ctx) => {
     return 'Forgotten on every computer.';
   });
 
-  // ---- the look picker (ui/looks.html) ----
-  ctx.handle('looks', () => {
-    const groups = GROUPS.map((g) => ({
-      name: g,
-      items: skins.list().filter((s) => s.group === g).map((s) => ({
-        id: s.id, label: s.label, license: 'public domain', thumb: thumbOf(s.id),
-      })),
-    }));
-    groups.push({ name: 'Drawn for this plugin', items: [{ id: BUILTIN, label: 'Built-in pixel cat', license: '', thumb: thumbOf(BUILTIN) }] });
-    return { current: skin, groups };
-  });
-
+  // ---- the look picked on the page ----
   ctx.handle('pick', (a) => {
     const id = a && a.skin;
     setSkin(id);
@@ -761,7 +749,7 @@ exports.activate = (ctx) => {
   if (typeof ctx.state === 'function') ctx.state(() => ({ skin, behind: !!ctx.settings().behind }));
 
   // ---- page ----
-  ctx.page(() => {
+  ctx.ui.page('main', () => {
     const devs = ctx.peer.devices().filter((d) => SYSTEMS.includes(d.os));
     const kindOf = (s, nt) => (s === 'running' ? (nt ? 'warn' : 'good') : s === 'error' ? 'bad' : s === 'unsupported' ? 'warn' : undefined);
     const cards = [
@@ -788,7 +776,10 @@ exports.activate = (ctx) => {
             : info ? info.label + ' (' + info.group + ', public domain)'
               : 'The built-in pixel cat',
         },
-        { label: 'Sprites', value: 'The classic nekos, public domain, from The Neko Archive. They work offline.' },
+        ...[...skins.list().map((s) => ({ id: s.id, label: s.label, hint: 'Public domain, from The Neko Archive' })), { id: BUILTIN, label: 'Built-in pixel cat', hint: 'Drawn for this plugin' }].map((l) => ({
+          label: l.label, hint: l.hint, icon: thumbOf(l.id),
+          ...(l.id === skin ? { value: 'Picked', kind: 'good' } : { button: { label: 'Pick', op: 'pick', args: { skin: l.id } } }),
+        })),
         { setting: 'scale' },
         { setting: 'speed' },
         { setting: 'behind' },

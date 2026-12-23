@@ -1,19 +1,20 @@
 # TwinDesk plugins
 
-The plugin store of [TwinDesk](https://github.com/InukaAsith/TwinDesk): General › Plugins & Modules › Open › Browse shows what's
+The plugin store of [TwinDesk](https://github.com/InukaAsith/TwinDesk): Plugins in its sidebar shows what's
 in here. Every plugin and every update is a pull request that's read before it's accepted.
 
 ## Plugins
 
 | | |
 |---|---|
-| <a href="plugins/ai-agents"><img src="media/ai-agents/agents.png" width="360" alt="AI agents"></a> | **[AI agents](plugins/ai-agents)**<br>Let Claude, Cursor and other AI agents use your phone and TwinDesk, as far as you allow. |
-| <a href="plugins/automations"><img src="media/automations/automations.png" width="360" alt="Automations"></a> | **[Automations](plugins/automations)**<br>When this happens, do that: for your computers and phones. |
-| <a href="plugins/command-palette"><img src="media/command-palette/home.png" width="360" alt="Command palette"></a> | **[Command palette](plugins/command-palette)**<br>One shortcut finds and runs anything in TwinDesk. |
-| <a href="plugins/key-mapping"><img src="media/key-mapping/editor.png" width="360" alt="Key mapping"></a> | **[Key mapping](plugins/key-mapping)**<br>Play phone games with your keyboard, mouse or controller. |
-| <a href="plugins/localsend"><img src="media/localsend/send.png" width="360" alt="LocalSend"></a> | **[LocalSend](plugins/localsend)**<br>Send files and text to any device with LocalSend, and receive them, right in TwinDesk. |
-| <a href="plugins/twindesk-cli"><img src="media/twindesk-cli/examples.png" width="360" alt="TwinDesk CLI"></a> | **[TwinDesk CLI](plugins/twindesk-cli)**<br>TwinDesk from your terminal and your scripts. |
-| <a href="plugins/ping"><img src="media/ping/ping.png" width="360" alt="Ping"></a> | **[Ping](plugins/ping)**<br>Measure the response time of your connected computers. Also a sample project for plugin developers. |
+| <a href="plugins/ai-agents"><img src="media/ai-agents/agents.png" width="360" alt="AI agents"></a> | <img src="media/ai-agents/icon.svg" width="28" align="top" alt=""> **[AI agents](plugins/ai-agents)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Let Claude, Cursor and other AI agents use your phone and TwinDesk, as far as you allow. |
+| <a href="plugins/automations"><img src="media/automations/automations.png" width="360" alt="Automations"></a> | <img src="media/automations/icon.svg" width="28" align="top" alt=""> **[Automations](plugins/automations)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>When this happens, do that: for your computers and phones. |
+| <a href="plugins/command-palette"><img src="media/command-palette/home.png" width="360" alt="Command palette"></a> | <img src="media/command-palette/icon.svg" width="28" align="top" alt=""> **[Command palette](plugins/command-palette)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>One shortcut finds and runs anything in TwinDesk. |
+| <a href="plugins/key-mapping"><img src="media/key-mapping/editor.png" width="360" alt="Key mapping"></a> | <img src="media/key-mapping/icon.svg" width="28" align="top" alt=""> **[Key mapping](plugins/key-mapping)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Play phone games with your keyboard, mouse or controller. |
+| <a href="plugins/localsend"><img src="media/localsend/send.png" width="360" alt="LocalSend"></a> | <img src="media/localsend/icon.svg" width="28" align="top" alt=""> **[LocalSend](plugins/localsend)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Send files and text to any device with LocalSend, and receive them, right in TwinDesk. |
+| <a href="plugins/neko"><img src="media/neko/screens.png" width="360" alt="Neko"></a> | <img src="media/neko/icon.svg" width="28" align="top" alt=""> **[Neko](plugins/neko)**<br>by [icariantk](https://github.com/icariantk)<br><br>A little pixel cat that chases your pointer, from one computer’s screen to the next. |
+| <a href="plugins/twindesk-cli"><img src="media/twindesk-cli/examples.png" width="360" alt="TwinDesk CLI"></a> | <img src="media/twindesk-cli/icon.svg" width="28" align="top" alt=""> **[TwinDesk CLI](plugins/twindesk-cli)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>TwinDesk from your terminal and your scripts. |
+| <a href="plugins/ping"><img src="media/ping/ping.png" width="360" alt="Ping"></a> | <img src="media/ping/icon.svg" width="28" align="top" alt=""> **[Ping](plugins/ping)**<br>by [icariantk](https://github.com/icariantk)<br><br>Measure the response time of your connected computers. Also a sample project for plugin developers. |
 
 All of them are free and open source: the code that runs is the code you see here.
 
@@ -23,6 +24,7 @@ All of them are free and open source: the code that runs is the code you see her
    [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md).
 2. Try it: General › Plugins & Modules › Open › Advanced › *Developer mode*, then *Load plugin*.
 3. Say what it does in its `README.md`, with pictures in `media/<your-id>` (made-up people and devices only).
+   TwinDesk shows both on the plugin's page, with `media/<your-id>/icon.svg` as its icon and `author` from the manifest.
 4. `node tools/build.js check`, then open a pull request. An update raises `version`; what's new goes in `CHANGES.md`.
 
 ## What's accepted

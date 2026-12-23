@@ -73,10 +73,31 @@ function plugins() {
   });
 }
 
+// What the Plugins window shows of a plugin beside its name (media/<id>/, README.md): its icon, its pictures in the
+// README's order, each with its SHA-256, and what the README says.
+function shown(id) {
+  const dir = path.join(ROOT, 'media', id);
+  const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f) : null);
+  const readme = String(read(path.join(ROOT, 'plugins', id, 'README.md')) || '');
+  const svg = read(path.join(dir, 'icon.svg'));
+  if (svg && (svg.length > 16384 || /<script|<foreignObject|\son\w+=|href=/i.test(svg))) throw new Error(`media/${id}/icon.svg: a plain drawing, up to 16 KB`);
+  const pictures = [];
+  for (const m of readme.matchAll(/^!\[(.*?)\]\((?:[^)]*\/)?media\/([\w-]+)\/([\w-]+\.png)\)/gm)) {
+    const data = m[2] === id && read(path.join(dir, m[3]));
+    if (!data) throw new Error(`${id}: README.md shows ${m[2]}/${m[3]}, which isn’t in media/${id}`);
+    if (data.length > 4 * 1024 * 1024) throw new Error(`media/${id}/${m[3]}: up to 4 MB`);
+    if (pictures.length < 10) pictures.push({ file: `media/${id}/${m[3]}`, text: m[1].slice(0, 200), sha256: sha(data) });
+  }
+  return { icon: svg ? 'data:image/svg+xml;base64,' + svg.toString('base64') : '', pictures, about: M.about(readme) };
+}
+// The day a plugin's folder last changed (YYYY-MM-DD).
+const dayOf = (id) => { try { return require('child_process').execFileSync('git', ['log', '-1', '--format=%cs', '--', `plugins/${id}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+
 function check() {
   const index = readIndex();
   const all = plugins();
   for (const { m, data, src } of all) {
+    shown(m.id);
     const p = index.plugins.find((x) => x.id === m.id);
     const v = p && p.versions.find((x) => x.version === m.version);
     if (v && v.src !== src) throw new Error(`${m.id} changed but is still ${m.version}: raise its version`);
@@ -100,7 +121,7 @@ function index() {
   const fresh = check();
   const now = new Set(fs.readdirSync(path.join(ROOT, 'plugins')));
   const kept = v.plugins.filter((p) => now.has(p.id)); // a folder taken out leaves the store
-  if (!fresh.length && kept.length === v.plugins.length && fs.existsSync(INDEX + '.sig')) return console.log('index: nothing new');
+  const was = JSON.stringify(v.plugins);
   for (const { m, data: made, src } of fresh) {
     const packed = path.join(DIST, `${nameOf(m)}.tdplugin`);
     const data = fs.existsSync(packed) ? fs.readFileSync(packed) : made; // the very file that was released
@@ -113,7 +134,13 @@ function index() {
       files: (m.platforms.length === 3 ? ['any'] : m.platforms).map((os) => ({ os, arch: 'any', url: `${RELEASES}/${nameOf(m)}/${nameOf(m)}.tdplugin`, sha256: sha(data), size: data.length })),
     });
   }
-  const text = JSON.stringify({ format: 1, serial: v.serial + 1, plugins: kept.sort((a, b) => (a.id < b.id ? -1 : 1)) }, null, 2) + '\n';
+  for (const p of kept) {
+    Object.assign(p, shown(p.id));
+    if (!p.versions[0].date) p.versions[0].date = dayOf(p.id);
+  }
+  kept.sort((a, b) => (a.id < b.id ? -1 : 1));
+  if (JSON.stringify(kept) === was && fs.existsSync(INDEX + '.sig')) return console.log('index: nothing new');
+  const text = JSON.stringify({ format: 1, serial: v.serial + 1, plugins: kept }, null, 2) + '\n';
   fs.writeFileSync(INDEX, text);
   fs.writeFileSync(INDEX + '.sig', crypto.sign(null, Buffer.from(text), crypto.createPrivateKey(pem)).toString('base64') + '\n');
   console.log(`index: serial ${v.serial + 1}, ${kept.length} plugins`);
