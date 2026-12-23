@@ -40,7 +40,7 @@ async function computer(name, { settings = {}, net = {}, udp = {} } = {}) {
     udp: { bind: '127.0.0.1', port: pc.udpPort, group: '127.0.0.1', to: udp.to || pc.udpPort, nets: () => [{ address: '127.0.0.1', netmask: '255.255.255.255' }] }, ...net,
   };
   pc.host = new PluginHost({
-    system: 'win', version: '3.5.0', dir: path.join(root, 'plugins'), dataDir: path.join(root, 'data'), push: () => { pc.pushes++; }, log: (s) => pc.logs.push(s),
+    system: 'win', version: '3.4.0', dir: path.join(root, 'plugins'), dataDir: path.join(root, 'data'), push: () => { pc.pushes++; }, log: (s) => pc.logs.push(s),
     store: { settings: () => pc.kept, saveSettings: (_i, v) => { pc.kept = v; }, secret: (_i, k) => pc.secrets[k] || '', saveSecret: (_i, k, v) => { pc.secrets[k] = v; } },
     services: {
       name: () => name, notify: (t, b) => pc.notes.push(`${t}: ${b}`), open: (t) => pc.opened.push(t), pick: async () => pc.pick, received: () => inbox,
