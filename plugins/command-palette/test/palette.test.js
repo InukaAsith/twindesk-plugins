@@ -217,7 +217,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   // ---- layouts, devices ----
   await open();
   await next(find('The other computer is above'));
-  assert.strictEqual(w.app.kvm.pcSide, 'top');
+  assert.strictEqual(w.app.kvm.pcSide, 'bottom'); // on Windows: where this one is, seen from the other
   await open();
   await next(find('Connect to Old Mac'));
   assert.deepStrictEqual(w.did.pop(), ['connect']);
