@@ -1,0 +1,18 @@
+{
+  "id": "automations",
+  "name": "Automations",
+  "version": "1.0.0",
+  "description": "When this happens, do this. Listens only to the events your automations use, runs the actions you pick here and on your phones, keeps shortcuts, asks you in a window, and uses the internet only for a web address you enter in a step yourself.",
+  "author": "TwinDesk",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/automations",
+  "engines": { "api": 1, "twindesk": ">=3.5.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["actions", "events", "confirm"],
+  "wants": ["phone", "control", "shortcuts", "window", "notify", "clipboard", "files", "devices", "net"],
+  "page": { "title": "Automations", "html": "ui/index.html" },
+  "contributes": {
+    "pages": [{ "id": "main", "title": "Automations", "desc": "When this happens, do this", "icon": "activity", "color": "#ff9500", "html": "ui/index.html" }]
+  }
+}
