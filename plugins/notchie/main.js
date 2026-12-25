@@ -15,19 +15,23 @@ const { Calendar } = require('./lib/calendar.js');
 const { Clips } = require('./lib/clips.js');
 const { Tasks } = require('./lib/tasks.js');
 const { Ask } = require('./lib/ask.js');
+const { System } = require('./lib/system.js');
+const { Wayland } = require('./lib/wayland.js');
 
 const TABS = ['music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
 const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
-const KEYS = { open: 'Open and close the tray', private: 'Privacy mode', ...PAGES };
+const ACTIONS = { open: 'Open or close the menu', card: 'Open or close the small card', tuck: 'Show or hide Notchie', private: 'Toggle privacy mode', sound: 'Open Sound', bluetooth: 'Open Bluetooth' };
+const KEYS = { ...ACTIONS, ...PAGES };
 const LOW = 15; // percent
 const CATCH_MS = 160; // a window is held this long at Notchie before it opens for it
 const PHONES = /head|ear|buds|pods|airpod|kopfh|casque|auricular|cuffie|fones|słuchawk|наушник|навушник|kulakl|אוזניות|耳/i; // the sound goes to something worn
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 exports.activate = (ctx) => {
+  const os = ctx.system.os;
   let s = ctx.settings();
   let tucked = false; // put away with a right click, till the pointer is held at the edge
-  let win = null, notch = null, displays = [], covered = false, shown = '', sound = null, stopTimer = null;
+  let win = null, notch = null, at = null, displays = [], covered = false, shown = '', sound = null, stopTimer = null;
   let focus = null; // {kind: 'focus' | 'rest', ends, left (paused), whole}
   let quiet = Date.now() + 4000; // what TwinDesk says as it starts isn't news
   const shelf = new Shelf(path.join(ctx.dataDir(), 'shelf.json'));
@@ -35,9 +39,11 @@ exports.activate = (ctx) => {
   const tell = (e) => { ctx.log(e.message); say({ t: 'pop', pop: { kind: 'note', title: e.message } }); };
 
   // ---- what its page draws ----
-  const music = new Music(ctx, (started) => { sayMusic(); if (started) readSound().catch(() => {}); if (started && s.popSong && Date.now() > quiet) say({ t: 'song' }); });
+  const music = new Music(ctx, (started) => { sayMusic(); if (started) readSound().catch(() => {}); if (started && s.popSong && Date.now() > quiet) say({ t: 'song' }); }, () => s.devicesMedia);
   const sayMusic = () => say({ t: 'music', music: music.view(), places: music.places(), on: music.on(), level: music.level() });
-  const devices = new Devices(ctx, () => say({ t: 'devices', devices: devices.list() }));
+  const devices = new Devices(ctx, () => { say({ t: 'devices', devices: devices.list() }); sayDetail(); });
+  let detail = ''; // the device whose page is open
+  const sayDetail = () => { if (detail) say({ t: 'detail', id: detail, device: devices.detail(detail) }); };
   const rezume = () => { const o = ctx.control.rezume.offer(); return o && { kind: o.kind, title: o.title || o.name || o.app, app: o.app, icon: o.icon }; };
   const rezumeOn = () => { try { return ctx.control.get('rezume.on') === true; } catch (_) { return true; } }; // TwinDesk without that switch
   const style = () => G.styleOf(s, notch);
@@ -54,10 +60,10 @@ exports.activate = (ctx) => {
   // What opens the tray. With the small card first, the pointer on it only brings that.
   const opening = () => (s.peek !== 'tray' && s.open === 'hover' ? 'click' : s.open);
   const look = () => {
-    const { theme, accent, motion, wait, bar, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive } = s;
+    const { theme, accent, motion, wait, edge, waves, devicesMedia, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive } = s;
     const k = G.scale(s), own = style() === 'notch';
     // The page is drawn k times as big, a Mac's notch is not.
-    return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own), place: G.place(s), k, q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, bar, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear } };
+    return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own), place: G.place(s), moves: s.place === 'manual', k, q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear } };
   };
   // Has this computer a battery? Asked once, the first time its ring is wanted; how full it is the page knows itself.
   let cell = null;
@@ -73,24 +79,53 @@ exports.activate = (ctx) => {
   const state = () => { sayCell(); sayMusic(); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
 
   // ---- the window ----
+  const where = () => { const d = G.displayOf(displays, s); notch = G.notchOf(d, s); at = d ? G.spot(d, s, notch, os) : { ...G.full(s, notch), place: G.place(s), plain: true, x: 0, y: 0 }; return d; };
+  // Right at the display's edge TwinDesk keeps it there; anywhere else it has a point of its own.
+  const spot = (c) => (at.plain ? at.place : { x: at.x + (c ? c.x : 0), y: at.y + (c ? c.y : 0) });
   async function open() {
     displays = await ctx.window.displays();
-    const d = G.displayOf(displays, s);
-    notch = G.notchOf(d, s);
+    const d = where();
     if (win) win.close();
-    const mine = win = ctx.window.open({ html: 'ui/notch.html', at: G.place(s), display: d ? d.id : undefined, ...G.full(s, notch), over: true, transparent: true, focusable: false, focus: false });
+    const mine = win = ctx.window.open({ html: 'ui/notch.html', at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
     mine.on('message', (m) => { if (win === mine) Promise.resolve(got(m)).catch(tell); });
     mine.on('drop', dropped);
+    mine.on('shown', () => { if (win === mine) wayland.settle(at); });
     mine.on('closed', () => { if (win === mine) win = null; });
     if (!mine.shape({ x: 0, y: 0, width: 1, height: 1 })) mine.place({ width: 1, height: 1 }); // nothing of it until its page says what shows
     if (covered) mine.hide();
   }
+  // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
+  const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
   const reopen = () => open().catch((e) => ctx.log(`window: ${e.message}`));
+  let cutTo = null;
   const shape = (r) => {
     if (!win) return;
-    const c = r && G.cut(s, r, notch);
-    if (!win.shape(c)) win.place(c ? { width: c.width, height: c.height } : G.full(s, notch)); // a Mac: sized, kept at its edge
+    hadShape = r;
+    const c = cutTo = r && G.cut(s, r, notch);
+    if (!win.shape(c)) win.place({ at: spot(c), ...(c ? { width: c.width, height: c.height } : { width: at.width, height: at.height }) }); // a Mac: sized, kept at its edge
   };
+  // To its place, without closing it.
+  const settle = () => { where(); if (!win) return; win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); wayland.put(at); if (cutTo) shape(hadShape); say(look()); };
+  let hadShape = null;
+  // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
+  async function check() {
+    const was = JSON.stringify(displays), now = await ctx.window.displays();
+    if (JSON.stringify(now) === was || !win) return;
+    displays = now;
+    const n = JSON.stringify(notch); where();
+    if (JSON.stringify(notch) === n) settle(); else reopen();
+  }
+  // Dragged (Position › Custom): the window follows the pointer, and where it is let go is its place.
+  function moveTo(m) {
+    if (!win || s.place !== 'manual' || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
+    if (wayland.kind) { if (!m.end || !wayland.moves || !Number.isFinite(m.dx) || !Number.isFinite(m.dy)) return; m = { ...m, x: at.x + m.dx, y: at.y + m.dy }; } // it knows only how far it was dragged
+    if (!m.end) { win.place({ at: { x: Math.round(m.x), y: Math.round(m.y) } }); return; }
+    const r = { x: m.x + m.px, y: m.y + m.py, width: m.w, height: m.h }, cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+    const d = displays.find((x) => cx >= x.x && cx < x.x + x.width && cy >= x.y && cy < x.y + x.height) || G.displayOf(displays, s);
+    if (!d) return;
+    const to = { ...G.dropped(d, s, r, m.gap, os), display: d.primary && !s.display ? '' : d.id };
+    if (['atX', 'atY', 'display'].some((k) => to[k] !== s[k])) ctx.save(to); else settle();
+  }
 
   // ---- what is done in it ----
   let dropTo = '';
@@ -123,10 +158,8 @@ exports.activate = (ctx) => {
   const passed = () => { if (resting) { resting(); resting = null; } };
   function carry(e) {
     if (!win || covered) return;
-    const d = G.displayOf(displays, s), f = G.full(s, notch), at = G.place(s);
-    if (!d) return;
-    const x = e.x - (at.endsWith('left') ? d.x : at.endsWith('right') ? d.x + d.width - f.width : d.x + (d.width - f.width) / 2), y = e.y - (at.startsWith('bottom') ? d.y + d.height - f.height : d.y);
-    const edge = at.startsWith('bottom') ? f.height - y : y, in2 = (px, py) => x > px && x < f.width - px && edge >= -4 && edge < py;
+    const f = at, x = e.x - at.x, y = e.y - at.y;
+    const edge = at.place.startsWith('bottom') ? f.height - y : y, in2 = (px, py) => x > px && x < f.width - px && edge >= -4 && edge < py;
     const at2 = { x, y, w: f.width, h: f.height };
     if (e.at === 'end') { passed(); if (carrying === 2) say({ t: 'carry', at: 'end', id: e.id, ...at2 }); carrying = 0; return; }
     if (!carrying && in2(f.width * 0.22, 46)) {
@@ -142,18 +175,24 @@ exports.activate = (ctx) => {
     }
   }
 
+  // ---- this computer's own notifications, once they are turned on ----
+  const system = new System({ os, log: ctx.log, changed: () => alerts(), heard: (x) => { if (s.popNotify && !tucked && Date.now() > quiet) say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id } }); } });
+  const useSystem = () => { if (s.sysNotify && System.on(os)) system.start(); else system.stop(); };
+
   // ---- the phones' notifications: TwinDesk keeps them, and they are read while their tab shows ----
   function alerts() {
     if (shown !== 'notifs') return;
     let off = 0;
     const list = [], phones = ctx.phone.devices();
     if (!s.private) for (const p of phones) { try { for (const x of ctx.phone.notifications.list(p.id)) list.push({ ...x, device: p.id, from: phones.length > 1 ? p.name : '', text: String(x.text || '').slice(0, 1000), actions: (x.actions || []).filter((a) => a.label).slice(0, 3) }); } catch (_) { off++; } }
-    say({ t: 'notifs', list: list.sort((a, b) => b.at - a.at).slice(0, 40), phones: phones.length, off: off > 0 && off === phones.length });
+    if (!s.private && s.sysNotify) for (const x of system.list()) list.push({ id: x.id, device: '', from: 'This computer', appName: x.appName, title: x.title, text: x.text, at: x.at, reply: false, actions: [] });
+    say({ t: 'notifs', list: list.sort((a, b) => b.at - a.at).slice(0, 40), phones: phones.length, off: off > 0 && off === phones.length, system: s.sysNotify, why: s.sysNotify ? system.why : '' });
   }
   async function alert(m) {
     const N = ctx.phone.notifications, id = String(m.id), dev = String(m.device);
     if (m.a === 'on') return void ctx.control.pages.open('notifications');
-    if (m.a === 'clear') { for (const p of ctx.phone.devices()) { try { for (const x of N.list(p.id)) await N.dismiss(x.id, p.id); } catch (_) { /* off for that one */ } } }
+    if (id.startsWith('sys:')) { system.dismiss(id); return void alerts(); }
+    if (m.a === 'clear') { system.clear(); for (const p of ctx.phone.devices()) { try { for (const x of N.list(p.id)) await N.dismiss(x.id, p.id); } catch (_) { /* off for that one */ } } }
     else if (m.a === 'reply') await N.reply(id, String(m.text || '').slice(0, 2000), dev);
     else if (m.a === 'act') await N.act(id, Number(m.i), dev);
     else if (m.a === 'dismiss') await N.dismiss(id, dev);
@@ -177,14 +216,11 @@ exports.activate = (ctx) => {
   const keysFile = path.join(ctx.dataDir(), 'keys.json');
   let keys = {};
   try { keys = JSON.parse(fs.readFileSync(keysFile, 'utf8')) || {}; } catch (_) { /* none picked */ }
-  const DO = { open: () => say({ t: 'toggle' }), private: () => ctx.save({ private: !s.private }) };
+  const DO = { open: () => say({ t: 'toggle' }), card: () => say({ t: 'card' }), tuck: () => say({ t: 'tuckit' }), private: () => ctx.save({ private: !s.private }), sound: () => say({ t: 'toggle', tab: 'devices', part: 'sound' }), bluetooth: () => say({ t: 'toggle', tab: 'devices', part: 'bluetooth' }) };
   for (const id of Object.keys(PAGES)) DO[id] = () => { if (tabs().includes(id)) say({ t: 'toggle', tab: id }); };
-  let adding = ''; // a page picked in the settings that has no keys yet
   const whyKeys = {};
   const setKey = (id) => { const r = ctx.shortcuts.set(id, typeof keys[id] === 'string' ? keys[id] : '', DO[id]); whyKeys[id] = r && r.ok === false && keys[id] ? r.why || 'Something else has it' : ''; };
-  ctx.handle('key', ({ id, value }) => { if (!Object.hasOwn(KEYS, id)) return; if (value) keys[id] = String(value); else delete keys[id]; if (adding === id) adding = ''; fs.writeFileSync(keysFile, JSON.stringify(keys)); setKey(id); ctx.ui.refresh(); });
-
-  ctx.handle('addkey', ({ value }) => { adding = Object.hasOwn(PAGES, value) ? value : ''; ctx.ui.refresh(); });
+  ctx.handle('key', ({ id, value }) => { if (!Object.hasOwn(KEYS, id)) return; if (value) keys[id] = String(value); else delete keys[id]; fs.writeFileSync(keysFile, JSON.stringify(keys)); setKey(id); ctx.refresh(); });
 
   // ---- Ask: Gemini, with the person's own key ----
   const ask = new Ask(() => { if (shown === 'ask') sayAsk(); else if (!ask.busy && ask.talk.length) say({ t: 'pop', pop: { kind: 'answer' } }); });
@@ -197,7 +233,7 @@ exports.activate = (ctx) => {
     if (m.a === 'link') { const u = ask.talk.flatMap((x) => x.links || []).find((x) => x.url === m.url); return u && ctx.open(u.url); }
     return ask.ask(m.text, { model: s.askModel.trim(), search: m.search === true, translate: m.translate === true ? s.askLanguage.trim() || tongue() : '' });
   }
-  ctx.handle('gemini', ({ value }) => { ask.clear(); ask.key = String(value || '').trim(); ctx.secret.set('gemini', ask.key); say(look()); ctx.ui.refresh(); });
+  ctx.handle('gemini', ({ value }) => { ask.clear(); ask.key = String(value || '').trim(); ctx.secret.set('gemini', ask.key); say(look()); ctx.refresh(); });
 
   // ---- Today: the to-do list, and a calendar's link, read when looked at, and each hour if it is to tell before a meeting ----
   const calendar = new Calendar();
@@ -233,11 +269,11 @@ exports.activate = (ctx) => {
   ctx.handle('calendar', ({ value }) => {
     const link = value ? Calendar.link(value) : '';
     calendarSays = value && !link ? 'That isn’t a link' : '';
-    if (value && !link) { ctx.ui.refresh(); return; }
+    if (value && !link) { ctx.refresh(); return; }
     ctx.secret.set('calendar', link);
     useCalendar(link);
     say(look());
-    readCalendar(0).then(() => ctx.ui.refresh());
+    readCalendar(0).then(() => ctx.refresh());
   });
 
   const readSound = async () => { const a = await ctx.computer.sound.get(); sound = { level: a.level, muted: a.muted, phones: a.outputs.some((o) => o.on && PHONES.test(o.name)), outputs: a.outputs.slice(0, 8) }; say({ t: 'sound', sound }); };
@@ -260,7 +296,9 @@ exports.activate = (ctx) => {
   }
   // The tab that shows, '' while the tray is closed: only then is anything asked.
   function tab(id) {
+    if (!shown && id) check().catch((e) => ctx.log(`displays: ${e.message}`));
     shown = id;
+    detail = '';
     if (PAGES_KEPT.has(id) && id !== lastTab) { lastTab = id; fs.writeFile(tabFile, id, () => {}); }
     devices.setOpen(id === 'devices');
     music.setOpen(id === 'music');
@@ -275,9 +313,14 @@ exports.activate = (ctx) => {
     if (id === 'note') sayNote();
     if (id === 'today') readCalendar(600000); // (its page asks for its days)
     if (id === 'ask') sayAsk();
-    if (id === 'devices' && ctx.computer.can().bluetooth) readBluetooth().catch(() => {});
   }
-  const readBluetooth = async () => { const b = await ctx.computer.bluetooth.get(); say({ t: 'bluetooth', devices: b.on ? b.devices.filter((d) => d.audio).slice(0, 4) : [] }); };
+  const readBluetooth = async () => { const b = await ctx.computer.bluetooth.get(); say({ t: 'bluetooth', on: b.on, can: true, devices: b.devices.filter((d) => d.name).sort((x, y) => y.connected - x.connected || y.audio - x.audio).slice(0, 30) }); };
+  const readMixer = async () => say({ t: 'mixer', can: !!ctx.computer.can().mixer, apps: ctx.computer.can().mixer ? (await ctx.computer.mixer.list()).slice(0, 30) : [] });
+  // The parts of Devices: each is read as it opens.
+  function part(id) {
+    if (id === 'sound') { readSound().catch(tell); readMixer().catch(tell); }
+    if (id === 'bluetooth') { if (ctx.computer.can().bluetooth) readBluetooth().catch(tell); else say({ t: 'bluetooth', on: false, can: false, devices: [] }); }
+  }
   // Put away it costs nothing: no song, file or battery is heard of till it is back.
   function away(on) {
     if (tucked === on) return;
@@ -307,7 +350,15 @@ exports.activate = (ctx) => {
       case 'open': { const [p] = shelf.paths([m.id]); return p ? ctx.open(p) : undefined; }
       case 'remove': shelf.remove(m.id); return say({ t: 'shelf', count: shelf.size, items: shelf.view() });
       case 'clear': shelf.clear(); return say({ t: 'shelf', count: 0, items: [] });
-      case 'received': return ctx.open(ctx.receivedFolder());
+      case 'received': return ctx.open(m.open === true && lastGot ? lastGot : ctx.receivedFolder());
+      case 'devicesMedia': return ctx.save({ devicesMedia: m.on === true });
+      case 'part': return part(String(m.id));
+      case 'move': return moveTo(m);
+      case 'detail': detail = typeof m.id === 'string' ? m.id : ''; return sayDetail();
+      case 'use': { const why = await devices.use(String(m.id), String(m.a), m.v); if (why) say({ t: 'said', text: why }); ctx.after(300, sayDetail); ctx.after(1500, sayDetail); return undefined; }
+      case 'mix': return ctx.computer.mixer.set(String(m.name), { ...(m.level === undefined ? {} : { level: Math.min(1, Math.max(0, Number(m.level) || 0)) }), ...(m.muted === undefined ? {} : { muted: m.muted === true }) });
+      case 'radio': await ctx.computer.bluetooth.set(m.on === true); ctx.after(1200, () => readBluetooth().catch(() => {})); return undefined;
+      case 'transfer': return ctx.control.run('transfer', { op: ['cancel', 'open', 'show'].includes(m.op) ? m.op : '', id: String(m.id) });
       case 'device': return devices.act(String(m.id), String(m.what), m.level);
       case 'rezume': return m.a === 'take' ? ctx.control.rezume.take() : m.a === 'on' ? ctx.control.pages.open('rezume') : ctx.control.rezume.dismiss();
       case 'call': return m.a === 'answer' ? ctx.phone.calls.answer(m.id) : ctx.phone.calls.hangup(m.id);
@@ -357,18 +408,19 @@ exports.activate = (ctx) => {
   }
 
   // ---- files on their way: TwinDesk says when one starts and ends; how far it is is asked only in between ----
-  let going = [], stopAsking = null;
+  let going = [], stopAsking = null, ended = null, lastGot = ''; // ended: the transfers that were over before
   function transfers() {
-    const all = ctx.control.transfers(), was = going;
-    going = all.filter((x) => x.state === 'active').map((x) => ({ id: x.id, out: x.dir === 'out', name: x.name, to: x.peerName, files: x.files, part: x.bytes > 0 ? Math.min(1, x.moved / x.bytes) : 0, speed: x.speed, left: x.left }));
+    const all = ctx.control.transfers(), was = going, over = all.filter((x) => ['done', 'failed', 'cancelled'].includes(x.state)), before = ended || new Set(over.map((x) => x.id));
+    ended = new Set(over.map((x) => x.id));
+    going = all.filter((x) => x.state === 'active').map((x) => ({ id: x.id, out: x.dir === 'out', name: x.name, to: x.peerName, files: x.files, part: x.bytes > 0 ? Math.min(1, x.moved / x.bytes) : 0, speed: x.speed, left: x.left, stop: (x.can || []).includes('cancel') }));
     if (going.length && !stopAsking) stopAsking = ctx.every(500, transfers);
     if (!going.length && stopAsking) { stopAsking(); stopAsking = null; }
     if (going.length || was.length) say({ t: 'going', going });
     for (const x of going) if (!was.some((y) => y.id === x.id)) say({ t: 'pop', pop: { kind: 'going', id: x.id } });
     for (const y of was) {
       if (going.some((x) => x.id === y.id)) continue;
-      const end = all.find((x) => ['done', 'failed'].includes(x.state) && x.name === y.name && (x.dir === 'out') === y.out);
-      if (end && (y.out || end.state === 'failed' || !s.popFile)) say({ t: 'pop', pop: { kind: end.state === 'done' ? 'arrived' : 'failed', out: y.out, title: y.name, name: y.to, n: y.files } }); // one that came in: file.received says it, with Show
+      const end = over.find((x) => !before.has(x.id) && x.state !== 'cancelled' && x.name === y.name && (x.dir === 'out') === y.out);
+      if (end && (y.out || end.state === 'failed' || !s.popFile)) say({ t: 'pop', pop: { kind: end.state === 'done' ? 'arrived' : 'failed', out: y.out, title: y.name, name: y.to, n: y.files, id: end.id, can: (end.can || []).filter((c) => ['open', 'show'].includes(c)) } }); // one that came in: file.received says it, with Show
     }
   }
 
@@ -390,7 +442,7 @@ exports.activate = (ctx) => {
     else if (covered) { covered = false; if (win) win.show(); }
     if (tucked) return; // put away it hears of nothing but calls, and an app in full screen
     if (s.popSend) ends.push(ctx.events.on('transfers', () => ctx.after(0, transfers)));
-    if (s.popFile) ends.push(pop('popFile', 'file.received', (x) => ({ kind: 'files', n: x.count, name: ctx.deviceName(x.device), title: x.paths.length === 1 ? path.basename(x.paths[0]) : '' })));
+    if (s.popFile) ends.push(pop('popFile', 'file.received', (x) => { lastGot = x.paths.length === 1 ? x.paths[0] : ''; return { kind: 'files', one: !!lastGot, n: x.count, name: ctx.deviceName(x.device), title: lastGot ? path.basename(lastGot) : '' }; }));
     if (s.popDevice) for (const n of ['device.connected', 'device.disconnected']) ends.push(pop('popDevice', n, (x) => ({ kind: n === 'device.connected' ? 'here' : 'gone', title: named(x), phone: x.phone })));
     if (s.popCharge) {
       let was = null;
@@ -409,44 +461,24 @@ exports.activate = (ctx) => {
     if (s.carry && canCarry()) ends.push(ctx.events.on('computer.windowDrag', carry));
   }
 
-  // ---- its page in TwinDesk ----
-  const P = () => require('./lib/pictures.js');
-  const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
-  const pick = (key, label) => ({ label: label || def(key).label, pick: { op: 'set', args: { key }, value: key === 'style' ? style() : s[key], options: def(key).options.filter((o) => o.value !== 'auto').map((o) => ({ ...o, image: P().of(key, o.value) })) } });
-  const fullWith = () => { const r = pick('open'); r.pick.value = opening(); r.pick.options = r.pick.options.filter((o) => o.value !== 'hover'); return r; };
-  const plain = (...keys) => keys.map((k) => ({ setting: k }));
-  ctx.handle('set', ({ key, value }) => { if (def(key)) ctx.save({ [key]: value }); });
-  ctx.handle('try', () => { say({ t: 'pop', pop: { kind: 'hello' } }); });
-  ctx.ui.page('main', () => {
-    const real = !!notch;
-    return [
-      { title: 'Shape and place', note: ctx.system.os === 'linux' && process.env.WAYLAND_DISPLAY ? { kind: 'warn', text: 'On Wayland the system places windows itself, so Notchie may not stay at the edge. It works on X11.' } : undefined, rows: [
-        pick('style'), ...(real && style() === 'notch' || style() === 'spot' ? [] : [pick('width')]), pick('place'), pick('size'), ...(style() === 'spot' ? [] : [pick('clock')]), pick('alive'), ...((real && style() === 'notch') || style() === 'spot' ? [] : plain('wider', 'taller')),
-        ...(displays.length > 1 ? [{ label: 'Display', select: { op: 'set', args: { key: 'display' }, value: s.display, options: [{ value: '', label: 'The main one' }, ...displays.map((d, i) => ({ value: d.id, label: d.name || `Display ${i + 1}` }))] } }] : []),
-        ...(real ? [{ label: 'This Mac’s notch', hint: 'The notch shape sits round it, the others just under it.', value: style() === 'notch' ? 'Used' : 'Not used', kind: style() === 'notch' ? 'good' : undefined }] : []),
-        ...plain('motion'), ...(style() === 'hidden' ? plain('bar') : []),
-        { label: 'Say hello', hint: 'Shows it once, as it is now', button: { label: 'Show', op: 'try' } },
-      ] },
-      { title: 'Face', rows: [pick('face'), ...(s.face === 'none' ? [] : plain('look', 'blink', 'sleep', 'acts', 'shift', 'dance', 'frames', 'battery'))] },
-      { title: 'Look', rows: [pick('theme'), ...plain('accent', 'tabColors'), pick('right'), ...plain('lyrics', 'titles')] },
-      { title: 'Date and time', rows: plain('topClock', ...(s.topClock ? ['ring'] : []), 'hours', ...(s.tabToday ? ['week'] : [])) },
-      { title: 'Opening', rows: [pick('peek'), ...(s.peek === 'tray' ? [pick('open')] : [pick('peekOpen'), fullWith()]), ...(opening() === 'click' && (s.peek === 'tray' || s.peekOpen !== 'hold') ? [] : plain('wait')), ...plain('wheel', 'tuck', 'full'), ...(s.full && ctx.events.why('computer.fullscreen') ? [{ label: 'Full screen', hint: ctx.events.why('computer.fullscreen') }] : [])] },
-      { title: 'In the tray', rows: plain('tabMusic', 'tabShelf', ...(canWindows() ? ['tabWindows', 'desks', ...(canCarry() ? ['carry'] : [])] : []), 'tabDevices', 'tabNotifs', 'tabToday', 'tabAsk', 'tabNote', 'clips', 'tabRezume', 'tabFocus', 'focus', 'rest') },
-      { title: 'Calendar', rows: [{ label: 'Calendar link', hint: calendarSays || (calendar.link ? 'Linked. Its events are in Today' : 'The secret iCal address of Google Calendar, Outlook or iCloud. It is kept encrypted'), kind: calendarSays ? 'bad' : undefined, input: { op: 'calendar', value: calendar.link, placeholder: 'https://…/basic.ics', max: 2000, password: true } }, ...plain('remind')] },
-      ...(s.tabAsk ? [{ title: 'Ask', rows: [
-        { label: 'Gemini API key', hint: ask.key ? 'Set. What you ask goes to Google with it' : 'Make one at aistudio.google.com. It is kept encrypted, and what you ask goes to Google with it', input: { op: 'gemini', value: ask.key, placeholder: 'Your key', max: 200, password: true } },
-        ...(ask.key ? plain('askModel', 'askLanguage') : []),
-      ] }] : []),
-      { title: 'Shortcuts', rows: [
-        ...Object.keys(KEYS).filter((id) => !PAGES[id] || keys[id] || adding === id).map((id) => ({ label: PAGES[id] ? `Open ${PAGES[id]}` : KEYS[id], hint: whyKeys[id] || undefined, keys: { op: 'key', args: { id }, value: keys[id] || '' } })),
-        ...(Object.keys(PAGES).some((id) => !keys[id] && adding !== id) ? [{ label: 'Add a shortcut', hint: 'For a page of the tray', select: { op: 'addkey', value: '', options: [{ value: '', label: 'Pick a page' }, ...tabsAll().filter((id) => !keys[id] && adding !== id).map((id) => ({ value: id, label: PAGES[id] }))] } }] : []),
-      ] },
-      { title: 'What it tells you', rows: plain('popSong', 'popCall', 'popFile', 'popSend', 'popRezume', 'popDevice', 'popCharge', 'popNotify', 'stay') },
-      { title: 'Privacy', rows: plain('private') },
-    ];
+  // ---- its page in TwinDesk: ui/settings.html, from lib/pages.js ----
+  const pages = () => require('./lib/pages.js').pages({
+    s, os, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
+    full: ctx.events.why('computer.fullscreen'), room: (() => { const d = G.displayOf(displays, s); return d ? G.room(d, s, notch, os) : null; })(),
+    calendar: { link: calendar.link, says: calendarSays }, key: ask.key, keys, whyKeys, KEYS, ACTIONS,
   });
+  const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
+  ctx.handle('settings', () => pages());
+  ctx.handle('set', ({ key, value }) => {
+    if (!def(key)) return;
+    if (key !== 'place') { ctx.save({ [key]: value }); return; }
+    // Another corner starts at that corner; Custom starts where it is now.
+    const d = G.displayOf(displays, s);
+    ctx.save({ place: value, moveX: 0, moveY: 0, ...(value === 'manual' && s.place !== 'manual' && d ? G.here(d, s, notch, os) : {}) });
+  });
+  ctx.handle('try', () => { say({ t: 'pop', pop: { kind: 'hello' } }); });
 
-  const WINDOW = ['place', 'display', 'size', 'style'];
+  const WINDOW = ['size', 'style'], SPOT = ['place', 'display', 'taskbar', 'moveX', 'moveY', 'atX', 'atY'];
   const HEARD = ['popCall', 'popFile', 'popSend', 'popDevice', 'popCharge', 'popNotify', 'popRezume', 'tabRezume', 'tabNotifs', 'full', 'clips', 'carry'];
   ctx.onSettings((v) => {
     const was = s;
@@ -454,18 +486,22 @@ exports.activate = (ctx) => {
     const changed = (keys) => keys.some((k) => was[k] !== s[k]);
     if (changed(HEARD)) listen();
     if (changed(['remind'])) useCalendar(calendar.link);
-    if (changed(WINDOW)) reopen(); else say(look());
+    if (changed(WINDOW)) reopen();
+    else if (changed(SPOT)) { const n = JSON.stringify(notch); where(); if (JSON.stringify(notch) === n) settle(); else reopen(); } else say(look());
+    if (changed(['devicesMedia'])) music.reset();
+    if (changed(['sysNotify'])) { useSystem(); alerts(); }
     if (changed(['ring'])) sayCell();
     if (changed(['private'])) alerts();
     if (changed(['clips', 'private'])) sayClips();
-    ctx.ui.refresh();
+    ctx.refresh();
   });
-  ctx.onStop(() => { ask.clear(); music.stop(); });
+  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); });
   for (const id of Object.keys(KEYS)) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));
   music.start();
   listen();
-  reopen().then(() => ctx.ui.refresh());
-  exports.inside = { music, devices, shelf, clips, calendar, tasks, ask, focus: () => focusView(), tab: () => shown }; // for the tests
+  useSystem();
+  reopen().then(() => ctx.refresh());
+  exports.inside = { music, devices, shelf, clips, calendar, tasks, ask, system, focus: () => focusView(), tab: () => shown }; // for the tests
 };

@@ -19,7 +19,7 @@ app.on('window-all-closed', () => {});
 app.on('browser-window-created', (_e, w) => { w.setOpacity(0); w.setIgnoreMouseEvents(true); });
 const watchdog = setTimeout(() => { console.error('window: timed out'); app.exit(1); }, 90000);
 const until = async (fn, what) => { for (let i = 0; i < 200; i++) { const v = await fn(); if (v) return v; await tick(25); } throw new Error(`never: ${what}`); };
-const PART = process.env.NOTCHIE_PART || ''; // 'music', 'tray', 'more', 'looks' or 'mac': only that part
+const PART = process.env.NOTCHIE_PART || ''; // 'music', 'new', 'tray', 'more', 'looks' or 'mac': only that part
 const shots = process.env.NOTCHIE_SHOTS;
 
 async function run() {
@@ -266,6 +266,74 @@ async function run() {
   if (PART) return end();
   } else { w.play(SONG); await until(() => js('!!music'), 'the song'); }
 
+  if (!PART || PART === 'new') {
+  const set2 = (v) => w.call('set', v).then(() => tick(150)).then(take);
+  // Hidden, without a small card: from the bar right to the menu.
+  await set({ style: 'hidden', peek: 'tray', edge: 150 }); await mode('away');
+  await js("window.modes = []; { const g = go; go = (m) => { modes.push(m); return g(m); }; } 0");
+  mouse('mouseMove', W / 2, 1); await mode('tray');
+  assert.deepStrictEqual(await js('modes'), ['bar', 'tray'], 'nothing between'); await away(); await mode('away');
+  await set({ style: 'island', peek: 'card', clock: 'time', edge: 300, popSong: false }); await mode('rest');
+  // The time, also with a song that is paused, or one without a cover.
+  w.play({ ...SONG, state: 'paused' }); await until(() => js("!!music && !music.playing"), 'a paused song'); await settled();
+  assert.ok(/\d/.test(await js("$('left-time').textContent")), 'the time all the same'); assert.ok(await js("+getComputedStyle($('art')).opacity < 0.05"), 'and no cover under it'); await shot('time-paused');
+  w.play({ ...SONG, art: undefined, title: 'Bare' }); await until(() => js("!!music && music.title === 'Bare'"), 'one without a cover'); await settled(); await shot('time-bare');
+  assert.ok(/\d/.test(await js("$('left-time').textContent")), 'the time in the cover’s place');
+  w.play(SONG); await until(() => js("music.title === 'Paper Lanterns' && music.playing"), 'the song'); await settled(); await shot('waves');
+  assert.ok(await js('!!wavingBy')); await set({ waves: false }); await until(() => js('!wavingBy'), 'the wave stands still');
+  // A page that is smaller, picked with the pointer low in the big one: it stays open until the pointer has been on it.
+  await click('#pill'); await mode('tray'); await js("show('today')"); await settled();
+  const tall = await js("wrap.getBoundingClientRect().height"); await js("keep(() => show('focus'))"); await settled();
+  const low = await js("wrap.getBoundingClientRect().height"); assert.ok(low < tall - 20, `${tall} → ${low}`);
+  mouse('mouseMove', W / 2, tall - 4); await tick(500); assert.strictEqual(await js('mode'), 'tray', 'still there');
+  mouse('mouseMove', W / 2, 60); await tick(80); assert.strictEqual(await js('roomy'), null, 'seen'); mouse('mouseMove', W / 2, tall + 20); await mode('rest');
+  // What plays on the devices, left out with one click on the page and back.
+  w.play(null); w.phonePlay({ app: 'Radio', title: 'Morning Show', artist: 'FM', state: 'playing', playing: true, position: 0, duration: 0 });
+  await until(() => js("!!music && music.title === 'Morning Show'"), 'the phone’s'); await click('#pill'); await mode('tray'); await js("show('music')"); await settled(); await shot('media-devices');
+  await click('#m-devs'); await until(() => js('!music && !L.devicesMedia'), 'left out'); await settled(); await shot('media-none');
+  w.phonePlay({ app: 'Radio', title: 'Evening Show', artist: 'FM', state: 'playing', playing: true, position: 0, duration: 0 }); await tick(300); assert.strictEqual(await js('music'), null, 'and stays out');
+  await click('#m-devs'); await until(() => js("!!music && music.title === 'Evening Show'"), 'back'); w.phonePlay({}); await away(); await mode('rest');
+  // One device: its page, back again.
+  await click('#pill'); await mode('tray'); await js("show('devices')"); await until(() => js("document.querySelectorAll('.dev').length === 2"), 'the devices'); await settled(); await shot('devices');
+  await js("[...document.querySelectorAll('.dev')].find((d) => d.textContent.includes('Pixel')).click()");
+  await until(() => js("document.querySelectorAll('#one .tile').length > 4"), 'all it can do'); await settled(); await shot('device-phone');
+  await js("$('one-body').scrollTop = 9999"); await shot('device-phone-end');
+  await js("[...document.querySelectorAll('#one .tile')].find((b) => b.textContent === 'Mirror screen').click()"); await until(() => w.did.some((x) => x[0] === 'screen'), 'its screen');
+  await js("[...document.querySelectorAll('#one .tile')].find((b) => b.textContent === 'Lock').click()"); await until(() => w.did.some((x) => x[0] === 'ctl' && x[1].do === 'lock'), 'locked');
+  await js("[...document.querySelectorAll('#one .tile')].find((b) => b.textContent === 'Torch').click()"); await tick(100);
+  assert.ok(JSON.stringify([w.did, w.sent]).includes('torch'), 'its torch');
+  await js("$('one-back').click()"); await js("[...document.querySelectorAll('.dev')].find((d) => d.textContent.includes('Studio')).click()"); await until(() => js("one && one.name === 'Studio' && !!document.querySelector('#one .tile')"), 'the computer'); await settled(); await shot('device-computer');
+  await js("$('one-back').click()"); assert.strictEqual(await js('sect'), 'list');
+  // Scrolled over the three: the next of them, not the next page.
+  { const b = await box('#parts'); for (const [y, to] of [[-120, 'sound'], [120, 'list']]) { page.sendInputEvent({ type: 'mouseWheel', x: Math.round(b.x), y: Math.round(b.y), deltaX: 0, deltaY: y, canScroll: true }); await until(() => js(`sect === '${to}'`), `scrolled: ${to}`); await tick(300); } assert.strictEqual(await js('tab'), 'devices'); }
+  // Sound: the output, each app.
+  await js("[...$('parts').children][1].click()"); await until(() => js("document.querySelectorAll('#sound .mix').length === 3 && document.querySelectorAll('#sound .out').length === 2"), 'its volume, two outputs, two apps'); await settled(); await shot('sound');
+  await js("document.querySelectorAll('#sound .out')[1].click()"); await until(() => w.did.some((d) => d[0] === 'output' && d[1] === 'mon'), 'the monitor');
+  await js("document.querySelectorAll('#sound .mix button')[1].click()"); await until(() => w.did.some((d) => d[0] === 'mix' && d[1].name === 'Web' && d[1].mute === true), 'one app muted');
+  await js("[...$('parts').children][2].click()"); await until(() => js("document.querySelectorAll('.blue').length === 2"), 'Bluetooth'); await settled(); await shot('bluetooth');
+  await away(); await mode('rest'); await settled();
+  // Its place: from the edge, over the taskbar, dragged.
+  const wa = require('electron').screen.getPrimaryDisplay(), y0 = win.getBounds().y;
+  await set2({ key: 'moveY', value: 40 }); assert.strictEqual(win.getBounds().y, y0 + 40, 'lower');
+  await set2({ key: 'place', value: 'bottom-right' }); assert.deepStrictEqual([w.settings.moveY, win.getBounds().y + win.getBounds().height <= wa.workArea.y + wa.workArea.height], [0, true], 'clear of the taskbar');
+  await set2({ key: 'taskbar', value: 'over' }); assert.strictEqual(win.getBounds().y + win.getBounds().height, wa.bounds.y + wa.bounds.height, 'or over it');
+  await set2({ key: 'place', value: 'top' }); await set2({ key: 'place', value: 'manual' }); await mode('rest'); await settled();
+  const b0 = win.getBounds(), at0 = w.settings.atX, p = await box('#pill');
+  await js(`(() => { const e = (t, x, y) => new PointerEvent(t, { bubbles: true, button: 0, pointerId: 1, clientX: x, clientY: y, screenX: x + ${b0.x}, screenY: y + ${b0.y} }); $('pill').setPointerCapture = () => {}; $('pill').dispatchEvent(e('pointerdown', ${p.x}, ${p.y})); document.dispatchEvent(e('pointermove', ${p.x + 200}, ${p.y + 150})); window.ends = () => document.dispatchEvent(e('pointerup', ${p.x + 200}, ${p.y + 150})); })()`);
+  await tick(120); assert.deepStrictEqual([win.getBounds().x - b0.x, win.getBounds().y - b0.y], [200, 150], 'it goes along');
+  await js('ends()'); await tick(250); await take(); assert.ok(w.settings.atX > at0 && w.settings.atY > 5, `and stays: ${w.settings.atX}, ${w.settings.atY}`); await shot('dragged');
+  // Its settings page: each of its tabs draws, a change is kept.
+  const sp = new BrowserWindow({ width: 900, height: 660, show: false, webPreferences: { preload: path.join(APP, 'shared/plugin-page-preload.js'), sandbox: true, backgroundThrottling: false } });
+  sp.webContents.ipc.handle('plugin-page', async (_e, m) => { if (!m.op) return { ok: true, value: null }; return w.host.call('notchie', m.op, m.args); });
+  sp.webContents.on('console-message', (e) => { if (['error', 'warning'].includes(e.level)) errors.push(`settings: ${e.message}`); });
+  await sp.loadFile(path.join(w.dir, 'plugins/notchie/ui/settings.html'), { query: { accent: '#0a84ff' } });
+  const sj = (c) => sp.webContents.executeJavaScript(c); await until(() => sj("document.querySelectorAll('nav button').length > 8"), 'its tabs');
+  for (const id of await sj('all.map((x) => x.id)')) { await sj(`document.querySelector('[data-tab="${id}"]').click()`); assert.ok(await sj("document.querySelectorAll('.row').length > 0"), id); if (shots) { await tick(120); fs.writeFileSync(path.join(shots, `settings-${id}.png`), (await sp.webContents.capturePage()).toPNG()); } }
+  await sj("document.querySelector('[data-tab=\"shape\"]').click()"); await sj("(() => { const i = document.querySelector('[data-key=\"wider\"] input'); i.value = 130; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()"); await until(() => w.settings.wider === 130, 'the slider');
+  await sj("document.querySelector('[data-tab=\"keys\"]').click()"); await sj("document.querySelector('[data-key=\"Devices\"] .keys').click(); dispatchEvent(new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true, altKey: true }))"); await until(() => sj("/Control \\+ Alt \\+ D/.test(document.querySelector('[data-key=\"Devices\"]').textContent)"), 'a shortcut');
+  sp.destroy();
+  if (PART) return end();
+  }
   if (!PART || PART === 'tray') {
   if (PART) { await click('#pill'); await mode('tray'); }
   // ---- devices ----
@@ -274,7 +342,7 @@ async function run() {
   await until(() => js("document.querySelectorAll('.dev:not(.blue)').length === 2"), 'both devices');
   await until(() => js("document.querySelector('#devices').textContent.includes('Morning Show')"), 'what the phone plays');
   await shot('tray-devices');
-  await js("[...document.querySelectorAll('.dev')].find((d) => d.textContent.includes('Pixel')).querySelector('[title=\"See its screen\"]').click()");
+  await js("[...document.querySelectorAll('.dev')].find((d) => d.textContent.includes('Pixel')).querySelector('[title=\"Mirror its screen\"]').click()");
   await until(() => w.did.some((x) => x[0] === 'screen'), 'its screen');
 
   // ---- ReZume ----
@@ -463,7 +531,7 @@ async function run() {
   await until(() => js('!move.frame && !face.springs.frame'), 'still'); await tick(500);
   assert.deepStrictEqual(await js("[!!face.springs.frame, !!move.frame, SongBeat.of.size, Beat.of.size, HillBeat.of.size, !!face.jamming, !!face.next, !!wavingBy, document.getAnimations().filter((a) => a.playState === 'running').length]"), [false, false, 0, 0, 0, false, false, false, 0], 'nothing runs');
   { const before = await js('music && music.title'); w.play({ ...SONG2 }); await tick(300); assert.strictEqual(await js('music && music.title'), before, 'and it hears of nothing'); }
-  await away(); await tick(60);
+  await set({ edge: 1000 }); await away(); await tick(60);
   mouse('mouseMove', p0.x, 1);
   await mode('bar');
   await away(); await mode('away'); // passed by only
@@ -474,7 +542,7 @@ async function run() {
   assert.deepStrictEqual(await js('modes'), ['bar'], 'once, and it stays'); await away(); await mode('away');
   mouse('mouseMove', p0.x, 1);
   await mode('bar'); await tick(250); await shot('untuck');
-  await until(() => js("!tucked && mode !== 'away' && mode !== 'bar'"), 'back');
+  await until(() => js("!tucked && mode === 'peek'"), 'right to the small card, no pill first');
   await until(() => js(`!!music && music.title === ${JSON.stringify(SONG2.title)}`), 'the song that plays by now'); w.play(SONG); await until(() => js("music.title === 'Paper Lanterns'"), 'and the next');
   await away(); await mode('rest'); await tick(300);
   assert.strictEqual(await js('mode'), 'rest', 'and it stays');
@@ -495,8 +563,8 @@ async function run() {
   await click('#m-out'); await tick(60); await shot('tray-outputs');
   await click('#outs button:last-child');
   await until(() => w.did.some((d) => d[0] === 'output' && d[1] === 'mon'), 'the monitor');
-  await js("show('devices')");
-  await until(() => js("document.querySelectorAll('.blue').length === 1"), 'the headphones, not the mouse');
+  await js("show('devices'); toPart('bluetooth')");
+  await until(() => js("document.querySelectorAll('.blue').length === 2 && document.querySelectorAll('.blue .btn').length === 1"), 'the headphones to connect, the mouse only listed');
   await shot('tray-bluetooth');
   await js("show('focus')"); await shot('tray-focus-lengths');
   await js("[...document.querySelectorAll('#f-foot button')][2].click()");
@@ -605,12 +673,11 @@ async function run() {
   await js("HEAR.glance({ list: [] })"); await settled(); await shot('glance-free'); assert.ok(await js("wrap.getBoundingClientRect().height < 90"), 'shorter with nothing on');
   await js("music = tune; go('rest')"); await mode('rest'); await js("HEAR.toggle({ tab: 'today' })"); await mode('tray');
 
-  // ---- a shortcut for a page: picked, set, cleared ----
-  const rows = () => { const x = JSON.stringify(w.host.surface('notchie', 'page', 'main')); return [/Open Today/.test(x), /Add a shortcut/.test(x)].join(); };
-  assert.strictEqual(rows(), 'false,true');
-  await w.call('addkey', { value: 'today' }); assert.strictEqual(rows(), 'true,true', 'picked');
-  await w.call('key', { id: 'today', value: 'Control+Alt+T' }); assert.strictEqual(rows(), 'true,true', 'set');
-  await w.call('key', { id: 'today', value: '' }); assert.strictEqual(rows(), 'false,true', 'cleared, so gone');
+  // ---- a shortcut for each page: listed, set, cleared ----
+  const key = async (id) => (await w.call('settings')).find((x) => x.id === 'keys').cards.flatMap((c) => c.rows).find((x) => x.args.id === id);
+  assert.deepStrictEqual([(await key('today')).value, (await key('sound')).label], ['', 'Open Sound'], 'all there from the start');
+  await w.call('key', { id: 'today', value: 'Control+Alt+T' }); assert.strictEqual((await key('today')).value, 'Control+Alt+T', 'set');
+  await w.call('key', { id: 'today', value: '' }); assert.strictEqual((await key('today')).value, '', 'cleared');
   await js("HEAR.toggle({ tab: 'today' })"); await mode('rest').catch(() => {}); await js("HEAR.toggle({ tab: 'today' })"); await mode('tray');
   assert.strictEqual(await js('tab'), 'today', 'what the keys do');
   await until(() => js("document.activeElement.id === 'add'"), 'ready to type');
@@ -754,7 +821,7 @@ async function run() {
   w.play(SONG2);
   await until(() => js('!!music'), 'a song');
   await js("send('targets'); clearTimeout(popTimer); pop = null; waiting = []; body.classList.remove('hush')");
-  await mac({ style: 'notch', notch: { width: 190, height: 38 }, under: 0 });
+  await mac({ style: 'notch', notch: { width: 190, height: 38 }, under: 0, edge: 2000 });
   // Put away there and back again: a square out of the notch, with Notchie in it.
   await js("go('rest')"); await settled(); await js('tuck(20)'); await tick(430);
   const id = await js("(() => { const p = wrap.getBoundingClientRect(), s = $('scan').getBoundingClientRect(), f = document.querySelector('#face [data-p=skin]').getBoundingClientRect(); return [mode, p.width >= 190, f.top >= 38, f.left >= s.left && f.right <= s.right && f.bottom <= s.bottom, s.bottom <= p.bottom, getComputedStyle($('bar')).opacity]; })()");

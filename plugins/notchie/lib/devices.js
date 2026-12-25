@@ -5,6 +5,8 @@
 
 const ASK_MS = 2500;
 const ACTS = ['toggle', 'next', 'prev'];
+const QUICK = ['wifi', 'bluetooth', 'data', 'hotspot', 'torch', 'dnd', 'rotate', 'saver'];
+const SHARING = ['kvm.linked', 'kvm.driveOther', 'clipboard.enabled', 'audio.send', 'audio.receive', 'notifs.send', 'notifs.receive', 'phone.sound', 'app.lockTogether', 'app.keepAwake', 'rezume.on'];
 const seeks = (a) => a.a === 'seek' && Number.isFinite(a.pos) && a.pos >= 0;
 
 class Devices {
@@ -33,6 +35,39 @@ class Devices {
         notchie: d.phone || !!(peers.get(d.id) || {}).has, media: t.media || null, level: heard, muted: !!t.muted,
       };
     });
+  }
+
+  // One device, all that can be done with it: {…its row, does, quick, ringer, sharing, share}
+  detail(id) {
+    const d = this.list().find((x) => x.id === id);
+    if (!d || !d.connected) return null;
+    const { ctx } = this, or = (fn, none) => { try { return fn(); } catch (_) { return none; } };
+    const st = or(() => ctx.control.devices.state(id), null) || { can: [] };
+    const t = d.phone ? or(() => ctx.phone.toggles.get(id), {}) : {};
+    const quick = d.phone ? QUICK.filter((k) => typeof t[k] === 'boolean').map((k) => ({ id: k, on: t[k] })) : ['bluetooth', 'dnd'].filter((k) => st.can.includes(k)).map((k) => ({ id: k, on: st[k] === true }));
+    const share = or(() => ctx.control.share.get(), null), to = share && share.targets.find((x) => x.device === id);
+    const all = or(() => ctx.control.list(), []);
+    return {
+      ...d, does: [d.phone || st.can.includes('ring') ? 'ring' : '', st.can.includes('lock') ? 'lock' : '', !d.phone && st.can.includes('sleep') ? 'sleep' : ''].filter(Boolean), ringing: st.ringing === true, quick, ringer: d.phone ? { ring: 'normal' }[t.ringer] || t.ringer || '' : '',
+      share: !share ? null : to ? to.mode : share.on ? share.mode : 'off',
+      sharing: SHARING.map((p) => all.find((x) => x.path === p && x.type === 'switch')).filter(Boolean).map((x) => ({ path: x.path, label: x.label, on: x.value === true, fixed: x.offOnly === true && x.value !== true })),
+    };
+  }
+
+  // What its page does → a sentence when it couldn't, else ''.
+  async use(id, a, v) {
+    const { ctx } = this, d = this.list().find((x) => x.id === id && x.connected);
+    if (!d) return 'It isn’t connected';
+    if (a === 'quick') { if (d.phone) await ctx.phone.toggles.set(String(v.id), v.on === true, id); else await ctx.control.devices.do(id, String(v.id), v.on === true); }
+    else if (a === 'ringer') await ctx.phone.toggles.set('ringer', String(v), id);
+    else if (a === 'ring') { if (d.phone) await ctx.phone.ring(v !== false, id); else await ctx.control.devices.do(id, v === false ? 'ringStop' : 'ring'); }
+    else if (a === 'lock') { if (d.phone) await ctx.phone.lock(id); else await ctx.control.devices.do(id, 'lock'); }
+    else if (a === 'sleep') await ctx.control.devices.do(id, 'sleep');
+    else if (a === 'share') { if (v === 'off') await ctx.control.share.stop(id); else await ctx.control.share.start({ mode: v === 'extend' ? 'extend' : 'mirror', device: id }); }
+    else if (a === 'control') { if (await ctx.control.kvm.to(id) === false) return 'The keyboard and mouse can’t go there now'; }
+    else if (a === 'sharing') { const x = SHARING.includes(v.path) && await ctx.control.set(v.path, v.on === true); if (x && x.ok === false) return x.why || 'TwinDesk didn’t take it'; }
+    else if (a === 'disconnect') await ctx.control.disconnect(id);
+    return '';
   }
 
   // One look at each, on opening the tab and after something was done there.

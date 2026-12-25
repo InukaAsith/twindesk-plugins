@@ -39,6 +39,7 @@ const ALIVE = {
   off: pill(92, `${cover(40, 43, 14)}${bit(80, 0.72)}<g opacity=".45">${bars(104, 50)}</g>`),
 };
 const place = (at) => {
+  if (at === 'manual') return screen(`<rect x="74" y="44" width="44" height="12" rx="6" fill="#000"/>${eyes(96, 50, 0.45)}<path d="M96 25v10m-4-6l4-4 4 4M96 75V65m-4 6l4 4 4-4M55 50h10m-6-4l-4 4 4 4M137 50h-10m6-4l4 4-4 4" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/>`);
   const w = 44, x = at.endsWith('left') ? 6 : at.endsWith('right') ? 160 - w - 6 : 80 - w / 2, y = at.startsWith('bottom') ? 82 : 6;
   return screen(`<rect x="${x}" y="${y}" width="${w}" height="12" rx="6" fill="#000"/>${eyes(x + w / 2, y + 6, 0.45)}`);
 };
