@@ -7,6 +7,6 @@ Aether and Simple stay in Style, and nothing restarts.
 
 It needs TwinDesk 3.5.0. Before that, this look is called Simple.
 
-![Classic Simple, dark](../../media/classic-simple/dark.png)
+![Classic Simple, dark](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-simple/dark.png)
 
-![Classic Simple, light](../../media/classic-simple/light.png)
+![Classic Simple, light](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-simple/light.png)
