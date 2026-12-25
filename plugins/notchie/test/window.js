@@ -562,8 +562,16 @@ async function run() {
   // ---- behind an app in full screen ----
   w.full(true);
   await until(() => !win.isVisible(), 'out of the way');
+  await js("window.late = []; new MutationObserver(() => late.push($('pop-title').textContent)).observe($('pop-title'), { childList: true, characterData: true, subtree: true }); 0");
+  w.notice({ id: 'f1', app: 'a.b', appName: 'Mail', title: 'In the film', body: 'x' }); await until(() => js('waiting.length === 1'), 'it waits'); assert.strictEqual(await js("late.length + (mode === 'pop' ? 1 : 0)"), 0, 'not shown to nobody');
   w.full(false);
-  await until(() => win.isVisible(), 'back');
+  await until(() => win.isVisible(), 'back'); await until(() => js("late.includes('In the film') && !waiting.length"), 'and then it shows');
+  // While the tray is open they wait too, and show once it has closed; in its Notifications tab they are read already.
+  await js("pop = null; waiting = []; clearTimeout(popTimer); inside = false; open('focus')"); await mode('tray'); w.notice({ id: 'f2', app: 'a.b', appName: 'Mail', title: 'Meanwhile', body: 'x' }); await until(() => js('waiting.length === 1'), 'it waits for the tray');
+  await js('inside = false; settle(); 0'); await until(() => js("late.includes('Meanwhile')"), 'the tray closes all the same, and it shows');
+  await js("pop = null; waiting = []; clearTimeout(popTimer); open('focus')"); await mode('tray'); w.notice({ id: 'f3', app: 'a.b', appName: 'Mail', title: 'Read', body: 'x' }); await until(() => js('waiting.length === 1'), 'one more'); await js("show('notifs')"); assert.strictEqual(await js('waiting.length'), 0, 'seen in the list');
+  { const was = w.notifs.history; await js("HEAR.notifs({ list: [], phones: 1, off: true, system: false, why: '' })"); await tick(80); const b = await js("(() => { const p = $('n-none').getBoundingClientRect(), r = $('n-none').querySelector('.btn').getBoundingClientRect(); return { w: r.width / p.width, mid: Math.abs(r.left + r.width / 2 - p.left - p.width / 2) }; })()"); assert.ok(b.w < 0.6 && b.mid < 2, `its button has its own size, in the middle ${JSON.stringify(b)}`); await settled(); await shot('notifs-off'); w.notifs.history = was; }
+  await js("inside = false; go(home())");
 
   if (PART) return end();
   }

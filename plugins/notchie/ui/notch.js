@@ -32,6 +32,9 @@ let mode = ''; // away | bar | rest | peek | pop | drop | tray
 let tab = '', dressing = false;
 let inside = false; // the pointer is on it
 let pop = null, waiting = [];
+let full = false; // an app fills the screen, and Notchie is hidden: notifications wait till it is back
+const BUSY = ['tray', 'drop', 'carry']; // in use: news doesn't show over it
+const keepNotices = () => { waiting = waiting.filter((x) => x.kind === 'notify'); };
 const face = new Face($('face'));
 const body = document.body;
 
@@ -295,6 +298,7 @@ function go(m) {
   spare();
   drawRight();
   titles();
+  if (BUSY.includes(from) && !BUSY.includes(m) && waiting.length) setTimeout(popShow, 600); // what came meanwhile
   if (m !== 'tray') { drawWave(); $('t-music').classList.remove('outs'); }
   face.show(m !== 'away' && !document.hidden && f[3] > 0);
   if (m !== 'tray' && typing) { saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); }
@@ -312,7 +316,7 @@ function power(on) { if (plugged === on) return; plugged = on; if (!L || !mode) 
 if (navigator.getBattery) navigator.getBattery().then((b) => { battery = b; power(b.charging); b.onchargingchange = () => { power(b.charging); if (mode === 'tray') drawNow(); }; b.onlevelchange = () => { if (mode === 'tray' && L.ring === 'battery') drawNow(); }; }).catch(() => {});
 let stepped = false; // TwinDesk's own pill is where it is: away till that has gone
 const home = () => ((L.style === 'hidden' || tucked || stepped) && !inside ? 'away' : 'rest');
-const settle = () => { if (pop || waiting.length || mode === 'carry') return; if (mode !== home()) go(home()); };
+const settle = () => { if (pop || (waiting.length && !BUSY.includes(mode)) || mode === 'carry') return; if (mode !== home()) go(home()); };
 
 $('lock').onclick = () => send('lock', { on: !L.locked });
 
@@ -609,7 +613,7 @@ function openPop() { const { tab: to, id } = pop; if (to === 'notifs') told = id
 function open(id) {
   if (tucked) untuck();
   clear();
-  pop = null; waiting = []; clearTimeout(popTimer);
+  pop = null; keepNotices(); clearTimeout(popTimer);
   body.classList.remove('hush');
   const to = [id, last, going.length ? 'shelf' : '', music ? 'music' : '', offer ? 'rezume' : '', count ? 'shelf' : '', L.tabs[0]].find((x) => x && L.tabs.includes(x));
   if (!to) return;
@@ -618,6 +622,7 @@ function open(id) {
   face.wake();
 }
 function show(id) {
+  if (id === 'notifs') waiting = waiting.filter((x) => x.kind !== 'notify'); // they are all in there
   if (tab === id) return;
   if (typing) { saveNote(); type(false); document.activeElement.blur(); }
   if (!['rezume', 'notchie', 'power'].includes(id)) last = id;
@@ -1011,7 +1016,7 @@ function drawTargets() {
 }
 const theirs = (e) => !dragOut && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
 const over = (t) => { for (const x of $('targets').children) x.classList.toggle('over', x === t); };
-document.addEventListener('dragenter', (e) => { if (!theirs(e)) return; e.preventDefault(); inside = true; clear(); if (mode !== 'drop') { pop = null; waiting = []; send('targets'); drawTargets(); go('drop'); face.act('hungry'); } });
+document.addEventListener('dragenter', (e) => { if (!theirs(e)) return; e.preventDefault(); inside = true; clear(); if (mode !== 'drop') { pop = null; keepNotices(); send('targets'); drawTargets(); go('drop'); face.act('hungry'); } });
 document.addEventListener('dragover', (e) => { if (!theirs(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; clearTimeout(overAt); over(e.target.closest('.target')); });
 const dragEnd = () => { if (mode !== 'drop') return; inside = false; go(home()); popShow(); };
 document.addEventListener('dragleave', (e) => { if (mode === 'drop' && !e.relatedTarget) { clearTimeout(overAt); overAt = setTimeout(() => { face.act('gone'); dragEnd(); }, 260); } });
@@ -1393,7 +1398,7 @@ const ago = (at) => { const m = Math.max(0, Math.round((Date.now() - at) / 60000
 function drawAlerts() {
   const l = (alerts && !L.private && alerts.list) || [], writing = document.activeElement && document.activeElement.id === 'reply';
   $('t-notifs').classList.toggle('empty', !l.length);
-  $('n-none').replaceChildren(L.private ? 'Hidden in Privacy mode' : !alerts ? '' : alerts.system ? alerts.why || 'No notifications' : !alerts.phones ? 'Connect a phone to see its notifications' : alerts.off ? 'Notifications is off in TwinDesk' : 'Nothing new on your phone', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Turn it on', 'go', () => send('alert', { a: 'on' }))] : []));
+  $('n-none').replaceChildren(L.private ? 'Hidden in Privacy mode' : !alerts ? '' : alerts.system ? alerts.why || 'No notifications' : !alerts.phones ? 'Connect a phone to see its notifications' : alerts.off ? 'Your phone’s notifications don’t show on this computer' : 'Nothing new on your phone', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Open in TwinDesk', 'go', () => send('alert', { a: 'on' }))] : []));
   $('alerts').replaceChildren(...l.map((x) => {
     const open2 = x.id === told, do2 = (a, m) => send('alert', { a, id: x.id, device: x.device, ...m });
     const head = el('button', '', el('span', 'top', el('b', '', x.title || x.appName), el('span', 'sub', [x.title ? x.appName : '', x.from, ago(x.at)].filter(Boolean).join(', '))), x.text && el('span', 'said', x.text));
@@ -1488,16 +1493,21 @@ const NEWS = {
   back: () => ({ icon: 'focus', title: 'The break is over', text: 'Ready for another round?', tab: 'focus' }),
 };
 const SOON = 2200; // a notification shows this long when more are waiting
+// In line for its turn: the same one again takes its own place, and of many the newest stay.
+function line(p) {
+  waiting = waiting.filter((x) => x.kind !== 'notify' || x.id !== p.id);
+  if (waiting.length > 5) { const old = waiting.findIndex((x) => x.kind === 'notify'); if (old < 0) return; waiting.splice(old, 1); }
+  waiting.push(p);
+}
 function news(p) {
   if (tucked && p.kind !== 'call') return; // put away: only a call brings it out
-  if (!L || !NEWS[p.kind] || ['tray', 'drop', 'carry'].includes(mode)) { if (p.kind === 'call' && L && mode === 'tray') { go(home()); popNow(p); } return; }
+  if (L && p.kind === 'notify' && (full || (BUSY.includes(mode) && !(mode === 'tray' && tab === 'notifs')))) return void line(p);
+  if (!L || !NEWS[p.kind] || BUSY.includes(mode)) { if (p.kind === 'call' && L && mode === 'tray') { go(home()); popNow(p); } return; }
   if (p.kind === 'call') return void popNow(p);
   // Each notification has its turn; only the same one, changed, takes the place of the one before.
   if (p.kind === 'notify') {
     if (pop && pop.kind === 'notify' && pop.id === p.id) { waiting.unshift(p); pop = null; return void popShow(); }
-    waiting = waiting.filter((x) => x.kind !== 'notify' || x.id !== p.id);
-    if (waiting.length > 5) { const old = waiting.findIndex((x) => x.kind === 'notify'); if (old < 0) return; waiting.splice(old, 1); }
-    waiting.push(p);
+    line(p);
     if (pop && pop.kind === 'notify' && !inside) { clearTimeout(popTimer); popTimer = setTimeout(popNext, Math.max(0, SOON - (Date.now() - pop.since))); }
     return void popShow();
   }
@@ -1514,7 +1524,7 @@ function popNow(p) {
   popShow();
 }
 function popShow() {
-  if (pop || !waiting.length || tucking || ['tray', 'drop', 'carry'].includes(mode) || (stepped && waiting[0].kind !== 'call')) return;
+  if (pop || !waiting.length || tucking || BUSY.includes(mode) || ((stepped || full) && waiting[0].kind !== 'call')) return;
   $('wrap').classList.remove('gone');
   const p = waiting.shift();
   if ((p.kind === 'song' && !music) || (p.kind === 'volume' && !sound)) return void popNext();
@@ -1690,6 +1700,13 @@ const HEAR = {
     stepped = m.on;
     if (!L || tucked || inside || (pop && pop.kind === 'call') || !['rest', 'peek', 'pop', 'away'].includes(mode)) return; // in use it stays
     if (stepped) { clearTimeout(popTimer); if (pop) waiting.unshift(pop); pop = null; body.classList.remove('hush', 'titled'); go('away'); } else if (waiting.length) popShow(); else go(home());
+  },
+  full: (m) => {
+    if (full === m.on) return;
+    full = m.on;
+    if (!L) return;
+    if (!full) { popShow(); return; }
+    if (pop && pop.kind === 'notify') { clearTimeout(popTimer); waiting.unshift(pop); pop = null; body.classList.remove('hush'); if (mode === 'pop') go(home()); }
   },
   unpop: (m) => { waiting = waiting.filter((x) => x.kind !== m.kind); if (pop && pop.kind === m.kind) popNext(); },
 };

@@ -450,7 +450,7 @@ exports.activate = (ctx) => {
   }
   async function got(m) {
     switch (m && m.t) {
-      case 'ready': up = true; all(); return step();
+      case 'ready': up = true; all(); say({ t: 'full', on: covered }); return step();
       case 'shape': return shape(m.r);
       case 'tuck': return away(m.on === true);
       case 'mat': back.put(m.r && [m.r.x, m.r.y, m.r.w, m.r.h].every(Number.isFinite) ? m.r : null); return undefined;
@@ -561,8 +561,8 @@ exports.activate = (ctx) => {
     }
     if (stopAsking) { stopAsking(); stopAsking = null; }
     if (going.length) { going = []; say({ t: 'going', going }); }
-    if (s.full && !ctx.events.why('computer.fullscreen')) ends.push(ctx.events.on('computer.fullscreen', ({ on }) => { covered = on; if (win) { if (on) win.hide(); else win.show(); } }));
-    else if (covered) { covered = false; if (win) win.show(); }
+    if (s.full && !ctx.events.why('computer.fullscreen')) ends.push(ctx.events.on('computer.fullscreen', ({ on }) => { covered = on; if (win) { if (on) win.hide(); else win.show(); } say({ t: 'full', on }); }));
+    else if (covered) { covered = false; if (win) win.show(); say({ t: 'full', on: false }); }
     if (glassy() && !ctx.events.why('app.front')) ends.push(ctx.events.on('app.front', (x) => { if (!x.device) ctx.after(500, () => say({ t: 'front' })); }));
     if (G.widget(s)) {
       if (wants('device')) for (const n of ['device.connected', 'device.disconnected', 'battery']) ends.push(ctx.events.on(n, () => ctx.after(0, sayInfo)));
