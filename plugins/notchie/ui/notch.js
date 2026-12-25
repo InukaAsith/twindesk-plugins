@@ -48,9 +48,10 @@ const move = new Springs({ w: 96, h: 32, r: 16, ax: 0, ay: 0, as: 0.3, fx: 0, fy
   if (!L) return;
   if (widget()) wrap.style.translate = `${v.sx}px ${v.sy}px`; // from its bar to where its panel opens
   if (L.aside) wrap.style.top = `${asideTop(v.h)}px`;
+  if (seen2) follow(v, true);
 }, (k) => { const [s, d] = motion(); return !s ? [0, 0] : k === 'h' || k === 'fy' ? [s * 0.86, d * 0.9] : [s, d]; }); // its height a little after its width
 move.fine = { w: 0.15, h: 0.15, r: 0.15, ax: 0.1, ay: 0.1, fx: 0.1, fy: 0.1, sx: 0.15, sy: 0.15 };
-move.still = () => { if (!mode) return; const r = reach(mode); if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
+move.still = () => { if (!mode) return; if (L.real) stand(boxOf(move.v), true); else if (seen2) follow(move.v); if (mode === 'rest') wantShot(4000); const r = reach(mode); if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
 
 // ---- sizes ----
 const widget = () => !!L.bar;
@@ -63,7 +64,7 @@ const iconOf = () => { const m = holds(), how = W().wIcon; return how === 'none'
 const ROUND = { square: 0, soft: 0.24, round: 0.5 };
 const shapeOf = () => { // in the screen's px, whatever the scale of the rest
   const K = KIND[L.kind], h = Math.max(20, Math.min(76, L.bar.px - K.less)), icon2 = low() ? 16 : Math.min(h - 8, K.icon < 1 ? h * K.icon : K.icon), keys = !!holds() && W().wLines !== 'icon' && (W().wKeys === 'on' || (W().wKeys === 'auto' && L.kind === 'mac')), only = W().wLines === 'icon', space = iconOf() === 'none' ? 0 : icon2 + 8;
-  return { h, icon: icon2, pad: only ? (h - icon2) / 2 : K.pad, at: K.pad + space, r: W().wRound !== 'auto' ? h * ROUND[W().wRound] : K.r < 1 ? h * K.r : K.r, keys, w: only ? h : (K.pad + space + words2 + K.pad + 2 + (keys ? 84 : 0)) * (L.wider || 100) / 100 };
+  return { h, icon: icon2, pad: only ? (h - icon2) / 2 : K.pad, at: K.pad + space, r: W().wRound !== 'auto' ? h * ROUND[W().wRound] : K.r < 1 ? h * K.r : K.r, keys, w: only ? h : (K.pad + space + words2 + K.pad + 2 + (keys ? 84 : 0)) };
 };
 let words2 = 60;
 const ruler = document.createElement('canvas').getContext('2d');
@@ -71,10 +72,21 @@ const wide2 = (t, weight) => { ruler.font = `${weight} ${W().wFont}px "Segoe UI 
 // What it says: the song, what goes on, and else what the person picked. symbol: it has a picture of its own; tab: its page.
 let info = {}, says2 = null, turnAt2 = 0;
 const longDay = () => ({ title: new Date().toLocaleDateString([], { weekday: 'long' }), text: new Date().toLocaleDateString([], { day: 'numeric', month: 'long' }), tab: 'today', icon: 'today' });
+// Each line on its own: [what it says, its icon and page]
+const OF = (i, tab2) => ({ icon: i, tab: tab2, symbol: true }), dev = () => info.device || {}, ev = () => glance && glance[0], day2 = OF('today', 'today');
+const LINE = {
+  deviceName: [() => dev().title, OF('phone', 'devices')], deviceBattery: [() => dev().battery, OF('phone', 'devices')], deviceState: [() => dev().state, OF('phone', 'devices')],
+  event: [() => (ev() ? (L.private ? 'An event' : ev().title) : 'Nothing planned'), day2], eventTime: [() => (ev() ? nextIn(ev()) : ''), day2],
+  weekday: [() => longDay().title, day2], date: [() => longDay().text, day2], time: [() => hm(Date.now()), OF('focus', 'today')],
+  battery: [() => (info.battery ? (info.battery.on ? `${info.battery.title}, ${info.battery.text.toLowerCase()}` : info.battery.text) : ''), OF('bolt', 'power')], cpu: [() => info.system && info.system.cpu, OF('chip')], memory: [() => info.system && info.system.memory, OF('chip')],
+  notifTitle: [() => info.notif && info.notif.title, OF('bell', 'notifs')], notifText: [() => info.notif && info.notif.text, OF('bell', 'notifs')], files: [() => info.shelf && info.shelf.title, OF('shelf', 'shelf')],
+  text1: [() => W().wTitle, null], text2: [() => W().wText, null], none: [() => '', null],
+};
 const SAYS = {
   next: () => { const n = glance && glance[0]; return n && (!n.at || n.at - Date.now() < 43200000) ? { on: true, title: L.private ? 'An event' : n.title, text: nextIn(n), tab: 'today', icon: 'today', symbol: true, timed: true } : null; },
   date: longDay,
   time: () => ({ title: hm(Date.now()), text: dateOf(Date.now()), tab: 'today', icon: 'focus', timed: true }),
+  lines: () => { const [a, b] = [W().wLine1, W().wLine2], src = [a, b].map((k) => LINE[k][1]).find((x) => x), [t, u] = [a, b].map((k) => LINE[k][0]() || ''); return { title: t || u, text: t ? u : '', timed: [a, b].some((k) => ['time', 'eventTime'].includes(k)), ...(src || { icon: 'notchie' }) }; },
   text: () => ({ title: W().wTitle || W().wText || 'TwinDesk', text: W().wTitle ? W().wText : '', icon: 'notchie' }),
 };
 const TABOF = { device: 'devices', battery: 'power', notif: 'notifs', shelf: 'shelf' };
@@ -108,7 +120,7 @@ const nextIn = (n) => { const now = Date.now(), mins = Math.round((n.at - now) /
 // Where the shape is from its corner: in the bar, or beyond it.
 function shift(m) {
   if (!widget()) return [0, 0];
-  const at = m === 'rest' || m === 'away', w = size(m)[0], x = at ? L.bar.side : Math.max(6 / L.k, Math.min(L.bar.side, innerWidth / L.k - w - L.bar.gap)), y = at ? (L.bar.px - shapeOf().h) / 2 / L.k : L.bar.size + L.bar.gap;
+  const at = m === 'rest' || m === 'away' || W().wGrow === 'here', w = size(m)[0], x = m === 'rest' || m === 'away' ? L.bar.side : Math.max(6 / L.k, Math.min(L.bar.side, innerWidth / L.k - w - L.bar.gap)), y = at ? (L.bar.px - shapeOf().h) / 2 / L.k : L.bar.size + L.bar.gap;
   return [L.place.endsWith('left') ? x : -x, L.place.startsWith('top') ? y : -y];
 }
 // ---- at the middle of a side: upright, and a pane when it opens ----
@@ -153,7 +165,8 @@ const headroom = () => (real() ? real().height + 8 : L.topClock || L.face !== 'n
 const trayWide = () => (L.aside ? 436 : 0) || Math.max(tab === 'notifs' || (tab === 'devices' && sect === 'one') ? WIDE : 464, real() ? real().width + (L.topClock ? 260 : 156) : 0);
 const WIDE = 560; // for notifications
 // As it rests, as wide and as high as the person has it: a real notch and a spot keep their own.
-function size(m) {
+function size(m) { return widget() && m === 'rest' ? size2(m) : eight(size2(m)); }
+function size2(m) {
   if (widget()) { const s = shapeOf(); if (m === 'rest') return [s.w / L.k, s.h / L.k, s.r / L.k]; if (m === 'away') return [s.w / L.k, 6, 3]; const p = sizeOf(m); return [p[0], p[1], Math.min(p[1] / 2, KIND[L.kind].panel)]; }
   const at = sizeOf(m);
   if (L.aside) return m === 'rest' ? upright(at) : m === 'away' ? [24, 120, 12] : [Math.min(436, at[0]), m === 'tray' ? innerHeight / L.k - 2 * RIM() : Math.min(at[1], innerHeight / L.k - 2 * RIM()), at[2]];
@@ -168,6 +181,7 @@ function upright([w, h, r]) {
   const long2 = Math.max(44 * L.q, w * (L.wider || 100) / 100), across = Math.max(24 * L.q, h * (L.taller || 100) / 100);
   return [across, long2, Math.min(across / 2, long2 / 2, r * across / h)];
 }
+const eight = (at) => (L.real ? [at[0], at[1], Math.min(8, at[1] / 2)] : at); // as Windows rounds its own
 function sizeOf(m) {
   const n = real();
   const pad = n && m !== 'rest' ? n.height : 0;
@@ -305,9 +319,15 @@ const PANEL = { windows: ['#232323', '#f3f3f3'], mac: ['#1d1e26', '#e9eaf0'], gn
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 let desk = ''; // the picture that is set
 function material() {
-  const p = L.paint, mica = widget() ? L.kind === 'windows' : L.theme === 'mica', glass = widget() ? L.kind === 'mac' : L.theme === 'glass';
-  const hex = widget() ? PANEL[L.kind][L.light ? 1 : 0] : mica ? (L.light ? '#f3f3f3' : '#1c1b1b') : L.theme === 'custom' ? p.colour : COLOURS[L.theme] || '#000000', [r, g, b] = rgb(hex);
-  const see = widget() || mica || glass ? 0 : p.clear;
+  const p = L.paint, win11 = !!L.real, mica = !win11 && (widget() ? L.kind === 'windows' && W().wPanel !== 'solid' : ['mica', 'acrylic'].includes(L.theme)), glass = widget() ? L.kind === 'mac' : L.theme === 'glass';
+  if (glass && L.tone === 'auto' && bright !== null) L.light = bright; // as Apple's own: it goes with what is behind it
+  const same = widget() && L.kind === 'windows' && L.match && !(L.tone !== 'auto' && L.light !== L.sysLight) ? L.match : ''; // the taskbar's own colour
+  const hex = same || (win11 || (glass && !widget()) ? (L.light ? '#f3f3f3' : glass ? '#1d1e26' : '#1c1c1c') : widget() ? PANEL[L.kind][L.light ? 1 : 0] : mica ? (L.light ? '#f3f3f3' : '#1c1b1b') : L.theme === 'custom' ? p.colour : COLOURS[L.theme] || '#000000'), [r, g, b] = rgb(hex);
+  body.classList.toggle('real', win11); if (!glass) clearGlass();
+  const veil2 = same ? 90 : L.light !== L.sysLight ? Math.max(72, L.veil) : L.veil; // the system's own is dark, or light: the other one takes more
+  body.style.setProperty('--over', `rgba(${r}, ${g}, ${b}, ${Math.max(2, veil2) / 100})`);
+  const gt = rgb(L.glassTint), clear2 = L.glassTint === '#24283a'; body.style.setProperty('--gt', clear2 && L.light ? '250, 250, 253' : gt.join(', '));
+  const see = widget() || mica || glass || win11 ? 0 : p.clear;
   body.classList.toggle('t-white', (r * 299 + g * 587 + b * 114) / 1000 > 150);
   body.classList.toggle('mica', mica && !!p.desktop); body.classList.toggle('glass', glass);
   body.style.setProperty('--solid', hex); body.style.setProperty('--bg', see ? `rgba(${r}, ${g}, ${b}, ${1 - see / 100})` : hex);
@@ -315,6 +335,69 @@ function material() {
   body.style.setProperty('--tint', `rgba(${r}, ${g}, ${b}, 0.91)`);
   if (desk !== p.desktop) { desk = p.desktop; body.style.setProperty('--desk', desk ? `url("${desk}")` : 'none'); }
 }
+// ---- what follows the shape as it moves: the system's own material behind the window, and the picture in the glass ----
+let seen2 = false, bright = null, lastMat = '', glassAt = 0, shotAt = null;
+const boxOf = (v) => {
+  const w = innerWidth / L.k, h = innerHeight / L.k, b = widget() ? Math.abs(v.sx) : besides(), g = widget() ? Math.abs(v.sy) : gap();
+  return { x: L.place.endsWith('left') ? b : L.place.endsWith('right') ? w - b - v.w : (w - v.w) / 2, y: L.aside ? asideTop(v.h) : L.place.startsWith('bottom') ? h - g - v.h : g, w: v.w, h: v.h };
+};
+function follow(v, on) { // on: as it moves
+  const b = boxOf(v);
+  if (L.real) return stand(b, !on && !move.frame);
+  if (!shotAt) return undefined;
+  $('glass').style.transform = `translate(${shotAt.x - b.x}px, ${shotAt.y - b.y}px)`;
+  const Z = 0.86; // the rim shows what is beside it, drawn together, as thick glass does
+  $('bent').style.transform = `translate(${b.w / 2 + (shotAt.x - b.x - b.w / 2) * Z}px, ${b.h / 2 + (shotAt.y - b.y - b.h / 2) * Z}px) scale(${Z})`;
+  return undefined;
+}
+// Windows shows a see-through window some 80 ms later than the one behind it, so that one can't move along: it would stick out. While
+// the shape changes it is one solid colour, all its own; once it is still, the material stands right behind it and shows through.
+let standAt = '', leaveBy = 0, showBy = 0;
+function stand(b, still2) {
+  const key = mode === 'away' ? '' : [b.x, b.y, b.w, b.h].map((v) => Math.round(v * 2)).join();
+  if (!still2) {
+    if (key === standAt || body.classList.contains('going')) return;
+    clearTimeout(showBy); standAt = ''; body.classList.add('going');
+    leaveBy ||= setTimeout(() => { leaveBy = 0; if (body.classList.contains('going')) mat(null); }, 90); // (once the solid colour is seen)
+    return;
+  }
+  clearTimeout(leaveBy); leaveBy = 0;
+  standAt = key;
+  mat(mode === 'away' ? null : b);
+  clearTimeout(showBy); showBy = setTimeout(() => body.classList.remove('going'), 50);
+}
+// Told to main.js only as it changes. At rest the Widget has none: there the bar itself is behind it.
+function mat(b) {
+  if (b && widget() && mode === 'rest') b = null;
+  const k = L.k, up2 = b && !widget() && !L.aside && L.place.startsWith('top') && L.flat.top && gap() === 0 ? 8 : 0; // its upper corners are over the edge
+  const r = b && { x: b.x * k, y: b.y * k - up2, w: b.w * k, h: b.h * k + up2 }, key = JSON.stringify(r);
+  if (key !== lastMat) { lastMat = key; send('mat', { r }); }
+}
+const wantsGlass = () => !L.real && (widget() ? L.kind === 'mac' : L.theme === 'glass');
+function wantShot(old = 1500) { if (L && wantsGlass() && !document.hidden && performance.now() - glassAt > old) { glassAt = performance.now(); send('grab'); } }
+function clearGlass() { shotAt = null; bright = null; body.classList.remove('shot'); }
+// The picture of what is behind: blurred once, here. Where Notchie itself was in it, what is beside it is drawn over.
+async function drawGlass(m) {
+  const i = new Image(); i.src = m.url;
+  try { await i.decode(); } catch (_) { return; }
+  if (!L || !wantsGlass()) return;
+  const K = 0.5, w = Math.round(m.w * K), h = Math.round(m.h * K), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+  c.width = w; c.height = h; x.drawImage(i, 0, 0, w, h);
+  const b = boxOf(move.v), l = (b.x - m.x) * K - 3, t = (b.y - m.y) * K - 3, bw = b.w * K + 6, bh = b.h * K + 6, side = L.aside || bw < bh;
+  if (mode !== 'away') { // from both ends to the middle
+    if (side) { const a = Math.max(0, t - 5), z = Math.min(h - 5, t + bh); x.drawImage(c, l, a, bw, 4, l, t, bw, bh / 2 + 1); x.drawImage(c, l, z, bw, 4, l, t + bh / 2, bw, bh / 2); } else { const a = Math.max(0, l - 5), z = Math.min(w - 5, l + bw); x.drawImage(c, a, t, 4, bh, l, t, bw / 2 + 1, bh); x.drawImage(c, z, t, 4, bh, l + bw / 2, t, bw / 2, bh); }
+  }
+  const at = x.getImageData(Math.max(0, l), Math.max(0, t), Math.max(1, Math.min(w, bw)), Math.max(1, Math.min(h, bh))).data; let n = 0;
+  for (let k = 0; k < at.length; k += 16) n += at[k] * 0.3 + at[k + 1] * 0.59 + at[k + 2] * 0.11;
+  n /= at.length / 16;
+  for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
+  shotAt = { x: m.x, y: m.y };
+  body.classList.add('shot');
+  const was = bright; bright = n > (was ? 150 : 175);
+  if (was !== bright && L.tone === 'auto') material();
+  follow(move.v);
+}
+
 // Mica shows the part of the desktop it is over, as the system's own does: set for where it is going to be.
 function behind(m, w, h, sx, sy) {
   const s = L.paint.screen;
@@ -347,7 +430,7 @@ function tuck(at, asked2) {
   const into = !!real(); // back into the notch, as it came
   tucking = setTimeout(() => {
     if (into) { tucking = 0; go('away'); return; }
-    $('wrap').classList.add('gone');
+    $('wrap').classList.add('gone'); if (L.real) { body.classList.add('going'); setTimeout(() => mat(null), 60); }
     tucking = setTimeout(() => { tucking = 0; go('away'); }, motion()[0] ? 420 : 20);
   }, motion()[0] ? (into ? 820 : 480) : 0);
   go('bar');
@@ -361,6 +444,7 @@ function untuck() {
 function enter() {
   if (inside || !L || tucking || near) return;
   inside = true;
+  wantShot(2500);
   face.watch(true);
   clear();
   face.wake(true);
@@ -822,7 +906,7 @@ function tick() {
   ticker = 0;
   if (document.hidden || !L) return;
   drawFocus();
-  if (widget() && mode === 'rest') { drawWidget(); if (!holds()) ticker = setTimeout(() => { if (!focus && ['auto', 'next', 'turns'].includes(W().wShow) && Date.now() - asked3 > 290000) { asked3 = Date.now(); send('glance'); } turnAt2++; tick(); }, W().wShow === 'turns' && !focus && !going.length ? W().wTurn * 1000 : says2 && says2.timed ? nextMinute() : 300000); return; }
+  if (widget() && mode === 'rest') { drawWidget(); if (!holds()) ticker = setTimeout(() => { if (!focus && (['auto', 'next', 'turns'].includes(W().wShow) || (W().wShow === 'lines' && /event/.test(W().wLine1 + W().wLine2))) && Date.now() - asked3 > 290000) { asked3 = Date.now(); send('glance'); } turnAt2++; tick(); }, W().wShow === 'turns' && !focus && !going.length ? W().wTurn * 1000 : says2 && says2.timed ? nextMinute() : 300000); return; }
   if (mode === 'tray') drawNow();
   if (mode === 'tray' && tab === 'music' && music && music.playing && music.duration) { drawTime(); ticker = setTimeout(tick, 1000); return; }
   if (mode === 'peek' && !music) drawGlance();
@@ -1523,7 +1607,8 @@ const HEAR = {
     body.className = `s-${L.notch ? 'notch' : L.style} t-${L.theme} ${L.place.startsWith('bottom') ? 'bottom' : 'top'} ${L.place.endsWith('left') ? 'left' : L.place.endsWith('right') ? 'right' : 'mid'}${motion()[0] ? '' : ' still'}${L.face === 'none' ? '' : ' faced'}${L.tabColors ? ' many' : ''}${L.topClock ? ' timed' : ''}${picks() ? ' picks' : ''}${real() ? ' cut' : ''}${L.aside ? ' aside' : ''}${L.flat.left ? ' fl' : ''}${L.flat.right ? ' fr' : ''}${L.aside ? ` out-${L.place}` : L.back ? ` bk out-${L.back}` : ''}${widget() ? ` k-${L.kind} p-${W().wPlate}` : ''}${L.custom ? ' custom' : ''}`;
     for (const x of ['left', 'right', 'width', 'height']) $('edge').style[x] = '';
     wrap.style.translate = wrap.style.top = '';
-    material();
+    material(); seen2 = !!L.real || wantsGlass(); if (!L.real) lastMat = '';
+    if (seen2 && !first) follow(move.v); if (!shotAt) wantShot(0);
     $('lock').replaceChildren(icon(L.locked ? 'lock' : 'unlock')); $('lock').title = L.locked ? 'Locked: click to move Notchie again' : 'Lock position'; $('lock').setAttribute('aria-pressed', String(L.locked));
     body.style.zoom = L.k;
     if (real()) $('now').after($('time')); else $('now').append($('time')); // the time beside the date, or across a real notch from it
@@ -1581,6 +1666,9 @@ const HEAR = {
     const box = { note: 'note', clips: 'find', today: 'add', ask: 'ask' }[id];
     if (box && !L.private) { type(true); $(box).focus(); }
   },
+  glass: (m) => { drawGlass(m); },
+  front: () => { if (mode === 'rest') wantShot(1000); },
+  mat: () => { lastMat = ''; if (L && seen2 && mode) follow(move.v); },
   info: (m) => { info = m.info; drawWidget(); },
   going: (m) => { const was = going.length; going = m.going; if (!L) return; drawGoing(); drawRight(); drawFocus(); drawWidget(); if (!was !== !going.length && mode === 'rest') go('rest'); },
   lyrics: (m) => { words = m; if (m.lines === null) asked = ''; sing(); if (mode === 'tray') go('tray'); },

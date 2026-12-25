@@ -1,11 +1,7 @@
-- New type: Widget. It sits in the Windows taskbar, beside the macOS Dock, or in a GNOME or KDE Plasma panel, looks like part of it, and opens a panel over it. Every style can be used on every system.
-- The widget shows what you pick when nothing is playing: a connected device, the next event, date, time, battery, CPU and memory, the latest notification, your own text, or several in turn. Its layout, icon, text size, corners, background, buttons and click can be changed.
-- Left and right side: Notchie stands upright and opens as a side pane.
-- Backgrounds: Mica, Liquid glass, any colour, and transparency. One click matches the colour of the taskbar or of what is beside Notchie.
-- Settings begin with the type and its styles, with pictures.
-- Custom position can be locked, in settings or with the lock in the menu.
-- Fixed: the notch is flat only at an edge it really touches, and rounded everywhere else.
-- Fixed: Notchie no longer gets a button in the Windows taskbar.
-- Fixed: put away in a corner beside the taskbar, it comes back from the side edge of the screen.
-- Fixed: over the taskbar, it stays on top after the taskbar is clicked.
-- Fixed: a long title no longer pushes the buttons off a device’s page.
+- Real Mica and Acrylic on Windows 11, drawn by Windows itself, with a tint you can set.
+- Liquid glass now blurs what is behind it and bends it at the edge, and comes in the system’s colours.
+- The widget opens in place, so your pointer stays on it and a click goes straight to the menu. Its panel has your taskbar’s colour.
+- Widget: choose what each line shows.
+- Light or dark for the widget, Mica, Acrylic and Liquid glass.
+- Settings use TwinDesk’s own background, style and theme, and show pictures for the widget’s options.
+- Settings that do nothing for the widget are no longer shown with it.

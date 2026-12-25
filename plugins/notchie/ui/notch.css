@@ -32,25 +32,33 @@ body.aside #ears { width: 12px; height: 100%; } body.aside.right #ears { left: a
 #ears .t { d: path("M12 0 H0 V-12 C0 -4 4 0 12 0 Z"); } #ears .b { d: path("M12 0 H0 V12 C0 4 4 0 12 0 Z"); }
 /* ---- what it is made of (notch.js, material) ---- */
 body.mica { --ear: color-mix(in srgb, var(--solid) 86%, #000); } body.mica:not(.s-widget) #back { background: linear-gradient(var(--tint), var(--tint)), var(--desk) var(--desk-at, 0 0) / var(--desk-size, 1600px 900px) no-repeat var(--solid); }
-/* Liquid glass, measured on a real Dock (macOS 26 and 27): a dark tint that dims what is bright behind it and lifts what is dark, and
-   one thin even line of light all the way round; no gloss. --glass: how much tint, as macOS 27's own slider. */
-body.glass { --ear: rgba(36, 40, 56, var(--glass)); --line: rgba(255, 255, 255, .11); --key: rgba(255, 255, 255, .17); } body.glass:not(.s-widget) #back { background: rgba(36, 40, 56, var(--glass)); transition: background 160ms; }
-body.glass:not(.s-widget):not([data-mode="rest"]):not(.away) #back { background: rgba(30, 32, 43, max(.86, var(--glass))); } body.glass:not([data-mode="rest"]):not(.away) { --ear: rgba(30, 32, 43, .86); }
-body.glass:not(.s-widget) #back, body.k-mac #back { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); } body.k-mac.t-white #back { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+/* Windows' own Mica or Acrylic stands behind the window (lib/back.js): here is only a tint over it, and no shoulders. */
+body.real #ears { display: none !important; } body.real:not(.s-widget) #back { background: var(--over); } body.real.s-widget #back::before { background: var(--over) !important; box-shadow: none !important; }
+body.real:not(.s-widget) #back, body.real.s-widget #back::before { transition: background 240ms, opacity 130ms; } body.real.going:not(.s-widget) #back, body.real.going.s-widget #back::before { background: var(--solid) !important; transition: opacity 130ms; }
+body.real.s-notch :is(#pill, #back) { border-radius: var(--r) !important; } body.real.s-notch.top:not(.aside) :is(#pill, #back) { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; } body.real #wrap.press { scale: 1; }
+/* Liquid glass: what is behind it, blurred and full of colour, drawn together at the rim as thick glass does; a tint; and light that
+   runs along the edge, strongest where it comes from and across from there. --glass: how much tint, as macOS 27's own slider. */
+#back { isolation: isolate; pointer-events: none; } #back > * { display: none; position: absolute; } body.glass #back { overflow: hidden; } body.glass.shot #back > *, body.glass #tint, body.glass #shine { display: block; }
+#glass, #bent { left: 0; top: 0; transform-origin: 0 0; position: absolute; } #bend, #tint, #shine { inset: 0; border-radius: inherit; }
+#bend { overflow: hidden; padding: 7px; opacity: .85; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+#tint { background: linear-gradient(rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 60%), rgba(var(--gt), var(--glass)); transition: background 160ms; } body.glass:not(.shot) #tint { background: rgba(var(--gt), max(.62, var(--glass))); }
+body.glass:not([data-mode="rest"]):not(.away) #tint { background: linear-gradient(rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 40%), linear-gradient(rgba(var(--gt), calc(var(--glass) * .8 + .2)) 0 0), rgba(12, 13, 18, .3); } body.glass.t-white:not([data-mode="rest"]):not(.away) #tint { background: linear-gradient(rgba(var(--gt), calc(var(--glass) * .7 + .25)) 0 0), rgba(255, 255, 255, .3); }
+body.glass:not(.shot):not([data-mode="rest"]):not(.away) #tint { background: rgba(var(--gt), .94); }
+#shine { padding: 1px; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); background: linear-gradient(135deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .16) 28%, rgba(255, 255, 255, .1) 68%, rgba(255, 255, 255, .42)); } body.glass.t-white #shine { background: linear-gradient(135deg, #fff, rgba(255, 255, 255, .55) 40%, rgba(255, 255, 255, .5) 65%, rgba(255, 255, 255, .95)); }
+body.glass { --ear: rgba(var(--gt), .5); --line: rgba(255, 255, 255, .12); --key: rgba(255, 255, 255, .18); } body.glass.t-white { --line: rgba(0, 0, 0, .07); --key: rgba(0, 0, 0, .1); } body.glass #back { background: none; box-shadow: none; }
+body.real { --line: rgba(255, 255, 255, .1); --key: rgba(255, 255, 255, .15); } body.real.t-white { --line: rgba(0, 0, 0, .06); --key: rgba(0, 0, 0, .09); }
 /* ---- the Widget: at rest what the bar's own things are, open a panel as the system's ---- */
 body.s-widget #edge { left: auto; right: auto; } body.s-widget #back { background: none; } body.s-widget #back::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--bg); opacity: 1; transition: opacity 130ms; }
-body.s-widget:is([data-mode="rest"], .away) #back::before { opacity: 0; transition: opacity 200ms 60ms; }
+body.s-widget:is([data-mode="rest"], .away) #back::before { opacity: 0; transition: opacity 140ms 190ms !important; }
 body.s-widget #back::after { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 140ms; background: rgba(255, 255, 255, .075); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .045), inset 0 1px 0 rgba(255, 255, 255, .05); }
 body.s-widget.t-white #back::after { background: rgba(255, 255, 255, .66); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
 body.s-widget[data-mode="rest"] #wrap:hover #back::after { opacity: 1; } body.s-widget #wrap.press { scale: 1; } body.s-widget #wrap.press #back::after { opacity: .6; }
 body.k-windows.mica #back::before { background: linear-gradient(var(--tint), var(--tint)), var(--desk) var(--desk-at, 0 0) / var(--desk-size, 1600px 900px) no-repeat var(--solid); }
 body:is(.k-windows, .k-kde, .k-gnome):not([data-mode="rest"]):not(.away) #back::before { box-shadow: inset 0 0 0 1px var(--line); }
 body.k-kde #back::after { background: rgba(61, 174, 233, .2); box-shadow: inset 0 0 0 1px rgba(61, 174, 233, .75); } body.k-gnome #back::after { background: var(--line); box-shadow: none; }
-/* by the Dock it is a tile of the same glass, there all the time */
-body.k-mac #back { background: rgba(36, 40, 56, var(--glass)); } body.k-mac.t-white #back { background: rgba(246, 247, 251, calc(var(--glass) + .08)); }
-body.k-mac #back::before { background: rgba(30, 32, 43, max(.9, var(--glass))); } body.k-mac.t-white #back::before { background: rgba(240, 241, 246, .93); } body.k-mac #back::after { background: rgba(255, 255, 255, .05); box-shadow: none; }
+body.k-mac #back::before { display: none; } body.k-mac #back::after { background: rgba(255, 255, 255, .06); box-shadow: none; z-index: 1; }
 /* as the person wants its closed background */
-body.p-always[data-mode="rest"] #back::after { opacity: 1; } body.p-solid[data-mode="rest"] #back::before { opacity: 1; } body.p-none #back::after { display: none; } body.p-none[data-mode="rest"] #back { background: none; box-shadow: none; }
+body.p-always[data-mode="rest"] #back::after { opacity: 1; } body.p-solid[data-mode="rest"] #back::before { opacity: 1; background: var(--solid) !important; } body.p-none #back::after { display: none; } body.p-none[data-mode="rest"] #back { visibility: hidden; }
 #w-icon { position: absolute; left: var(--w-at); width: var(--w-i); top: 0; bottom: 0; display: grid; place-items: center; font-size: calc(var(--w-i) * .82); } .w-only #widget .two { display: none; }
 #widget { zoom: var(--w-zoom, 1); font-size: var(--w-font, 12px); line-height: calc(var(--w-font, 12px) + 4px); } #widget .two { position: absolute; left: var(--at); width: var(--words); top: 50%; transform: translateY(-50%); display: grid; } .w-low #widget .two { display: flex; gap: 7px; } #widget span { color: var(--soft); flex: none; max-width: 100%; } #widget b { flex: 0 1 auto; } #widget b, #widget span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #w-keys { display: none; position: absolute; right: 8px; top: 0; bottom: 0; align-items: center; } .w-keys #w-keys { display: flex; } #w-keys button { width: 27px; height: 32px; display: grid; place-items: center; font-size: 16px; }

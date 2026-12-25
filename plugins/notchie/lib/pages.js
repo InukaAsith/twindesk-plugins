@@ -6,10 +6,11 @@
 const { settings } = require('../twindesk-plugin.json');
 const Pictures = require('./pictures.js');
 
+const WIDGET = Object.fromEntries(require('./widget.js').OPTIONS.map((x) => [x.key, x]));
 const DEF = new Map([...settings, ...require('./widget.js').OPTIONS].map((x) => [x.key, x]));
 // How a number moves on its slider: [step, unit]
-const STEPS = { wider: [5, '%'], taller: [5, '%'], moveX: [1, 'px'], moveY: [1, 'px'], atX: [0.5, '%'], atY: [0.5, '%'], widgetX: [0.5, '%'], wTurn: [5, 's'], wFont: [1, 'px'], wMost: [10, 'px'], glass: [5, '%'], clear: [5, '%'], edge: [20, 'ms'], wait: [50, 'ms'], stay: [1, 's'], focus: [1, 'min'], rest: [1, 'min'], remind: [1, 'min'] };
-const LIVE = ['wider', 'taller', 'moveX', 'moveY', 'atX', 'atY', 'widgetX', 'clear', 'wFont', 'wMost', 'glass']; // seen as it is dragged
+const STEPS = { wider: [5, '%'], taller: [5, '%'], moveX: [1, 'px'], moveY: [1, 'px'], atX: [0.5, '%'], atY: [0.5, '%'], widgetX: [0.5, '%'], veil: [5, '%'], wTurn: [5, 's'], wFont: [1, 'px'], wMost: [10, 'px'], glass: [5, '%'], clear: [5, '%'], edge: [20, 'ms'], wait: [50, 'ms'], stay: [1, 's'], focus: [1, 'min'], rest: [1, 'min'], remind: [1, 'min'] };
+const LIVE = ['wider', 'taller', 'moveX', 'moveY', 'atX', 'atY', 'widgetX', 'clear', 'wFont', 'wMost', 'glass', 'veil']; // seen as it is dragged
 
 function pages(o) {
   const { s, KEYS, ACTIONS } = o;
@@ -19,28 +20,28 @@ function pages(o) {
     else if (d.type === 'choice') { r.kind = 'select'; r.options = d.options; } else if (d.type === 'color') { r.kind = 'color'; r.options = d.options; } else if (d.type === 'number') { const [step, unit] = STEPS[key] || [1, '']; Object.assign(r, { kind: 'slider', min: d.min, max: d.max, step, unit, live: LIVE.includes(key) }); } else Object.assign(r, { kind: 'input', max: d.max });
     return { ...r, ...more };
   };
-  const pick = (key, more) => row(key, { kind: 'pick', options: DEF.get(key).options.filter((x) => x.value !== 'auto').map((x) => ({ ...x, image: Pictures.of(key, x.value) })), ...more });
+  const pick = (key, more) => row(key, { kind: 'pick', options: DEF.get(key).options.filter((x) => x.value !== 'auto' || key in WIDGET).map((x) => ({ ...x, image: Pictures.of(key, x.value) })), ...more });
   const rows = (...l) => l.filter(Boolean).map((x) => (typeof x === 'string' ? row(x) : x));
   const spot = o.style === 'spot', round = o.real && o.style === 'notch', manual = s.place === 'manual';
   const move = (key, [min, max]) => max > min && row(key, { min, max, value: Math.min(max, Math.max(min, s[key])) });
   const key = (id, label) => ({ label, hint: o.whyKeys[id] || '', bad: !!o.whyKeys[id], kind: 'keys', op: 'key', args: { id }, value: o.keys[id] || '' });
-  const widget = o.style === 'widget', dragged = 'Drag Notchie on the screen, or use the slider', solid = !['mica', 'glass'].includes(s.theme);
+  const widget = o.style === 'widget', dragged = 'Drag Notchie on the screen, or use the slider', solid = !['acrylic', 'mica', 'glass'].includes(s.theme), seeing = ['acrylic', 'mica'].includes(s.theme);
   const screens = o.displays.length > 1 && row('display', { kind: 'select', options: [{ value: '', label: 'Primary' }, ...o.displays.map((d, i) => ({ value: d.id, label: d.name || `Display ${i + 1}` }))] });
   const match = (what, label, hint) => ({ label, hint, kind: 'button', button: 'Match', op: 'match', args: { what } });
   const themes = widget
-    ? { title: 'Style', rows: rows(pick('widget', { value: o.kind }), o.kind === 'mac' && 'glass', 'wPlate', 'wRound') }
-    : { title: 'Background', rows: rows(pick('theme'), s.theme === 'custom' && 'back', s.theme === 'glass' && 'glass', solid && 'clear', o.picks && match('taskbar', 'Match taskbar colour', 'Reads the colour of the taskbar or panel from the screen once'), o.picks && match('here', 'Match colour at this position', 'Reads the colour beside Notchie from the screen once')) };
-  const shows = { title: 'Contents', rows: rows('wSong', s.wSong && 'wKeys', 'wShow', ...(['device', 'auto', 'turns'].includes(s.wShow) ? [row('wDevice', { kind: 'select', options: [{ value: '', label: 'Any' }, ...o.devices] })] : []), s.wShow === 'turns' && 'wTurn', ...(s.wShow === 'text' ? ['wTitle', 'wText'] : []), 'wTap') };
+    ? { title: 'Style', rows: rows(pick('widget', { value: o.kind }), o.kind === 'windows' && pick('wPanel'), pick('tone'), o.kind === 'windows' && o.real11 && ['acrylic', 'mica'].includes(s.wPanel) && 'veil', ...(o.kind === 'mac' ? ['glassTint', 'glass'] : []), pick('wPlate'), pick('wRound')) }
+    : { title: 'Background', rows: rows(pick('theme', { options: pick('theme').options.filter((x) => x.value !== 'acrylic' || o.real11 || s.theme === 'acrylic') }), s.theme === 'custom' && 'back', !solid && pick('tone'), seeing && o.real11 && 'veil', ...(s.theme === 'glass' ? ['glassTint', 'glass'] : []), solid && 'clear', o.picks && match('taskbar', 'Match taskbar colour', 'Reads the colour of the taskbar or panel from the screen once'), o.picks && match('here', 'Match colour at this position', 'Reads the colour beside Notchie from the screen once')) };
+  const shows = { title: 'Contents', rows: rows('wSong', s.wSong && pick('wKeys'), pick('wShow'), ...(s.wShow === 'lines' ? ['wLine1', 'wLine2'] : []), ...(['device', 'auto', 'turns'].includes(s.wShow) || (s.wShow === 'lines' && [s.wLine1, s.wLine2].some((x) => /^device/.test(x))) ? [row('wDevice', { kind: 'select', options: [{ value: '', label: 'Any' }, ...o.devices] })] : []), s.wShow === 'turns' && 'wTurn', ...(s.wShow === 'text' || (s.wShow === 'lines' && [s.wLine1, s.wLine2].some((x) => /^text/.test(x))) ? ['wTitle', 'wText'] : []), 'wTap', pick('wGrow')) };
   return [
     { id: 'type', title: 'Type', cards: [{ rows: rows(pick('style', { value: o.style }), o.real && { label: 'Built-in notch', hint: 'The notch shape surrounds it; other shapes sit below it', kind: 'info', value: round ? 'In use' : 'Not in use' }) }, themes] },
-    ...(widget ? [{ id: 'widget', title: 'Widget', cards: [shows, { title: 'Layout', rows: rows('wLines', 'wIcon', 'wFont', 'wMost') }] }] : []),
+    ...(widget ? [{ id: 'widget', title: 'Widget', cards: [shows, { title: 'Layout', rows: rows(pick('wLines'), pick('wIcon'), 'wFont', 'wMost') }] }] : []),
     { id: 'position', title: 'Position', cards: [widget ? { note: o.wayland || '', rows: rows(pick('widgetAt', { hint: s.widgetAt === 'manual' ? dragged : DEF.get('widgetAt').hint }), ...(s.widgetAt === 'manual' ? ['widgetX', 'lock'] : []), screens) } :
       { note: o.wayland || '', rows: rows(pick('place', { hint: manual ? 'Drag Notchie on the screen, or use the sliders' : DEF.get('place').hint }), ...(manual ? ['atX', 'atY', 'lock'] : o.room ? [move('moveX', o.room.x), move('moveY', o.room.y)] : []), 'taskbar',
         screens) },
     ] },
     { id: 'shape', title: 'Size', cards: [
-      { rows: rows(pick('size', widget ? { hint: 'The open panel. Closed, it is as high as the taskbar or Dock' } : {}), ...(round || spot ? [] : widget ? ['wider'] : ['wider', 'taller'])) },
-      { title: 'Closed shape', rows: rows(!round && !spot && pick('width'), !spot && !widget && pick('clock'), !widget && pick('right'), !widget && s.right === 'bars' && 'waves') },
+      { rows: rows(pick('size', widget ? { hint: 'The open panel. Closed, it is as high as the taskbar or Dock' } : {}), ...(round || spot ? [] : widget ? [] : ['wider', 'taller'])) },
+      ...(widget ? [] : [{ title: 'Closed shape', rows: rows(!round && !spot && pick('width'), !spot && pick('clock'), pick('right'), s.right === 'bars' && 'waves') }]),
     ] },
     { id: 'look', title: 'Appearance', cards: [{ rows: rows('accent', 'tabColors') }, { title: 'Motion', rows: rows('motion', pick('alive'), { label: 'Preview', kind: 'button', button: 'Show', op: 'try' }) }] },
     { id: 'face', title: 'Face', cards: [{ rows: rows(pick('face')) }, ...(s.face === 'none' ? [] : [{ title: 'Behaviour', rows: rows('look', 'blink', 'sleep', 'acts', 'shift', 'dance') }, { title: 'Performance', rows: rows('frames', 'battery') }])] },
@@ -50,7 +51,7 @@ function pages(o) {
       { title: 'Input', rows: rows('wheel') },
     ] },
     { id: 'pages', title: 'Pages', cards: [{ rows: rows('tabMusic', 'tabShelf', ...(o.windows ? ['tabWindows'] : []), 'tabDevices', 'tabNotifs', 'tabToday', 'tabAsk', 'clips', 'tabNote', 'tabRezume', 'tabFocus') }, ...(o.windows && s.tabWindows ? [{ title: 'Windows', rows: rows('desks', o.carry && 'carry') }] : [])] },
-    { id: 'media', title: 'Media', cards: [{ rows: rows('devicesMedia', 'lyrics', 'titles') }] },
+    { id: 'media', title: 'Media', cards: [{ rows: rows('devicesMedia', 'lyrics', !widget && 'titles') }] },
     { id: 'alerts', title: 'Notifications', cards: [
       { rows: rows('popNotify', o.system && row('sysNotify', o.systemWhy ? { hint: o.systemWhy, bad: true } : {}), 'popCall', 'popFile', 'popSend', 'popSong', 'popDevice', 'popBlue', 'popCharge', 'popRezume') },
       { rows: rows('stay') },
