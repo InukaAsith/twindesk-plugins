@@ -11,12 +11,13 @@ const LINES = o(['deviceName', 'Device name'], ['deviceBattery', 'Device battery
 const NEEDS = { deviceName: 'device', deviceBattery: 'device', deviceState: 'device', battery: 'battery', cpu: 'system', memory: 'system', notifTitle: 'notif', notifText: 'notif', files: 'shelf' };
 const OPTIONS = [
   { key: 'wSong', type: 'bool', label: 'Show what is playing', default: true },
-  { key: 'wShow', type: 'choice', label: 'When nothing is playing', hint: 'Automatic: the next event, else the connected device, else the date', default: 'auto', options: o(['auto', 'Automatic'], ['device', 'Connected device'], ['next', 'Next event or task'], ['date', 'Date'], ['time', 'Time'], ['battery', 'Battery'], ['system', 'CPU and memory'], ['notif', 'Latest notification'], ['shelf', 'File shelf'], ['lines', 'Choose each line'], ['text', 'Custom text'], ['turns', 'Several in turn']) },
+  { key: 'wShow', type: 'choice', label: 'When nothing is playing', hint: 'Automatic: the next event, else the connected device, else the date', default: 'date', options: o(['auto', 'Automatic'], ['device', 'Connected device'], ['next', 'Next event or task'], ['date', 'Date'], ['time', 'Time'], ['battery', 'Battery'], ['system', 'CPU and memory'], ['notif', 'Latest notification'], ['shelf', 'File shelf'], ['lines', 'Choose each line'], ['text', 'Custom text'], ['turns', 'Several in turn']) },
   { key: 'wDevice', type: 'text', label: 'Device', default: '', max: 200 },
   { key: 'wLine1', type: 'choice', label: 'First line', default: 'deviceName', options: LINES },
   { key: 'wLine2', type: 'choice', label: 'Second line', default: 'deviceBattery', options: LINES },
   { key: 'wGrow', type: 'choice', label: 'Opens', hint: 'In place: the pointer stays on it', default: 'here', options: o(['here', 'In place'], ['above', 'Beside the bar']) },
   { key: 'wPanel', type: 'choice', label: 'Open panel', default: 'taskbar', options: o(['taskbar', 'Match taskbar'], ['acrylic', 'Acrylic'], ['mica', 'Mica'], ['solid', 'Solid']) },
+  { key: 'wBack', type: 'color', label: 'Panel colour', default: '#232323', options: o(['#232323', 'Taskbar dark'], ['#f3f3f3', 'Taskbar light'], ['#000000', 'Black'], ['#1c1c1e', 'Space grey'], ['#2b1738', 'Plum'], ['#0b2a3f', 'Ocean'], ['#17324d', 'Navy'], ['#3b2a6b', 'Violet'], ['#12372a', 'Forest']) },
   { key: 'tone', type: 'choice', label: 'Light or dark', hint: 'Automatic: as the system', default: 'auto', options: o(['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']) },
   { key: 'veil', type: 'number', label: 'Tint', hint: 'Less: more of what is behind it shows', default: 45, min: 0, max: 100 },
   { key: 'glassTint', type: 'color', label: 'Glass colour', default: '#24283a', options: o(['#24283a', 'Clear'], ['#0091ff', 'Blue'], ['#6d7cff', 'Indigo'], ['#db34f2', 'Purple'], ['#ff375f', 'Pink'], ['#ff4245', 'Red'], ['#ff9230', 'Orange'], ['#ffd600', 'Yellow'], ['#30d158', 'Green'], ['#00dac3', 'Mint'], ['#3cd3fe', 'Cyan']) },

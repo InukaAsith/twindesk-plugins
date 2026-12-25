@@ -118,9 +118,9 @@ $('tabs').addEventListener('keydown', (e) => {
 });
 let asked = 0;
 // TwinDesk's own colours, and its background under this page.
-async function dress() {
+async function theme() {
   let d = null;
-  try { d = await TwinDesk.call('dress'); } catch (_) { /* its own, then */ }
+  try { d = await TwinDesk.call('theme'); } catch (_) { /* its own, then */ }
   if (!d || !d.vars || !d.vars['--text']) return;
   const r = document.documentElement, v = d.vars, to = { '--fg': v['--text'], '--soft': v['--muted'], '--line': v['--row-line'] || v['--line'], '--card': d.card.background, '--card-line': d.card.border, '--r': d.card.radius, '--shadow': d.card.shadow, '--btn': d.btn.background, '--btn-line': d.btn.border, '--btn-r': d.btn.radius, '--btn-text': d.btn.color, '--btn-shadow': d.btn.shadow, '--bad': v['--bad'], '--chosen': v['--accent-text'] || v['--accent'], '--key': v['--control'], '--edge': v['--control-line'] || v['--line'], '--rim': v['--line'], '--track': v['--track-off'], '--accent': v['--accent'], '--base': v['--base'], '--font': d.font };
   for (const [k, x] of Object.entries(to)) if (x) r.style.setProperty(k, x);
@@ -130,8 +130,8 @@ async function dress() {
   const now = [mix('#ffffff', 55), mix('#5a5f78', 60)];
   if (now.join() !== walls.join()) { walls = now; pictures.clear(); drawn = ''; draw(); }
 }
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { setTimeout(dress, 300); });
-addEventListener('focus', dress); document.addEventListener('visibilitychange', () => { if (!document.hidden) dress(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { setTimeout(theme, 300); });
+addEventListener('focus', theme); document.addEventListener('visibilitychange', () => { if (!document.hidden) theme(); });
 async function load() { const n = ++asked; try { const x = await TwinDesk.call('settings'); if (n === asked && Array.isArray(x)) { all = x; draw(); } } catch (_) { /* it stopped: asked again when it is back */ } }
 TwinDesk.onState(load);
-dress(); load();
+theme(); load();

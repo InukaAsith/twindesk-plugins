@@ -280,14 +280,15 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
     const w = new Widget.Options(file);
     assert.deepStrictEqual([w.set('wShow', 'device'), w.set('wShow', 'nonsense'), w.set('wFont', 99), w.set('gone', 1), w.set('wSong', 'yes')], [true, false, true, false, false]);
     assert.deepStrictEqual([new Widget.Options(file).now.wShow, new Widget.Options(file).now.wFont, new Widget.Options(file).now.wSong], ['device', 16, true], 'kept');
-    fs.writeFileSync(file, '{"wShow":5,"wTitle":"Hi"}'); assert.deepStrictEqual([new Widget.Options(file).now.wShow, new Widget.Options(file).now.wTitle], ['auto', 'Hi']);
+    fs.writeFileSync(file, '{"wShow":5,"wTitle":"Hi"}'); assert.deepStrictEqual([new Widget.Options(file).now.wShow, new Widget.Options(file).now.wTitle], ['date', 'Hi']);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const l = Widget.load(); assert.ok(l.memory > 0 && l.memory <= 100);
   const { pages } = require('../lib/pages.js'), base = { ...Object.fromEntries(manifest.settings.map((x) => [x.key, x.default])), ...new Widget.Options('').now };
   const view = (o, style, kind = 'windows') => pages({ s: { ...base, ...o }, os: 'win', kind, picks: true, devices: [], style, displays: [], opening: 'click', whyKeys: {}, keys: {}, KEYS: {}, ACTIONS: {}, calendar: {}, key: '' });
   const keys = (l2, id) => l2.find((p) => p.id === id).cards.flatMap((c) => c.rows.map((r) => r.key || r.label));
   assert.deepStrictEqual([view({}, 'widget')[0].id, keys(view({ style: 'widget' }, 'widget', 'mac'), 'type')], ['type', ['style', 'widget', 'tone', 'glassTint', 'glass', 'wPlate', 'wRound']]);
-  assert.deepStrictEqual(keys(view({ style: 'widget' }, 'widget'), 'shape'), ['size'], 'only what the Widget has');
+  assert.ok(!view({ style: 'widget' }, 'widget').some((p) => p.id === 'shape') && view({}, 'island').some((p) => p.id === 'shape'), 'no sizes of a shape the Widget has not');
+  assert.ok(keys(view({ wPanel: 'solid' }, 'widget'), 'type').includes('wBack') && !keys(view({}, 'widget'), 'type').includes('wBack'), 'Solid has a colour');
   assert.ok(!keys(view({ style: 'widget' }, 'widget'), 'media').includes('titles') && keys(view({ theme: 'glass' }, 'island'), 'type').includes('tone'));
   assert.ok(keys(view({ wShow: 'lines', wLine1: 'text1', wLine2: 'deviceName' }, 'widget'), 'widget').join().includes('wLine1,wLine2,wDevice,wTitle,wText'), 'what its lines need');
   for (const p of [...view({ theme: 'acrylic', wShow: 'lines' }, 'widget'), ...view({}, 'island')]) for (const c of p.cards) for (const r of c.rows) if (r.kind === 'pick') for (const x of r.options) assert.ok(/^data:image\/svg/.test(x.image) && !Buffer.from(x.image.split(',')[1], 'base64').toString().includes('undefined'), `${r.key} ${x.value}: a picture`);

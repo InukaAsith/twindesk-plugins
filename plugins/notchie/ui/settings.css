@@ -35,10 +35,11 @@ select option { background: var(--card); }
 @media (max-width: 560px) { body { grid-template-columns: 132px minmax(0, 1fr); } .slider input { width: 120px; } .text-in { width: 150px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* On TwinDesk's own background, with its cards and buttons as they come out there (settings.js, dress). */
+/* On TwinDesk's own background, with its cards and buttons as they come out there (settings.js, theme). */
 .dressed, .dressed body { background: transparent; }
 .dressed .card { background: var(--card); border: var(--card-line); box-shadow: var(--shadow); border-radius: var(--r); }
 .dressed :is(.btn, select, .text-in) { background: var(--btn); border: var(--btn-line); border-radius: var(--btn-r); color: var(--btn-text); box-shadow: var(--btn-shadow); } .dressed select option { background: var(--base, #222); color: var(--fg); }
 .dressed .switch:not(:checked) { background: var(--track, var(--key)); } .dressed .colors [aria-checked="true"] { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--c); }
 .dressed nav button[aria-selected="true"] { color: var(--chosen, var(--fg)); }
 nav, main { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent; }
+.pick:focus-visible { outline: 0; } .pick:focus-visible canvas { outline-color: color-mix(in srgb, var(--accent) 60%, var(--fg)); }

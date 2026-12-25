@@ -18,7 +18,7 @@ const read = (names) => {
   probe.remove();
   return out;
 };
-async function dress(windows, log = () => {}) {
+async function of(windows, log = () => {}) {
   try {
     for (const w of windows) {
       const v = w.contentView && w.contentView.children.find((x) => x.webContents && /notchie\/ui\/settings\.html/.test(x.webContents.getURL()));
@@ -27,7 +27,7 @@ async function dress(windows, log = () => {}) {
       v.setBackgroundColor('#00000000');
       return r;
     }
-  } catch (e) { log(`dress: ${e.message}`); }
+  } catch (e) { log(`theme: ${e.message}`); }
   return null;
 }
-module.exports = { dress };
+module.exports = { of };
