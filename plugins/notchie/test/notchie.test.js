@@ -64,7 +64,7 @@ test('lyrics: their times, one question a song, another recording refused', asyn
 test('music: what plays here, else on a phone; a song counts as started once', async () => {
   let hear = null;
   const now = { '': { title: 'Here', art: 'x', duration: 100, position: 10 }, p: { title: 'There', art: 'y', duration: 60000, position: 3000 } }, started = [];
-  const ctx = { events: { on: (n, fn) => { if (n === 'media') hear = fn; return () => {}; } }, log() {}, deviceName: () => 'Pixel', computer: { media: { now: async () => now[''] } }, phone: { media: { state: async () => now.p } } };
+  const ctx = { events: { on: (n, fn) => { if (n === 'media') hear = fn; return () => {}; } }, log() {}, deviceName: () => 'Pixel', computer: { media: { now: async () => now[''] } }, phone: { media: { state: async () => now.p }, toggles: { get: async () => null } }, peer: { devices: () => [] }, control: { devices: { list: () => [] } } };
   const m = new Music(ctx, (s) => { if (s) started.push(m.now.title); });
   m.start();
   const say = async (device, title, playing) => { hear({ device, app: 'a', title, artist: 'b', album: '', playing }); await new Promise((r) => { setTimeout(r, 5); }); };
@@ -76,6 +76,37 @@ test('music: what plays here, else on a phone; a song counts as started once', a
   assert.strictEqual(m.view().title, 'There', 'paused here: the phone’s again');
   await say('', '', false);
   assert.deepStrictEqual(started, ['There', 'Here', 'There']);
+  m.stop();
+});
+
+test('music: the device that is picked, another computer asked only while it is looked at', async () => {
+  const hear = {}, asked = [];
+  let polls = 0;
+  const list = [{ id: 'p', name: 'XPAD', phone: true, os: 'android', connected: true }, { id: 'i', name: 'iPhone', phone: true, os: 'ios', connected: true }, { id: 'c', name: 'Studio', os: 'mac', connected: true }, { id: 'd', name: 'Old', os: 'linux', connected: true }];
+  const ctx = { events: { on: (n, fn) => { hear[n] = fn; return () => {}; } }, log() {}, deviceName: (id) => id, control: { devices: { list: () => list } }, after() {}, every: () => { polls++; return () => { polls--; }; },
+    computer: { media: { now: async () => ({ title: 'Here', playing: true }) } }, phone: { media: { state: async () => ({ title: 'There', duration: 60000, position: 3000 }) }, toggles: { get: async () => ({ volume: 0.4 }) } },
+    peer: { devices: () => [{ id: 'c', has: true }, { id: 'd', has: false }], ask: async (...a) => { asked.push(a); return { media: { title: 'Far', artist: 'b', playing: true }, level: 0.6 }; } } };
+  const m = new Music(ctx, () => {}), say = async (device, title, playing) => { hear.media({ device, title, artist: '', playing }); await new Promise((r) => { setTimeout(r, 5); }); };
+  m.start();
+  await say('', 'Here', true);
+  assert.deepStrictEqual([m.places().map((p) => p.name), m.on()], [['This computer', 'XPAD', 'Studio'], 'here']);
+  m.setOpen(true);
+  await m.choose('p');
+  assert.deepStrictEqual([m.view().title, m.view().duration, m.level(), polls], ['There', 60, 0.4, 0], 'paused, but picked');
+  await m.choose('c'); await new Promise((r) => { setTimeout(r, 5); });
+  assert.deepStrictEqual([m.view().title, m.level(), polls], ['Far', 0.6, 1]);
+  await m.act('next');
+  assert.deepStrictEqual(asked.at(-1).slice(0, 3), ['c', 'act', { a: 'next' }]);
+  m.setOpen(false);
+  assert.deepStrictEqual([m.view().title, polls], ['Here', 0], 'closed: nobody is asked, what plays shows');
+  await m.choose('p');
+  await say('', 'Next one', true);
+  assert.strictEqual(m.view().title, 'There', 'it played already: the pick stays');
+  await say('', 'Next one', false); await say('', 'Next one', true);
+  assert.deepStrictEqual([m.view().title, m.picked], ['Next one', ''], 'started here while the phone is still');
+  await m.choose('p'); hear['device.disconnected']({ device: 'p' });
+  assert.deepStrictEqual([m.on(), m.view().title], ['here', 'Next one'], 'gone');
+  await m.choose('d'); assert.strictEqual(m.picked, '');
   m.stop();
 });
 

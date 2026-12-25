@@ -58,7 +58,13 @@ const OPEN = {
   hover: screen(`<rect x="50" y="8" width="60" height="16" rx="8" fill="#000"/><g transform="translate(82 26)">${HAND}</g>`),
   hold: screen(`<rect x="50" y="8" width="60" height="16" rx="8" fill="#000"/><g transform="translate(82 30)"><circle r="11" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><path d="M0-11a11 11 0 1 1-10.500 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${HAND}</g>`),
 };
-const MAKE = { style: (v) => STYLES[v], width: (v) => WIDTHS[v], clock: (v) => CLOCKS[v], alive: (v) => ALIVE[v], place, size, face, theme, right, open: (v) => OPEN[v] };
+// The small card first, or all of the tray at once.
+const POINTER = (x, y) => `<path d="M${x} ${y}l0 21 5.500-5 4 9 5-2.200-4-8.800 7.500-.6z" fill="#fff" stroke="#111" stroke-width="1.600" stroke-linejoin="round"/>`;
+const PEEKS = {
+  card: screen(`<rect x="44" y="6" width="72" height="36" rx="11" fill="#000"/>${cover(50, 11, 13)}${eyes(80, 18, 0.62)}<circle cx="105" cy="17" r="5" fill="#fff" opacity=".3"/><rect x="50" y="29" width="34" height="3" rx="1.500" fill="#fff"/><rect x="50" y="35" width="22" height="2.500" rx="1.200" fill="#fff" opacity=".5"/>${POINTER(94, 33)}`),
+  tray: screen(`<rect x="22" y="6" width="116" height="76" rx="14" fill="#000"/>${cover(31, 14, 20)}<rect x="57" y="18" width="36" height="3.500" rx="1.700" fill="#fff"/><rect x="57" y="26" width="24" height="2.500" rx="1.200" fill="#fff" opacity=".5"/>${eyes(121, 24, 0.8)}<rect x="31" y="42" width="98" height="2.500" rx="1.200" fill="#fff" opacity=".22"/><rect x="31" y="42" width="38" height="2.500" rx="1.200" fill="#ff8fb1"/><path d="M76 51v8M84 51v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="40" y="67" width="24" height="9" rx="4.500" fill="#ff8fb1"/>${[74, 87, 100, 113].map((x) => `<circle cx="${x}" cy="71.500" r="2.200" fill="#fff" opacity=".5"/>`).join('')}${POINTER(100, 46)}`),
+};
+const MAKE = { peek: (v) => PEEKS[v], style: (v) => STYLES[v], width: (v) => WIDTHS[v], clock: (v) => CLOCKS[v], alive: (v) => ALIVE[v], place, size, face, theme, right, open: (v) => OPEN[v], peekOpen: (v) => OPEN[v] };
 const made = new Map();
 const of = (key, value) => { const k = `${key}/${value}`; if (!made.has(k)) made.set(k, MAKE[key](value)); return made.get(k); };
 

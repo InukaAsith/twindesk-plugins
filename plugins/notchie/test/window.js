@@ -225,6 +225,43 @@ async function run() {
   await click('#pill');
   await mode('tray');
 
+  // ---- whose music: this computer's or the phone's, picked; its keys and its volume with it ----
+  await js("show('music')"); await until(() => js("document.querySelectorAll('#places button').length === 2"), 'this computer and the phone'); await settled();
+  w.phonePlay({ title: 'Slow Tides', artist: 'Ada North', app: 'x', appName: 'Player', playing: false, duration: 188000, position: 3000 });
+  await tick(100); assert.strictEqual(await js('music.title'), SONG.title, 'what plays, by itself');
+  await shot('tray-music-places');
+  await js("document.querySelectorAll('#places button')[1].click()");
+  await until(() => js("music && music.title === 'Slow Tides'"), 'the phone’s, paused as it is');
+  await until(() => js("Math.round($('m-volume').value) === 40"), 'the phone’s volume'); await settled();
+  assert.strictEqual(await js("$('m-out').hidden"), true); await shot('tray-music-phone');
+  const vol = w.did.length; await js("$('m-volume').value = 70; $('m-volume').oninput()"); await until(() => w.did.slice(vol).some((d) => d[0] === 'ctl'), 'its volume set');
+  assert.ok(!w.did.slice(vol).some((d) => d[0] === 'volume'), 'not this computer’s');
+  await js("document.querySelectorAll('#places button')[0].click()"); await until(() => js(`music && music.title === ${JSON.stringify(SONG.title)}`), 'back here');
+  w.play(null); await until(() => js("!music && /this computer/.test($('m-none').textContent)"), 'nothing here'); await settled(); await shot('tray-music-places-none');
+  assert.strictEqual(await js("getComputedStyle($('places')).display"), 'flex', 'still there to pick another');
+  w.play(SONG); await until(() => js('!!music'), 'again');
+
+  // ---- taken away with its x, back when it is played again; the tab is remembered; straight to the tray ----
+  await js("$('m-x').click()"); await until(() => js('!music'), 'taken away');
+  w.play({ ...SONG, position: 60 }); await tick(150); assert.strictEqual(await js('music'), null, 'and stays away');
+  w.play({ ...SONG, state: 'paused' }); await tick(150); w.play(SONG); await until(() => js('!!music'), 'played again');
+  await js("show('devices')"); await until(() => fs.existsSync(path.join(w.dir, 'data/notchie/tab.txt')) && fs.readFileSync(path.join(w.dir, 'data/notchie/tab.txt'), 'utf8') === 'devices', 'kept');
+  await away(); await mode('rest'); await settled();
+  // What opens the card and what the tray: a click each, a hold for one of them, or no card and the pointer alone.
+  const press = async (ms) => { const b = await box('#pill'); mouse('mouseMove', b.x, b.y); mouse('mouseDown', b.x, b.y, { button: 'left', clickCount: 1 }); await tick(ms); mouse('mouseUp', b.x, b.y, { button: 'left', clickCount: 1 }); };
+  await set({ peekOpen: 'click' }); await until(() => js("L.peek === 'click'"), 'the card with a click');
+  await move('#pill'); await tick(350); assert.strictEqual(await js('mode'), 'rest', 'the pointer alone does nothing');
+  await press(30); await mode('peek'); await press(30); await mode('tray'); await away(); await mode('rest'); await settled();
+  await set({ open: 'hold', wait: 300 }); await until(() => js("L.open === 'hold'"), 'the tray with a hold');
+  await press(30); await mode('peek'); await press(420); await mode('tray'); await tick(100); assert.strictEqual(await js('mode'), 'tray'); await away(); await mode('rest'); await settled();
+  await set({ open: 'click', peekOpen: 'hold' }); await until(() => js("L.peek === 'hold'"), 'the card with a hold');
+  await press(420); await mode('peek'); await tick(150); assert.strictEqual(await js('mode'), 'peek', 'letting go is not a click'); await away(); await mode('rest'); await settled();
+  await set({ open: 'hover' }); await until(() => js('L.open'), 'open'); assert.strictEqual(await js('L.open'), 'click', 'with the card on, the pointer doesn’t open the tray');
+  await set({ peek: 'tray' }); await until(() => js("!L.peek && L.open === 'hover'"), 'no small card');
+  await js('last = L.last; 0');
+  await move('#pill'); await mode('tray'); assert.strictEqual(await js('tab'), 'devices', 'where it was');
+  await away(); await mode('rest'); await set({ peek: 'card', peekOpen: 'hover', open: 'click', wait: 450 });
+
   if (PART) return end();
   } else { w.play(SONG); await until(() => js('!!music'), 'the song'); }
 
@@ -371,9 +408,9 @@ async function run() {
   await away(); await mode('rest');
 
   // ---- a window of any app, held by its title bar and brought here ----
-  const hold = (at, x, y) => js(`HEAR.carry(${JSON.stringify({ at, x, y, id: 99 })})`);
+  const hold = (at, x, y, id = 99) => js(`HEAR.carry({ ...${JSON.stringify({ at, x, y, id })}, w: innerWidth, h: innerHeight })`);
   const { board } = { board: await js('JSON.stringify(board)') };
-  await js(`HEAR.carry({ at: 'start', id: 99, x: 230, y: 20, board: ${board} })`);
+  await js(`HEAR.carry({ at: 'start', id: 99, x: 230, y: 20, w: innerWidth, h: innerHeight, board: ${board} })`);
   await mode('carry'); await settled();
   const third = await box('#carry-desks .desk:nth-child(3)');
   await hold('move', third.x, third.y); await tick(150);
@@ -382,7 +419,17 @@ async function run() {
   await hold('end', third.x, third.y);
   await until(() => w.did.some((d) => d[0] === 'deskmove' && d[1] === 99 && d[2] === 'd3'), 'that window moved');
   await mode('rest');
-  await js(`HEAR.carry({ at: 'start', id: 99, x: 230, y: 20, board: ${board} })`);
+  await js(`HEAR.carry({ at: 'start', id: 99, x: 230, y: 20, w: innerWidth, h: innerHeight, board: ${board} })`);
+  await mode('carry');
+  // On a part of a screen: it goes there.
+  await js('pop = null; clearTimeout(popTimer); 0');
+  const half = await js("(() => { const r = $('carry-screens').firstChild.getBoundingClientRect(); return { x: r.left + r.width * 0.92, y: r.top + r.height / 2 }; })()");
+  await hold('move', half.x, half.y); await tick(200);
+  await shot('carry-screen');
+  await hold('end', half.x, half.y, 21);
+  await until(() => w.did.some((d) => d[0] === 'frame' && d[1] === 21 && d[2].join() === '960,0,960,1040'), 'on the right half');
+  await mode('rest');
+  await js(`HEAR.carry({ at: 'start', id: 99, x: 230, y: 20, w: innerWidth, h: innerHeight, board: ${board} })`);
   await mode('carry');
   const n0 = w.did.length;
   await hold('off', 0, 0);
@@ -467,11 +514,20 @@ async function run() {
   await js("document.querySelector('.alert > button').click()");
   await js("$('reply').value = 'On my way'; $('reply').oninput(); drawAlerts()"); assert.strictEqual(await js("$('reply').value"), 'On my way', 'news leaves what is typed');
   await shot('tray-notifs');
+  assert.strictEqual(await js("[...document.querySelectorAll('.alert, .alert .top')].every((a) => a.scrollWidth <= a.clientWidth + 1 && a.getBoundingClientRect().right <= $('t-notifs').getBoundingClientRect().right + 1)"), true, 'nothing past the edge');
   await js("$('reply').onkeydown({ key: 'Enter' })"); await until(() => w.did.some((x) => x[0] === 'nreply' && x[1].id === 'n1' && x[1].text === 'On my way'), 'answered');
   await js("document.querySelector('.alert > button').click(); [...document.querySelectorAll('.alert .more button')].find((b) => b.textContent === 'Clear').click()");
   await until(() => js("document.querySelectorAll('.alert').length === 2"), 'cleared');
   await set({ private: true }); await until(() => js("!document.querySelector('.alert')"), 'hidden in privacy mode'); await set({ private: false });
   w.notifs.history = [];
+  // Several at once: each has its turn.
+  await away(); await mode('rest');
+  await js("window.seenPops = []; new MutationObserver(() => seenPops.push($('pop-title').textContent)).observe($('pop-title'), { childList: true, characterData: true, subtree: true }); 0");
+  for (const n of ['One', 'Two', 'Three']) w.notice({ id: `m${n}`, app: 'a.b', appName: 'Messages', title: n, body: 'A longer message that would not have fitted on the one line there was for it before' });
+  await until(() => js("pop && pop.kind === 'notify'"), 'the first'); await settled(); await shot('pop-notify');
+  await until(() => js("['One', 'Two', 'Three'].every((x) => seenPops.includes(x))"), 'all three', 12000);
+  w.notifs.history = []; await js('pop = null; waiting = []; clearTimeout(popTimer); go(home())'); await mode('rest');
+  await click('#pill'); await mode('tray'); await js("show('notifs')");
 
   // ---- batteries: every device's, behind the ring ----
   await until(() => js("cells.length === 2"), 'the phone and the laptop');

@@ -5,6 +5,7 @@
 
 const ASK_MS = 2500;
 const ACTS = ['toggle', 'next', 'prev'];
+const seeks = (a) => a.a === 'seek' && Number.isFinite(a.pos) && a.pos >= 0;
 
 class Devices {
   constructor(ctx, changed) {
@@ -13,14 +14,14 @@ class Devices {
     this.told = new Map(); // id → {media, level, muted}
     this.open = false;
     ctx.peer.on('now', async () => this.mine());
-    ctx.peer.on('act', async (a) => { if (a && ACTS.includes(a.a)) await ctx.computer.media.act(a.a); return true; });
+    ctx.peer.on('act', async (a) => { if (a && (ACTS.includes(a.a) || seeks(a))) await ctx.computer.media.act(a.a, seeks(a) ? { pos: a.pos } : undefined); return true; });
     ctx.peer.on('volume', async (a) => { if (a && Number.isFinite(a.level)) await ctx.computer.sound.set({ level: Math.min(1, Math.max(0, a.level)), muted: false }); return true; });
   }
 
   async mine() {
     const quiet = (p) => p.catch(() => null);
     const [m, s] = await Promise.all([quiet(this.ctx.computer.media.now({ art: true })), quiet(this.ctx.computer.sound.get())]);
-    return { media: m && { title: m.title, artist: m.artist, playing: m.playing, art: (m.art || '').length < 200000 ? m.art || '' : '' }, level: s ? s.level : null, muted: !!(s && s.muted) };
+    return { media: m && { title: m.title, artist: m.artist, playing: m.playing, app: m.app, duration: m.duration, position: m.position, art: (m.art || '').length < 200000 ? m.art || '' : '' }, level: s ? s.level : null, muted: !!(s && s.muted) };
   }
 
   list() {

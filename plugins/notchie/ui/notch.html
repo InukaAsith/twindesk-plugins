@@ -19,9 +19,9 @@
       <img id="art" alt="" draggable="false">
       <div id="face" aria-hidden="true"></div>
       <section id="rest"><svg id="circle" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="on" cx="12" cy="12" r="9" pathLength="1"/><path d="M12 16V8.500M8.800 11.500L12 8.200l3.200 3.300"/></svg><button id="right" aria-label="Play or pause"></button><span id="left-time"></span><span id="rest-title"></span></section>
-      <section id="peek"><button id="peek-play" aria-label="Play or pause"></button><div class="line"><b id="peek-title"></b></div><div class="sub" id="peek-artist"></div><div id="glance"><b id="g-time"></b><span class="sub" id="g-date"></span><i></i><b id="g-next"></b><span class="sub" id="g-more"></span></div></section>
+      <section id="peek"><button id="peek-x" aria-label="Remove from Notchie" title="Remove from Notchie"></button><button id="peek-play" aria-label="Play or pause"></button><div class="line"><b id="peek-title"></b></div><div class="sub" id="peek-artist"></div><div id="glance"><b id="g-time"></b><span class="sub" id="g-date"></span><i></i><b id="g-next"></b><span class="sub" id="g-more"></span></div></section>
       <section id="pop"><span id="pop-icon"></span><div class="text"><b id="pop-title"></b><span class="sub" id="pop-text"></span><i id="pop-level"><i></i></i></div><div id="pop-buttons"></div></section>
-      <section id="carry"><div id="carry-desks"></div><p>Let go on a desktop</p></section>
+      <section id="carry"><div id="carry-screens"></div><div id="carry-desks"></div><p>Let go where the window should be</p></section>
       <section id="drop"><p>Drop it on a device, or keep it here</p><div id="targets"></div></section>
       <section id="tray">
         <nav id="tabs" role="tablist"></nav>
@@ -30,9 +30,11 @@
         <div class="tab" id="t-music">
           <div class="words"><b id="m-title"></b><span class="sub" id="m-artist"></span>
           </div>
+          <div id="places" role="radiogroup" aria-label="Whose music"></div>
           <div class="time"><span id="m-at"></span><span class="wave"><canvas></canvas><input id="m-seek" type="range" min="0" max="1000" step="1" aria-label="Place in the song"></span><span id="m-long"></span></div>
           <div id="sung" aria-live="off"><b></b><span></span></div>
           <button id="m-lyrics" aria-label="Live lyrics" title="Live lyrics, from lrclib.net"></button>
+          <button id="m-x" aria-label="Remove from Notchie" title="Remove from Notchie"></button>
           <button id="m-out" aria-label="Sound output" title="Where the sound goes"></button><div id="outs"></div>
           <div class="keys"><button data-media="prev" aria-label="Previous"></button><button data-media="toggle" aria-label="Play or pause"></button><button data-media="next" aria-label="Next"></button></div>
           <div class="loud"><button id="m-mute" aria-label="Mute"></button><input id="m-volume" type="range" min="0" max="100" step="1" aria-label="Volume"></div>
