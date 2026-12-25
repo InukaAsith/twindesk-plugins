@@ -1,6 +1,1 @@
-- Music: pick whose music shows, this computer's, a phone's or another computer's with Notchie. The buttons and the volume are for that device.
-- Drag a window to Notchie by its title bar and let go on a part of the screen or on a desktop. On from the start, on a Mac too (TwinDesk 3.4.2 for Mac from 25 December or later).
-- Notifications: wider, nothing cut off, and when several come each one shows.
-- Its own face in TwinDesk's sidebar.
-- An x on what plays takes it out of Notchie. It is back when you play it again or another song comes.
-- The tray opens on the tab you had open last, after a restart too. In its settings you pick what opens the small card and what opens the full menu, or switch the small card off.
+- Music: the switch between here and there shows only while there is music in both places. Nothing playing, or on one device only, and it is not there.

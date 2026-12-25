@@ -441,7 +441,7 @@ $('find').oninput = () => drawClips();
 $('find').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = $('clips').querySelector('.row'); if (b) b.click(); } });
 
 // ---- music ----
-// Whose: this computer's, a phone's or another computer's. The volume in the tab is that device's too, where it tells.
+// Whose, while there is music in more than one place: this computer's, a phone's or another computer's. The volume in the tab is that device's too, where it tells.
 let places = [], placeOn = 'here', farLoud = null, farSent = 0;
 const picks = () => places.length > 1;
 function drawPlaces() {
@@ -452,8 +452,6 @@ function drawPlaces() {
     b.onclick = () => { if (placeOn === p.id) return; placeOn = p.id; farLoud = null; drawPlaces(); drawSound(); send('place', { id: p.id }); };
     return b;
   }) : []));
-  const p = places.find((x) => x.id === placeOn);
-  $('m-none').textContent = picks() && p ? `Nothing is playing on ${p.id === 'here' ? 'this computer' : p.name}` : 'Nothing is playing';
 }
 const farOff = () => picks() && placeOn !== 'here' && farLoud !== null;
 function setFar(v) {
