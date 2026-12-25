@@ -248,7 +248,7 @@ $('pill').addEventListener('click', (e) => {
   if (e.target.closest('button, input')) return;
   const r = faceAt.getBoundingClientRect();
   // Notchie itself: to its own tab, and there it is poked.
-  if (['tray', 'pop', 'peek'].includes(mode) && faceAt.style.opacity !== '0' && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return face.home || !L.tabs.includes('notchie') ? face.poke() : open('notchie');
+  if (['tray', 'pop'].includes(mode) && faceAt.style.opacity !== '0' && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return face.home || !L.tabs.includes('notchie') ? face.poke() : open('notchie');
   if (mode === 'pop' && pop && pop.tab) return open(pop.tab);
   if (L.open !== 'hold' && (mode === 'rest' || mode === 'peek')) open();
   return undefined;

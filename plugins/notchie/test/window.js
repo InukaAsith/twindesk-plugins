@@ -92,8 +92,9 @@ async function run() {
   await until(() => w.did.some((x) => x[0] === 'media' && x[1] === 'toggle'), 'paused');
   assert.strictEqual(await js('mode'), 'peek', 'its button doesn’t open the tray');
   w.playing = { ...SONG, state: 'playing' };
-  await click('#peek-title');
+  await click('#face');
   await mode('tray');
+  assert.strictEqual(await js('tab'), 'music', 'Notchie in the small card opens the song too, not its own tab');
   await until(() => js("document.getElementById('m-at').textContent.startsWith('0:4')"), 'where the song is');
   await settled();
   await shot('tray-music');
