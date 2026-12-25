@@ -6,7 +6,8 @@
 'use strict';
 
 const path = require('path');
-const { SOURCES, errText } = require('./lib/sources.js');
+const { SOURCES, fileEntry, errText } = require('./lib/sources.js');
+const { Files } = require('./lib/files.js');
 const { Steps } = require('./lib/steps.js');
 const { Used } = require('./lib/used.js');
 
@@ -38,7 +39,7 @@ exports.activate = (ctx) => {
     size = s;
     const w = win = ctx.window.open({ html: 'ui/palette.html', width, height, frame: false, onTop: true, center: true });
     w.on('blur', () => { if (win === w && cur && !picking) close(); });
-    w.on('closed', () => { if (win === w) { win = null; ready = false; cur = null; } });
+    w.on('closed', () => { if (win === w) { win = null; ready = false; if (cur && cur.files) cur.files.stop(); cur = null; } });
   }
 
   function look() {
@@ -57,14 +58,17 @@ exports.activate = (ctx) => {
     const wanted = SOURCES.filter((o) => s[o.setting]);
     for (const o of wanted.filter((y) => !y.later)) load(x, o);
     if (ready) say(x, true);
-    // The contacts are asked of the phone once something is typed, or at once when one of them is to be shown before.
-    x.later = wanted.filter((y) => y.later);
-    if (used.has('person')) rest(x);
+    // The contacts are asked of the phone, and the apps of the system, once something is typed, or at once when one of
+    // them is to be shown before.
+    const early = (y) => y.kinds.some((k) => used.has(k));
+    x.later = wanted.filter((y) => y.later && !early(y));
+    for (const o of wanted.filter((y) => y.later && early(y))) load(x, o);
   }
   function rest(x) { for (const o of x.later.splice(0)) load(x, o); }
 
   function close() {
     if (!cur) return;
+    if (cur.files) cur.files.stop();
     cur = null; // and with it every name, message and copy it had
     send({ do: 'clear' });
     const w = win;
@@ -92,7 +96,7 @@ exports.activate = (ctx) => {
   }
 
   // An entry as its window gets it: text, and the names of what can be done with it.
-  const shown = ([i, e]) => ({ i, kind: e.kind, t: e.t, s: e.s, g: e.g, k: e.k, v: e.v || '', ic: e.ic, off: e.off ? 1 : 0, keep: e.key ? 1 : 0, ops: e.ops.map((o) => ({ label: o.label, danger: !!o.danger })), ...used.of(e.key) });
+  const shown = ([i, e]) => ({ i, kind: e.kind, t: e.t, s: e.s, g: e.g, k: e.k, v: e.v || '', ic: e.ic, off: e.off ? 1 : 0, level: e.off ? undefined : e.level, keep: e.key ? 1 : 0, ops: e.ops.map((o) => ({ label: o.label, danger: !!o.danger })), ...used.of(e.key) });
   function news(x) {
     const list = [...x.entries].filter(([i]) => i > x.sent).map(shown);
     x.sent = x.seq;
@@ -113,6 +117,25 @@ exports.activate = (ctx) => {
   });
   ctx.handle('hide', () => close());
   ctx.handle('typed', (a) => rest(mine(a)));
+
+  // Files by name (lib/files.js). What is found joins the entries; the last search is answered again when the folder was
+  // gone through to its end.
+  ctx.handle('files', async (a) => {
+    const x = mine(a);
+    if (!ctx.settings().files || typeof a.q !== 'string' || a.q.length > 200) return;
+    x.files ||= new Files();
+    x.paths ||= new Set();
+    x.asked = a.q;
+    const look = async () => {
+      const list = await x.files.find(a.q);
+      if (cur !== x || x.asked !== a.q) return;
+      const fresh = list.filter((f) => !x.paths.has(f.path));
+      for (const f of fresh) { x.paths.add(f.path); x.entries.set(++x.seq, { ...fileEntry(ctx, f), key: '' }); }
+      if (fresh.length) say(x);
+    };
+    await look();
+    if (cur === x && x.asked === a.q) x.files.settled.then(look).catch(() => {});
+  });
 
   ctx.handle('next', async (a) => {
     const x = mine(a);
@@ -184,7 +207,7 @@ exports.activate = (ctx) => {
     const text = !taken ? '' : wayland ? (command ? 'Wayland lets no app have a shortcut that works everywhere. Your system can have one that opens the palette.' : 'Wayland lets no app have a shortcut that works everywhere, so the palette opens only from here.') : `${shortcut()} doesn’t work: ${taken}. Record another one.`;
     return [
       { title: 'Shortcut', note: text ? { kind: 'warn', text } : null, rows: out },
-      { title: 'What it finds', rows: ['actions', 'devices', 'settings', 'people', 'apps', 'notifs', 'clips'].map((key) => ({ setting: key })) },
+      { title: 'What it finds', rows: ['actions', 'programs', 'files', 'devices', 'settings', 'people', 'apps', 'notifs', 'clips'].map((key) => ({ setting: key })) },
       { title: 'Look and history', rows: [{ setting: 'size' }, learned] },
     ];
   };

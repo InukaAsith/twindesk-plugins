@@ -1,1 +1,1 @@
-A page of its own in the sidebar, with the shortcut, what it finds, its size and its history.
+Finds this computer’s apps and files, controls media here and on the phone, and takes “volume 40”.

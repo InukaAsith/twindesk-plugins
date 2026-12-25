@@ -1,8 +1,8 @@
 {
   "id": "command-palette",
   "name": "Command palette",
-  "version": "1.1.0",
-  "description": "Find and run actions, devices, contacts, phone apps, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts and notifications are read only while it is open.",
+  "version": "1.2.0",
+  "description": "Find and open apps and files, control media, and run actions for devices, contacts, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts, notifications and file names are read only while it is open.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/command-palette",
@@ -14,6 +14,8 @@
   "contributes": { "pages": [{ "id": "main", "title": "Command palette", "desc": "Find and run anything with one shortcut", "icon": {"line": "M18 13h28a7 7 0 0 1 0 14H18a7 7 0 0 1 0-14zM15 37h34M15 48h21"}, "color": "#5e5ce6" }] },
   "settings": [
     { "key": "actions", "type": "bool", "label": "Actions", "hint": "The Deck’s actions: sound, windows, apps, scripts, and what a phone can be told", "default": true },
+    { "key": "programs", "type": "bool", "label": "Apps on this computer", "default": true },
+    { "key": "files", "type": "bool", "label": "Files on this computer", "hint": "By name, in your home folder. Looked through only while you search; on a Mac, after a ?", "default": true },
     { "key": "devices", "type": "bool", "label": "Devices and layouts", "default": true },
     { "key": "settings", "type": "bool", "label": "TwinDesk’s settings and pages", "default": true },
     { "key": "people", "type": "bool", "label": "Contacts", "hint": "From your phone, with Calls on in TwinDesk", "default": true },

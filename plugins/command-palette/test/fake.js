@@ -73,7 +73,7 @@ function setup({ system = 'win', people = PEOPLE, windows, electron = {}, mesh =
     system, net: () => host.net, log() {}, windows: windows ? () => windows(() => host) : fakeWindows,
     electron: { clipboard: { readText: async () => clipboard, writeText: (t) => { clipboard = t; w.did.push(['copied', t]); } }, app: { isPackaged: true }, ...electron,
       globalShortcut: { isRegistered: () => false, register: (a, fn) => { if (w.taken === a) return false; w.keys.set(a, fn); return true; }, unregister: (a) => w.keys.delete(a) } },
-    deckSys: { caps: () => ({}), audio: async () => ({ volume: 0.5 }), apps: async () => [{ id: 'editor', name: 'Editor' }, { id: 'browser', name: 'Browser' }], volume: async (v) => w.did.push(['volume', v]), open: async (x) => w.did.push(['open', x]), app: async (x) => w.did.push(['launch', x]), wins: async () => ({ windows: [] }), sys: async (x) => w.did.push(['sys', x]), run: async (...x) => w.did.push(['run', ...x]) }, deps: () => deps,
+    deckSys: { caps: () => ({}), audio: async () => ({ volume: 0.5 }), apps: async () => [{ id: 'editor', name: 'Editor' }, { id: 'browser', name: 'Browser' }], volume: async (v) => w.did.push(['volume', v]), open: async (x) => w.did.push(['open', x]), openApp: async (x) => w.did.push(['launch', x]), wins: async () => ({ windows: [] }), sys: async (x) => w.did.push(['sys', x]), run: async (...x) => w.did.push(['run', ...x]) }, deps: () => deps,
   });
   const { PluginHost } = shared('plugin-host.js');
   const host = w.host = new PluginHost({

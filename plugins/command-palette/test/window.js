@@ -107,6 +107,20 @@ async function run() {
   await gone();
   assert.deepStrictEqual(w.did.pop(), ['copied', '84']);
 
+  // "volume 40", and an app of this computer.
+  await open();
+  await type('volume 40');
+  assert.strictEqual(await on(), 'Set volume: 40%');
+  await key('Enter');
+  await gone();
+  await until(() => w.did.some((d) => d[0] === 'volume' && d[1].level === 0.4), 'set');
+  await open();
+  await type('/edit');
+  await until(async () => (await on()) === 'Editor', 'the app');
+  await key('Enter');
+  await gone();
+  await until(() => w.did.some((d) => d[0] === 'launch' && d[1] === 'editor'), 'opened');
+
   // Simple, a source that is off, nothing found.
   w.app.ui.style = 'simple';
   w.app.hub.calls = false;

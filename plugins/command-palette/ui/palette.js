@@ -15,7 +15,7 @@
     setting: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 5.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4zM9 13.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z',
     person: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20.5c.8-3.7 3.800-5.500 7.500-5.500s6.700 1.800 7.500 5.500', app: 'M6.500 4h11A2.500 2.500 0 0 1 20 6.500v11a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 17.500v-11A2.500 2.500 0 0 1 6.500 4zM9 12h6M12 9v6',
     bell: 'M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4', clip: 'M8 5H6v16h12V5h-2M9 3h6v4H9z', sum: 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
-    more: 'M9 6l6 6-6 6', back: 'M15 6l-6 6 6 6', pin: 'M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z', file: 'M6 3h8l4 4v14H6zM14 3v4h4',
+    more: 'M9 6l6 6-6 6', back: 'M15 6l-6 6 6 6', pin: 'M12 3l2.700 5.700 6.300.800-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.800z', file: 'M6 3h8l4 4v14H6zM14 3v4h4', folder: 'M3 6h6.500l2 2.500H21V19H3z',
   };
   const icon = (name, cls) => {
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -80,6 +80,9 @@
       if (!typed.trim()) return S.home(list).map((x) => ({ title: x.title, items: x.items.map(ofEntry) }));
       const sum = window.PaletteCalc.sum(typed);
       const found = S.find(list, typed).map(ofEntry);
+      const set = /^(?:set )?(vol|volume|brightness)(?: to)? (\d{1,3}) ?%?$/i.exec(typed.trim());
+      const to = set && Number(set[2]) <= 100 && list.find((e) => e.level === (set[1].toLowerCase() === 'brightness' ? 'brightness' : 'volume'));
+      if (to) found.unshift({ ...to, e: to, t: `${to.t}: ${Number(set[2])}%`, fn: () => run(to, 0, { level: String(Number(set[2])), ...(to.level === 'brightness' ? { display: '' } : {}) }) });
       if (sum) found.unshift({ t: sum, s: 'Enter copies it', g: 'Sum', ic: 'sum', fn: () => ask('copy', { text: sum }) });
       return [{ items: found }];
     }
@@ -135,7 +138,7 @@
   function foot() {
     const keys = (parts) => parts.flatMap(([k, what]) => [el('kbd', '', k), document.createTextNode(what)]);
     const find = view.is === 'find';
-    $('hint').replaceChildren(...(find ? keys([['>', 'actions'], ['@', 'people'], ['#', 'settings'], ['/', 'apps'], ['!', 'notifications']]) : []));
+    $('hint').replaceChildren(...(find ? keys([['>', 'actions'], ['@', 'people'], ['#', 'settings'], ['/', 'apps'], ['?', 'files'], ['!', 'notifications']]) : []));
     $('keys').replaceChildren(...keys(view.is === 'ask' ? [['Esc', 'back']] : [['Enter', find ? 'run' : 'go on'], ...(find && rows[at] && rows[at].e ? [['Tab', 'more']] : []), ['Esc', back.length ? 'back' : 'close']]));
   }
 
@@ -149,7 +152,7 @@
     const long = view.is === 'step' && view.step.multiline;
     $('q').hidden = view.is === 'ask' || long;
     $('long').hidden = !long;
-    const label = find ? 'Find an action, device, contact or setting' : view.is === 'more' ? 'What to do' : view.is === 'step' ? view.step.label : '';
+    const label = find ? 'Find an app, file, action, contact or setting' : view.is === 'more' ? 'What to do' : view.is === 'step' ? view.step.label : '';
     for (const x of [$('q'), $('long')]) { x.placeholder = label; x.setAttribute('aria-label', label); x.value = ''; }
     $('q').readOnly = view.is === 'step' && ['keys', 'paths'].includes(view.step.type);
     if (view.is === 'ask') {
@@ -236,10 +239,22 @@
 
   for (const x of [$('q'), $('long')]) x.addEventListener('input', () => {
     const { kinds } = S.split($('q').value);
-    if (!typed && view.is === 'find' && $('q').value.trim() && (!kinds || kinds.includes('person'))) { typed = true; TwinDesk.call('typed', { n }).catch(() => {}); }
+    if (!typed && view.is === 'find' && $('q').value.trim() && (!kinds || kinds.includes('person') || kinds.includes('program'))) { typed = true; TwinDesk.call('typed', { n }).catch(() => {}); }
+    if (view.is === 'find') files();
     if (note) note = null;
     if (view.is !== 'step' || !['text', 'number'].includes(view.step.type)) draw(); else $('note').hidden = true;
   });
+
+  // Files are looked for once the typing rests. On a Mac only after "?": the first look there makes macOS ask whether
+  // TwinDesk may see the folders.
+  let wait = 0;
+  function files() {
+    clearTimeout(wait);
+    const { kinds, q } = S.split($('q').value);
+    if (kinds ? !kinds.includes('file') || q.length < 2 : mac || q.length < 3) return;
+    const mine = n;
+    wait = setTimeout(() => { if (n === mine && n) TwinDesk.call('files', { n, q }).catch(() => {}); }, 150);
+  }
 
   const NAMED = { Control: 1, Alt: 1, Shift: 1, Meta: 1 };
   addEventListener('keydown', (e) => {

@@ -13,11 +13,12 @@
     '>': ['action', 'device', 'layout'],
     '@': ['person'],
     '#': ['setting', 'page'],
-    '/': ['app'],
+    '/': ['program', 'app'],
+    '?': ['file'],
     '!': ['notif'],
   };
   // At the same match, what is more often meant comes first.
-  const KIND = { action: 3, device: 3, person: 2, app: 2, page: 2, layout: 1, setting: 1, notif: 0, clip: -2 };
+  const KIND = { action: 3, device: 3, person: 2, app: 2, page: 2, program: 3, layout: 1, setting: 1, notif: 0, clip: -2, file: -4 };
   const LETTERS = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ı: 'i' };
   const DAY = 86400000;
 

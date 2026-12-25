@@ -6,7 +6,8 @@
 
 ## What you get
 
-- **Type a few letters.** Find actions, devices, contacts, phone apps, notifications, settings and pages.
+- **Type a few letters.** Find this computer’s apps and files, actions, devices, contacts, phone apps, notifications, settings and pages.
+- **Control what plays.** Play, pause, skip and change the volume, here or on the phone. `volume 40` sets it.
 - **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.
 - **It learns.** What you use often comes first, and you can pin the rest.
 - **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.
@@ -42,6 +43,9 @@ Linux, one-to-one and in Multi-device.
 | Devices `>` | connect one that is near, open a phone's screen, ring, lock, send files or the clipboard, move the keyboard and mouse there (Multi-device) |
 | Layouts `>` | one-to-one: where the other computer is. Multi-device: save the layout under a name, and go back to it |
 | Contacts `@` | message or call |
+| Apps on this computer `/` | open one |
+| Files on this computer `?` | by name: open it, open its folder, send it to a device, copy its path |
+| Media | play, pause and skip here and on a phone, volume and brightness up and down, `volume 40`, `brightness 70` |
 | Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |
 | Phone apps `/` | open in a window here |
 | Notifications `!` | copy the code, reply, the app's own buttons, dismiss |
@@ -54,7 +58,7 @@ wrong. What you use often and lately comes first; what you pinned is at the top 
 **Keys**: arrows, Enter, Tab for what else can be done with an entry (also to pin it), Esc back and close, Ctrl or Command
 with 1 to 9 for the first nine. The mouse works too.
 
-**It asks first** before it sends or calls, before an app's own notification button, before running a script, closing a window
+**It asks first** before it sends or calls, before an app's own notification button, before running a script or a program found as a file, closing a window
 or sleeping, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.
 
 ## Setup
@@ -69,6 +73,10 @@ open the window without giving it the keyboard.
 
 ## Private
 
+Files are found by name only, in your home folder and without hidden folders or other apps’ own. Nothing is looked through
+until you type three letters (on a Mac, until you type `?` first, as macOS then asks whether TwinDesk may see your folders),
+and the names are dropped when the palette closes. What is in a file is never read.
+
 Contacts, notifications, phone apps and copies are read when the palette opens and dropped when it closes; the phone is asked
 for its contacts only once you type, or when one of them is among what you used or pinned. What you used and
 pinned is kept in one file on this computer; devices, contacts and phone apps are in it only as a salted hash, notifications,
@@ -76,6 +84,7 @@ copies and what you typed never. Only a layout you save has its name and its dev
 
 ## Limits
 
+- File search takes the first 20,000 names, those near the top of your home folder first, and stops after 5 seconds.
 - Contacts, phone apps, reply and the phone's screen need an Android phone and those switches on in TwinDesk. The palette
   never switches them on.
 - Settings that let another device in can only be switched on in TwinDesk; the palette opens the page.
@@ -84,7 +93,7 @@ copies and what you typed never. Only a layout you save has its name and its dev
 
 ## What it costs
 
-Closed: one shortcut. No timer, no listener, no message. The window is made at the first use, hidden after, and let go after
+Closed: one shortcut. No timer, no listener, no message, no list of files. The window is made at the first use, hidden after, and let go after
 3 minutes unused.
 
 ## Permissions

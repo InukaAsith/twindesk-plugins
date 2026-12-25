@@ -5,6 +5,7 @@
 
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const S = require('../ui/search.js');
 const { sum } = require('../ui/calc.js');
@@ -109,7 +110,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   win.got.forEach(take);
   assert.ok(win.o.html === 'ui/palette.html' && win.o.center && win.o.onTop && win.o.frame === false);
   const kinds = new Set([...got.values()].map((e) => e.kind));
-  assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'device', 'layout', 'notif', 'page', 'person', 'setting']);
+  assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'device', 'layout', 'notif', 'page', 'person', 'program', 'setting']);
   assert.deepStrictEqual(got.failed, []);
   assert.ok(![...got.values()].some((e) => e.t === 'Terminal' && e.kind === 'page'), 'a module that is off has no page');
   assert.ok(!/550 ?0100.*function|"run"/.test(JSON.stringify([...got.values()])), 'the window gets text only');
@@ -214,6 +215,69 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   assert.strictEqual(ask.title, 'Send 2 files to Pixel?');
   assert.deepStrictEqual(w.did.pop(), ['files', w.picks]);
 
+  // ---- this computer's apps, media, volume ----
+  await open();
+  const editor = find('Editor', 'program');
+  assert.ok((await next(editor)).done);
+  await tick(230);
+  assert.deepStrictEqual(w.did.pop(), ['launch', 'editor']);
+  await open();
+  assert.strictEqual(find('Set volume').level, 'volume', '"volume 40" finds it');
+  r = await next(find('Volume up'));
+  assert.ok(r.stay && !r.step, 'nothing asked, and it stays for the next Enter');
+  assert.deepStrictEqual(w.did.pop(), ['volume', { level: 0.56 }]);
+  assert.ok((await next(find('Next track on Pixel'))).stay);
+  assert.deepStrictEqual([w.sent.at(-1).t, w.sent.at(-1).a], [T.PHONE_MEDIA_CTL, 'next']);
+  w.app.audio.phoneMedia = false;
+  await assert.rejects(next(find('Next track on Pixel')), /off in TwinDesk/);
+  w.app.audio.phoneMedia = true;
+  await w.call('hide');
+
+  // ---- files: by name, only while it is open ----
+  {
+    const home = path.join(w.dir, 'home');
+    for (const d of ['Documents/Tax', 'node_modules/tax', '.secret', 'AppData/tax']) fs.mkdirSync(path.join(home, d), { recursive: true });
+    for (const f of ['Documents/Tax/Tax return 2026.pdf', 'Documents/Résumé.docx', 'setup tax.exe', '.secret/tax.txt', 'node_modules/tax/tax.js', 'AppData/tax/tax.log']) fs.writeFileSync(path.join(home, f), '');
+    const { Files } = require('../lib/files.js');
+    const f = new Files({ home });
+    assert.strictEqual(f.settled, null, 'nothing is read before a search');
+    assert.deepStrictEqual((await f.find('tax')).map((x) => x.name).sort(), ['Tax', 'Tax return 2026.pdf', 'setup tax.exe'], 'no hidden folder, no other app’s');
+    assert.deepStrictEqual((await f.find('return tax')).map((x) => x.name), ['Tax return 2026.pdf']);
+    assert.deepStrictEqual((await f.find('resume')).map((x) => x.name), ['Résumé.docx']);
+    f.stop();
+    assert.deepStrictEqual([f.names.length, await f.find('tax')], [0, []]);
+
+    const homedir = os.homedir;
+    os.homedir = () => home;
+    try {
+      const x = await open();
+      const from = x.got.length;
+      await w.call('files', { n, q: 'tax' });
+      await tick();
+      x.got.slice(from).forEach(take);
+      const pdf = find('Tax return 2026.pdf', 'file');
+      assert.deepStrictEqual([pdf.keep, pdf.ops.map((o) => o.label)], [0, ['Open', 'Open the folder it is in', 'Send to Pixel', 'Copy its path']]);
+      assert.ok((await next(find('setup tax.exe', 'file'))).ask.danger, 'a program is asked about');
+      assert.ok((await next(pdf, { op: 2 })).ask, 'and so is sending');
+      const count = x.got.length;
+      await w.call('files', { n, q: 'tax' });
+      await tick();
+      assert.strictEqual(x.got.length, count, 'the same files are not sent twice');
+      assert.ok((await next(pdf)).done);
+      await tick(230);
+      assert.deepStrictEqual(w.did.pop(), ['open', path.join(home, 'Documents/Tax/Tax return 2026.pdf')]);
+      await assert.rejects(w.call('files', { n, q: 'tax' }), /closed/);
+      w.host.setSettings('command-palette', { files: false });
+      const y = await open();
+      const was = y.got.length;
+      await w.call('files', { n, q: 'tax' });
+      await tick();
+      assert.strictEqual(y.got.length, was, 'off: not looked for');
+      await w.call('hide');
+      w.host.setSettings('command-palette', { files: true });
+    } finally { os.homedir = homedir; }
+  }
+
   // ---- layouts, devices ----
   await open();
   await next(find('The other computer is above'));
@@ -284,7 +348,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   await w.call('default');
   g = w.host.surface('command-palette', 'page', 'main').cards[0];
   assert.ok(!g.note && w.keys.has('Control+Alt+Enter'));
-  assert.strictEqual(w.host.surface('command-palette', 'page', 'main').cards[1].rows.filter((x) => x.switch).length, 7);
+  assert.strictEqual(w.host.surface('command-palette', 'page', 'main').cards[1].rows.filter((x) => x.switch).length, 9);
 
   // ---- off: nothing of it stays ----
   w.host.stop('command-palette');
