@@ -3,7 +3,7 @@ on: { push: { branches: [try-mac-glass] } }
 jobs:
   glass:
     runs-on: macos-26
-    timeout-minutes: 8
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
       - run: bash try/run.sh
