@@ -226,9 +226,9 @@ async function run() {
   await mode('tray');
 
   // ---- whose music: this computer's or the phone's, picked; its keys and its volume with it ----
-  await js("show('music')"); await until(() => js("document.querySelectorAll('#places button').length === 2"), 'this computer and the phone'); await settled();
+  await js("show('music')"); await tick(150); assert.deepStrictEqual(await js("[places.length, getComputedStyle($('places')).display]"), [1, 'none'], 'only here is music: nothing to switch'); await settled(); await shot('tray-music-one');
   w.phonePlay({ title: 'Slow Tides', artist: 'Ada North', app: 'x', appName: 'Player', playing: false, duration: 188000, position: 3000 });
-  await tick(100); assert.strictEqual(await js('music.title'), SONG.title, 'what plays, by itself');
+  await until(() => js("document.querySelectorAll('#places button').length === 2"), 'here and on the phone'); await settled(); assert.strictEqual(await js('music.title'), SONG.title, 'what plays, by itself');
   await shot('tray-music-places');
   await js("document.querySelectorAll('#places button')[1].click()");
   await until(() => js("music && music.title === 'Slow Tides'"), 'the phone’s, paused as it is');
@@ -237,8 +237,9 @@ async function run() {
   const vol = w.did.length; await js("$('m-volume').value = 70; $('m-volume').oninput()"); await until(() => w.did.slice(vol).some((d) => d[0] === 'ctl'), 'its volume set');
   assert.ok(!w.did.slice(vol).some((d) => d[0] === 'volume'), 'not this computer’s');
   await js("document.querySelectorAll('#places button')[0].click()"); await until(() => js(`music && music.title === ${JSON.stringify(SONG.title)}`), 'back here');
-  w.play(null); await until(() => js("!music && /this computer/.test($('m-none').textContent)"), 'nothing here'); await settled(); await shot('tray-music-places-none');
-  assert.strictEqual(await js("getComputedStyle($('places')).display"), 'flex', 'still there to pick another');
+  w.play(null); await until(() => js("places.length === 1 && getComputedStyle($('places')).display === 'none'"), 'nothing here: no switch');
+  w.phonePlay({ none: true, title: '' }); await until(() => js("!music && $('m-none').textContent === 'Nothing is playing'"), 'nothing anywhere'); await settled(); await shot('tray-music-nothing');
+  assert.strictEqual(await js("getComputedStyle($('places')).display"), 'none');
   w.play(SONG); await until(() => js('!!music'), 'again');
 
   // ---- taken away with its x, back when it is played again; the tab is remembered; straight to the tray ----

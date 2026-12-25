@@ -15,7 +15,7 @@ class Music {
     this.now = null; // {device, app, title, artist, album, playing, position, duration, art, at}
     this.here = null;
     this.phones = new Map();
-    this.far = null; // what plays on the other computer that is picked
+    this.fars = new Map(); // what plays on the other computers, as they said when the tab was opened
     this.picked = ''; // 'here' or a device's id; '': what plays
     this.open = false;
     this.loud = null; // {id, level}: the volume of the device that is picked
@@ -26,7 +26,8 @@ class Music {
     this.ends.push(this.ctx.events.on('media', (m) => { this._heard(m).catch((e) => this.ctx.log(`media: ${e.message}`)); }));
     this.ends.push(this.ctx.events.on('device.disconnected', (d) => {
       const had = this.phones.delete(d.device), mine = this.picked === d.device;
-      if (mine) { this.picked = ''; this.far = null; this._far(); }
+      this.fars.delete(d.device);
+      if (mine) { this.picked = ''; this._far(); }
       if (had || mine) this._pick();
       this.changed(false);
     }));
@@ -53,32 +54,22 @@ class Music {
     return undefined;
   }
 
-  // The devices to pick from: this one, the phones, and the computers that have Notchie too. An iPhone doesn't tell what plays.
+  // Where there is music, playing or paused: only between those is there anything to switch.
   places() {
-    const peers = new Set(this.ctx.peer.devices().filter((p) => p.has).map((p) => p.id));
-    return [{ id: HERE, name: 'This computer' }, ...this.ctx.control.devices.list().filter((d) => d.connected && (d.phone ? d.os !== 'ios' : peers.has(d.id))).map((d) => ({ id: d.id, name: d.name, phone: !!d.phone }))];
+    return [this.here, ...this.phones.values(), ...this.fars.values()].filter((x) => x && !x.gone).map((x) => (x.device ? { id: x.device, name: this.ctx.deviceName(x.device), phone: !x.far } : { id: HERE, name: 'This computer' }));
   }
   // The one whose music shows: the one picked, else the one that plays.
   on() { return this.picked || (this.now && this.now.device) || HERE; }
-  _isFar(id) { return !!id && id !== HERE && this.places().some((p) => p.id === id && !p.phone); }
+  _isFar(id) { return this.fars.has(id); }
 
   // One is picked: what it has shows, also when it has been paused for long.
   async choose(id) {
     if (!this.places().some((p) => p.id === id)) return;
     this.picked = id;
-    this.far = null;
-    for (const x of [this.here, ...this.phones.values()]) if (x && (x.device || HERE) === id) x.gone = false;
     this._far();
-    if (!this._isFar(id)) {
-      const device = id === HERE ? '' : id;
-      let r = null;
-      try { r = device ? await this.ctx.phone.media.state(device) : await this.ctx.computer.media.now({ art: true }); } catch (_) { /* off in TwinDesk */ }
-      if (r && r.title && !(device ? this.phones.get(device) : this.here)) { const x = this._of(device, r); if (device) this.phones.set(device, x); else this.here = x; }
-    }
-    await this._loud();
-    if (this.picked !== id) return; // another one meanwhile
     this._pick();
-    this.changed(false);
+    await Promise.all([this._loud(), this.now && this._read(this.now)]);
+    if (this.picked === id) this.changed(false);
   }
   _of(device, r) {
     const k = device ? 1000 : 1; // a phone says milliseconds
@@ -93,29 +84,39 @@ class Music {
     try { t = await this.ctx.phone.toggles.get(id); } catch (_) { /* it doesn't tell */ }
     this.loud = t && Number.isFinite(t.volume) ? { id, level: t.volume } : null;
   }
-  level() { const id = this.on(); return this.loud && this.loud.id === id ? this.loud.level : null; }
+  level() { const id = this.on(), far = this.fars.get(id); if (far) return far.level; return this.loud && this.loud.id === id ? this.loud.level : null; }
 
-  // Looked at or not: only then is another computer asked, every few seconds.
+  // Looked at or not. As it opens each device is asked once what it has; the other computer that is picked, every few seconds.
   setOpen(on) {
     if (this.open === on) return;
     this.open = on;
     this._far();
-    if (this._isFar(this.picked)) this._pick();
+    if (on) this._survey().catch((e) => this.ctx.log(`media: ${e.message}`)); else { const far = this._isFar(this.picked); this.fars.clear(); if (far) this.picked = ''; this._pick(); }
+  }
+  async _survey() {
+    const all = this.ctx.control.devices.list().filter((d) => d.connected), peers = this.ctx.peer.devices().filter((p) => p.has).map((p) => p.id);
+    const one = async (device, read, put) => { let r = null; try { r = await read(); } catch (_) { /* it doesn't tell */ } if (r && r.title) put({ ...this._of(device, r), at: r.playing ? Date.now() : 0 }); };
+    await Promise.all([
+      this.here ? null : one('', () => this.ctx.computer.media.now({ art: true }), (x) => { this.here = this.here || x; }),
+      ...all.filter((d) => d.phone && d.os !== 'ios' && !this.phones.has(d.id)).map((d) => one(d.id, () => this.ctx.phone.media.state(d.id), (x) => { if (!this.phones.has(d.id)) this.phones.set(d.id, x); })),
+      ...all.filter((d) => !d.phone && peers.includes(d.id)).map((d) => this._ask(d.id)),
+    ]);
+    if (!this.open) return;
+    this._pick();
+    this.changed(false);
   }
   _far() {
     if (this.asking) { this.asking(); this.asking = null; }
-    if (!this.open || !this._isFar(this.picked)) return;
-    this.asking = this.ctx.every(FAR_MS, () => this._ask());
-    this._ask();
+    if (this.open && this._isFar(this.picked)) this.asking = this.ctx.every(FAR_MS, () => this._ask(this.picked));
   }
-  async _ask() {
-    const id = this.picked;
+  async _ask(id) {
     let r = null;
     try { r = await this.ctx.peer.ask(id, 'now', null, ASK_MS); } catch (_) { /* gone, or busy */ }
-    if (this.picked !== id || !this.open) return;
-    const m = r && r.media;
-    this.loud = r && Number.isFinite(r.level) ? { id, level: r.level } : null;
-    this.far = m && m.title ? { ...this._of('', m), device: id, far: true } : null;
+    if (!this.open) return;
+    const m = r && r.media, was = this.fars.get(id);
+    if (m && m.title) this.fars.set(id, { ...this._of('', m), device: id, far: true, level: Number.isFinite(r.level) ? r.level : null, gone: !!(was && was.gone && was.title === m.title && !(m.playing && !was.playing)) }); else this.fars.delete(id);
+    if (this.picked !== id) return;
+    this._far();
     this._pick();
     this.changed(false);
   }
@@ -141,14 +142,17 @@ class Music {
   }
 
   _pick() {
-    const all = [this.here, ...this.phones.values()].filter((x) => x && !x.gone), far = this._isFar(this.picked);
-    const one = () => (far ? this.far : all.find((x) => (x.device || HERE) === this.picked)) || null;
-    const next = this.picked && (this.open || !far) ? one() : all.find((x) => x.playing) || all.find((x) => Date.now() - x.at < PAUSED_MS) || null;
+    const all = [this.here, ...this.phones.values()].filter((x) => x && !x.gone), far = this.fars.get(this.picked);
+    const mine = far && !far.gone ? far : all.find((x) => (x.device || HERE) === this.picked);
+    if (this.picked && !mine) this.picked = ''; // it has none any more
+    const next = mine || all.find((x) => x.playing) || all.find((x) => Date.now() - x.at < PAUSED_MS) || null;
     const was = this.now;
     this.now = next;
     clearTimeout(this.away);
     if (next && !next.playing && !this.picked) this.away = setTimeout(() => this._pick(), Math.max(1000, next.at + PAUSED_MS - Date.now()));
-    if (next === was) return;
+    const where = this.places().map((p) => p.id).join(), moved = where !== this.where; // there is music in one place more, or less
+    this.where = where;
+    if (next === was) { if (moved) this.changed(false); return; }
     const song = (x) => (x ? `${x.device}/${x.title}/${x.artist}` : '');
     this.changed(!!next && next.playing && song(next) !== this.said);
     if (next && next.playing) this.said = song(next);
@@ -156,14 +160,14 @@ class Music {
 
   // Where it is, asked when it's looked at.
   async look() {
-    if (this.open) await (this._isFar(this.picked) ? this._ask() : this._loud());
+    if (this.open) await (this._isFar(this.picked) ? this._ask(this.picked) : this._loud());
     if (this.now) { await this._read(this.now); this.changed(false); }
   }
 
   async act(a, o) {
     const x = this.now;
     if (!x) return;
-    if (x.far) { await this.ctx.peer.ask(x.device, 'act', { a, ...o }, ASK_MS); this.ctx.after(700, () => { if (this.open && this.picked === x.device) this._ask(); }); return; }
+    if (x.far) { await this.ctx.peer.ask(x.device, 'act', { a, ...o }, ASK_MS); this.ctx.after(700, () => { if (this.open && this.picked === x.device) this._ask(x.device); }); return; }
     if (x.device) await this.ctx.phone.media.act(a, a === 'seek' ? { pos: Math.round(o.pos * 1000) } : {}, x.device); else await this.ctx.computer.media.act(a, o);
     if (a === 'seek') { x.position = o.pos; x.at = Date.now(); this.changed(false); }
   }
@@ -173,8 +177,7 @@ class Music {
     const x = this.now;
     if (!x) return;
     x.gone = true;
-    for (const o of [this.here, ...this.phones.values()]) if (o && !o.playing) o.gone = true; // nor does one that is only paused take its place
-    if (x.far) this.far = null;
+    for (const o of [this.here, ...this.phones.values(), ...this.fars.values()]) if (o && !o.playing) o.gone = true; // nor does one that is only paused take its place
     this.picked = '';
     this._far();
     this._pick();
