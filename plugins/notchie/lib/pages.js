@@ -6,10 +6,10 @@
 const { settings } = require('../twindesk-plugin.json');
 const Pictures = require('./pictures.js');
 
-const DEF = new Map(settings.map((x) => [x.key, x]));
+const DEF = new Map([...settings, ...require('./widget.js').OPTIONS].map((x) => [x.key, x]));
 // How a number moves on its slider: [step, unit]
-const STEPS = { wider: [5, '%'], taller: [5, '%'], moveX: [1, 'px'], moveY: [1, 'px'], atX: [0.5, '%'], atY: [0.5, '%'], edge: [20, 'ms'], wait: [50, 'ms'], stay: [1, 's'], focus: [1, 'min'], rest: [1, 'min'], remind: [1, 'min'] };
-const LIVE = ['wider', 'taller', 'moveX', 'moveY', 'atX', 'atY']; // seen as it is dragged
+const STEPS = { wider: [5, '%'], taller: [5, '%'], moveX: [1, 'px'], moveY: [1, 'px'], atX: [0.5, '%'], atY: [0.5, '%'], widgetX: [0.5, '%'], wTurn: [5, 's'], wFont: [1, 'px'], wMost: [10, 'px'], glass: [5, '%'], clear: [5, '%'], edge: [20, 'ms'], wait: [50, 'ms'], stay: [1, 's'], focus: [1, 'min'], rest: [1, 'min'], remind: [1, 'min'] };
+const LIVE = ['wider', 'taller', 'moveX', 'moveY', 'atX', 'atY', 'widgetX', 'clear', 'wFont', 'wMost', 'glass']; // seen as it is dragged
 
 function pages(o) {
   const { s, KEYS, ACTIONS } = o;
@@ -24,16 +24,25 @@ function pages(o) {
   const spot = o.style === 'spot', round = o.real && o.style === 'notch', manual = s.place === 'manual';
   const move = (key, [min, max]) => max > min && row(key, { min, max, value: Math.min(max, Math.max(min, s[key])) });
   const key = (id, label) => ({ label, hint: o.whyKeys[id] || '', bad: !!o.whyKeys[id], kind: 'keys', op: 'key', args: { id }, value: o.keys[id] || '' });
+  const widget = o.style === 'widget', dragged = 'Drag Notchie on the screen, or use the slider', solid = !['mica', 'glass'].includes(s.theme);
+  const screens = o.displays.length > 1 && row('display', { kind: 'select', options: [{ value: '', label: 'Primary' }, ...o.displays.map((d, i) => ({ value: d.id, label: d.name || `Display ${i + 1}` }))] });
+  const match = (what, label, hint) => ({ label, hint, kind: 'button', button: 'Match', op: 'match', args: { what } });
+  const themes = widget
+    ? { title: 'Style', rows: rows(pick('widget', { value: o.kind }), o.kind === 'mac' && 'glass', 'wPlate', 'wRound') }
+    : { title: 'Background', rows: rows(pick('theme'), s.theme === 'custom' && 'back', s.theme === 'glass' && 'glass', solid && 'clear', o.picks && match('taskbar', 'Match taskbar colour', 'Reads the colour of the taskbar or panel from the screen once'), o.picks && match('here', 'Match colour at this position', 'Reads the colour beside Notchie from the screen once')) };
+  const shows = { title: 'Contents', rows: rows('wSong', s.wSong && 'wKeys', 'wShow', ...(['device', 'auto', 'turns'].includes(s.wShow) ? [row('wDevice', { kind: 'select', options: [{ value: '', label: 'Any' }, ...o.devices] })] : []), s.wShow === 'turns' && 'wTurn', ...(s.wShow === 'text' ? ['wTitle', 'wText'] : []), 'wTap') };
   return [
-    { id: 'position', title: 'Position', cards: [
-      { note: o.wayland || '', rows: rows(pick('place', { hint: manual ? 'Drag Notchie on the screen, or use the sliders' : '' }), ...(manual ? ['atX', 'atY'] : o.room ? [move('moveX', o.room.x), move('moveY', o.room.y)] : []), 'taskbar',
-        o.displays.length > 1 && row('display', { kind: 'select', options: [{ value: '', label: 'Primary' }, ...o.displays.map((d, i) => ({ value: d.id, label: d.name || `Display ${i + 1}` }))] })) },
+    { id: 'type', title: 'Type', cards: [{ rows: rows(pick('style', { value: o.style }), o.real && { label: 'Built-in notch', hint: 'The notch shape surrounds it; other shapes sit below it', kind: 'info', value: round ? 'In use' : 'Not in use' }) }, themes] },
+    ...(widget ? [{ id: 'widget', title: 'Widget', cards: [shows, { title: 'Layout', rows: rows('wLines', 'wIcon', 'wFont', 'wMost') }] }] : []),
+    { id: 'position', title: 'Position', cards: [widget ? { note: o.wayland || '', rows: rows(pick('widgetAt', { hint: s.widgetAt === 'manual' ? dragged : DEF.get('widgetAt').hint }), ...(s.widgetAt === 'manual' ? ['widgetX', 'lock'] : []), screens) } :
+      { note: o.wayland || '', rows: rows(pick('place', { hint: manual ? 'Drag Notchie on the screen, or use the sliders' : DEF.get('place').hint }), ...(manual ? ['atX', 'atY', 'lock'] : o.room ? [move('moveX', o.room.x), move('moveY', o.room.y)] : []), 'taskbar',
+        screens) },
     ] },
-    { id: 'shape', title: 'Shape and size', cards: [
-      { rows: rows(pick('style', { value: o.style }), o.real && { label: 'Built-in notch', hint: 'The notch shape surrounds it; other shapes sit below it', kind: 'info', value: round ? 'In use' : 'Not in use' }, pick('size'), ...(round || spot ? [] : ['wider', 'taller'])) },
-      { title: 'Closed shape', rows: rows(!round && !spot && pick('width'), !spot && pick('clock'), pick('right'), s.right === 'bars' && 'waves') },
+    { id: 'shape', title: 'Size', cards: [
+      { rows: rows(pick('size', widget ? { hint: 'The open panel. Closed, it is as high as the taskbar or Dock' } : {}), ...(round || spot ? [] : widget ? ['wider'] : ['wider', 'taller'])) },
+      { title: 'Closed shape', rows: rows(!round && !spot && pick('width'), !spot && !widget && pick('clock'), !widget && pick('right'), !widget && s.right === 'bars' && 'waves') },
     ] },
-    { id: 'look', title: 'Appearance', cards: [{ rows: rows(pick('theme'), 'accent', 'tabColors') }, { title: 'Motion', rows: rows('motion', pick('alive'), { label: 'Preview', kind: 'button', button: 'Show', op: 'try' }) }] },
+    { id: 'look', title: 'Appearance', cards: [{ rows: rows('accent', 'tabColors') }, { title: 'Motion', rows: rows('motion', pick('alive'), { label: 'Preview', kind: 'button', button: 'Show', op: 'try' }) }] },
     { id: 'face', title: 'Face', cards: [{ rows: rows(pick('face')) }, ...(s.face === 'none' ? [] : [{ title: 'Behaviour', rows: rows('look', 'blink', 'sleep', 'acts', 'shift', 'dance') }, { title: 'Performance', rows: rows('frames', 'battery') }])] },
     { id: 'open', title: 'Opening', cards: [
       { rows: rows(pick('peek'), ...(s.peek === 'tray' ? [pick('open')] : [pick('peekOpen'), pick('open', { value: o.opening, options: pick('open').options.filter((x) => x.value !== 'hover') })]), 'wait') },

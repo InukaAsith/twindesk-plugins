@@ -244,3 +244,49 @@ test('music: a page that doesn’t offer next gets the media key', async () => {
   await assert.rejects(m.act('seek', { pos: 3 }), /take it/, 'no key for that');
   ctx.actions = undefined; await assert.rejects(m.act('next', {}));
 });
+
+test('at a side it is upright, and flat only at the edges it touches', () => {
+  const d = { id: 1, primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1032 } };
+  const s = (o) => ({ size: 'normal', style: 'notch', place: 'top', taskbar: 'above', moveX: 0, moveY: 0, atX: 50, atY: 0, display: '', ...o }), at = (o) => G.spot(d, s(o), null, 'win');
+  const flat = (o) => Object.entries(at(o).flat).filter(([, v]) => v).map(([k]) => k).join();
+  assert.deepStrictEqual([{ place: 'bottom-left' }, { place: 'bottom-left', moveX: 60 }, { place: 'manual', atX: 5, atY: 100 }, { place: 'left' }, { place: 'manual', atX: 100, atY: 50 }].map(flat), ['left,bottom', 'bottom', 'bottom', 'left', 'right']);
+  assert.deepStrictEqual([at({ place: 'bottom-right' }).back, at({ place: 'top-right' }).back, at({ place: 'bottom-right', taskbar: 'over' }).back], ['right', '', ''], 'over a taskbar the screen’s own edge is the one at the side');
+  for (const atY of [13, 50, 87]) { const p = at({ place: 'manual', atX: 0, atY }), c = G.cut(s({ place: 'manual', atX: 0, atY }), { w: 34, h: 126 }, null, p); assert.ok(p.y >= 0 && p.y + p.height <= 1032 && Math.abs(p.y + c.y + 63 - 1032 * atY / 100) < 2, `round its middle: ${atY}`); }
+  assert.deepStrictEqual(G.dropped(d, s({ place: 'manual' }), { x: 4, y: 500, width: 126, height: 34 }, 0, 'win'), { atX: 0, atY: 50.1 }, 'let go of at a side');
+});
+
+test('the Widget has a place in every bar, on every display', () => {
+  const s = (o) => ({ size: 'small', style: 'widget', widgetAt: 'left', widgetX: 0, display: '', ...o });
+  for (const [os, w, h, work, facts] of [['win', 1920, 1080, { y: 0, h: 1032 }, {}], ['win', 1280, 720, { y: 0, h: 672 }, { widgets: true }], ['win', 1920, 1080, { y: 0, h: 1080 }, { left: true }], ['mac', 1512, 982, { y: 33, h: 870 }, { dock: 860 }], ['mac', 1280, 800, { y: 25, h: 700 }, { dock: 1240 }], ['mac', 1512, 982, { y: 33, h: 949 }, { dock: 0 }], ['linux', 1920, 1080, { y: 32, h: 1048 }, {}], ['linux', 1920, 1080, { y: 0, h: 1036 }, {}]]) {
+    const d = { id: 1, primary: true, x: 100, y: 50, width: w, height: h, work: { x: 100, y: 50 + work.y, width: w, height: work.h } };
+    for (const o of [{}, { widgetAt: 'right' }, ...[0, 20, 50, 80, 100].map((widgetX) => ({ widgetAt: 'manual', widgetX }))]) for (const size of Object.keys(G.SIZES)) {
+      const x = s({ ...o, size, facts }); x.bar = G.bar(d, x, os); const p = G.spot(d, x, null, os), c = G.cut(x, { w: 100, h: 40 }, null, p);
+      assert.ok(p.x >= d.x && p.x + p.width <= d.x + w && p.y >= d.y && p.y + p.height <= d.y + h && x.bar.side >= 0 && x.bar.side < p.width, JSON.stringify([os, w, o, size, p, x.bar]));
+      assert.ok(c.width === 100 * G.scale(x) || c.width === Math.ceil(100 * G.scale(x)));
+      assert.strictEqual(x.bar.edge, os === 'linux' && work.y ? 'top' : 'bottom');
+    }
+  }
+  assert.strictEqual(G.styleOf(s(), null), 'widget');
+});
+
+test('what the Widget is made of: the Dock, a colour, and the person’s own choices', () => {
+  const Bar = require('../lib/bar.js'), Widget = require('../lib/widget.js');
+  const dock = (n, more = '') => `{\n "persistent-apps" = (\n${'{ "tile-type" = "file-tile"; }\n'.repeat(n)});\n tilesize = 48;\n${more}}`;
+  assert.ok(Bar.dockOf(dock(12)).dock > Bar.dockOf(dock(6)).dock && Bar.dockOf(dock(12)).dock > 14 * 48);
+  assert.deepStrictEqual([Bar.dockOf(dock(5, ' orientation = left;\n')), Bar.dockOf('')], [{ dock: 0 }, null]);
+  assert.strictEqual(Bar.most(Buffer.from([34, 33, 32, 255, 34, 33, 32, 255, 0, 0, 255, 255])), '#202122', 'the colour there is most of');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-widget-')), file = path.join(dir, 'widget.json');
+  try {
+    const w = new Widget.Options(file);
+    assert.deepStrictEqual([w.set('wShow', 'device'), w.set('wShow', 'nonsense'), w.set('wFont', 99), w.set('gone', 1), w.set('wSong', 'yes')], [true, false, true, false, false]);
+    assert.deepStrictEqual([new Widget.Options(file).now.wShow, new Widget.Options(file).now.wFont, new Widget.Options(file).now.wSong], ['device', 16, true], 'kept');
+    fs.writeFileSync(file, '{"wShow":5,"wTitle":"Hi"}'); assert.deepStrictEqual([new Widget.Options(file).now.wShow, new Widget.Options(file).now.wTitle], ['auto', 'Hi']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  const l = Widget.load(); assert.ok(l.memory > 0 && l.memory <= 100);
+  const { pages } = require('../lib/pages.js'), base = { ...Object.fromEntries(manifest.settings.map((x) => [x.key, x.default])), ...new Widget.Options('').now };
+  const view = (o, style, kind = 'windows') => pages({ s: { ...base, ...o }, os: 'win', kind, picks: true, devices: [], style, displays: [], opening: 'click', whyKeys: {}, keys: {}, KEYS: {}, ACTIONS: {}, calendar: {}, key: '' });
+  const keys = (l2, id) => l2.find((p) => p.id === id).cards.flatMap((c) => c.rows.map((r) => r.key || r.label));
+  assert.deepStrictEqual([view({}, 'widget')[0].id, keys(view({ style: 'widget' }, 'widget', 'mac'), 'type').slice(0, 3)], ['type', ['style', 'widget', 'glass']]);
+  assert.ok(keys(view({ theme: 'custom' }, 'notch'), 'type').includes('back') && !view({}, 'notch').some((p) => p.id === 'widget'), 'colours for the notch, no page for the Widget');
+  assert.ok(keys(view({ place: 'manual' }, 'island'), 'position').includes('lock') && keys(view({ widgetAt: 'manual' }, 'widget'), 'position').includes('lock'), 'a place of one’s own can be locked');
+});

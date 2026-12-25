@@ -17,13 +17,17 @@ app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 if (process.env.NOTCHIE_SCALE) { app.commandLine.appendSwitch('force-device-scale-factor', process.env.NOTCHIE_SCALE); app.disableHardwareAcceleration(); } // sharper pictures
 app.on('window-all-closed', () => {});
 app.on('browser-window-created', (_e, w) => { w.setOpacity(0); w.setIgnoreMouseEvents(true); });
-const watchdog = setTimeout(() => { console.error('window: timed out'); app.exit(1); }, 90000);
+const watchdog = setTimeout(() => { console.error('window: timed out'); app.exit(1); }, process.env.NOTCHIE_PART ? 90000 : 300000);
 const until = async (fn, what) => { for (let i = 0; i < 200; i++) { const v = await fn(); if (v) return v; await tick(25); } throw new Error(`never: ${what}`); };
-const PART = process.env.NOTCHIE_PART || ''; // 'music', 'new', 'tray', 'more', 'looks' or 'mac': only that part
+const PART = process.env.NOTCHIE_PART || ''; // 'dock', 'widget', 'made', 'music', 'new', 'tray', 'more', 'looks' or 'mac': only that part
 const shots = process.env.NOTCHIE_SHOTS;
 
 async function run() {
   let windows = null;
+  if (process.env.NOTCHIE_SCALE) { // sharper pictures, on a display of the usual size
+    const { screen } = require('electron'), d = { ...screen.getPrimaryDisplay(), bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1032 }, size: { width: 1920, height: 1080 } };
+    screen.getAllDisplays = () => [d]; screen.getPrimaryDisplay = () => d; screen.getDisplayNearestPoint = () => d;
+  }
   const { PluginWindows } = require(path.join(APP, 'shared/plugin-windows.js'));
   const w = setup({ settings: { popDevice: true, ...(!PART || PART === 'music' ? { width: 'wide' } : {}) }, windows: (host) => (windows ||= new PluginWindows({ host, mainWin: () => null, language: () => 'en', accent: () => '#0a84ff', log() {} })) });
   const cuts = [];
@@ -61,6 +65,95 @@ async function run() {
   assert.ok(win.isAlwaysOnTop() && !win.isFocused());
   await shot('rest-face');
 
+  if (!PART || ['dock', 'widget', 'made'].includes(PART)) {
+  // ---- where it is, and what it is made of ----
+  const rest = async () => { await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')"); await settled(); };
+  const at = (sel = '#wrap') => js(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return { l: r.left, t: r.top, r: innerWidth - r.right, b: innerHeight - r.bottom, w: r.width, h: r.height }; })()`);
+  const corners = () => js("(() => { const c = getComputedStyle($('back')); return [c.borderTopLeftRadius, c.borderTopRightRadius, c.borderBottomRightRadius, c.borderBottomLeftRadius].map((x) => parseFloat(x) > 0 ? 1 : 0).join(''); })()");
+  const ears = () => js("[...document.querySelectorAll('#ears path')].filter((p) => getComputedStyle(p).display !== 'none' && getComputedStyle($('ears')).display !== 'none').map((p) => p.className.baseVal).join('')");
+  const inside = async (what) => { if (process.env.NOTCHIE_SCALE) return; /* for pictures: its display is made up */ const b = await at(), c = cuts.at(-1), k = await js('L.k'); assert.ok(b.l >= -1 && b.t >= -1 && b.r >= -1 && b.b >= -1, `${what}: in its window ${JSON.stringify(b)}`); if (c) assert.ok(c.x <= b.l + 1 && c.y <= b.t + 1 && c.x + c.width >= b.l + b.w - 1 && c.y + c.height >= b.t + b.h - 1, `${what}: nothing cut off ${JSON.stringify([b, c, k])}`); };
+  w.play(SONG); await until(() => js('!!music && !!music.art'), 'a song');
+  if (!PART || PART === 'dock') {
+  // A notch is flat only at an edge it is really at.
+  for (const [name, v, round, ear] of [
+    ['corner', { place: 'bottom-left' }, '0100', 'r'], ['off-corner', { place: 'bottom-left', moveX: 200 }, '1100', 'lr'], ['right-corner', { place: 'top-right' }, '0001', 'l'], ['off-right', { place: 'top-right', moveX: -90 }, '0011', 'lr'],
+    ['dropped', { place: 'manual', atX: 10, atY: 100 }, '1100', 'lr'], ['dropped-corner', { place: 'manual', atX: 100, atY: 100 }, '1000', 'l'], ['afloat', { place: 'manual', atX: 10, atY: 60 }, '1111', ''],
+    ['side-left', { place: 'left' }, '0110', 'tb'], ['side-right', { place: 'right' }, '1001', 'tb'], ['dropped-side', { place: 'manual', atX: 100, atY: 40 }, '1001', 'tb'],
+  ]) {
+    await set({ style: 'notch', moveX: 0, moveY: 0, ...v }); await rest();
+    assert.deepStrictEqual([await corners(), await ears()], [round, ear], name); await inside(name); await shot(`dock-${name}`);
+  }
+  // At a side: upright, and a pane that opens to the middle of the screen.
+  for (const style of ['notch', 'island']) for (const side of ['left', 'right']) {
+    await set({ style, place: side, moveX: 0 }); await rest();
+    const b = await at(); assert.ok(b.h > b.w * 2.5 && (side === 'left' ? b.l : b.r) <= 7, `${style} ${side}: upright ${JSON.stringify(b)}`);
+    const got2 = await js("(() => { const a = $('art').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(), r = $('right').getBoundingClientRect(); return [a.bottom <= f.top + 2, f.bottom <= r.top + 14, Math.abs(a.left + a.width / 2 - f.left - f.width / 2) < 2].join(); })()");
+    assert.strictEqual(got2, 'true,true,true', 'the song, Notchie and the wave, one under the other'); await shot(`side-${style}-${side}`);
+    await click('#pill'); await mode('tray'); await settled(); await inside('the pane'); await shot(`side-${style}-${side}-tray`);
+    for (const t of ['devices', 'notifs', 'today', 'note', 'windows', 'shelf', 'notchie']) { if (!await js(`L.tabs.includes('${t}')`)) continue; await js(`show('${t}'); go('tray')`); await settled(); await inside(t); const p = await at(); assert.ok(p.h > p.w || process.env.NOTCHIE_SCALE, `${t}: higher than wide`); if (side === 'left' && style === 'island') await shot(`pane-${t}`); }
+    await away(); await mode('rest');
+  }
+  await set({ clock: 'time' }); w.play(null); await until(() => js('!music'), 'quiet').catch(() => js('HEAR.music({ music: null })')); await rest(); await shot('side-clock');
+  assert.ok(await js("(() => { const t = $('left-time').getBoundingClientRect(), p = $('pill').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(); return t.width > 10 && t.left >= p.left && t.bottom <= f.top; })()"), 'the time over Notchie');
+  // Put away there, that edge brings it back.
+  await js("tuck(99)"); await mode('away'); await settled(); { const c = cuts.at(-1); assert.ok(c.width <= 4 && c.height > 60, `an upright strip: ${JSON.stringify(c)}`); } await js('untuck(); go(home())'); await mode('rest');
+  // Beside the taskbar, in the corner: the screen's right edge brings it back, not the taskbar's upper one.
+  await set({ clock: 'off', style: 'island', place: 'bottom-right' }); await rest();
+  if (await js('!!L.back')) {
+    await js("tuck(99)"); await mode('away'); await settled(); const c = cuts.at(-1), [ww, wh2] = win.getSize(); assert.ok(c.width <= 4 && c.x + c.width >= ww - 1 && c.height > 60 && c.y + c.height >= wh2 - 1, `at the right: ${JSON.stringify(c)}`);
+    await js('near = false'); mouse('mouseMove', ww - 1, wh2 - 40); await mode('bar'); await shot('back-from-right'); await js('untuck()'); await rest();
+  }
+  }
+  if (!PART || PART === 'widget') {
+  // The Widget: in the bar, two lines and a picture, and a panel over the bar.
+  await set({ style: 'widget' }); w.play(SONG); await until(() => js('!!music && !!music.art'), 'a song');
+  for (const widget of ['windows', 'mac', 'gnome', 'kde']) {
+    await set({ widget }); await rest(); const b = await at(), px = await js('L.bar.px');
+    assert.ok(b.h < px && b.b >= 0 && b.b + b.h <= px + 1, `${widget}: in the bar ${JSON.stringify([b, px])}`); await inside(widget);
+    const fits = await js("(() => { const p = $('pill').getBoundingClientRect(), t = $('w-title').getBoundingClientRect(), a = art.getBoundingClientRect(); return [t.width > 20, a.right <= t.left + 1, t.right <= p.right, a.top >= p.top, a.bottom <= p.bottom + 1, $('w-title').scrollWidth <= $('w-title').clientWidth + 1].join(); })()");
+    assert.strictEqual(fits, 'true,true,true,true,true,true', `${widget}: all of it shows`); await shot(`widget-${widget}`);
+    await move('#pill'); await tick(260); await shot(`widget-${widget}-on`);
+    await click('#w-title'); await mode('tray'); await tick(60); await shot(`widget-${widget}-open`); await settled(); await inside(`${widget} panel`); const o = await at(); assert.ok(o.b > px, `${widget}: over the bar, not on it`); await away(); await mode('rest'); await settled();
+    { const c = await at(); assert.deepStrictEqual([c.l, c.b, c.w, c.h], [b.l, b.b, b.w, b.h], 'and back in its place'); }
+  }
+  if (shots) { await set({ widget: 'gnome' }); await js("HEAR.look({ look: { ...L, bar: { ...L.bar, px: 34 } } })"); await rest(); assert.ok(await js("body.classList.contains('w-low')"), 'a low bar: one line'); await shot('widget-gnome-line'); }
+  // Its buttons work where it is, without opening it.
+  await set({ widget: 'mac' }); await rest(); { const n = w.did.length; await click('#w-play'); await tick(120); assert.ok(w.did.length > n && await js("mode === 'rest'"), 'paused from the Dock'); }
+  w.play(null); await until(() => js('!music'), 'quiet').catch(() => js('HEAR.music({ music: null })')); await set({ widget: 'windows' }); await rest(); await shot('widget-day'); assert.ok(await js("$('w-title').textContent.length > 2 && $('w-text').textContent.length > 2"), 'the day, when there is nothing else');
+  // What it says is the person's own choice, and so is how it looks.
+  const pick = async (key, value) => { await w.call('set', { key, value }); await tick(120); await take(); await rest(); }, said = () => js("[$('w-title').textContent, $('w-text').textContent].join('/')");
+  for (const [what, like] of [['device', /^Pixel\/80%/], ['date', /^\w+day\//], ['time', /\d:\d\d/], ['system', /^CPU .*Memory \d+%$/], ['shelf', /file/], ['notif', /\/./], ['battery', /./], ['next', /./], ['text', /^TwinDesk\//], ['turns', /./]]) {
+    await pick('wShow', what); if (what === 'system') await tick(150); assert.match(await said(), like, what); await inside(what); if (['device', 'system', 'time', 'battery', 'text'].includes(what)) await shot(`widget-says-${what}`);
+  }
+  await pick('wShow', 'text'); await pick('wTitle', 'Hello there'); await pick('wText', 'From TwinDesk'); assert.strictEqual(await said(), 'Hello there/From TwinDesk');
+  await pick('wShow', 'device'); const studio = await js("info.device.id"); assert.ok(studio); await click('#w-title'); await mode('tray'); assert.strictEqual(await js('tab'), 'devices', 'a click opens the page of what it says'); await away(); await mode('rest'); await settled();
+  const two2 = await at(); await pick('wLines', 'one'); assert.ok((await at()).w > two2.w, 'on one line, wider'); await shot('widget-one'); await pick('wLines', 'icon'); { const b = await at(); assert.ok(Math.abs(b.w - b.h) < 1.5, 'only its icon: square'); } await shot('widget-icon'); await pick('wLines', 'two');
+  await pick('wIcon', 'none'); assert.ok((await at()).w < two2.w, 'no icon, narrower'); await pick('wIcon', 'notchie'); assert.strictEqual(await js("getComputedStyle(faceAt).opacity"), '1', 'Notchie on it'); await pick('wIcon', 'auto');
+  await pick('wPlate', 'always'); await pick('wRound', 'round'); await pick('wFont', 14); assert.ok(parseFloat(await js("getComputedStyle($('back')).borderTopLeftRadius")) >= (await at()).h / 2 - 1); await shot('widget-round'); for (const [k, v] of [['wPlate', 'auto'], ['wRound', 'auto'], ['wFont', 12], ['wShow', 'auto']]) await pick(k, v);
+  assert.ok((await w.call('settings')).find((x) => x.id === 'widget').cards[0].rows.length >= 5 && (await w.call('settings'))[0].id === 'type', 'its page, and the type first');
+  // Dragged along its bar, never off it; locked it stays.
+  await w.call('set', { key: 'widgetAt', value: 'manual' }); await tick(150); await take(); await rest(); assert.ok(await js('L.moves && L.custom'), 'it can be dragged');
+  const y0 = win.getPosition()[1], x0 = w.settings.widgetX; await js("send('move', { x: screenX + 400, y: screenY - 300, dx: 400, dy: -300 })"); await tick(150); assert.strictEqual(win.getPosition()[1], y0, 'along the bar only');
+  await js("(() => { const r = wrap.getBoundingClientRect(); send('move', { x: screenX, y: screenY, dx: 400, dy: 0, end: true, px: r.left, py: r.top, w: r.width, h: r.height, gap: 0 }); })()"); await tick(250); await take(); assert.ok(w.settings.widgetX > x0 + 5, `and stays: ${x0}, ${w.settings.widgetX}`);
+  await js("open(); 0"); await mode('tray'); await settled(); await shot('lock'); await js("$('lock').click()"); await tick(250); assert.ok(w.settings.lock === true && await js('!L.moves && L.locked'), 'locked'); await js("$('lock').click()"); await tick(250); assert.strictEqual(w.settings.lock, false); await away(); await mode('rest');
+  // No button on the taskbar: its window belongs to one that never shows.
+  if (process.platform === 'win32') assert.ok(win.getParentWindow(), 'it has an owner');
+  }
+  if (!PART || PART === 'made') {
+  // What it is made of.
+  await set({ style: 'island', place: 'top' }); w.play(SONG); await until(() => js('!!music'), 'a song');
+  for (const [name, v, white] of [['mica', { theme: 'mica' }], ['glass', { theme: 'glass' }], ['custom', { theme: 'custom', back: '#3b2a6b', clear: 30 }, false], ['custom-light', { theme: 'custom', back: '#f3f3f3', clear: 0 }, true], ['notch-glass', { theme: 'glass', style: 'notch' }], ['notch-mica', { theme: 'mica', style: 'notch' }]]) {
+    await set(v); await rest(); await shot(`made-${name}`); if (white !== undefined) assert.strictEqual(await js("body.classList.contains('t-white')"), white, `${name}: words that can be read`);
+    await click('#pill'); await mode('tray'); await settled(); await shot(`made-${name}-tray`); await away(); await mode('rest');
+  }
+  await set({ theme: 'custom', back: '#3b2a6b', clear: 30 }); assert.strictEqual(await js("getComputedStyle($('back')).backgroundColor"), 'rgba(59, 42, 107, 0.7)', 'see-through by 30%');
+  // Still: nothing of it runs once it is there.
+  await rest(); assert.strictEqual(await js('!!move.frame || document.getAnimations().length > 0'), false, 'still');
+  }
+  await js('HEAR.music({ music: null })');
+  await set({ theme: 'black', clear: 0, style: 'island', place: 'top' });
+  if (PART) return end();
+  }
   if (!PART || PART === 'music') {
   // ---- the pointer: it looks, and a click opens it; it closes once the pointer left ----
   await move('#pill', 20, 5);
@@ -302,6 +395,8 @@ async function run() {
   await js("[...document.querySelectorAll('#one .tile')].find((b) => b.textContent === 'Lock').click()"); await until(() => w.did.some((x) => x[0] === 'ctl' && x[1].do === 'lock'), 'locked');
   await js("[...document.querySelectorAll('#one .tile')].find((b) => b.textContent === 'Torch').click()"); await tick(100);
   assert.ok(JSON.stringify([w.did, w.sent]).includes('torch'), 'its torch');
+  // A long title keeps to its line, and the buttons stay beside it.
+  assert.ok(await js("(() => { const l = [...document.querySelectorAll('#one .line2')].find((x) => x.querySelector('.what') && x.querySelector('button')); if (!l) return true; const t = l.querySelector('.what'), was = t.textContent; t.textContent = 'A very long title '.repeat(12); const o = l.getBoundingClientRect().right <= $('one-body').getBoundingClientRect().right + 1 && [...l.querySelectorAll('button')].every((b) => b.getBoundingClientRect().right <= $('one-body').getBoundingClientRect().right); t.textContent = was; return o; })()"), 'a long title');
   await js("$('one-back').click()"); await js("[...document.querySelectorAll('.dev')].find((d) => d.textContent.includes('Studio')).click()"); await until(() => js("one && one.name === 'Studio' && !!document.querySelector('#one .tile')"), 'the computer'); await settled(); await shot('device-computer');
   await js("$('one-back').click()"); assert.strictEqual(await js('sect'), 'list');
   // Scrolled over the three: the next of them, not the next page.
@@ -340,6 +435,10 @@ async function run() {
   await sp.loadFile(path.join(w.dir, 'plugins/notchie/ui/settings.html'), { query: { accent: '#0a84ff' } });
   const sj = (c) => sp.webContents.executeJavaScript(c); await until(() => sj("document.querySelectorAll('nav button').length > 8"), 'its tabs');
   for (const id of await sj('all.map((x) => x.id)')) { await sj(`document.querySelector('[data-tab="${id}"]').click()`); assert.ok(await sj("document.querySelectorAll('.row').length > 0"), id); if (shots) { await tick(120); fs.writeFileSync(path.join(shots, `settings-${id}.png`), (await sp.webContents.capturePage()).toPNG()); } }
+  // The Widget has a page of its own, and its styles under the type.
+  await set({ style: 'widget' }); await until(async () => { await sj('load()'); return sj("!!document.querySelector('[data-tab=\"widget\"]')"); }, 'the Widget’s page');
+  for (const id of ['type', 'widget', 'position']) { await sj(`document.querySelector('[data-tab="${id}"]').click()`); assert.ok(await sj("document.querySelectorAll('.row').length > 0"), id); if (shots) { await tick(120); fs.writeFileSync(path.join(shots, `settings-w-${id}.png`), (await sp.webContents.capturePage()).toPNG()); } }
+  await set({ style: 'island' }); await until(async () => { await sj('load()'); return sj("!document.querySelector('[data-tab=\"widget\"]')"); }, 'and only then');
   await sj("document.querySelector('[data-tab=\"shape\"]').click()"); await sj("(() => { const i = document.querySelector('[data-key=\"wider\"] input'); i.value = 130; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()"); await until(() => w.settings.wider === 130, 'the slider');
   await sj("document.querySelector('[data-tab=\"keys\"]').click()"); await sj("document.querySelector('[data-key=\"Devices\"] .keys').click(); dispatchEvent(new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true, altKey: true }))"); await until(() => sj("/Control \\+ Alt \\+ D/.test(document.querySelector('[data-key=\"Devices\"]').textContent)"), 'a shortcut');
   sp.destroy();
