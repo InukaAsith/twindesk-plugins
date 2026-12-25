@@ -1,6 +1,6 @@
 # Notchie
 
-**Windows and desktops, phone control, music, files, calendar, notes and Gemini in one small notch.**
+**A notch for all your devices: a dynamic island that does things. Music, windows and desktops, phone control, files, calendar, notes and Gemini.**
 
 ![Meet Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/overview.png)
 
