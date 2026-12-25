@@ -120,14 +120,10 @@ function fillWidget() {
 // Something else to say there: as wide as that is.
 function drawWidget() { if (!L || !widget()) return; const was = JSON.stringify(shapeOf()); fillWidget(); if (mode === 'rest' && was !== JSON.stringify(shapeOf())) go('rest'); }
 const nextIn = (n) => { const now = Date.now(), mins = Math.round((n.at - now) / 60000); return !n.at ? 'To do' : mins > 0 ? (mins < 60 ? `In ${mins} min` : `At ${hm(n.at)}`) : n.end > now ? `Now, until ${hm(n.end)}` : `Since ${hm(n.at)}`; };
-// Open in the bar's place, under the pointer. News comes by itself, so it is always beyond the bar: Windows keeps the taskbar over
-// every app while Start is open. lifted: Start came while something was open here.
-let lifted = false, inBar = false;
-const inPlace = (m) => W().wGrow === 'here' && !lifted && m !== 'pop';
 // Where the shape is from its corner: in the bar, or beyond it.
 function shift(m) {
   if (!widget()) return [0, 0];
-  const at = m === 'rest' || m === 'away' || inPlace(m), w = size(m)[0], x = m === 'rest' || m === 'away' ? L.bar.side : Math.max(6 / L.k, Math.min(L.bar.side, innerWidth / L.k - w - L.bar.gap)), y = at ? (L.bar.px - shapeOf().h) / 2 / L.k : L.bar.size + L.bar.gap;
+  const at = m === 'rest' || m === 'away' || W().wGrow === 'here', w = size(m)[0], x = m === 'rest' || m === 'away' ? L.bar.side : Math.max(6 / L.k, Math.min(L.bar.side, innerWidth / L.k - w - L.bar.gap)), y = at ? (L.bar.px - shapeOf().h) / 2 / L.k : L.bar.size + L.bar.gap;
   return [L.place.endsWith('left') ? x : -x, L.place.startsWith('top') ? y : -y];
 }
 // ---- at the middle of a side: upright, and a pane when it opens ----
@@ -277,8 +273,6 @@ function go(m) {
   const from = mode;
   if (m !== 'tray') roomy = null;
   mode = m;
-  if (m === 'rest' || m === 'away') lifted = false;
-  { const on = widget() && ['peek', 'tray'].includes(m) && inPlace(m); if (on !== inBar) { inBar = on; send('bar', { on }); } }
   fillWidget();
   turns();
   const [w, h, r] = size(m), [a, f] = spots(m, w, h);
@@ -1691,7 +1685,6 @@ const HEAR = {
   rezume: (m) => { offer = m.offer; if (m.on !== undefined) rezumeOn = m.on; if (L) drawRezume(); },
   focus: ({ focus: f }) => { const was = !!focus; focus = f && { ...f, heard: performance.now() }; if (!L) return; face.settle(focus && focus.running && focus.kind === 'focus' ? 'focus' : 'calm'); delete $('f-foot').dataset.k; if (was !== !!focus && mode === 'rest') go('rest'); else tick(); },
   pop: (m) => news(m.pop),
-  lift: () => { if (!inBar) return; lifted = true; go(mode); },
   step: (m) => {
     if (stepped === m.on) return;
     stepped = m.on;
