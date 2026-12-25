@@ -6,10 +6,20 @@ const fs = require('fs');
 const os = require('os');
 
 const o = (...l) => l.map(([value, label]) => ({ value, label }));
+const LINES = o(['deviceName', 'Device name'], ['deviceBattery', 'Device battery'], ['deviceState', 'Device connection'], ['event', 'Next event'], ['eventTime', 'Time of the next event'], ['weekday', 'Weekday'], ['date', 'Date'], ['time', 'Time'], ['battery', 'Battery of this computer'], ['cpu', 'CPU'], ['memory', 'Memory'], ['notifTitle', 'Latest notification'], ['notifText', 'Its text'], ['files', 'File shelf'], ['text1', 'Custom text 1'], ['text2', 'Custom text 2'], ['none', 'Nothing']);
+// What each needs to be known for it.
+const NEEDS = { deviceName: 'device', deviceBattery: 'device', deviceState: 'device', battery: 'battery', cpu: 'system', memory: 'system', notifTitle: 'notif', notifText: 'notif', files: 'shelf' };
 const OPTIONS = [
   { key: 'wSong', type: 'bool', label: 'Show what is playing', default: true },
-  { key: 'wShow', type: 'choice', label: 'When nothing is playing', hint: 'Automatic: the next event, else the connected device, else the date', default: 'auto', options: o(['auto', 'Automatic'], ['device', 'Connected device'], ['next', 'Next event or task'], ['date', 'Date'], ['time', 'Time'], ['battery', 'Battery'], ['system', 'CPU and memory'], ['notif', 'Latest notification'], ['shelf', 'File shelf'], ['text', 'Custom text'], ['turns', 'Several in turn']) },
+  { key: 'wShow', type: 'choice', label: 'When nothing is playing', hint: 'Automatic: the next event, else the connected device, else the date', default: 'auto', options: o(['auto', 'Automatic'], ['device', 'Connected device'], ['next', 'Next event or task'], ['date', 'Date'], ['time', 'Time'], ['battery', 'Battery'], ['system', 'CPU and memory'], ['notif', 'Latest notification'], ['shelf', 'File shelf'], ['lines', 'Choose each line'], ['text', 'Custom text'], ['turns', 'Several in turn']) },
   { key: 'wDevice', type: 'text', label: 'Device', default: '', max: 200 },
+  { key: 'wLine1', type: 'choice', label: 'First line', default: 'deviceName', options: LINES },
+  { key: 'wLine2', type: 'choice', label: 'Second line', default: 'deviceBattery', options: LINES },
+  { key: 'wGrow', type: 'choice', label: 'Opens', hint: 'In place: the pointer stays on it', default: 'here', options: o(['here', 'In place'], ['above', 'Beside the bar']) },
+  { key: 'wPanel', type: 'choice', label: 'Open panel', default: 'taskbar', options: o(['taskbar', 'Match taskbar'], ['acrylic', 'Acrylic'], ['mica', 'Mica'], ['solid', 'Solid']) },
+  { key: 'tone', type: 'choice', label: 'Light or dark', hint: 'Automatic: as the system', default: 'auto', options: o(['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']) },
+  { key: 'veil', type: 'number', label: 'Tint', hint: 'Less: more of what is behind it shows', default: 45, min: 0, max: 100 },
+  { key: 'glassTint', type: 'color', label: 'Glass colour', default: '#24283a', options: o(['#24283a', 'Clear'], ['#0091ff', 'Blue'], ['#6d7cff', 'Indigo'], ['#db34f2', 'Purple'], ['#ff375f', 'Pink'], ['#ff4245', 'Red'], ['#ff9230', 'Orange'], ['#ffd600', 'Yellow'], ['#30d158', 'Green'], ['#00dac3', 'Mint'], ['#3cd3fe', 'Cyan']) },
   { key: 'wTurn', type: 'number', label: 'Time for each', default: 15, min: 5, max: 60 },
   { key: 'wTitle', type: 'text', label: 'First line', default: 'TwinDesk', max: 60 },
   { key: 'wText', type: 'text', label: 'Second line', default: '', max: 80 },
@@ -30,6 +40,7 @@ function good(key, v) {
   if (!d) return undefined;
   if (d.type === 'bool') return typeof v === 'boolean' ? v : undefined;
   if (d.type === 'number') return Number.isFinite(v) ? Math.min(d.max, Math.max(d.min, v)) : undefined;
+  if (d.type === 'color') return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : undefined;
   if (d.type === 'choice') return d.options.some((x) => x.value === v) ? v : undefined;
   return typeof v === 'string' ? v.slice(0, d.max) : undefined;
 }
@@ -59,4 +70,4 @@ function load() {
   return { cpu: was && all > was.all ? Math.round(100 - (idle - was.idle) / (all - was.all) * 100) : null, memory: Math.round(100 - os.freemem() / os.totalmem() * 100) };
 }
 
-module.exports = { OPTIONS, DEF, Options, load };
+module.exports = { NEEDS, OPTIONS, DEF, Options, load };

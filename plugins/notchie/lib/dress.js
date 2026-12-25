@@ -1,0 +1,33 @@
+// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Its settings page in TwinDesk's own clothes: it stands on TwinDesk's background, in the colours TwinDesk has now, whatever its
+// style or theme. Only read, from the window the page is in.
+'use strict';
+
+const LOOKS = ['--text', '--muted', '--line', '--row-line', '--sheen', '--control', '--control-line', '--track-off', '--accent', '--accent-text', '--accent-soft', '--base', '--content', '--bad'];
+// In TwinDesk's page: its variables, and a card, a side entry and a button as they come out there.
+const read = (names) => {
+  const root = document.documentElement, c = getComputedStyle(root), probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden';
+  probe.innerHTML = '<div class="card"><button class="btn">x</button></div>';
+  document.body.append(probe);
+  const card = getComputedStyle(probe.firstChild), btn = getComputedStyle(probe.querySelector('.btn'));
+  const out = {
+    vars: Object.fromEntries(names.map((n) => [n, c.getPropertyValue(n).trim()])), font: getComputedStyle(document.body).fontFamily, dark: c.colorScheme === 'dark' || matchMedia('(prefers-color-scheme: dark)').matches,
+    card: { background: card.background, border: card.border, radius: card.borderRadius, shadow: card.boxShadow }, btn: { background: btn.background, border: btn.border, radius: btn.borderRadius, color: btn.color, shadow: btn.boxShadow },
+  };
+  probe.remove();
+  return out;
+};
+async function dress(windows, log = () => {}) {
+  try {
+    for (const w of windows) {
+      const v = w.contentView && w.contentView.children.find((x) => x.webContents && /notchie\/ui\/settings\.html/.test(x.webContents.getURL()));
+      if (!v) continue;
+      const r = await w.webContents.executeJavaScript(`(${read})(${JSON.stringify(LOOKS)})`);
+      v.setBackgroundColor('#00000000');
+      return r;
+    }
+  } catch (e) { log(`dress: ${e.message}`); }
+  return null;
+}
+module.exports = { dress };

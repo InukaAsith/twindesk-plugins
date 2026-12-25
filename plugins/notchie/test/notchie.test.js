@@ -286,7 +286,11 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
   const { pages } = require('../lib/pages.js'), base = { ...Object.fromEntries(manifest.settings.map((x) => [x.key, x.default])), ...new Widget.Options('').now };
   const view = (o, style, kind = 'windows') => pages({ s: { ...base, ...o }, os: 'win', kind, picks: true, devices: [], style, displays: [], opening: 'click', whyKeys: {}, keys: {}, KEYS: {}, ACTIONS: {}, calendar: {}, key: '' });
   const keys = (l2, id) => l2.find((p) => p.id === id).cards.flatMap((c) => c.rows.map((r) => r.key || r.label));
-  assert.deepStrictEqual([view({}, 'widget')[0].id, keys(view({ style: 'widget' }, 'widget', 'mac'), 'type').slice(0, 3)], ['type', ['style', 'widget', 'glass']]);
+  assert.deepStrictEqual([view({}, 'widget')[0].id, keys(view({ style: 'widget' }, 'widget', 'mac'), 'type')], ['type', ['style', 'widget', 'tone', 'glassTint', 'glass', 'wPlate', 'wRound']]);
+  assert.deepStrictEqual(keys(view({ style: 'widget' }, 'widget'), 'shape'), ['size'], 'only what the Widget has');
+  assert.ok(!keys(view({ style: 'widget' }, 'widget'), 'media').includes('titles') && keys(view({ theme: 'glass' }, 'island'), 'type').includes('tone'));
+  assert.ok(keys(view({ wShow: 'lines', wLine1: 'text1', wLine2: 'deviceName' }, 'widget'), 'widget').join().includes('wLine1,wLine2,wDevice,wTitle,wText'), 'what its lines need');
+  for (const p of [...view({ theme: 'acrylic', wShow: 'lines' }, 'widget'), ...view({}, 'island')]) for (const c of p.cards) for (const r of c.rows) if (r.kind === 'pick') for (const x of r.options) assert.ok(/^data:image\/svg/.test(x.image) && !Buffer.from(x.image.split(',')[1], 'base64').toString().includes('undefined'), `${r.key} ${x.value}: a picture`);
   assert.ok(keys(view({ theme: 'custom' }, 'notch'), 'type').includes('back') && !view({}, 'notch').some((p) => p.id === 'widget'), 'colours for the notch, no page for the Widget');
   assert.ok(keys(view({ place: 'manual' }, 'island'), 'position').includes('lock') && keys(view({ widgetAt: 'manual' }, 'widget'), 'position').includes('lock'), 'a place of one’s own can be locked');
 });

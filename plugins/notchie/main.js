@@ -20,6 +20,8 @@ const { Blue } = require('./lib/blue.js');
 const { Wayland } = require('./lib/wayland.js');
 const Bar = require('./lib/bar.js');
 const Widget = require('./lib/widget.js');
+const Back = require('./lib/back.js');
+const { dress } = require('./lib/dress.js');
 
 const TABS = ['music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
 const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
@@ -69,15 +71,15 @@ exports.activate = (ctx) => {
     const k = G.scale(s), own = style() === 'notch', d = G.displayOf(displays, s), widget = G.widget(s) && s.bar, px = (v) => v / k;
     // The page is drawn k times as big, a Mac's notch is not.
     return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
-     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, glass: s.glass, kind: kind(), light: dim.light, locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
+     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : '', glass: s.glass, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
       q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear } };
   };
   const custom = () => (G.widget(s) ? s.widgetAt : s.place) === 'manual';
   // The Widget looks as what the computer has itself, or as another one.
   const kind = () => (s.widget !== 'auto' ? s.widget : os === 'win' ? 'windows' : os === 'mac' ? 'mac' : /KDE/i.test(process.env.XDG_CURRENT_DESKTOP || '') ? 'kde' : 'gnome');
   // Behind it: is the system dark, and for Mica the desktop's picture. Read when wanted; the system says when its colours change.
-  const dim = { light: false, desktop: '', at: 0 };
-  const wantsDesktop = () => (G.widget(s) ? kind() === 'windows' : s.theme === 'mica');
+  const dim = { light: false, app: false, desktop: '', at: 0, bar: '' };
+  const wantsDesktop = () => !material() && (G.widget(s) ? kind() === 'windows' && s.wPanel !== 'solid' : ['mica', 'acrylic'].includes(s.theme));
   async function readDesktop(ms = 0) {
     if (!wantsDesktop() || Date.now() - dim.at < ms) return;
     dim.at = Date.now();
@@ -85,17 +87,17 @@ exports.activate = (ctx) => {
     if (url !== dim.desktop) { dim.desktop = url; say(look()); }
   }
   // ---- what the Widget can say while nothing plays: only the one that is wanted is asked for ----
-  const wants = (k) => G.widget(s) && (s.wShow === k || (['auto', 'turns'].includes(s.wShow) && ['device', 'notif', 'shelf'].includes(k)));
+  const wants = (k) => G.widget(s) && (s.wShow === k || (s.wShow === 'lines' && [s.wLine1, s.wLine2].some((x) => Widget.NEEDS[x] === k)) || (['auto', 'turns'].includes(s.wShow) && ['device', 'notif', 'shelf'].includes(k)));
   let power = null;
   function sayInfo() {
     if (!G.widget(s) || !win || !up) return;
     const info = {}, quiet2 = (fn) => { try { return fn(); } catch (_) { return null; } };
     if (wants('device')) {
       const all = ctx.control.devices.list().filter((d) => d.connected), d = all.find((x) => x.id === s.wDevice) || (!s.wDevice && all.sort((a, b) => b.phone - a.phone)[0]) || null, known = s.wDevice && ctx.control.devices.list().find((x) => x.id === s.wDevice);
-      info.device = d ? { on: true, id: d.id, title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'charging' : 'connected'].filter(Boolean).join(', ').replace(/^c/, 'C'), icon: d.phone ? 'phone' : 'computer' } : { on: false, title: known ? known.name : 'TwinDesk', text: known ? 'Not connected' : 'No device connected', icon: known && !known.phone ? 'computer' : 'phone' };
+      info.device = d ? { on: true, id: d.id, battery: d.battery !== null ? `${d.battery}%${d.charging ? ', charging' : ''}` : 'Battery unknown', state: 'Connected', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'charging' : 'connected'].filter(Boolean).join(', ').replace(/^c/, 'C'), icon: d.phone ? 'phone' : 'computer' } : { on: false, battery: 'Not connected', state: 'Not connected', title: known ? known.name : 'TwinDesk', text: known ? 'Not connected' : 'No device connected', icon: known && !known.phone ? 'computer' : 'phone' };
     }
     if (wants('battery')) info.battery = power ? { on: true, title: `${power.level}%`, text: power.charging ? 'Charging' : 'On battery', icon: power.charging ? 'bolt' : 'low' } : { on: false, title: 'No battery', text: 'On mains power', icon: 'bolt' };
-    if (wants('system')) { const l = Widget.load(); info.system = { on: true, title: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, text: `Memory ${l.memory}%`, icon: 'chip' }; }
+    if (wants('system')) { const l = Widget.load(); info.system = { on: true, cpu: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, memory: `Memory ${l.memory}%`, title: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, text: `Memory ${l.memory}%`, icon: 'chip' }; }
     if (wants('shelf')) info.shelf = { on: shelf.size > 0, title: shelf.size === 1 ? '1 file' : `${shelf.size} files`, text: 'On the shelf', icon: 'shelf' };
     if (wants('notif')) {
       const all = s.private ? [] : ctx.phone.devices().flatMap((p) => quiet2(() => ctx.phone.notifications.list(p.id)) || []).concat(s.sysNotify ? system.list() : []), n = all.sort((a, b) => b.at - a.at)[0];
@@ -109,8 +111,17 @@ exports.activate = (ctx) => {
     if (on && !stopLoad) { Widget.load(); ctx.after(1200, sayInfo); stopLoad = ctx.every(5000, () => { if (!covered) sayInfo(); }); } else if (!on && stopLoad) { stopLoad(); stopLoad = null; }
     if (wants('battery')) ctx.events.now('computer.battery').then((x) => { power = x; sayInfo(); }).catch(() => {});
   }
-  const readLight = () => { try { const v = Bar.light(); if (v !== dim.light) { dim.light = v; say(look()); } } catch (_) { /* a test without a window */ } };
+  const readLight = () => { try { const v = Bar.light(), a = !require('electron').nativeTheme.shouldUseDarkColors; if (v !== dim.light || a !== dim.app) { dim.light = v; dim.app = a; say(look()); ctx.after(1500, () => readColour().catch(() => {})); } } catch (_) { /* a test without a window */ } };
   try { const { nativeTheme } = require('electron'); nativeTheme.on('updated', readLight); ctx.onStop(() => nativeTheme.off('updated', readLight)); } catch (_) { /* as above */ }
+  // The taskbar's own colour, looked at once as the Widget starts and when the system's colours change.
+  async function readColour() {
+    const d = G.displayOf(displays, s), w = d && d.work;
+    if (!G.widget(s) || os !== 'win' || s.wPanel !== 'taskbar' || !w || covered) return;
+    const h = d.y + d.height - w.y - w.height;
+    if (h < 20) return;
+    const c = await Bar.colour(d, [{ x: 0, y: w.y - d.y + w.height, width: d.width, height: h }]);
+    if (c && c !== dim.bar) { dim.bar = c; say(look()); }
+  }
   async function readBar() { if (!G.widget(s)) return; bars = await Bar.facts(os); if (G.widget(s) && win) settle(); }
   let bars = null;
   // Has this computer a battery? Asked once, the first time its ring is wanted; how full it is the page knows itself.
@@ -147,15 +158,25 @@ exports.activate = (ctx) => {
   // Windows gives an app's window a button on the taskbar whenever it thinks it should; one that belongs to another, which never
   // shows, gets none.
   const windows = () => { try { return require('electron').BrowserWindow.getAllWindows(); } catch (_) { return []; } };
-  let real = null;
+  const back = new Back.Back(ctx.log);
   function own(w, mine) {
-    real = w || null;
-    if (!w || os !== 'win') return;
+    if (!w) return;
+    back.own(w);
+    mine.on('hidden', () => back.put(null)); mine.on('shown', () => { w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === w) back.drop(); });
+  }
+  // Windows' own material, where it is wanted and there is one.
+  const material = () => { const k = G.widget(s) ? (kind() === 'windows' && s.wPanel !== 'solid' ? (s.wPanel === 'taskbar' ? 'acrylic' : s.wPanel) : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
+  // Liquid glass: what is behind it, looked at as it rests, as the pointer comes and as another app comes to the front.
+  const glassy = () => (G.widget(s) ? kind() === 'mac' : s.theme === 'glass');
+  let grabbing = false;
+  async function grab() {
+    const d = G.displayOf(displays, s), M = 40;
+    if (!glassy() || grabbing || covered || !d || !at || !Back.may(wayland.kind)) return;
+    grabbing = true;
     try {
-      const { BaseWindow } = require('electron'), o = new BaseWindow({ show: false, width: 1, height: 1, frame: false, skipTaskbar: true, focusable: false });
-      w.setParentWindow(o);
-      mine.on('closed', () => { if (!o.isDestroyed()) o.destroy(); });
-    } catch (e) { ctx.log(`owner: ${e.message}`); }
+      const k = G.scale(s), g = await Back.look(d, { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M });
+      if (g && glassy()) say({ t: 'glass', url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
+    } catch (e) { ctx.log(`glass: ${e.message}`); } finally { grabbing = false; }
   }
   // Clicked, the taskbar comes in front of what is on it and stays there: while Notchie is on it, it is put on top again once a
   // second (16 millionths of one). Nothing is drawn for that.
@@ -163,7 +184,7 @@ exports.activate = (ctx) => {
   function keepUp() {
     const want = os === 'win' && (G.widget(s) || s.taskbar === 'over');
     if (want === !!raising) return;
-    if (want) raising = ctx.every(1000, () => { if (real && !real.isDestroyed() && real.isVisible()) real.moveTop(); }); else { raising(); raising = null; }
+    if (want) raising = ctx.every(1000, () => { back.up(); }); else { raising(); raising = null; }
   }
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
   const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
@@ -176,7 +197,7 @@ exports.activate = (ctx) => {
     if (!win.shape(c)) win.place({ at: spot(c), ...(c ? { width: c.width, height: c.height } : { width: at.width, height: at.height }) }); // a Mac: sized, kept at its edge
   };
   // To its place, without closing it.
-  const settle = () => { where(); if (!win) return; win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); wayland.put(at); if (cutTo) shape(hadShape); say(look()); };
+  const settle = () => { where(); if (!win) return; win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); wayland.put(at); if (cutTo) shape(hadShape); back.again(); say(look()); };
   let hadShape = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
@@ -192,7 +213,7 @@ exports.activate = (ctx) => {
     if (!win || !custom() || s.lock || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
     if (wayland.kind) { if (!m.end || !wayland.moves || !Number.isFinite(m.dx) || !Number.isFinite(m.dy)) return; m = { ...m, x: at.x + m.dx, y: at.y + m.dy }; } // it knows only how far it was dragged
     const widget = G.widget(s); // it goes along its bar
-    if (!m.end) { win.place({ at: { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) } }); return; }
+    if (!m.end) { win.place({ at: { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) } }); back.again(); return; }
     const r = { x: m.x + m.px, y: m.y + m.py, width: m.w, height: m.h }, cx = r.x + r.width / 2, cy = r.y + r.height / 2;
     const d = displays.find((x) => cx >= x.x && cx < x.x + x.width && cy >= x.y && cy < x.y + x.height) || G.displayOf(displays, s);
     if (!d) return;
@@ -419,6 +440,8 @@ exports.activate = (ctx) => {
       case 'ready': up = true; return all();
       case 'shape': return shape(m.r);
       case 'tuck': return away(m.on === true);
+      case 'mat': back.put(m.r && [m.r.x, m.r.y, m.r.w, m.r.h].every(Number.isFinite) ? m.r : null); return undefined;
+      case 'grab': return grab();
       case 'lock': return ctx.save({ lock: m.on === true });
       case 'desks': return ctx.save({ desks: m.on === true });
       case 'tab': return tab(TABS.includes(m.id) ? m.id : '');
@@ -527,6 +550,7 @@ exports.activate = (ctx) => {
     if (going.length) { going = []; say({ t: 'going', going }); }
     if (s.full && !ctx.events.why('computer.fullscreen')) ends.push(ctx.events.on('computer.fullscreen', ({ on }) => { covered = on; if (win) { if (on) win.hide(); else win.show(); } }));
     else if (covered) { covered = false; if (win) win.show(); }
+    if (glassy() && !ctx.events.why('app.front')) ends.push(ctx.events.on('app.front', (x) => { if (!x.device) ctx.after(500, () => say({ t: 'front' })); }));
     if (G.widget(s)) {
       if (wants('device')) for (const n of ['device.connected', 'device.disconnected', 'battery']) ends.push(ctx.events.on(n, () => ctx.after(0, sayInfo)));
       if (wants('battery')) ends.push(ctx.events.on('computer.battery', (x) => { power = x; sayInfo(); }));
@@ -556,17 +580,20 @@ exports.activate = (ctx) => {
 
   // ---- its page in TwinDesk: ui/settings.html, from lib/pages.js ----
   const pages = () => require('./lib/pages.js').pages({
-    s, os, kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
+    s, os, real11: Back.real(), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
     full: ctx.events.why('computer.fullscreen'), room: (() => { const d = G.displayOf(displays, s); return d && !G.widget(s) ? G.room(d, s, notch, os) : null; })(),
     calendar: { link: calendar.link, says: calendarSays }, key: ask.key, keys, whyKeys, KEYS, ACTIONS,
   });
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());
+  // Its page stands on TwinDesk's own background, in the colours TwinDesk has now (its style, a theme): only read, from its window.
+  ctx.handle('dress', () => dress(windows(), ctx.log));
   ctx.handle('set', ({ key, value }) => {
     if (Widget.DEF.has(key)) {
       if (!extra.set(key, value)) return;
       s[key] = extra.now[key];
-      listen(); followInfo(); say(look()); sayInfo(); ctx.refresh();
+      back.use(material()); if (key === 'wPanel') readColour().catch(() => {}); if (!material() && !dim.desktop) readDesktop().catch(() => {});
+      listen(); followInfo(); say(look()); sayInfo(); ctx.refresh(); if (glassy()) grab();
       return;
     }
     if (!def(key)) return;
@@ -598,10 +625,12 @@ exports.activate = (ctx) => {
     if (changed(['remind'])) useCalendar(calendar.link);
     if (changed(WINDOW)) reopen();
     else if (changed(SPOT)) { const n = JSON.stringify(notch); where(); if (JSON.stringify(notch) === n) settle(); else reopen(); } else say(look());
-    if (changed(['style'])) readBar().catch(() => {});
+    if (changed(['style'])) { readBar().catch(() => {}); readColour().catch(() => {}); }
     if (changed(['style', 'theme', 'widget'])) readDesktop().catch(() => {});
     keepUp();
-    if (changed(['style', 'private', 'sysNotify'])) { listen(); followInfo(); sayInfo(); }
+    back.use(material());
+    if (glassy() && changed(['style', 'theme', 'widget', 'place', 'display'])) ctx.after(300, grab);
+    if (changed(['style', 'private', 'sysNotify', 'theme', 'widget'])) { listen(); followInfo(); sayInfo(); }
     if (changed(['devicesMedia'])) music.reset();
     if (changed(['sysNotify'])) { useSystem(); alerts(); }
     if (changed(['ring'])) sayCell();
@@ -609,14 +638,15 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); });
+  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); });
   for (const id of Object.keys(KEYS)) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));
   music.start();
   listen();
   useSystem();
+  back.use(material());
   readLight();
-  reopen().then(() => { keepUp(); followInfo(); readBar().catch(() => {}); readDesktop().catch(() => {}); ctx.refresh(); });
+  reopen().then(() => { keepUp(); followInfo(); readBar().catch(() => {}); readColour().catch(() => {}); readDesktop().catch(() => {}); ctx.refresh(); });
   exports.inside = { music, devices, shelf, clips, calendar, tasks, ask, system, focus: () => focusView(), tab: () => shown }; // for the tests
 };

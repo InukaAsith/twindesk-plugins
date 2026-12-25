@@ -17,6 +17,18 @@ async function run(r, value) {
   load();
 }
 
+// Drawn on a canvas by the processor: the graphics card left small marks in a few of these.
+const pictures = new Map();
+let walls = ['#7fb7ff', '#c7a5ff'];
+const wall = (url) => (url.startsWith('data:image/svg+xml;base64,') ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new TextDecoder().decode(Uint8Array.from(atob(url.slice(26)), (c) => c.charCodeAt(0))).replaceAll('#7fb7ff', walls[0]).replaceAll('#c7a5ff', walls[1]))}` : url);
+function draw2(url) {
+  const c = el('canvas'); c.width = 320; c.height = 200;
+  const put = (i) => c.getContext('2d', { willReadFrequently: true }).drawImage(i, 0, 0, 320, 200);
+  let p = pictures.get(url);
+  if (!p) { p = new Image(); p.src = wall(url); pictures.set(url, p); }
+  if (p.complete && p.naturalWidth) put(p); else p.addEventListener('load', () => put(p), { once: true });
+  return c;
+}
 const DRAW = {
   info: (r) => el('span', 'hint', r.value),
   button: (r) => { const b = el('button', 'btn', r.button); b.onclick = () => run(r); return b; },
@@ -39,7 +51,7 @@ const DRAW = {
     return el('span', 'slider', i, n);
   },
   pick: (r) => {
-    const box = el('div', 'picks', ...r.options.map((o) => { const img = el('img'); img.src = o.image; img.alt = ''; const b = el('button', 'pick', img, el('span', '', o.label)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(o.value === r.value)); b.onclick = () => run(r, o.value); return b; }));
+    const box = el('div', 'picks', ...r.options.map((o) => { const img = draw2(o.image); const b = el('button', 'pick', img, el('span', '', o.label)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(o.value === r.value)); b.onclick = () => run(r, o.value); return b; }));
     box.setAttribute('role', 'radiogroup');
     return box;
   },
@@ -105,6 +117,21 @@ $('tabs').addEventListener('keydown', (e) => {
   e.preventDefault(); open = to.id; failed = {}; draw();
 });
 let asked = 0;
+// TwinDesk's own colours, and its background under this page.
+async function dress() {
+  let d = null;
+  try { d = await TwinDesk.call('dress'); } catch (_) { /* its own, then */ }
+  if (!d || !d.vars || !d.vars['--text']) return;
+  const r = document.documentElement, v = d.vars, to = { '--fg': v['--text'], '--soft': v['--muted'], '--line': v['--row-line'] || v['--line'], '--card': d.card.background, '--card-line': d.card.border, '--r': d.card.radius, '--shadow': d.card.shadow, '--btn': d.btn.background, '--btn-line': d.btn.border, '--btn-r': d.btn.radius, '--btn-text': d.btn.color, '--btn-shadow': d.btn.shadow, '--bad': v['--bad'], '--chosen': v['--accent-text'] || v['--accent'], '--key': v['--control'], '--edge': v['--control-line'] || v['--line'], '--rim': v['--line'], '--track': v['--track-off'], '--accent': v['--accent'], '--base': v['--base'], '--font': d.font };
+  for (const [k, x] of Object.entries(to)) if (x) r.style.setProperty(k, x);
+  r.classList.add('dressed');
+  // The small pictures of a screen: its wallpaper is of TwinDesk's accent too.
+  const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), mix = (other, part) => { x.fillStyle = '#000'; x.fillStyle = `color-mix(in srgb, ${v['--accent']} ${part}%, ${other})`; x.fillRect(0, 0, 1, 1); return `#${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('')}`; };
+  const now = [mix('#ffffff', 55), mix('#5a5f78', 60)];
+  if (now.join() !== walls.join()) { walls = now; pictures.clear(); drawn = ''; draw(); }
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { setTimeout(dress, 300); });
+addEventListener('focus', dress); document.addEventListener('visibilitychange', () => { if (!document.hidden) dress(); });
 async function load() { const n = ++asked; try { const x = await TwinDesk.call('settings'); if (n === asked && Array.isArray(x)) { all = x; draw(); } } catch (_) { /* it stopped: asked again when it is back */ } }
 TwinDesk.onState(load);
-load();
+dress(); load();

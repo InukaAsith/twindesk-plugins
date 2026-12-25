@@ -14,7 +14,8 @@ It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar
   the macOS Dock, or an item of a GNOME or KDE Plasma panel. Every style can be used on every system.
 - **It says what you want.** The song that plays, and otherwise a connected device with its battery, your next event, the date or time,
   the battery, CPU and memory, the latest notification, the file shelf, your own text, or several in turn.
-- One or two lines or only its icon, its text size and width, corners, background, media buttons, and what a click opens.
+- Or choose each line yourself. One or two lines or only its icon, text size and width, corners, media buttons, light or dark, and what a click opens.
+- Point at it and it grows where it is, in your taskbar’s own colour, or in Acrylic or Mica.
 - Left, right, or dragged anywhere along the bar.
 
 ## Or at the side
@@ -96,7 +97,7 @@ It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar
 
 - A dynamic island, a notch, a widget, a small spot, or nothing at all until your pointer waits at the edge.
 - At the top or bottom: left, middle or right; at the left or right side; moved from there with sliders, or dragged to any place, which can be locked. Beside the taskbar or over it.
-- Its background: a colour, as see-through as you like, Mica, Liquid glass, or the colour of your taskbar or of what is beside it, with one click.
+- Its background: a colour, as see-through as you like, Acrylic, Mica, Liquid glass in the system’s colours, or the colour of your taskbar or of what is beside it, with one click.
 - Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.
 - On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.
 - With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.
@@ -122,8 +123,10 @@ In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, t
   the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.
 - **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.
 - **Headphones** appear when music starts or its tab opens, from the name of the sound device.
-- **Mica and Liquid glass** cost nothing while they show: Mica is a tiny picture of your wallpaper, made once, and the glass is a tint and a
-  thin line of light. Neither blurs what is behind it.
+- **Mica and Acrylic** are Windows 11’s own, and Windows draws them. Elsewhere, Mica is a tiny picture of your wallpaper, made once.
+- **Liquid glass** is made from one small look at the screen where Notchie is: as it rests, as your pointer comes, and as another app
+  comes to the front. That picture stays in memory, is never saved or sent, and is only taken with this background or the macOS style. On a
+  Mac it needs Screen Recording for TwinDesk, and on Wayland it is a plain tint.
 - Beside the Dock its place is worked out from what the Dock has in it. If it isn’t quite right, drag it.
 - Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.
 - On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.

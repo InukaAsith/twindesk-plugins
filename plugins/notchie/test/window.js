@@ -30,7 +30,8 @@ async function run() {
   }
   const { PluginWindows } = require(path.join(APP, 'shared/plugin-windows.js'));
   const w = setup({ settings: { popDevice: true, ...(!PART || PART === 'music' ? { width: 'wide' } : {}) }, windows: (host) => (windows ||= new PluginWindows({ host, mainWin: () => null, language: () => 'en', accent: () => '#0a84ff', log() {} })) });
-  const cuts = [];
+  const cuts = [], panes = []; // what stands behind it is not seen here either
+  { const { BaseWindow } = require('electron'), put = BaseWindow.prototype.setBounds; const showIt = BaseWindow.prototype.showInactive; BaseWindow.prototype.showInactive = function shown() { return this instanceof BrowserWindow ? showIt.call(this) : undefined; }; BaseWindow.prototype.setBounds = function bounds(b) { if (!(this instanceof BrowserWindow)) panes.push(b); return put.call(this, b); }; }
   const setShape = BrowserWindow.prototype.setShape;
   BrowserWindow.prototype.setShape = function shape(r) { cuts.push(r[0] || null); return setShape.call(this, r); };
   const ran = performance.now();
@@ -112,11 +113,14 @@ async function run() {
     assert.ok(b.h < px && b.b >= 0 && b.b + b.h <= px + 1, `${widget}: in the bar ${JSON.stringify([b, px])}`); await inside(widget);
     const fits = await js("(() => { const p = $('pill').getBoundingClientRect(), t = $('w-title').getBoundingClientRect(), a = art.getBoundingClientRect(); return [t.width > 20, a.right <= t.left + 1, t.right <= p.right, a.top >= p.top, a.bottom <= p.bottom + 1, $('w-title').scrollWidth <= $('w-title').clientWidth + 1].join(); })()");
     assert.strictEqual(fits, 'true,true,true,true,true,true', `${widget}: all of it shows`); await shot(`widget-${widget}`);
-    await move('#pill'); await tick(260); await shot(`widget-${widget}-on`);
-    await click('#w-title'); await mode('tray'); await tick(60); await shot(`widget-${widget}-open`); await settled(); await inside(`${widget} panel`); const o = await at(); assert.ok(o.b > px, `${widget}: over the bar, not on it`); await away(); await mode('rest'); await settled();
+    // The pointer comes to it, the small card opens there, and a click without moving opens the rest.
+    const spot = await box('#w-title'); mouse('mouseMove', spot.x, spot.y); await mode('peek'); await settled(); await shot(`widget-${widget}-on`);
+    { const c = await at(); assert.ok(spot.x > c.l && spot.x < c.l + c.w && spot.y > c.t && spot.y < c.t + c.h && await js('inside'), `${widget}: the pointer is still on it`); }
+    mouse('mouseDown', spot.x, spot.y, { button: 'left', clickCount: 1 }); mouse('mouseUp', spot.x, spot.y, { button: 'left', clickCount: 1 }); await mode('tray'); await tick(60); await shot(`widget-${widget}-open`); await settled(); await inside(`${widget} panel`); const o = await at(); assert.ok(Math.abs(o.b - b.b) < 1 && Math.abs(o.l - b.l) < 1, `${widget}: opens where it is, under the pointer`); if (await js('L.real')) { const p = panes.at(-1), [wx, wy] = win.getPosition(); assert.ok(Math.abs(p.x - wx - o.l) < 1.5 && Math.abs(p.width - o.w) < 1.5 && Math.abs(p.height - o.h) < 1.5, `the system’s own, as big: ${JSON.stringify([p, o])}`); } await away(); await mode('rest'); await settled();
     { const c = await at(); assert.deepStrictEqual([c.l, c.b, c.w, c.h], [b.l, b.b, b.w, b.h], 'and back in its place'); }
   }
   if (shots) { await set({ widget: 'gnome' }); await js("HEAR.look({ look: { ...L, bar: { ...L.bar, px: 34 } } })"); await rest(); assert.ok(await js("body.classList.contains('w-low')"), 'a low bar: one line'); await shot('widget-gnome-line'); }
+  await w.call('set', { key: 'wGrow', value: 'above' }); await set({ widget: 'windows' }); await rest(); await click('#w-title'); await mode('tray'); await settled(); assert.ok((await at()).b > await js('L.bar.px'), 'or over the bar'); await away(); await mode('rest'); await w.call('set', { key: 'wGrow', value: 'here' }); await tick(120);
   // Its buttons work where it is, without opening it.
   await set({ widget: 'mac' }); await rest(); { const n = w.did.length; await click('#w-play'); await tick(120); assert.ok(w.did.length > n && await js("mode === 'rest'"), 'paused from the Dock'); }
   w.play(null); await until(() => js('!music'), 'quiet').catch(() => js('HEAR.music({ music: null })')); await set({ widget: 'windows' }); await rest(); await shot('widget-day'); assert.ok(await js("$('w-title').textContent.length > 2 && $('w-text').textContent.length > 2"), 'the day, when there is nothing else');
@@ -125,6 +129,7 @@ async function run() {
   for (const [what, like] of [['device', /^Pixel\/80%/], ['date', /^\w+day\//], ['time', /\d:\d\d/], ['system', /^CPU .*Memory \d+%$/], ['shelf', /file/], ['notif', /\/./], ['battery', /./], ['next', /./], ['text', /^TwinDesk\//], ['turns', /./]]) {
     await pick('wShow', what); if (what === 'system') await tick(150); assert.match(await said(), like, what); await inside(what); if (['device', 'system', 'time', 'battery', 'text'].includes(what)) await shot(`widget-says-${what}`);
   }
+  await pick('wShow', 'lines'); assert.match(await said(), /^Pixel\/80%/, 'each line on its own'); await pick('wLine1', 'cpu'); await pick('wLine2', 'date'); assert.match(await said(), /^CPU .*\/\w/); await shot('widget-lines');
   await pick('wShow', 'text'); await pick('wTitle', 'Hello there'); await pick('wText', 'From TwinDesk'); assert.strictEqual(await said(), 'Hello there/From TwinDesk');
   await pick('wShow', 'device'); const studio = await js("info.device.id"); assert.ok(studio); await click('#w-title'); await mode('tray'); assert.strictEqual(await js('tab'), 'devices', 'a click opens the page of what it says'); await away(); await mode('rest'); await settled();
   const two2 = await at(); await pick('wLines', 'one'); assert.ok((await at()).w > two2.w, 'on one line, wider'); await shot('widget-one'); await pick('wLines', 'icon'); { const b = await at(); assert.ok(Math.abs(b.w - b.h) < 1.5, 'only its icon: square'); } await shot('widget-icon'); await pick('wLines', 'two');
@@ -142,10 +147,13 @@ async function run() {
   if (!PART || PART === 'made') {
   // What it is made of.
   await set({ style: 'island', place: 'top' }); w.play(SONG); await until(() => js('!!music'), 'a song');
-  for (const [name, v, white] of [['mica', { theme: 'mica' }], ['glass', { theme: 'glass' }], ['custom', { theme: 'custom', back: '#3b2a6b', clear: 30 }, false], ['custom-light', { theme: 'custom', back: '#f3f3f3', clear: 0 }, true], ['notch-glass', { theme: 'glass', style: 'notch' }], ['notch-mica', { theme: 'mica', style: 'notch' }]]) {
+  const real11 = require(path.join(w.dir, 'plugins/notchie/lib/back.js')).real();
+  for (const [name, v, white] of [['acrylic', { theme: 'acrylic' }], ['mica', { theme: 'mica' }], ['glass', { theme: 'glass' }], ['custom', { theme: 'custom', back: '#3b2a6b', clear: 30 }, false], ['custom-light', { theme: 'custom', back: '#f3f3f3', clear: 0 }, true], ['notch-glass', { theme: 'glass', style: 'notch' }], ['notch-mica', { theme: 'mica', style: 'notch' }]]) {
     await set(v); await rest(); await shot(`made-${name}`); if (white !== undefined) assert.strictEqual(await js("body.classList.contains('t-white')"), white, `${name}: words that can be read`);
-    await click('#pill'); await mode('tray'); await settled(); await shot(`made-${name}-tray`); await away(); await mode('rest');
+    await click('#pill'); await mode('tray'); await settled(); if (v.theme === 'glass') { await until(() => js('!!shotAt'), 'what is behind the glass'); await tick(80); } if (['acrylic', 'mica'].includes(v.theme) && real11) { const b = await at(), p = panes.at(-1), [wx, wy] = win.getPosition(); assert.ok(Math.abs(p.x - wx - b.l) < 1.5 && Math.abs(p.width - b.w) < 2 && Math.abs(p.y + p.height - wy - b.t - b.h) < 2, `${name}: the system’s own is right behind it ${JSON.stringify([p, b, wx, wy])}`); } await shot(`made-${name}-tray`); await away(); await mode('rest');
   }
+  for (const [tone, white] of [['light', true], ['dark', false]]) for (const theme of ['acrylic', 'mica', 'glass']) { await set({ theme }); await w.call('set', { key: 'tone', value: tone }); await tick(150); assert.strictEqual(await js("body.classList.contains('t-white')"), white, `${theme}, ${tone}`); await shot(`made-${tone}-${theme}`); }
+  await w.call('set', { key: 'tone', value: 'auto' });
   await set({ theme: 'custom', back: '#3b2a6b', clear: 30 }); assert.strictEqual(await js("getComputedStyle($('back')).backgroundColor"), 'rgba(59, 42, 107, 0.7)', 'see-through by 30%');
   // Still: nothing of it runs once it is there.
   await rest(); assert.strictEqual(await js('!!move.frame || document.getAnimations().length > 0'), false, 'still');
