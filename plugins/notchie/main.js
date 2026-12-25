@@ -22,6 +22,7 @@ const Bar = require('./lib/bar.js');
 const Widget = require('./lib/widget.js');
 const Back = require('./lib/back.js');
 const Theme = require('./lib/theme.js');
+const { Capsules } = require('./lib/capsules.js');
 
 const TABS = ['music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
 const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
@@ -184,7 +185,17 @@ exports.activate = (ctx) => {
   function keepUp() {
     const want = os === 'win' && (G.widget(s) || s.taskbar === 'over');
     if (want === !!raising) return;
-    if (want) raising = ctx.every(1000, () => { back.up(); }); else { raising(); raising = null; }
+    if (want) raising = ctx.every(1000, () => { back.up(); underStart().catch(() => {}); }); else { raising(); raising = null; }
+  }
+  // With Start open Windows keeps the taskbar over every app's window, and what is open in place would be half behind it: it goes
+  // over the bar then. Start is no window an app is told of: no window is in front any more, while the pointer never left. Looked
+  // at only while something is open in the bar.
+  let inBar = false, front = false;
+  async function underStart() {
+    if (!inBar) return;
+    const on = !!await ctx.events.now('app.front');
+    if (inBar && front && !on) say({ t: 'lift' });
+    front = on;
   }
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
   const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
@@ -281,6 +292,14 @@ exports.activate = (ctx) => {
   // ---- this computer's own notifications, once they are turned on ----
   const system = new System({ os, log: ctx.log, changed: () => alerts(), heard: (x) => { if (s.popNotify && !tucked && Date.now() > quiet) say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id } }); } });
   const useSystem = () => { if (s.sysNotify && System.on(os)) system.start(); else system.stop(); };
+
+  // ---- TwinDesk's own pill at the top (Notifications › Pop-ups): what it shows isn't shown twice, and Notchie makes way for it ----
+  const capsules = new Capsules(() => step());
+  function step() {
+    const d = displays.find((x) => x.primary), here = at && d && (G.displayOf(displays, s) || {}).id === d.id;
+    say({ t: 'step', on: !!here && capsules.on && at.place === 'top' });
+  }
+  const NOTICE_MS = 150; // its window is there by then
 
   // The picture of the app it is from, as the phone gave it.
   const iconOf = (x) => { try { return (ctx.phone.apps.list(x.device).find((a) => a.id === x.app) || {}).icon || ''; } catch (_) { return ''; } };
@@ -437,7 +456,8 @@ exports.activate = (ctx) => {
   }
   async function got(m) {
     switch (m && m.t) {
-      case 'ready': up = true; return all();
+      case 'ready': up = true; inBar = false; all(); return step();
+      case 'bar': inBar = m.on === true; front = false; return inBar ? underStart() : undefined;
       case 'shape': return shape(m.r);
       case 'tuck': return away(m.on === true);
       case 'mat': back.put(m.r && [m.r.x, m.r.y, m.r.w, m.r.h].every(Number.isFinite) ? m.r : null); return undefined;
@@ -571,7 +591,10 @@ exports.activate = (ctx) => {
         else if (!x.charging && before.level > LOW && x.level <= LOW) say({ t: 'pop', pop: { kind: 'low', level: x.level } });
       }));
     }
-    if (s.popNotify) ends.push(pop('popNotify', 'notification', (x) => ({ kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id, icon2: iconOf(x) })));
+    if (s.popNotify) ends.push(ctx.events.on('notification', (x) => {
+      if (Date.now() < quiet) return;
+      ctx.after(NOTICE_MS, () => { if (s.popNotify && !tucked && !capsules.on) say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id, icon2: iconOf(x) } }); });
+    }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)
     ends.push(ctx.events.on('battery', () => ctx.after(0, sayCells)));
     if (s.popRezume || s.tabRezume) ends.push(ctx.events.on('rezume', () => { const offer = rezume(); say({ t: 'rezume', offer }); if (offer && s.popRezume && Date.now() > quiet) say({ t: 'pop', pop: { kind: 'rezume', title: offer.title, app: offer.app } }); }));
@@ -638,7 +661,7 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
+  ctx.onStop(() => { capsules.stop(); ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
   for (const id of Object.keys(KEYS)) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));

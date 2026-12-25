@@ -1,8 +1,2 @@
-- Fixed: settings now really use TwinDesk’s background, style and theme.
-- Fixed: opening the settings no longer takes off what Notchie is wearing.
-- The widget’s panel keeps one look as it opens, without a shadow appearing afterwards. Acrylic and Mica fade in softly.
-- Notchie stays on the left in what opens when he is on the left in the widget.
-- Solid: pick the panel’s colour.
-- The widget shows the date by default when nothing is playing.
-- The Size page is gone for the widget. The size of its panel is under Widget.
-- 2.1.2, fixed: “Starting…” no longer shows through the settings.
+- Fixed: with Start open, a notification of the widget was half behind the taskbar. Notifications now show just above the bar, and what is open moves up there too.
+- Notifications that TwinDesk shows as a pill no longer show in Notchie as well. At the top middle Notchie makes way while the pill is there.

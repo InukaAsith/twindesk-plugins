@@ -141,6 +141,13 @@ async function run() {
   await pick('wIcon', 'none'); assert.ok((await at()).w < two2.w, 'no icon, narrower'); await pick('wIcon', 'notchie'); assert.strictEqual(await js("getComputedStyle(faceAt).opacity"), '1', 'Notchie on it'); await pick('wIcon', 'auto');
   await pick('wPlate', 'always'); await pick('wRound', 'round'); await pick('wFont', 14); assert.ok(parseFloat(await js("getComputedStyle($('back')).borderTopLeftRadius")) >= (await at()).h / 2 - 1); await shot('widget-round'); for (const [k, v] of [['wPlate', 'auto'], ['wRound', 'auto'], ['wFont', 12], ['wShow', 'auto']]) await pick(k, v);
   assert.ok((await w.call('settings')).find((x) => x.id === 'widget').cards[0].rows.length >= 5 && (await w.call('settings'))[0].id === 'type', 'its page, and the type first');
+  // News is beyond the bar, all of it: Windows keeps the taskbar over it while Start is open. What was open in place goes there then.
+  { const over = async (what) => { await settled(); const b = await at(), px = await js('L.bar.px'); assert.ok(b.b >= px, `${what}: over the bar ${JSON.stringify([b.b, px])}`); await inside(what); };
+    w.notice({ id: 'over1', app: 'a.b', appName: 'Mail', title: 'Hello', body: 'There' }); await mode('pop'); await over('a notification'); await shot('widget-pop'); await rest(); assert.ok((await at()).b < await js('L.bar.px'), 'and back in it');
+    if (process.platform === 'win32') {
+      const front = w.wins.front; await js("open('music')"); await settled(); assert.ok((await at()).b < await js('L.bar.px'), 'in place'); await tick(1300); assert.ok(!(await js('lifted')), 'an app in front: it stays');
+      w.wins.front = 0; await until(() => js('lifted'), 'Start is open'); await over('the menu'); assert.strictEqual(await js('mode'), 'tray', 'still open'); w.wins.front = front; await rest(); assert.ok(!(await js('lifted')) && (await at()).b < await js('L.bar.px'), 'the next one in place again');
+    } }
   // Dragged along its bar, never off it; locked it stays.
   await w.call('set', { key: 'widgetAt', value: 'manual' }); await tick(150); await take(); await rest(); assert.ok(await js('L.moves && L.custom'), 'it can be dragged');
   const y0 = win.getPosition()[1], x0 = w.settings.widgetX; await js("send('move', { x: screenX + 400, y: screenY - 300, dx: 400, dy: -300 })"); await tick(150); assert.strictEqual(win.getPosition()[1], y0, 'along the bar only');
@@ -148,6 +155,21 @@ async function run() {
   await js("open(); 0"); await mode('tray'); await settled(); await shot('lock'); await js("$('lock').click()"); await tick(250); assert.ok(w.settings.lock === true && await js('!L.moves && L.locked'), 'locked'); await js("$('lock').click()"); await tick(250); assert.strictEqual(w.settings.lock, false); await away(); await mode('rest');
   // No button on the taskbar: its window belongs to one that never shows.
   if (process.platform === 'win32') assert.ok(win.getParentWindow(), 'it has an owner');
+  }
+  if (!PART || PART === 'widget') {
+  // TwinDesk's own pill, its real window: not said twice, and at the top middle Notchie makes way for it.
+  const { NotifPop } = require(path.join(APP, 'shared/notifpop.js')), look = { now: 'capsule' }, own = new NotifPop({ corner: 'bottom', look: () => look.now });
+  const both = (id) => { const x = { id, app: 'a.b', appName: 'Mail', title: `Hello ${id}`, body: 'There' }; own.show(x); w.notice(x); };
+  await set({ style: 'widget', widget: 'windows', widgetAt: 'left' }); await rest();
+  both('p1'); await tick(500); assert.strictEqual(await js('mode + waiting.length'), 'rest0', 'in the taskbar it stays, and says nothing'); own.closeAll(); await tick(150);
+  look.now = 'card'; both('p2'); await mode('pop'); own.closeAll(); await rest(); look.now = 'capsule'; // a card in the corner is no pill
+  w.notice({ id: 'p3', app: 'a.b', appName: 'Mail', title: 'Alone', body: 'x' }); await mode('pop'); await rest();
+  await set({ style: 'island', place: 'top' }); await rest(); both('p4'); await mode('away'); await tick(300); assert.strictEqual(await js('mode'), 'away', 'out of its way');
+  await js("HEAR.pop({ pop: { kind: 'note', title: 'Later' } })"); await tick(100); assert.strictEqual(await js('mode + waiting.length'), 'away1', 'other news waits');
+  own.closeAll(); await mode('pop'); assert.strictEqual(await js("$('pop-title').textContent"), 'Later'); await rest();
+  both('p5'); await mode('away'); await js("HEAR.pop({ pop: { kind: 'call', id: 'phone1', title: 'Ada' } })"); await mode('pop'); assert.strictEqual(await js('pop.kind'), 'call', 'a call shows all the same'); await js("HEAR.unpop({ kind: 'call' })"); await mode('away'); own.closeAll(); await mode('rest');
+  await set({ place: 'bottom' }); await rest(); both('p6'); await tick(500); assert.strictEqual(await js('mode'), 'rest', 'elsewhere it isn’t in its way'); own.closeAll(); await tick(100);
+  await set({ place: 'top' }); await rest();
   }
   if (!PART || PART === 'made') {
   // What it is made of.
