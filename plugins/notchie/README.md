@@ -1,10 +1,27 @@
 # Notchie
 
-**A notch for all your devices: a dynamic island that does things. Music, windows and desktops, phone control, files, calendar, notes and Gemini.**
+**A dynamic island, a notch, or a widget in your taskbar or by your Dock. Music, windows and desktops, phone control, files, calendar, notes and Gemini.**
 
 ![Meet Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/overview.png)
 
-It rests as a notch, a dynamic island or a small spot at the edge of your screen. Click it, and scroll to go from page to page.
+It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar or beside your Dock. Click it, and scroll to go from page to page.
+
+## In your taskbar, or by your Dock
+
+![In your taskbar, by your Dock](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/widget.png)
+
+- **Widget** is one of the types to pick. It looks like what your system has itself: part of the Windows taskbar, a glass tile beside
+  the macOS Dock, or an item of a GNOME or KDE Plasma panel. Every style can be used on every system.
+- **It says what you want.** The song that plays, and otherwise a connected device with its battery, your next event, the date or time,
+  the battery, CPU and memory, the latest notification, the file shelf, your own text, or several in turn.
+- One or two lines or only its icon, its text size and width, corners, background, media buttons, and what a click opens.
+- Left, right, or dragged anywhere along the bar.
+
+## Or at the side
+
+![At the side, a side pane](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/side.png)
+
+- At the left or right side of the screen it stands upright, and opens as a side pane.
 
 ## Windows and desktops
 
@@ -21,6 +38,9 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 - **Device control.** Click a device for its own page: mirror its screen, use it with your keyboard and mouse, ring or lock it, send it what
   you copied, switch its Wi-Fi, torch or Do Not Disturb, and show this screen on it.
+
+![Everything a device can do](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/device.png)
+
 - **Sound and Bluetooth.** Beside Devices: the output device, the volume of each app, and your Bluetooth devices.
 - **Messages and notifications.** They show as they come, and stay on their own page, where you can reply, use their buttons or clear them.
 - **Calls and news.** Answer or decline a call. See the charger, Bluetooth and other devices connect. See files that arrive and devices that come and go.
@@ -57,8 +77,6 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ## Notes, copies and Gemini
 
-![Notes](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notes.png)
-
 - **Notes.** As many small ones as you like. **Clipboard:** search the last texts you copied, once you turn that on.
 
 - **Ask.** Google’s Gemini with your own API key: ask, look something up on the web or translate. What you type there goes to Google,
@@ -76,8 +94,9 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ![Hide it, and call it back](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/hide.png)
 
-- A dynamic island, a notch, a small spot, or nothing at all until your pointer waits at the edge.
-- At the top or bottom: left, middle or right, moved from there with sliders, or dragged to any place. Beside the taskbar or over it.
+- A dynamic island, a notch, a widget, a small spot, or nothing at all until your pointer waits at the edge.
+- At the top or bottom: left, middle or right; at the left or right side; moved from there with sliders, or dragged to any place, which can be locked. Beside the taskbar or over it.
+- Its background: a colour, as see-through as you like, Mica, Liquid glass, or the colour of your taskbar or of what is beside it, with one click.
 - Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.
 - On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.
 - With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.
@@ -87,6 +106,8 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 - Point at it for a small card: the song, or with nothing playing the time, the date and what is next today. A click opens the full menu, on the tab you had open last. What opens each (a click, the pointer or a hold) is in its settings, and the small card can be off.
 - Right click and it slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the
   middle of that edge and the small card or the full menu opens. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.
+
+![And on Linux](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/linux.png)
 
 ## Install
 
@@ -101,6 +122,9 @@ In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, t
   the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.
 - **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.
 - **Headphones** appear when music starts or its tab opens, from the name of the sound device.
+- **Mica and Liquid glass** cost nothing while they show: Mica is a tiny picture of your wallpaper, made once, and the glass is a tint and a
+  thin line of light. Neither blurs what is behind it.
+- Beside the Dock its place is worked out from what the Dock has in it. If it isn’t quite right, drag it.
 - Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.
 - On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.
 

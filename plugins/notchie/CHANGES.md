@@ -1,12 +1,11 @@
-- Position: sliders, or drag it to any place (Custom). It stays clear of the taskbar, or goes over it if you prefer.
-- Wayland: it now takes its place on KDE Plasma, Sway and Hyprland.
-- Devices: click a device for everything you can do with it, from screen mirroring to its Wi-Fi and torch. Sound has the output device and a volume mixer, and Bluetooth has its own list.
-- Bluetooth devices pop up as they connect or disconnect, charging shows a battery ring, and notifications have their app’s icon.
-- Hidden: a quick loading bar at the edge, then the small card or the full menu opens directly.
-- File transfers can be cancelled. Received files have Open and Show in folder.
-- Notifications of this computer’s own apps, if you turn them on (Windows and Linux).
-- Settings in tabs, with sliders, clearer names, and a shortcut for every page and action.
-- Media: leave out what plays on connected devices with the button at the top right, or keep the visualizer still.
-- Fixed: play, pause, next and previous use the keyboard’s media keys when a site, such as YouTube, doesn’t offer them itself.
-- Fixed: the time and date now show while music is paused, and the menu stays open when you click a page that is smaller.
-- A dot under the battery ring says it is a connected device’s.
+- New type: Widget. It sits in the Windows taskbar, beside the macOS Dock, or in a GNOME or KDE Plasma panel, looks like part of it, and opens a panel over it. Every style can be used on every system.
+- The widget shows what you pick when nothing is playing: a connected device, the next event, date, time, battery, CPU and memory, the latest notification, your own text, or several in turn. Its layout, icon, text size, corners, background, buttons and click can be changed.
+- Left and right side: Notchie stands upright and opens as a side pane.
+- Backgrounds: Mica, Liquid glass, any colour, and transparency. One click matches the colour of the taskbar or of what is beside Notchie.
+- Settings begin with the type and its styles, with pictures.
+- Custom position can be locked, in settings or with the lock in the menu.
+- Fixed: the notch is flat only at an edge it really touches, and rounded everywhere else.
+- Fixed: Notchie no longer gets a button in the Windows taskbar.
+- Fixed: put away in a corner beside the taskbar, it comes back from the side edge of the screen.
+- Fixed: over the taskbar, it stays on top after the taskbar is clicked.
+- Fixed: a long title no longer pushes the buttons off a device’s page.

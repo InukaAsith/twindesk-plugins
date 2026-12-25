@@ -1,0 +1,62 @@
+// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// What the Widget says and how it looks, as the person wants it. Kept in a file of its own (widget.json).
+'use strict';
+
+const fs = require('fs');
+const os = require('os');
+
+const o = (...l) => l.map(([value, label]) => ({ value, label }));
+const OPTIONS = [
+  { key: 'wSong', type: 'bool', label: 'Show what is playing', default: true },
+  { key: 'wShow', type: 'choice', label: 'When nothing is playing', hint: 'Automatic: the next event, else the connected device, else the date', default: 'auto', options: o(['auto', 'Automatic'], ['device', 'Connected device'], ['next', 'Next event or task'], ['date', 'Date'], ['time', 'Time'], ['battery', 'Battery'], ['system', 'CPU and memory'], ['notif', 'Latest notification'], ['shelf', 'File shelf'], ['text', 'Custom text'], ['turns', 'Several in turn']) },
+  { key: 'wDevice', type: 'text', label: 'Device', default: '', max: 200 },
+  { key: 'wTurn', type: 'number', label: 'Time for each', default: 15, min: 5, max: 60 },
+  { key: 'wTitle', type: 'text', label: 'First line', default: 'TwinDesk', max: 60 },
+  { key: 'wText', type: 'text', label: 'Second line', default: '', max: 80 },
+  { key: 'wLines', type: 'choice', label: 'Text', default: 'two', options: o(['two', 'Two lines'], ['one', 'One line'], ['icon', 'Icon only']) },
+  { key: 'wIcon', type: 'choice', label: 'Icon', hint: 'Automatic: the cover, or a symbol for what it shows', default: 'auto', options: o(['auto', 'Automatic'], ['notchie', 'Notchie'], ['symbol', 'Symbol'], ['none', 'None']) },
+  { key: 'wFont', type: 'number', label: 'Text size', default: 12, min: 10, max: 16 },
+  { key: 'wMost', type: 'number', label: 'Maximum text width', default: 150, min: 60, max: 360 },
+  { key: 'wPlate', type: 'choice', label: 'Closed background', default: 'auto', options: o(['auto', 'As the system'], ['always', 'Always visible'], ['solid', 'Solid'], ['none', 'None']) },
+  { key: 'wRound', type: 'choice', label: 'Corners', default: 'auto', options: o(['auto', 'As the system'], ['square', 'Square'], ['soft', 'Rounded'], ['round', 'Fully rounded']) },
+  { key: 'wKeys', type: 'choice', label: 'Media buttons', hint: 'Previous, play or pause, and next beside the song', default: 'auto', options: o(['auto', 'As the system'], ['on', 'Show'], ['off', 'Hide']) },
+  { key: 'wTap', type: 'choice', label: 'Click opens', hint: 'Automatic: the page of what it shows', default: 'auto', options: o(['auto', 'Automatic'], ['card', 'Small card'], ['menu', 'Menu'], ['music', 'Music'], ['devices', 'Devices'], ['today', 'Today'], ['notifs', 'Notifications'], ['shelf', 'File shelf']) },
+  { key: 'glass', type: 'number', label: 'Liquid Glass', hint: 'From clear to tinted', default: 40, min: 0, max: 100 },
+];
+const DEF = new Map(OPTIONS.map((x) => [x.key, x]));
+// The value as it may be, or undefined.
+function good(key, v) {
+  const d = DEF.get(key);
+  if (!d) return undefined;
+  if (d.type === 'bool') return typeof v === 'boolean' ? v : undefined;
+  if (d.type === 'number') return Number.isFinite(v) ? Math.min(d.max, Math.max(d.min, v)) : undefined;
+  if (d.type === 'choice') return d.options.some((x) => x.value === v) ? v : undefined;
+  return typeof v === 'string' ? v.slice(0, d.max) : undefined;
+}
+class Options {
+  constructor(file) {
+    this.file = file;
+    this.now = Object.fromEntries(OPTIONS.map((x) => [x.key, x.default]));
+    let had = {};
+    try { had = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (_) { /* none yet */ }
+    for (const k of DEF.keys()) { const v = good(k, had[k]); if (v !== undefined) this.now[k] = v; }
+  }
+  set(key, v) {
+    const x = good(key, v);
+    if (x === undefined || x === this.now[key]) return false;
+    this.now[key] = x;
+    fs.writeFileSync(this.file, JSON.stringify(Object.fromEntries(Object.entries(this.now).filter(([k, y]) => y !== DEF.get(k).default))));
+    return true;
+  }
+}
+
+// How busy the processor was since the last time it was asked, 0–100, and how full the memory is.
+let last = null;
+function load() {
+  let idle = 0, all = 0;
+  for (const c of os.cpus()) { idle += c.times.idle; for (const t of Object.values(c.times)) all += t; }
+  const was = last; last = { idle, all };
+  return { cpu: was && all > was.all ? Math.round(100 - (idle - was.idle) / (all - was.all) * 100) : null, memory: Math.round(100 - os.freemem() / os.totalmem() * 100) };
+}
+
+module.exports = { OPTIONS, DEF, Options, load };

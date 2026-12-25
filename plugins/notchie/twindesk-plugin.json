@@ -1,8 +1,8 @@
 {
   "id": "notchie",
   "name": "Notchie",
-  "version": "1.2.0",
-  "description": "A notch for all your devices: a dynamic island that does things. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
+  "version": "2.0.0",
+  "description": "A dynamic island, a notch, or a widget in your taskbar or by your Dock. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie",
@@ -44,7 +44,7 @@
     {
       "key": "style",
       "type": "choice",
-      "label": "Shape",
+      "label": "Type",
       "default": "auto",
       "options": [
         {
@@ -52,22 +52,85 @@
           "label": "Automatic"
         },
         {
-          "value": "hidden",
-          "label": "Hidden"
+          "value": "notch",
+          "label": "Notch"
         },
         {
           "value": "island",
           "label": "Dynamic island"
         },
         {
-          "value": "notch",
-          "label": "Notch"
+          "value": "widget",
+          "label": "Widget"
         },
         {
           "value": "spot",
           "label": "Dynamic spot"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
         }
       ]
+    },
+    {
+      "key": "widget",
+      "type": "choice",
+      "label": "Widget style",
+      "hint": "Automatic: as this system",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "windows",
+          "label": "Windows taskbar"
+        },
+        {
+          "value": "mac",
+          "label": "macOS Dock"
+        },
+        {
+          "value": "gnome",
+          "label": "GNOME"
+        },
+        {
+          "value": "kde",
+          "label": "KDE Plasma"
+        }
+      ]
+    },
+    {
+      "key": "widgetAt",
+      "type": "choice",
+      "label": "Widget position",
+      "hint": "In the taskbar or panel, or beside the Dock",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "manual",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "key": "widgetX",
+      "type": "number",
+      "label": "Widget horizontal position",
+      "hint": "Percent of the screen",
+      "default": 1,
+      "min": 0,
+      "max": 100
     },
     {
       "key": "place",
@@ -88,6 +151,14 @@
           "label": "Top right"
         },
         {
+          "value": "left",
+          "label": "Left side"
+        },
+        {
+          "value": "right",
+          "label": "Right side"
+        },
+        {
           "value": "bottom-left",
           "label": "Bottom left"
         },
@@ -104,7 +175,7 @@
           "label": "Custom"
         }
       ],
-      "hint": "Custom: drag it to any place"
+      "hint": "Left and right side: upright, and opens as a side pane"
     },
     {
       "key": "taskbar",
@@ -158,6 +229,13 @@
       "default": 0,
       "min": 0,
       "max": 100
+    },
+    {
+      "key": "lock",
+      "type": "bool",
+      "label": "Lock position",
+      "hint": "It can’t be dragged by accident",
+      "default": false
     },
     {
       "key": "display",
@@ -250,7 +328,7 @@
     {
       "key": "theme",
       "type": "choice",
-      "label": "Background colour",
+      "label": "Background",
       "default": "black",
       "options": [
         {
@@ -272,8 +350,61 @@
         {
           "value": "ocean",
           "label": "Ocean"
+        },
+        {
+          "value": "mica",
+          "label": "Mica"
+        },
+        {
+          "value": "glass",
+          "label": "Liquid glass"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
         }
       ]
+    },
+    {
+      "key": "back",
+      "type": "color",
+      "label": "Background colour",
+      "default": "#202020",
+      "options": [
+        {
+          "value": "#202020",
+          "label": "Taskbar dark"
+        },
+        {
+          "value": "#f3f3f3",
+          "label": "Taskbar light"
+        },
+        {
+          "value": "#1c1c1e",
+          "label": "Space grey"
+        },
+        {
+          "value": "#303034",
+          "label": "Adwaita dark"
+        },
+        {
+          "value": "#2a2e32",
+          "label": "Breeze dark"
+        },
+        {
+          "value": "#3b2a6b",
+          "label": "Violet"
+        }
+      ]
+    },
+    {
+      "key": "clear",
+      "type": "number",
+      "label": "Transparency",
+      "hint": "What is behind it shows through",
+      "default": 0,
+      "min": 0,
+      "max": 85
     },
     {
       "key": "accent",
