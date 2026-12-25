@@ -1,1 +1,1 @@
-The first version.
+Its own face as its icon.
