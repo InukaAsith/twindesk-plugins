@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- TwinDesk plugins, Notchie. GPL-3.0, see LICENSE. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:">
+  <title>Notchie</title>
+  <link rel="stylesheet" href="notch.css">
+</head>
+<body>
+  <div id="edge"></div>
+  <div id="wrap">
+    <div id="bar"><i></i></div>
+    <svg id="rim" aria-hidden="true"><path/><path class="on" pathLength="1"/></svg>
+    <svg id="scan" viewBox="0 0 92 92" aria-hidden="true"><path d="M4 26V24A20 20 0 0 1 24 4H26M66 4H68A20 20 0 0 1 88 24V26M88 66V68A20 20 0 0 1 68 88H66M26 88H24A20 20 0 0 1 4 68V66"/><rect class="on" x="4" y="4" width="84" height="84" rx="20" pathLength="1"/></svg>
+    <svg id="ears" aria-hidden="true"><path class="l"/><path class="r"/></svg>
+    <div id="back"></div>
+    <main id="pill">
+      <img id="art" alt="" draggable="false">
+      <div id="face" aria-hidden="true"></div>
+      <section id="rest"><svg id="circle" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="on" cx="12" cy="12" r="9" pathLength="1"/><path d="M12 16V8.500M8.800 11.500L12 8.200l3.200 3.300"/></svg><button id="right" aria-label="Play or pause"></button><span id="left-time"></span><span id="rest-title"></span></section>
+      <section id="peek"><button id="peek-play" aria-label="Play or pause"></button><div class="line"><b id="peek-title"></b></div><div class="sub" id="peek-artist"></div><div id="glance"><b id="g-time"></b><span class="sub" id="g-date"></span><i></i><b id="g-next"></b><span class="sub" id="g-more"></span></div></section>
+      <section id="pop"><span id="pop-icon"></span><div class="text"><b id="pop-title"></b><span class="sub" id="pop-text"></span><i id="pop-level"><i></i></i></div><div id="pop-buttons"></div></section>
+      <section id="carry"><div id="carry-desks"></div><p>Let go on a desktop</p></section>
+      <section id="drop"><p>Drop it on a device, or keep it here</p><div id="targets"></div></section>
+      <section id="tray">
+        <nav id="tabs" role="tablist"></nav>
+        <div id="now"><svg id="gone" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.500"/><circle class="on" cx="10" cy="10" r="7.500" pathLength="1"/><path class="bolt" d="M11.300 4.800 6.800 10.900h2.700l-.8 4.300 4.500-6.100h-2.700z"/></svg><span id="date"></span></div><b id="time"></b>
+        <div id="snap"><div id="screens"></div><div id="snap-desks"></div><p>Let go where the window should be</p></div>
+        <div class="tab" id="t-music">
+          <div class="words"><b id="m-title"></b><span class="sub" id="m-artist"></span>
+          </div>
+          <div class="time"><span id="m-at"></span><span class="wave"><canvas></canvas><input id="m-seek" type="range" min="0" max="1000" step="1" aria-label="Place in the song"></span><span id="m-long"></span></div>
+          <div id="sung" aria-live="off"><b></b><span></span></div>
+          <button id="m-lyrics" aria-label="Live lyrics" title="Live lyrics, from lrclib.net"></button>
+          <button id="m-out" aria-label="Sound output" title="Where the sound goes"></button><div id="outs"></div>
+          <div class="keys"><button data-media="prev" aria-label="Previous"></button><button data-media="toggle" aria-label="Play or pause"></button><button data-media="next" aria-label="Next"></button></div>
+          <div class="loud"><button id="m-mute" aria-label="Mute"></button><input id="m-volume" type="range" min="0" max="100" step="1" aria-label="Volume"></div>
+          <p class="none" id="m-none">Nothing is playing</p>
+        </div>
+        <div class="tab" id="t-shelf"><div id="files"></div><div id="going"></div><div class="foot" id="shelf-foot"></div><p class="none">Drop files here to keep them at hand</p></div>
+        <div class="tab" id="t-windows"><div id="apps"></div><div id="desks"></div><div class="foot" id="w-foot"></div><p class="none">No window is open</p></div>
+        <div class="tab" id="t-today"><div id="events"></div><input id="add" maxlength="200" placeholder="Add a task, 14:00 if you like" spellcheck="false" aria-label="Add a task"><span id="tally"></span><div id="month"><div class="top"><b id="which"></b><button id="before" aria-label="The month before"></button><button id="after" aria-label="The month after"></button></div><div id="grid"></div></div></div>
+        <div class="tab" id="t-clips"><input id="find" placeholder="Search what you copied" spellcheck="false" aria-label="Search"><div id="clips"></div><p class="none" id="clips-none"></p></div>
+        <div class="tab" id="t-devices"><div id="devices"></div><p class="none">No other device is connected</p></div>
+        <div class="tab" id="t-notifs"><div id="alerts"></div><div class="foot" id="n-foot"></div><p class="none" id="n-none"></p></div>
+        <div class="tab" id="t-power"><div id="cells"></div><p class="none">No battery to show</p></div>
+        <div class="tab" id="t-rezume"><div id="offer"><img id="o-icon" alt=""><div class="text"><b id="o-title"></b><span class="sub" id="o-app"></span></div></div><div class="foot" id="o-foot"></div><p class="none" id="o-none"></p></div>
+        <div class="tab" id="t-note"><div id="notes"></div><textarea id="note" placeholder="Write or paste something" spellcheck="false" aria-label="Note"></textarea><p class="none">Hidden in Privacy mode</p></div>
+        <div class="tab" id="t-ask"><div class="line"><input id="ask" maxlength="8000" placeholder="Ask anything" spellcheck="false" aria-label="Ask Gemini"><button id="a-translate" aria-label="Translate" title="Translate what I type"></button><button id="a-search" aria-label="Search the web" title="Look it up on the web"></button></div><div id="talk" aria-live="polite"></div><div class="foot" id="a-foot"></div><p class="none">Hidden in Privacy mode</p></div>
+        <div class="tab" id="t-notchie"><div id="wardrobe"><span class="sub">Ears</span><div id="ears-of"></div><span class="sub">Wears</span><div id="wear"></div></div><button id="dress" aria-label="Dress up" title="Dress up"></button></div>
+        <div class="tab" id="t-focus"><svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle r="52" cx="60" cy="60"/><circle id="ring-on" r="52" cx="60" cy="60" pathLength="1"/></svg><b id="f-time"></b><div class="side"><b id="f-what"></b><span class="sub" id="f-sub"></span><div class="foot" id="f-foot"></div></div></div>
+      </section>
+    </main>
+  </div>
+  <div id="ghost"></div>
+  <script src="face.js"></script>
+  <script src="notch.js"></script>
+</body>
+</html>
