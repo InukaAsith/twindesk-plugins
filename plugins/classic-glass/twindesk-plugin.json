@@ -1,0 +1,41 @@
+{
+  "id": "classic-glass",
+  "name": "Classic Glass",
+  "version": "1.0.0",
+  "description": "TwinDesk’s look before Aether: frosted panes with a lit edge over a soft gradient of your accent colour. Light and dark.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/classic-glass",
+  "engines": {
+    "api": 1,
+    "twindesk": ">=3.5.0"
+  },
+  "platforms": [
+    "mac",
+    "win",
+    "linux"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "glass",
+        "name": "Classic Glass",
+        "base": "glass",
+        "light": {
+          "background": "#eef2fa",
+          "sidebar": "#e4ebf7",
+          "card": "#ffffff",
+          "text": "#1d1d1f",
+          "accent": "#0a6fdc"
+        },
+        "dark": {
+          "background": "#17181d",
+          "sidebar": "#15202c",
+          "card": "#26272d",
+          "text": "#f5f5f7",
+          "accent": "#0a84ff"
+        }
+      }
+    ]
+  }
+}
