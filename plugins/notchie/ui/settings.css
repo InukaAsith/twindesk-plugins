@@ -1,0 +1,36 @@
+/* TwinDesk plugins, Notchie. GPL-3.0, see LICENSE. Its settings, laid out as General is in TwinDesk. */
+:root { color-scheme: light dark; --bg: #f2f2f5; --card: #fff; --fg: #1d1d1f; --soft: #6b6b70; --line: rgba(0, 0, 0, .09); --key: rgba(0, 0, 0, .07); --over: rgba(0, 0, 0, .05); --accent: #0a84ff; --bad: #c62f28; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1e1e1f; --card: #28282a; --fg: #f4f4f5; --soft: #a1a1a7; --line: rgba(255, 255, 255, .09); --key: rgba(255, 255, 255, .11); --over: rgba(255, 255, 255, .06); --bad: #ff7b72; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-columns: 178px minmax(0, 1fr); background: var(--bg); color: var(--fg); font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+nav { padding: 6px 10px 16px 4px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+nav button { flex: none; text-align: left; border: 0; background: none; border-radius: 7px; padding: 5px 10px; color: var(--soft); }
+nav button:hover { background: var(--over); color: var(--fg); }
+nav button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--fg); font-weight: 600; }
+main { overflow-y: auto; padding: 6px 14px 28px 8px; }
+.group { max-width: 760px; margin-bottom: 20px; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 2px 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+.row { display: flex; align-items: center; gap: 16px; min-height: 46px; padding: 8px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row.wide { display: block; }
+.row .text { flex: 1; min-width: 0; }
+.hint { color: var(--soft); font-size: 12px; } .hint.bad, .note.bad { color: var(--bad); } .hint:empty { display: none; }
+.note { margin: 0 2px 8px; color: var(--soft); font-size: 12px; }
+.btn, select, .text-in { border: 1px solid var(--line); background: var(--key); border-radius: 6px; padding: 4px 10px; min-height: 28px; }
+.btn:hover, select:hover { background: var(--line); }
+select option { background: var(--card); }
+.text-in { width: 240px; user-select: text; }
+.keys { min-width: 92px; } .keys.on { border-color: var(--accent); color: var(--accent); } .clear { border: 0; background: none; color: var(--soft); padding: 4px; }
+.switch { appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 20px; background: var(--key); border: 1px solid var(--line); position: relative; transition: background 120ms; }
+.switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .4); transition: transform 120ms; }
+.switch:checked { background: var(--accent); } .switch:checked::after { transform: translateX(16px); }
+.slider { display: flex; align-items: center; gap: 10px; flex: none; } .slider input { width: 210px; accent-color: var(--accent); margin: 0; } .slider output { width: 62px; text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 9px 0 4px; }
+.pick { border: 0; background: none; padding: 0; display: grid; gap: 5px; justify-items: center; font-size: 12px; } .pick img { width: 100%; border-radius: 9px; display: block; outline: 2px solid transparent; outline-offset: 2px; } .pick[aria-checked="true"] img { outline-color: var(--accent); } .pick[aria-checked="true"] { font-weight: 600; }
+.colors { display: flex; gap: 8px; align-items: center; } .colors button { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; background: var(--c); } .colors [aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); } .colors input { width: 26px; height: 26px; border: 0; padding: 0; background: none; }
+@media (max-width: 560px) { body { grid-template-columns: 132px minmax(0, 1fr); } .slider input { width: 120px; } .text-in { width: 150px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

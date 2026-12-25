@@ -19,11 +19,13 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ![Control your phone](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/devices.png)
 
-- **Phone control.** See its screen, change its music and volume, send it what you copied, or ring it to find it.
+- **Device control.** Click a device for its own page: mirror its screen, use it with your keyboard and mouse, ring or lock it, send it what
+  you copied, switch its Wi-Fi, torch or Do Not Disturb, and show this screen on it.
+- **Sound and Bluetooth.** Beside Devices: the output device, the volume of each app, and your Bluetooth devices.
 - **Messages and notifications.** They show as they come, and stay on their own page, where you can reply, use their buttons or clear them.
-- **Calls and news.** Answer or decline a call. See files that arrive and devices that come and go.
+- **Calls and news.** Answer or decline a call. See the charger, Bluetooth and other devices connect. See files that arrive and devices that come and go.
 - **ReZume.** Go on with what you had open on the other device.
-- **Bluetooth.** Connect your headphones or speaker.
+- **This computer’s notifications** too, once you turn that on (Windows and Linux).
 
 ![Messages, and your replies](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notifications.png)
 
@@ -34,7 +36,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 ![A shelf for files](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/shelf.png)
 
 - **A file shelf.** Drop files onto it to keep them at hand, then drag them out, send them to a device, or use AirDrop on a Mac and
-  Share on Windows. It shows how far a transfer is.
+  Share on Windows. It shows how far a transfer is, with Cancel, and opens what arrived.
 
 ## Music
 
@@ -43,6 +45,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 - Cover, controls, the place in the song, volume, sound output and live lyrics, for this computer and your phone.
 - Closed, it shows the cover, Notchie and a small sound wave, all at once or in turns. Paused for a while, they go. Scroll on it to
   change the volume.
+- Only this computer’s music: the button at the top right of the page leaves out the connected devices.
 
 ## Your day
 
@@ -74,16 +77,16 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 ![Hide it, and call it back](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/hide.png)
 
 - A dynamic island, a notch, a small spot, or nothing at all until your pointer waits at the edge.
-- At the top or bottom: left, middle or right.
+- At the top or bottom: left, middle or right, moved from there with sliders, or dragged to any place. Beside the taskbar or over it.
 - Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.
 - On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.
 - With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.
 - It opens with a click, a hold or by pointing. Pick its colour and animation too.
-- Your own keyboard shortcuts for any page.
+- Your own keyboard shortcuts for every page and action.
 - Privacy mode hides titles, messages, events and copies while others see your screen.
 - Point at it for a small card: the song, or with nothing playing the time, the date and what is next today. A click opens the full menu, on the tab you had open last. What opens each (a click, the pointer or a hold) is in its settings, and the small card can be off.
 - Right click and it slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the
-  middle of that edge and it comes back. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.
+  middle of that edge and the small card or the full menu opens. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.
 
 ## Install
 
@@ -98,7 +101,7 @@ In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, t
   the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.
 - **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.
 - **Headphones** appear when music starts or its tab opens, from the name of the sound device.
-- Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, there is no Share, and on
-  Wayland the system decides where the window goes.
+- Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.
+- On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.
 
 The songs, files, people and devices in the pictures are made up.

@@ -1,1 +1,12 @@
-- Music: the switch between here and there shows only while there is music in both places. Nothing playing, or on one device only, and it is not there.
+- Position: sliders, or drag it to any place (Custom). It stays clear of the taskbar, or goes over it if you prefer.
+- Wayland: it now takes its place on KDE Plasma, Sway and Hyprland.
+- Devices: click a device for everything you can do with it, from screen mirroring to its Wi-Fi and torch. Sound has the output device and a volume mixer, and Bluetooth has its own list.
+- Bluetooth devices pop up as they connect or disconnect, charging shows a battery ring, and notifications have their app’s icon.
+- Hidden: a quick loading bar at the edge, then the small card or the full menu opens directly.
+- File transfers can be cancelled. Received files have Open and Show in folder.
+- Notifications of this computer’s own apps, if you turn them on (Windows and Linux).
+- Settings in tabs, with sliders, clearer names, and a shortcut for every page and action.
+- Media: leave out what plays on connected devices with the button at the top right, or keep the visualizer still.
+- Fixed: play, pause, next and previous use the keyboard’s media keys when a site, such as YouTube, doesn’t offer them itself.
+- Fixed: the time and date now show while music is paused, and the menu stays open when you click a page that is smaller.
+- A dot under the battery ring says it is a connected device’s.

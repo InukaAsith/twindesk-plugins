@@ -9,7 +9,9 @@ const HERE = 'here', ASK_MS = 2500, FAR_MS = 5000;
 
 class Music {
   // changed(started): what plays is another one now, or plays again after a pause (started: a song began)
-  constructor(ctx, changed) {
+  // devices(): also what plays on the connected devices, or only here
+  constructor(ctx, changed, devices = () => true) {
+    this.devices = devices;
     this.ctx = ctx;
     this.changed = changed;
     this.now = null; // {device, app, title, artist, album, playing, position, duration, art, at}
@@ -36,6 +38,7 @@ class Music {
 
   async _heard(m) {
     const { device } = m;
+    if (device && !this.devices()) return undefined;
     // Picked, it stays; but when music starts elsewhere while its own is still and nobody is looking, that is what plays.
     if (m.title && m.playing && this.picked && !this.open && this.picked !== (device || HERE) && !(this.now && this.now.playing)) {
       const last = device ? this.phones.get(device) : this.here;
@@ -94,7 +97,7 @@ class Music {
     if (on) this._survey().catch((e) => this.ctx.log(`media: ${e.message}`)); else { const far = this._isFar(this.picked); this.fars.clear(); if (far) this.picked = ''; this._pick(); }
   }
   async _survey() {
-    const all = this.ctx.control.devices.list().filter((d) => d.connected), peers = this.ctx.peer.devices().filter((p) => p.has).map((p) => p.id);
+    const all = this.devices() ? this.ctx.control.devices.list().filter((d) => d.connected) : [], peers = this.ctx.peer.devices().filter((p) => p.has).map((p) => p.id);
     const one = async (device, read, put) => { let r = null; try { r = await read(); } catch (_) { /* it doesn't tell */ } if (r && r.title) put({ ...this._of(device, r), at: r.playing ? Date.now() : 0 }); };
     await Promise.all([
       this.here ? null : one('', () => this.ctx.computer.media.now({ art: true }), (x) => { this.here = this.here || x; }),
@@ -164,12 +167,29 @@ class Music {
     if (this.now) { await this._read(this.now); this.changed(false); }
   }
 
+  // Here: asked of the player itself. A page or an app that doesn't offer it gets the keyboard's media key instead.
+  async _here(a, o) {
+    try { await this.ctx.computer.media.act(a, o); } catch (e) {
+      const what = { toggle: 'playpause', play: 'playpause', pause: 'playpause', next: 'next', prev: 'prev' }[a], keys = this.ctx.actions;
+      const r = what && keys ? await keys.run({ k: 'media', what }) : null;
+      if (!r || !r.ok) { this.changed(false); throw e; }
+    }
+  }
+
   async act(a, o) {
     const x = this.now;
     if (!x) return;
     if (x.far) { await this.ctx.peer.ask(x.device, 'act', { a, ...o }, ASK_MS); this.ctx.after(700, () => { if (this.open && this.picked === x.device) this._ask(x.device); }); return; }
-    if (x.device) await this.ctx.phone.media.act(a, a === 'seek' ? { pos: Math.round(o.pos * 1000) } : {}, x.device); else await this.ctx.computer.media.act(a, o);
+    if (x.device) await this.ctx.phone.media.act(a, a === 'seek' ? { pos: Math.round(o.pos * 1000) } : {}, x.device); else await this._here(a, o);
     if (a === 'seek') { x.position = o.pos; x.at = Date.now(); this.changed(false); }
+  }
+
+  // The connected devices were left out, or are wanted again.
+  reset() {
+    if (!this.devices()) { this.phones.clear(); this.fars.clear(); this.picked = ''; this._far(); }
+    this._pick();
+    this.changed(false);
+    if (this.open) this._survey().catch((e) => this.ctx.log(`media: ${e.message}`));
   }
 
   // Taken away by the person: it stays away until it's played again after a pause, or another song comes. It plays on.

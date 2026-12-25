@@ -187,3 +187,60 @@ test('ask: the talk, the web, a translation, what went wrong, stopped', async ()
   answer = (o) => new Promise((_r, no) => { o.signal.addEventListener('abort', () => no(new Error('aborted'))); });
   const p = a.ask('Long'); a.stop(); await p; assert.deepStrictEqual([a.view().busy, a.error, a.talk.length], [false, '', 4]);
 });
+
+test('its place: clear of the taskbar or over it, offsets, dragged, and as it was without them', () => {
+  const d = { id: 1, primary: true, x: 0, y: 0, width: 1536, height: 864, work: { x: 0, y: 0, width: 1536, height: 816 } };
+  const s = { size: 'normal', style: 'auto', display: '', taskbar: 'above', moveX: 0, moveY: 0, atX: 50, atY: 0 };
+  const low = G.spot({ ...d }, { ...s, place: 'bottom-right' }, null, 'win');
+  assert.strictEqual(low.y + low.height, 816, 'above the taskbar');
+  const over = G.spot({ ...d }, { ...s, place: 'bottom-right', taskbar: 'over' }, null, 'win');
+  assert.strictEqual(over.y + over.height, 864);
+  for (const place of ['top', 'top-left', 'top-right', 'bottom', 'bottom-left', 'bottom-right']) for (const [x, y] of [[0, 0], [9000, 9000], [-9000, 0]]) {
+    const r = G.spot(d, { ...s, place, moveX: x, moveY: y }, null, 'win');
+    assert.ok(r.x >= -r.width && r.x < 1536 && r.y > -r.height && r.y < 864, `${place} ${x} ${y}: some of it on the screen`);
+  }
+  // Let go somewhere, it is there again after.
+  const spot = G.dropped(d, { ...s, place: 'manual' }, { x: 300, y: 400, width: 120, height: 34 }, 6, 'win'), at = G.here(d, { ...s, place: 'manual', ...spot }, null, 'win');
+  assert.ok(Math.abs(at.atX - spot.atX) < 1 && Math.abs(at.atY - spot.atY) < 1, JSON.stringify([spot, at]));
+});
+
+test('Wayland: which desktop can place it, and what each is told', () => {
+  const { Wayland, kindOf, swayArgs, hyprArgs, kwinScript } = require('../lib/wayland.js');
+  const way = { WAYLAND_DISPLAY: 'wayland-0' };
+  assert.deepStrictEqual([kindOf('win32', way), kindOf('linux', {}), kindOf('linux', way, true), kindOf('linux', { ...way, SWAYSOCK: 'x' }), kindOf('linux', { ...way, HYPRLAND_INSTANCE_SIGNATURE: 'x' }), kindOf('linux', { ...way, XDG_CURRENT_DESKTOP: 'KDE' }), kindOf('linux', { ...way, XDG_CURRENT_DESKTOP: 'ubuntu:GNOME' })], ['', '', '', 'sway', 'hyprland', 'kde', 'other']);
+  const r = { x: 10, y: -4, width: 588, height: 436 };
+  assert.ok(/pid=7 .*move absolute position 10 px -4 px/.test(swayArgs(7, r)[0]));
+  assert.ok(/movewindowpixel exact 10 -4,address:0xa/.test(hyprArgs('0xa', r, true)[1]) && !/pin/.test(hyprArgs('0xa', r, false)[1]));
+  assert.doesNotThrow(() => new Function('workspace', kwinScript(7, r)));
+  const none = new Wayland({ platform: 'linux', env: { ...way, XDG_CURRENT_DESKTOP: 'GNOME' } });
+  none.put(r); assert.ok(/X11/.test(none.said) && !none.busy);
+});
+
+test('this computer’s notifications: what a toast says', () => {
+  const { System, toast } = require('../lib/system.js');
+  assert.deepStrictEqual([System.on('win'), System.on('mac')], [true, false]);
+  const t = toast('<toast><visual><binding template="ToastGeneric"><text>Ada &amp; Bo</text><text>Lunch at &quot;one&quot;?</text></binding></visual></toast>');
+  assert.ok(JSON.stringify(t).includes('Ada & Bo') && JSON.stringify(t).includes('Lunch at'), JSON.stringify(t));
+});
+
+test('Bluetooth: only what changed is told, and nothing at the start', async () => {
+  const { Blue } = require('../lib/blue.js');
+  const { EventEmitter } = require('events');
+  let l = [{ id: 'a', name: 'Buds', connected: false, audio: true }, { id: 'b', name: 'Mouse', connected: true }], reads = 0;
+  const said = [], out = Object.assign(new EventEmitter(), { setEncoding() {} }), proc = Object.assign(new EventEmitter(), { stdout: out, kill() { proc.dead = true; } });
+  const b = new Blue({ os: 'linux', soon: [5, 20], log() {}, window: () => null, spawn: () => proc, read: async () => { reads++; return l; }, said: (d) => said.push([d.name, d.connected]) });
+  const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  b.start(); await wait(10); assert.deepStrictEqual([said, reads], [[], 1]);
+  out.emit('data', "/org/bluez/hci0/dev_1: org.freedesktop.DBus.Properties.PropertiesChanged ('org.bluez.Device1', {'RSSI': <int16 -60>}, @as [])\n"); await wait(30); assert.strictEqual(reads, 1, 'not for each signal');
+  l = [{ ...l[0], connected: true }, l[1]]; out.emit('data', "… {'Connected': <true>}, @as [])\n"); await wait(40); assert.deepStrictEqual(said, [['Buds', true]], 'once');
+  l = [l[0]]; b.heard(); await wait(40); assert.strictEqual(said.length, 1);
+  b.stop(); assert.ok(proc.dead); b.heard(); await wait(20); assert.strictEqual(reads, 5);
+});
+
+test('music: a page that doesn’t offer next gets the media key', async () => {
+  const keys = [], ctx = { log() {}, computer: { media: { act: async (a) => { if (a === 'next' || a === 'seek') throw new Error('The app didn’t take it'); } } }, actions: { run: async (a) => { keys.push(a); return { ok: true }; } } };
+  const m = new Music(ctx, () => {}); m.now = { device: '', title: 'x' };
+  await m.act('toggle', {}); await m.act('next', {}); assert.deepStrictEqual(keys, [{ k: 'media', what: 'next' }]);
+  await assert.rejects(m.act('seek', { pos: 3 }), /take it/, 'no key for that');
+  ctx.actions = undefined; await assert.rejects(m.act('next', {}));
+});
