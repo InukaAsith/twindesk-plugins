@@ -1,14 +1,14 @@
 # Notchie
 
-**Your screen’s edge, put to work: windows and desktops, phone control, music, files, calendar, notes and Gemini in one small notch.**
+**A notch for all your devices: a dynamic island that does things. Music, windows and desktops, phone control, files, calendar, notes and Gemini.**
 
-![Music, windows, your phone and your day](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/overview.png)
+![Meet Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/overview.png)
 
 It rests as a notch, a dynamic island or a small spot at the edge of your screen. Click it, and scroll to go from page to page.
 
 ## Windows and desktops
 
-![A dock for windows and desktops](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/windows.png)
+![Windows and desktops](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/windows.png)
 
 - **Your apps in a row**, as when you switch apps, each with its windows. Click one to go there, minimize or close it.
 - **Snapping.** Drag a window onto the small picture of your screens and it goes there: halves, quarters, thirds or all of it.
@@ -17,7 +17,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ## Your phone and other computers
 
-![Control your phone from here](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/devices.png)
+![Control your phone](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/devices.png)
 
 - **Phone control.** See its screen, change its music and volume, send it what you copied, or ring it to find it.
 - **Messages and notifications.** They show as they come, and stay on their own page, where you can reply, use their buttons or clear them.
@@ -25,7 +25,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 - **ReZume.** Go on with what you had open on the other device.
 - **Bluetooth.** Connect your headphones or speaker.
 
-![Every battery in one place](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/batteries.png)
+![Messages, and your replies](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notifications.png)
 
 - **Batteries.** Click the ring beside the date for those of your phones and computers. On a computer without a battery it is your phone’s.
 
@@ -38,7 +38,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ## Music
 
-![The song, wherever it plays](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/music.png)
+![Point at it for the song](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/music.png)
 
 - Cover, controls, the place in the song, volume, sound output and live lyrics, for this computer and your phone.
 - Closed, it shows the cover, Notchie and a small sound wave, all at once or in turns. Paused for a while, they go. Scroll on it to
@@ -54,7 +54,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ## Notes, copies and Gemini
 
-![Notes and what you copied](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notes.png)
+![Notes](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notes.png)
 
 - **Notes.** As many small ones as you like. **Clipboard:** search the last texts you copied, once you turn that on.
 
@@ -63,7 +63,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ## And Notchie
 
-![Notchie dances, and its clothes](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notchie.png)
+![Dress up Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notchie.png)
 
 - A face that dances to your music with spins and flips, gets bored, sleeps in a nightcap and is shocked by the charger. Click it for
   its own page, where you can pet it and dress it up. Click it again for a kiss or a tap back. Not too often: it gets cross.
@@ -71,7 +71,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ## Make it yours
 
-![Out of the way in a click](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/hide.png)
+![Hide it, and call it back](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/hide.png)
 
 - A dynamic island, a notch, a small spot, or nothing at all until your pointer waits at the edge.
 - At the top or bottom: left, middle or right.

@@ -1,8 +1,8 @@
 {
   "id": "notchie",
   "name": "Notchie",
-  "version": "1.0.1",
-  "description": "Your screen’s edge, put to work: windows and desktops, phone control, music, files, calendar, notes and Gemini in one small notch.",
+  "version": "1.0.2",
+  "description": "A notch for all your devices: a dynamic island that does things. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie",
