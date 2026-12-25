@@ -1,1 +1,1 @@
-A page of its own in the sidebar, with the shortcut, what it finds, its size and its history.
+Restart, shut down, sign out and hibernate; window snapping is easier to find; clipboard history is on; “screenshots” and “downloads” list the newest.

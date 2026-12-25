@@ -3,6 +3,7 @@
 // computer and settings.
 'use strict';
 
+const cp = require('child_process');
 const { EventEmitter } = require('events');
 const fs = require('fs');
 const os = require('os');
@@ -13,6 +14,11 @@ const APP = near.find((d) => fs.existsSync(path.join(d, 'shared/plugin-services.
 if (!APP) throw new Error('Set TWINDESK_APP to a TwinDesk checkout');
 const shared = (f) => require(path.join(APP, 'shared', f));
 const T = shared('protocol.js').T;
+
+// No test ever turns this computer off: what would is written down instead.
+const ran = [];
+const { execFile } = cp;
+cp.execFile = (file, args, o, done) => (/shutdown|osascript|systemctl/i.test(file) ? (ran.push([file, args]), setImmediate(done, null, '', '')) : execFile(file, args, o, done));
 
 const PEOPLE = [
   { name: 'Zoë Müller', numbers: [{ n: '+49 151 2345', label: 'Mobile' }, { n: '030 1234', label: 'Work' }] },
@@ -73,7 +79,7 @@ function setup({ system = 'win', people = PEOPLE, windows, electron = {}, mesh =
     system, net: () => host.net, log() {}, windows: windows ? () => windows(() => host) : fakeWindows,
     electron: { clipboard: { readText: async () => clipboard, writeText: (t) => { clipboard = t; w.did.push(['copied', t]); } }, app: { isPackaged: true }, ...electron,
       globalShortcut: { isRegistered: () => false, register: (a, fn) => { if (w.taken === a) return false; w.keys.set(a, fn); return true; }, unregister: (a) => w.keys.delete(a) } },
-    deckSys: { caps: () => ({}), audio: async () => ({ volume: 0.5 }), apps: async () => [{ id: 'editor', name: 'Editor' }, { id: 'browser', name: 'Browser' }], volume: async (v) => w.did.push(['volume', v]), open: async (x) => w.did.push(['open', x]), app: async (x) => w.did.push(['launch', x]), wins: async () => ({ windows: [] }), sys: async (x) => w.did.push(['sys', x]), run: async (...x) => w.did.push(['run', ...x]) }, deps: () => deps,
+    deckSys: { caps: () => ({}), audio: async () => ({ volume: 0.5 }), apps: async () => [{ id: 'editor', name: 'Editor' }, { id: 'browser', name: 'Browser' }], volume: async (v) => w.did.push(['volume', v]), open: async (x) => w.did.push(['open', x]), openApp: async (x) => w.did.push(['launch', x]), wins: async () => ({ windows: [] }), sys: async (x) => w.did.push(['sys', x]), run: async (...x) => w.did.push(['run', ...x]) }, deps: () => deps,
   });
   const { PluginHost } = shared('plugin-host.js');
   const host = w.host = new PluginHost({
@@ -88,4 +94,4 @@ function setup({ system = 'win', people = PEOPLE, windows, electron = {}, mesh =
   return w;
 }
 
-module.exports = { setup, APP, T, PEOPLE, tick: (ms = 20) => new Promise((r) => { setTimeout(r, ms); }) };
+module.exports = { ran, setup, APP, T, PEOPLE, tick: (ms = 20) => new Promise((r) => { setTimeout(r, ms); }) };

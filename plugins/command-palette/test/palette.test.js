@@ -5,10 +5,11 @@
 
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const S = require('../ui/search.js');
 const { sum } = require('../ui/calc.js');
-const { setup, T, tick } = require('./fake.js');
+const { setup, ran, T, tick } = require('./fake.js');
 
 const E = (t, o = {}) => S.prep({ i: o.i || t, t, kind: 'action', s: '', g: '', k: '', ...o });
 const names = (l) => l.map((e) => e.t);
@@ -109,7 +110,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   win.got.forEach(take);
   assert.ok(win.o.html === 'ui/palette.html' && win.o.center && win.o.onTop && win.o.frame === false);
   const kinds = new Set([...got.values()].map((e) => e.kind));
-  assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'device', 'layout', 'notif', 'page', 'person', 'setting']);
+  assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'clip', 'device', 'layout', 'notif', 'page', 'person', 'program', 'setting']);
   assert.deepStrictEqual(got.failed, []);
   assert.ok(![...got.values()].some((e) => e.t === 'Terminal' && e.kind === 'page'), 'a module that is off has no page');
   assert.ok(!/550 ?0100.*function|"run"/.test(JSON.stringify([...got.values()])), 'the window gets text only');
@@ -214,6 +215,128 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   assert.strictEqual(ask.title, 'Send 2 files to Pixel?');
   assert.deepStrictEqual(w.did.pop(), ['files', w.picks]);
 
+  // ---- this computer's apps, media, volume ----
+  await open();
+  const editor = find('Editor', 'program');
+  assert.ok((await next(editor)).done);
+  await tick(230);
+  assert.deepStrictEqual(w.did.pop(), ['launch', 'editor']);
+  await open();
+  assert.strictEqual(find('Set volume').level, 'volume', '"volume 40" finds it');
+  r = await next(find('Volume up'));
+  assert.ok(r.stay && !r.step, 'nothing asked, and it stays for the next Enter');
+  assert.deepStrictEqual(w.did.pop(), ['volume', { level: 0.56 }]);
+  assert.ok((await next(find('Next track on Pixel'))).stay);
+  assert.deepStrictEqual([w.sent.at(-1).t, w.sent.at(-1).a], [T.PHONE_MEDIA_CTL, 'next']);
+  w.app.audio.phoneMedia = false;
+  await assert.rejects(next(find('Next track on Pixel')), /off in TwinDesk/);
+  w.app.audio.phoneMedia = true;
+  await w.call('hide');
+
+  // ---- power: always asked; the window in front; copies ----
+  await open();
+  const off = find('Shut down');
+  assert.ok((await next(off)).ask.danger);
+  assert.ok((await next(off, { token: 'made up' })).ask);
+  assert.deepStrictEqual(ran, [], 'nothing without a yes');
+  await yes(off);
+  assert.ok(ran.length === 1 && /System32.shutdown\.exe$/.test(ran[0][0]) && ran[0][1].join(' ') === '/s /t 0', 'and never forced');
+  {
+    const { of } = require('../lib/power.js');
+    assert.deepStrictEqual(['win', 'mac', 'linux'].map((s) => of(s).map((p) => p.id).join(' ')), ['restart shutdown signout hibernate', 'restart shutdown signout', 'restart shutdown hibernate']);
+  }
+  await open();
+  const top = (q) => S.find([...got.values()].map((e) => S.prep({ ...e })), q).slice(0, 3).map((e) => e.t);
+  assert.deepStrictEqual([top('reboot')[0], top('power off')[0], top('snap left')[0]], ['Restart', 'Shut down', 'Left half']);
+  assert.ok(find('Close window').ops.length && (await next(find('Close window'))).ask.danger);
+  const copy = find('copied words', 'clip');
+  assert.deepStrictEqual(copy.ops.map((o) => o.label), ['Copy again', 'Paste it in the app before']);
+  {
+    const { Deck } = require(path.join(process.env.TWINDESK_APP, 'shared/deck.js'));
+    const { _press } = Deck.prototype;
+    const pressed = [];
+    Deck.prototype._press = (codes) => { pressed.push(codes.at(-1)); };
+    try {
+      assert.ok((await next(copy, { op: 1 })).done);
+      await tick(500);
+    } finally { Deck.prototype._press = _press; }
+    assert.deepStrictEqual(w.did.pop(), ['copyHistory', 0]);
+    assert.deepStrictEqual(pressed, ['KeyV'], 'pasted once the palette is out of the way');
+  }
+  await w.call('hide');
+
+  // ---- screenshots, downloads: the newest first ----
+  assert.deepStrictEqual(['screenshots', 'screenshot', 'Downloads invoice', '?download', 'screenshare', 'my downloads'].map((q) => { const r1 = S.recent(q); return r1 && [r1.what, r1.rest, r1.many].join('|'); }),
+    ['screenshots||true', 'screenshots||false', 'downloads|invoice|true', 'downloads||false', null, null]);
+  {
+    const home = path.join(w.dir, 'home2');
+    const put = (f, days) => { fs.mkdirSync(path.dirname(path.join(home, f)), { recursive: true }); fs.writeFileSync(path.join(home, f), ''); fs.utimesSync(path.join(home, f), 1e9 - days * 86400, 1e9 - days * 86400); };
+    put('Downloads/old invoice.pdf', 9); put('Downloads/new.zip', 1); put('Downloads/half.crdownload', 0); put('Pictures/Screenshots/a.png', 3); put('Desktop/Screenshot 2.png', 2); put('Desktop/letter.txt', 0);
+    const { Files } = require('../lib/files.js');
+    const f = new Files({ home });
+    assert.deepStrictEqual((await f.recent('downloads')).map((x) => x.name), ['new.zip', 'old invoice.pdf']);
+    assert.deepStrictEqual((await f.recent('downloads', 'invoice')).map((x) => x.name), ['old invoice.pdf']);
+    assert.deepStrictEqual((await f.recent('screenshots')).map((x) => x.name), ['Screenshot 2.png', 'a.png']);
+    assert.strictEqual(f.settled, null, 'only those folders');
+    const homedir = os.homedir;
+    os.homedir = () => home;
+    try {
+      const x = await open();
+      const from = x.got.length;
+      await w.call('files', { n, q: '', what: 'downloads' });
+      await tick();
+      x.got.slice(from).forEach(take);
+      const e = find('new.zip', 'file');
+      assert.ok(e.g === 'Download' && e.what === 'downloads' && e.when > find('old invoice.pdf', 'file').when);
+      await w.call('hide');
+    } finally { os.homedir = homedir; }
+  }
+
+  // ---- files: by name, only while it is open ----
+  {
+    const home = path.join(w.dir, 'home');
+    for (const d of ['Documents/Tax', 'node_modules/tax', '.secret', 'AppData/tax']) fs.mkdirSync(path.join(home, d), { recursive: true });
+    for (const f of ['Documents/Tax/Tax return 2026.pdf', 'Documents/Résumé.docx', 'setup tax.exe', '.secret/tax.txt', 'node_modules/tax/tax.js', 'AppData/tax/tax.log']) fs.writeFileSync(path.join(home, f), '');
+    const { Files } = require('../lib/files.js');
+    const f = new Files({ home });
+    assert.strictEqual(f.settled, null, 'nothing is read before a search');
+    assert.deepStrictEqual((await f.find('tax')).map((x) => x.name).sort(), ['Tax', 'Tax return 2026.pdf', 'setup tax.exe'], 'no hidden folder, no other app’s');
+    assert.deepStrictEqual((await f.find('return tax')).map((x) => x.name), ['Tax return 2026.pdf']);
+    assert.deepStrictEqual((await f.find('resume')).map((x) => x.name), ['Résumé.docx']);
+    f.stop();
+    assert.deepStrictEqual([f.names.length, await f.find('tax')], [0, []]);
+
+    const homedir = os.homedir;
+    os.homedir = () => home;
+    try {
+      const x = await open();
+      const from = x.got.length;
+      await w.call('files', { n, q: 'tax' });
+      await tick();
+      x.got.slice(from).forEach(take);
+      const pdf = find('Tax return 2026.pdf', 'file');
+      assert.deepStrictEqual([pdf.keep, pdf.ops.map((o) => o.label)], [0, ['Open', 'Open the folder it is in', 'Send to Pixel', 'Copy its path']]);
+      assert.ok((await next(find('setup tax.exe', 'file'))).ask.danger, 'a program is asked about');
+      assert.ok((await next(pdf, { op: 2 })).ask, 'and so is sending');
+      const count = x.got.length;
+      await w.call('files', { n, q: 'tax' });
+      await tick();
+      assert.strictEqual(x.got.length, count, 'the same files are not sent twice');
+      assert.ok((await next(pdf)).done);
+      await tick(230);
+      assert.deepStrictEqual(w.did.pop(), ['open', path.join(home, 'Documents/Tax/Tax return 2026.pdf')]);
+      await assert.rejects(w.call('files', { n, q: 'tax' }), /closed/);
+      w.host.setSettings('command-palette', { files: false });
+      const y = await open();
+      const was = y.got.length;
+      await w.call('files', { n, q: 'tax' });
+      await tick();
+      assert.strictEqual(y.got.length, was, 'off: not looked for');
+      await w.call('hide');
+      w.host.setSettings('command-palette', { files: true });
+    } finally { os.homedir = homedir; }
+  }
+
   // ---- layouts, devices ----
   await open();
   await next(find('The other computer is above'));
@@ -284,7 +407,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   await w.call('default');
   g = w.host.surface('command-palette', 'page', 'main').cards[0];
   assert.ok(!g.note && w.keys.has('Control+Alt+Enter'));
-  assert.strictEqual(w.host.surface('command-palette', 'page', 'main').cards[1].rows.filter((x) => x.switch).length, 7);
+  assert.strictEqual(w.host.surface('command-palette', 'page', 'main').cards[1].rows.filter((x) => x.switch).length, 9);
 
   // ---- off: nothing of it stays ----
   w.host.stop('command-palette');
