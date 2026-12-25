@@ -140,7 +140,7 @@ button:hover { filter: brightness(1.18); } button:active { scale: .93; }
 #tabs button.new::after { content: ""; position: absolute; right: 7px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .tab { position: absolute; left: 22px; right: 22px; top: var(--top, 46px); bottom: 46px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 120ms, transform 200ms ease-out, visibility 0s 120ms; }
 body[data-mode="tray"] .tab.on { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms 40ms, transform 260ms ease-out, visibility 0s; }
-.none { position: absolute; inset: 0; margin: 0; display: none; place-content: center; text-align: center; color: var(--soft); }
+.none { position: absolute; inset: 0; margin: 0; display: none; place-content: center; justify-items: center; text-align: center; color: var(--soft); } .none .btn { margin-top: 12px; padding: 0 16px; }
 .tab.empty > :not(.none):not(.foot) { display: none !important; } .tab.empty > .foot { display: none; } .tab.empty > .none { display: grid; }
 #t-windows.empty.desks > #desks { display: flex !important; } #t-windows.empty > .foot { display: flex; } #t-windows.empty.desks > .none { inset: 0 0 86px; }
 #t-music.empty > .none { padding-top: 84px; }

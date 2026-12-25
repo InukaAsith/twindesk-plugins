@@ -295,3 +295,18 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
   assert.ok(keys(view({ theme: 'custom' }, 'notch'), 'type').includes('back') && !view({}, 'notch').some((p) => p.id === 'widget'), 'colours for the notch, no page for the Widget');
   assert.ok(keys(view({ place: 'manual' }, 'island'), 'position').includes('lock') && keys(view({ widgetAt: 'manual' }, 'widget'), 'position').includes('lock'), 'a place of one’s own can be locked');
 });
+
+test('a taskbar that doesn’t take it at first is asked again, and no more once it is closed', { skip: process.platform !== 'win32' }, async () => {
+  const cp = require('child_process'), real = cp.execFile, file = require.resolve('../lib/back.js');
+  let asked = 0; const said = ['no', 'ok 0'];
+  cp.execFile = (_f, _a, _o, done) => { asked++; setImmediate(() => done(null, said.shift() || 'no')); };
+  delete require.cache[file];
+  try {
+    const { Back } = require('../lib/back.js'), win = () => ({ isDestroyed: () => false, destroy() {}, setParentWindow() {}, moveTop() {}, getNativeWindowHandle: () => Buffer.alloc(8), isWindowMessageHooked: () => true });
+    const b = new Back(); b._make = win; b.own(win()); b.onBar('main'); await b.belongs;
+    assert.deepStrictEqual([asked, b.held], [1, false]);
+    await new Promise((r) => { setTimeout(r, 3300); }); await b.belongs;
+    assert.deepStrictEqual([asked, b.held], [2, true]);
+    said.push('no'); b.barNow = ''; b._belong(); await b.belongs; b.drop(); await new Promise((r) => { setTimeout(r, 3300); }); assert.strictEqual(asked, 3);
+  } finally { cp.execFile = real; delete require.cache[file]; }
+});

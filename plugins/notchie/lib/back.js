@@ -6,6 +6,7 @@
 const os = require('os');
 const { execFile } = require('child_process');
 
+const AGAIN_MS = [3000, 10000, 30000, 60000]; // a taskbar that is only just starting may not take it yet
 const FAR = -20000; // not hidden: Windows would play its opening each time it came back
 const real = () => process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22621; // Windows 11 22H2
 
@@ -30,7 +31,7 @@ if([TD.W]::GetWindow($root,4) -eq $bar){"ok $([TD.W]::RegisterWindowMessage('Tas
 const handle = (w) => { const b = w.getNativeWindowHandle(); return b.length === 8 ? b.readBigInt64LE() : b.readInt32LE(); };
 
 class Back {
-  constructor(log = () => {}) { this.log = log; this.kind = ''; this.root = this.pane = this.w = null; this.at = null; this.bar = this.barNow = ''; this.belongs = Promise.resolve(''); }
+  constructor(log = () => {}) { this.log = log; this.kind = ''; this.root = this.pane = this.w = null; this.at = null; this.bar = this.barNow = ''; this.tries = 0; this.later = null; this.belongs = Promise.resolve(''); }
 
   // w: Notchie's own window. It belongs to one that never shows, or Windows may give it a button on the taskbar.
   own(w) {
@@ -42,7 +43,8 @@ class Back {
     this._belong();
   }
   // bar: the display whose taskbar it is on, '' for none.
-  onBar(bar) { if (bar !== this.bar) { this.bar = bar; this._belong(); } }
+  onBar(bar) { if (bar !== this.bar) { this.bar = bar; this._afresh(); } }
+  _afresh() { clearTimeout(this.later); this.tries = 0; this._belong(); }
   _belong() {
     const { root, w, bar } = this;
     if (process.platform !== 'win32' || !root || root.isDestroyed() || !w || w.isDestroyed() || bar === this.barNow) return;
@@ -53,8 +55,9 @@ class Back {
         const [said, msg] = e ? [''] : String(out).trim().split(' ');
         if (said !== 'ok') this.log(`taskbar: ${e ? e.message.split('\n').pop() : said || 'nothing said'}`);
         if (this.w === w) {
-          if (Number(msg) && !root.isWindowMessageHooked(Number(msg))) root.hookWindowMessage(Number(msg), () => { this.barNow = ''; this.held = false; this._belong(); });
+          if (Number(msg) && !root.isWindowMessageHooked(Number(msg))) root.hookWindowMessage(Number(msg), () => { this.barNow = ''; this.held = false; this._afresh(); });
           this.held = said === 'ok' && !!bar;
+          if (said !== 'ok' && bar && bar === this.bar && this.tries < AGAIN_MS.length) { clearTimeout(this.later); this.later = setTimeout(() => { this.barNow = ''; this._belong(); }, AGAIN_MS[this.tries++]); }
           this.up();
         }
         done(said);
@@ -110,7 +113,7 @@ class Back {
   }
   // On top again, what is behind it comes along. Not once it belongs to the taskbar: it is always over that, and would take it along.
   up() { if (!this.held && this.w && !this.w.isDestroyed() && !(this.pane && this.at)) this.w.moveTop(); }
-  drop() { clearInterval(this.fading); for (const x of [this.pane, this.root]) if (x && !x.isDestroyed()) x.destroy(); this.pane = this.root = this.w = null; this.barNow = ''; this.held = false; }
+  drop() { clearInterval(this.fading); clearTimeout(this.later); this.tries = 0; for (const x of [this.pane, this.root]) if (x && !x.isDestroyed()) x.destroy(); this.pane = this.root = this.w = null; this.barNow = ''; this.held = false; }
 }
 
 // May the screen be looked at without asking the person anything?
