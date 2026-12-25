@@ -16,8 +16,8 @@ const { Clips } = require('./lib/clips.js');
 const { Tasks } = require('./lib/tasks.js');
 const { Ask } = require('./lib/ask.js');
 
-const TABS = ['music', 'shelf', 'windows', 'devices', 'today', 'ask', 'clips', 'note', 'rezume', 'focus'];
-const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer' };
+const TABS = ['music', 'shelf', 'windows', 'devices', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'notchie'];
+const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', notchie: 'Notchie' };
 const KEYS = { open: 'Open and close the tray', private: 'Privacy mode', ...PAGES };
 const LOW = 15; // percent
 const PHONES = /head|ear|buds|pods|airpod|kopfh|casque|auricular|cuffie|fones|słuchawk|наушник|навушник|kulakl|אוזניות|耳/i; // the sound goes to something worn
@@ -39,13 +39,30 @@ exports.activate = (ctx) => {
   const rezume = () => { const o = ctx.control.rezume.offer(); return o && { kind: o.kind, title: o.title || o.name || o.app, app: o.app, icon: o.icon }; };
   const rezumeOn = () => { try { return ctx.control.get('rezume.on') === true; } catch (_) { return true; } }; // TwinDesk without that switch
   const style = () => G.styleOf(s, notch);
+  // What Notchie has on, put on in its own tab.
+  const wearFile = path.join(ctx.dataDir(), 'wear.json'), wearable = (v) => (Array.isArray(v) ? [...new Set(v)].filter((x) => typeof x === 'string' && /^[a-z]{1,12}$/.test(x)).slice(0, 4) : []);
+  let wear = [];
+  try { wear = wearable(JSON.parse(fs.readFileSync(wearFile, 'utf8'))); } catch (_) { /* nothing yet */ }
+  function dress(m) {
+    if (['notchie', 'cat', 'bunny', 'eyes'].includes(m.face)) return ctx.save({ face: m.face });
+    wear = wearable(m.wear);
+    fs.writeFileSync(wearFile, JSON.stringify(wear));
+    return say(look());
+  }
   const look = () => {
-    const { theme, accent, motion, open, wait, bar, wheel, face, look: looks, blink, wink, sleep, acts, shift, dance, saver, away, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors } = s;
+    const { theme, accent, motion, open, wait, bar, wheel, face, look: looks, blink, wink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors } = s;
     const k = G.scale(s), own = style() === 'notch';
     // The page is drawn k times as big, a Mac's notch is not.
-    return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own), place: G.place(s), k, q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open, wait, bar, wheel, face, looks, blink, wink, sleep, acts, shift, dance, saver, away, right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, tucked } };
+    return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own), place: G.place(s), k, q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open, wait, bar, wheel, face, looks, blink, wink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, tucked, wear } };
   };
-  const all = () => { say(look()); say({ t: 'music', music: music.view() }); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
+  // Has this computer a battery? Asked once, the first time its ring is wanted; how full it is the page knows itself.
+  let cell = null;
+  const sayCell = () => {
+    if (s.ring !== 'battery') return;
+    if (cell !== null) { say({ t: 'battery', has: cell }); return; }
+    ctx.events.now('computer.battery').then((x) => { cell = !!x; say({ t: 'battery', has: cell }); }).catch(() => {});
+  };
+  const all = () => { say(look()); sayCell(); say({ t: 'music', music: music.view() }); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
 
   // ---- the window ----
   async function open() {
@@ -117,7 +134,7 @@ exports.activate = (ctx) => {
   const sayNote = () => { let notes = []; try { notes = JSON.parse(fs.readFileSync(noteFile, 'utf8')); } catch (_) { /* none yet */ } say({ t: 'note', notes: Array.isArray(notes) ? notes.filter((x) => typeof x === 'string') : [] }); };
   const keepNotes = (notes) => { try { fs.writeFileSync(`${noteFile}.new`, JSON.stringify(notes.map((x) => String(x).slice(0, 200000)))); fs.renameSync(`${noteFile}.new`, noteFile); } catch (e) { tell(e); } };
   // The tabs there is something for: Ask with a key, the clipboard once it is kept.
-  const has = { ask: () => !!ask.key, clips: () => s.clips, windows: () => canWindows() };
+  const has = { notchie: () => s.face !== 'none', ask: () => !!ask.key, clips: () => s.clips, windows: () => canWindows() };
   const tabs = () => TABS.filter((x) => (s[`tab${cap(x)}`] ?? true) && (!has[x] || has[x]()));
   const tabsAll = () => TABS.filter((x) => x !== 'windows' || canWindows());
   const keysFile = path.join(ctx.dataDir(), 'keys.json');
@@ -246,6 +263,7 @@ exports.activate = (ctx) => {
       case 'copy': return clips.copy(m.id, ctx.clipboard);
       case 'clips': clips.clear(); return undefined;
       case 'join': return /^https:\/\//.test(m.url) ? ctx.open(m.url) : undefined;
+      case 'dress': return dress(m);
       case 'settings': return ctx.control.pages.open('plugin:notchie:main');
       default: return undefined;
     }
@@ -344,7 +362,7 @@ exports.activate = (ctx) => {
         ...plain('motion'), ...(style() === 'hidden' ? plain('bar') : []),
         { label: 'Say hello', hint: 'Shows it once, as it is now', button: { label: 'Show', op: 'try' } },
       ] },
-      { title: 'Face', rows: [pick('face'), ...(s.face === 'none' ? [] : plain('look', 'blink', 'wink', 'sleep', 'acts', 'shift', 'dance', 'saver', 'away'))] },
+      { title: 'Face', rows: [pick('face'), ...(s.face === 'none' ? [] : plain('look', 'blink', 'wink', 'sleep', 'acts', 'shift', 'dance', 'frames', 'battery'))] },
       { title: 'Look', rows: [pick('theme'), ...plain('accent', 'tabColors'), pick('right'), ...plain('lyrics', 'titles')] },
       { title: 'Date and time', rows: plain('topClock', ...(s.topClock ? ['ring'] : []), 'clock', 'hours', ...(s.tabToday ? ['week'] : [])) },
       { title: 'Opening', rows: [pick('open'), ...(s.open === 'click' ? [] : plain('wait')), ...plain('wheel', 'tuck', 'full'), ...(s.full && ctx.events.why('computer.fullscreen') ? [{ label: 'Full screen', hint: ctx.events.why('computer.fullscreen') }] : [])] },
@@ -372,6 +390,7 @@ exports.activate = (ctx) => {
     if (changed(HEARD)) listen();
     if (changed(['remind'])) useCalendar(calendar.link);
     if (changed(WINDOW)) reopen(); else say(look());
+    if (changed(['ring'])) sayCell();
     if (changed(['clips', 'private'])) sayClips();
     ctx.ui.refresh();
   });

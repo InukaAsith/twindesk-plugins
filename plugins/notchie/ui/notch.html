@@ -28,7 +28,7 @@
         <div class="tab" id="t-music">
           <div class="words"><b id="m-title"></b><span class="sub" id="m-artist"></span>
           </div>
-          <div class="time"><span id="m-at"></span><span class="wave"><i><canvas></canvas></i><i class="on"><canvas></canvas></i><input id="m-seek" type="range" min="0" max="1000" step="1" aria-label="Place in the song"></span><span id="m-long"></span></div>
+          <div class="time"><span id="m-at"></span><span class="wave"><canvas></canvas><input id="m-seek" type="range" min="0" max="1000" step="1" aria-label="Place in the song"></span><span id="m-long"></span></div>
           <div id="sung" aria-live="off"><b></b><span></span></div>
           <button id="m-lyrics" aria-label="Live lyrics" title="Live lyrics, from lrclib.net"></button>
           <button id="m-out" aria-label="Sound output" title="Where the sound goes"></button><div id="outs"></div>
@@ -44,6 +44,7 @@
         <div class="tab" id="t-rezume"><div id="offer"><img id="o-icon" alt=""><div class="text"><b id="o-title"></b><span class="sub" id="o-app"></span></div></div><div class="foot" id="o-foot"></div><p class="none" id="o-none"></p></div>
         <div class="tab" id="t-note"><div id="notes"></div><textarea id="note" placeholder="Write or paste something" spellcheck="false" aria-label="Note"></textarea><p class="none">Hidden in Privacy mode</p></div>
         <div class="tab" id="t-ask"><div class="line"><input id="ask" maxlength="8000" placeholder="Ask anything" spellcheck="false" aria-label="Ask Gemini"><button id="a-translate" aria-label="Translate" title="Translate what I type"></button><button id="a-search" aria-label="Search the web" title="Look it up on the web"></button></div><div id="talk" aria-live="polite"></div><div class="foot" id="a-foot"></div><p class="none">Hidden in Privacy mode</p></div>
+        <div class="tab" id="t-notchie"><div id="wardrobe"><span class="sub">Ears</span><div id="ears-of"></div><span class="sub">Wears</span><div id="wear"></div></div><button id="dress" aria-label="Dress up" title="Dress up"></button></div>
         <div class="tab" id="t-focus"><svg id="ring" viewBox="0 0 120 120" aria-hidden="true"><circle r="52" cx="60" cy="60"/><circle id="ring-on" r="52" cx="60" cy="60" pathLength="1"/></svg><b id="f-time"></b><div class="side"><b id="f-what"></b><span class="sub" id="f-sub"></span><div class="foot" id="f-foot"></div></div></div>
       </section>
     </main>

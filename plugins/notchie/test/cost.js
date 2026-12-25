@@ -36,16 +36,18 @@ app.whenReady().then(async () => {
   await js("inside = false; go('rest')");
   await js('const chance = Math.random; Math.random = () => 0.5 + chance() / 3; 0'); // no dance of its own in between
   await look('music, at rest', 6000);
-  await js('face.party(true); 0'); await tick(1200);
+  await js('face.dance(60000); 0'); await tick(1200);
   await look('dancing, at rest', 6000);
   await js('power(false); 0'); await tick(1200);
   await look('the same, on battery', 5000);
   await js("open('music')"); await tick(900);
   await look('open, on battery', 4000);
-  await js('power(true); face.party(false); 0'); await tick(900);
+  await js('power(true); 0'); await tick(900);
   await look('music tab open', 4000);
-  await js('face.party(true)');
-  await look('dancing, tab open', 4000);
+  await js("show('today'); 0"); await tick(900);
+  await look('another tab open', 5000);
+  await js("show('notchie'); 0"); await tick(900);
+  await look('its own tab, dancing', 5000);
   console.log(`before it, everything: ${Math.round(before / 1024)} MB; with it: ${Math.round(app.getAppMetrics().reduce((n, p) => n + p.memory.privateBytes, 0) / 1024)} MB`);
   w.done();
   app.exit(0);

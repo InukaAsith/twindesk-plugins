@@ -6,8 +6,8 @@
 
 ## What you get
 
-- **Notchie.** It looks at your pointer, dances to music, gets bored, melts when it sleeps and is shocked by the charger. Now and
-  then it turns into a cat or a bunny. Click it and see. You can switch any of that off, or Notchie itself.
+- **Notchie.** It looks at your pointer, dances to music, gets bored, sleeps in a nightcap and is shocked by the charger. Now and
+  then it turns into a cat or a bunny. Click it for its own tab, where you can pet it, watch it dance and dress it up. You can switch any of that off, or Notchie itself.
 - **Your music.** Cover, controls, volume, a moving waveform and live lyrics, for this computer and your phone.
 - **A file shelf.** Drag files onto it, then keep them, send them to a device, or use AirDrop on a Mac and Share on Windows. It shows
   how far a transfer is.
@@ -57,6 +57,8 @@ In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, t
   Wayland the system decides where the window goes.
 
 ## Pictures
+
+![Its own tab, dressed up](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notchie.png)
 
 ![Some of its moods](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/moods.png)
 *Some of its moods*

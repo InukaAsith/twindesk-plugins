@@ -389,18 +389,46 @@
       ]
     },
     {
-      "key": "saver",
-      "type": "bool",
-      "label": "Rest on battery",
-      "hint": "Off the charger it only moves when you point at it, open it or something happens",
-      "default": true
+      "key": "frames",
+      "type": "choice",
+      "label": "Smoothness",
+      "hint": "How often it is drawn as it dances beside the song and follows the pointer. Smoother takes more of the processor",
+      "default": "smooth",
+      "options": [
+        {
+          "value": "saver",
+          "label": "Saver"
+        },
+        {
+          "value": "smooth",
+          "label": "Smooth"
+        },
+        {
+          "value": "full",
+          "label": "Very smooth"
+        }
+      ]
     },
     {
-      "key": "away",
-      "type": "bool",
-      "label": "Hide Notchie on battery",
-      "hint": "Its face goes until you plug in; the music, shelf and the rest stay",
-      "default": false
+      "key": "battery",
+      "type": "choice",
+      "label": "On battery",
+      "hint": "Resting, it only moves when you point at it, open it or something happens. Hidden, its face goes until you plug in; the music, shelf and the rest stay",
+      "default": "rest",
+      "options": [
+        {
+          "value": "rest",
+          "label": "It rests"
+        },
+        {
+          "value": "hide",
+          "label": "It hides"
+        },
+        {
+          "value": "same",
+          "label": "As on the charger"
+        }
+      ]
     },
     {
       "key": "right",
@@ -467,8 +495,13 @@
       "key": "ring",
       "type": "choice",
       "label": "Ring beside the date",
-      "default": "day",
+      "hint": "The battery shows only on a computer that has one",
+      "default": "battery",
       "options": [
+        {
+          "value": "battery",
+          "label": "Battery"
+        },
         {
           "value": "day",
           "label": "How much of the day is gone"

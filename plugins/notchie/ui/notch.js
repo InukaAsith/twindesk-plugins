@@ -10,7 +10,7 @@ const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (c
 const I = {
   play: '<path d="M7 4.500l12 7.500-12 7.500z"/>', pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>', next: '<path d="M5 5l9 7-9 7zM17 5h2v14h-2z"/>', prev: '<path d="M19 5l-9 7 9 7zM5 5h2v14H5z"/>',
   music: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>', shelf: '<path d="M4 13h4l1.500 3h5L16 13h4M4 13l3-8h10l3 8v6H4z"/>', devices: '<rect x="3" y="5" width="13" height="10" rx="1.500"/><path d="M6 19h6"/><rect x="17" y="9" width="5" height="10" rx="1.200"/>',
-  rezume: '<path d="M4 12a8 8 0 1 0 3-6.200M4 4v4h4"/><path d="M10 9l5 3-5 3z"/>', focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>', phone: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>', computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  rezume: '<path d="M4 12a8 8 0 1 0 3-6.200M4 4v4h4"/><path d="M10 9l5 3-5 3z"/>', dress: '<path d="M12 9V8a2 2 0 1 0-2-2M12 9l8.500 6.500c1 .8.500 2.500-1 2.500h-15c-1.500 0-2-1.700-1-2.500z"/>', notchie: '<path d="M4.500 13.500V5.500l4 2.500h7l4-2.500v8a7.500 6.500 0 0 1-15 0z"/><path d="M9.300 12.500v1.500M14.700 12.500v1.500"/>', focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>', phone: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>', computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   screen: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l4.500 2.500L10 13zM8 21h8"/>', clip: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5a3 3 0 0 1 6 0M9 12h6M9 16h4"/>', ring: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', loud: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',
   file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>', folder: '<path d="M3 6h6l2 2h10v11H3z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>', low: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.500 11v3M6 11v3"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', call: '<path d="M6 3l3 5-2 2a13 13 0 0 0 6 6l2-2 5 3-1 4C11 21 3 13 3 5z"/>', check: '<path d="M5 12.500l4.500 4.500L19 7"/>', cup: '<path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2.500M12 3v2.500"/>', share: '<path d="M12 15V4M8.500 7L12 3.500 15.500 7M7 11H5v9.500h14V11h-2"/>', airdrop: '<path d="M8.200 15.800a5.200 5.200 0 1 1 7.600 0M5.500 18.500a9 9 0 1 1 13 0"/><path d="M12 12.500l4.500 8h-9z"/>', keep: '<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>', off: '<path d="M8 8l8 8M16 8l-8 8"/><circle cx="12" cy="12" r="9"/>',
 };
@@ -26,7 +26,7 @@ const files = (n) => (n === 1 ? '1 file' : `${n} files`);
 let L = null; // the look: main.js look()
 let music = null, focus = null, offer = null, going = [], rezumeOn = true, sound = null, count = 0, items = [], devs = [];
 let mode = ''; // away | bar | rest | peek | pop | drop | tray
-let tab = '';
+let tab = '', dressing = false;
 let inside = false; // the pointer is on it
 let pop = null, waiting = [];
 const face = new Face($('face'));
@@ -54,7 +54,7 @@ const real = () => L.notch; // a Mac's own: its middle can't be drawn on
 let turn = false, turnBy = 0;
 const tight = () => !!(L.notch || L.narrow); // no room in the middle
 const shares = () => !!(tight() && L.face !== 'none' && music && L.right === 'bars' && !going.length);
-const faced = () => !shares() || !music.playing || turn || !!face.partying;
+const faced = () => !shares() || !music.playing || turn;
 function turns() {
   clearTimeout(turnBy);
   if (!shares() || !music.playing || mode !== 'rest' || saving() || !motion()[0] || document.hidden) { turn = false; return; }
@@ -87,7 +87,7 @@ function size(m) {
   if (m === 'peek') return [n ? Math.max(270, n.width + 36) : 270, 118 + pad, 26];
   if (m === 'pop') return body.classList.contains('hush') ? [n ? n.width + 76 : 104, (n ? n.height : 0) + 40, 20] : [pop && pop.buttons ? 372 : n ? Math.max(312, n.width + 40) : 312, 64 + pad, pad ? 26 : 30];
   if (m === 'drop') return [440, 156 + pad, 30];
-  return [trayWide(), headroom() + 214 + (tab === 'music' && sings() ? 44 : tab === 'today' ? 44 : tab === 'ask' && (talk.talk.length || talk.busy) ? 54 : 0), 30];
+  return [trayWide(), headroom() + 214 + (tab === 'music' && sings() ? 44 : tab === 'today' || tab === 'notchie' ? 44 : tab === 'ask' && (talk.talk.length || talk.busy) ? 54 : 0), 30];
 }
 // Where the cover and the face are in each: x, y, scale, seen.
 function spots(m, w, h) {
@@ -113,7 +113,7 @@ function spots(m, w, h) {
   if (m === 'drop') f = [w / 2 - 38, pad + 22, 1, f[3]];
   if (m === 'tray') {
     if (tab === 'music' && music) a = [14, 2 + headroom(), 64 / 84, 1];
-    f = tab === 'music' && !music ? [0, 48 + headroom(), 2.7, f[3]] : tab === 'music' ? [w / 2 - 46, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 34, n.height / 2 - 1.5, 0.85, f[3]] : [w / 2 - 38, 25, 1.1, f[3]];
+    f = tab === 'notchie' ? [dressing ? -w / 2 + 106 : 0, 90 + headroom(), 3.6, f[3]] : tab === 'music' && !music ? [0, 48 + headroom(), 2.7, f[3]] : tab === 'music' ? [w / 2 - 46, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 34, n.height / 2 - 1.5, 0.85, f[3]] : [w / 2 - 38, 21.2, 1.1, f[3]];
   }
   if (m === 'away') f[3] = 0;
   if (music && !music.art) a[3] = 0;
@@ -148,17 +148,17 @@ function go(m) {
   if (m !== 'tray') { drawWave(); $('t-music').classList.remove('outs'); }
   face.show(m !== 'away' && !document.hidden && f[3] > 0);
   if (m !== 'tray' && typing) { saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); }
-  if (m !== 'tray' && tab) { tab = ''; send('tab', { id: '' }); }
+  if (m !== 'tray' && tab) { wardrobe(false); tab = ''; send('tab', { id: '' }); }
   if (m !== 'peek') slideEnd(); else { slide(); if (music && from !== 'peek') send('look'); }
   if (L.lyrics) { askWords(); sing(); }
   tick();
 }
 // On battery nothing moves by itself: only what you do, and news. (The page is told when the plug goes in or out.)
-let plugged = true, asGiven = null;
+let plugged = true, asGiven = null, battery = null, hasBattery = false; // battery: the browser's, which makes one up where there is none
 const saving = () => !plugged && L.saver;
-const spare = () => face.where(['rest', 'away'].includes(mode), saving());
+const spare = () => face.where(['rest', 'away'].includes(mode), saving(), mode === 'tray' && tab === 'notchie', mode === 'tray' && tab === 'music');
 function power(on) { if (plugged === on) return; plugged = on; if (!L || !mode) return; if (L.away) HEAR.look({ look: asGiven }); spare(); drawTime(); waving(); }
-if (navigator.getBattery) navigator.getBattery().then((b) => { power(b.charging); b.onchargingchange = () => power(b.charging); }).catch(() => {});
+if (navigator.getBattery) navigator.getBattery().then((b) => { battery = b; power(b.charging); b.onchargingchange = () => { power(b.charging); if (mode === 'tray') drawNow(); }; b.onlevelchange = () => { if (mode === 'tray' && L.ring === 'battery') drawNow(); }; }).catch(() => {});
 const home = () => ((L.style === 'hidden' || tucked) && !inside ? 'away' : 'rest');
 const settle = () => { if (pop || waiting.length || mode === 'carry') return; if (mode !== home()) go(home()); };
 
@@ -232,7 +232,7 @@ document.addEventListener('mousemove', (e) => {
     looked = 0;
     const r = faceAt.getBoundingClientRect();
     if (mode !== 'rest' && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) face.stroke();
-    if (performance.now() - lookAt < 110) return;
+    if (performance.now() - lookAt < (saving() || L.frames === 'saver' ? 110 : L.frames === 'full' ? 14 : 30)) return;
     lookAt = performance.now();
     const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.max(60, Math.hypot(dx, dy));
     face.look(dx / d, dy / d, true);
@@ -247,7 +247,8 @@ document.addEventListener('pointerup', () => { clearTimeout(holding); $('wrap').
 $('pill').addEventListener('click', (e) => {
   if (e.target.closest('button, input')) return;
   const r = faceAt.getBoundingClientRect();
-  if (['tray', 'pop'].includes(mode) && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return face.poke();
+  // Notchie itself: to its own tab, and there it is poked.
+  if (['tray', 'pop', 'peek'].includes(mode) && faceAt.style.opacity !== '0' && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return face.home || !L.tabs.includes('notchie') ? face.poke() : open('notchie');
   if (mode === 'pop' && pop && pop.tab) return open(pop.tab);
   if (L.open !== 'hold' && (mode === 'rest' || mode === 'peek')) open();
   return undefined;
@@ -280,7 +281,7 @@ function setSound(level, muted) {
 }
 
 // ---- the tray ----
-const TABS = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer' };
+const TABS = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', notchie: 'Notchie' };
 let last = '';
 function open(id) {
   if (tucked) untuck();
@@ -296,7 +297,7 @@ function open(id) {
 function show(id) {
   if (tab === id) return;
   if (typing) { saveNote(); type(false); document.activeElement.blur(); }
-  if (id !== 'rezume') last = id;
+  if (id !== 'rezume' && id !== 'notchie') last = id;
   tab = id;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === id));
   for (const t of document.querySelectorAll('.tab')) t.classList.toggle('on', t.id === `t-${id}`);
@@ -304,6 +305,7 @@ function show(id) {
   inView();
   send('tab', { id });
   if (id !== 'today' && L.topClock && L.ring === 'tasks' && !day) days();
+  wardrobe(false);
   if (id === 'shelf' || id === 'devices') send('targets');
   if (id === 'today') { dayOn = dayKey(Date.now()); monthAt = 0; days(); }
   if (mode === 'tray') go('tray');
@@ -429,11 +431,12 @@ let wavingBy = 0;
 function waving() {
   const s = $('right').querySelector('.bars'), on = !!(s && music && music.playing && mode === 'rest' && !document.hidden && !$('right').hidden && motion()[0] && !saving());
   if (on === !!wavingBy) return;
-  clearInterval(wavingBy); wavingBy = on ? setInterval(() => { const b = $('right').querySelector('.bars'); if (b) b.classList.toggle('two'); }, 800) : 0;
+  clearInterval(wavingBy); wavingBy = on ? setInterval(() => { const b = $('right').querySelector('.bars'); if (b) b.classList.toggle('two'); }, 1000) : 0;
 }
 function drawMusic() {
   const m = !music ? { title: '', artist: '' } : L.private ? { ...music, title: 'Music', artist: '', from: '', app: '' } : music;
   if (m.art && $('art').src !== m.art) $('art').src = m.art;
+  body.classList.toggle('song', !!(m.art && !L.private));
   const by = [m.artist, m.from && `on ${m.from}`].filter(Boolean).join(', ') || m.app || '';
   for (const [id, text] of [['peek-title', m.title], ['m-title', m.title], ['peek-artist', by], ['m-artist', by]]) if ($(id).textContent !== text) $(id).textContent = text;
   for (const b of [$('peek-play'), document.querySelector('[data-media="toggle"]')]) put(b, m.playing ? 'pause' : 'play');
@@ -441,32 +444,62 @@ function drawMusic() {
   askWords();
   drawRight(); drawTime(); sing();
 }
-// The song's place, as a waveform: bars of its own for each song, the played ones bright. Drawn once in eight pictures, one
-// under the other, which take turns while it plays and the tab is open (face.js Beat); else it stands still.
-const BARS = 58, TURNS = 8, HIGH = 26;
-let waveOf = '';
+// The song's place: hills of its own for each song, in the colours of its cover, up to where it is. They sway, eight times a second, while it plays and they are seen; else, or on battery, they are drawn once a second with the time.
+const HIGH = 26;
+let songColour = '', colourOf = null;
+function colours() { // the liveliest colour of the cover, light enough for the dark
+  if (colourOf === $('art').src) return;
+  colourOf = $('art').src;
+  let best = null;
+  try {
+    const c = document.createElement('canvas'), n = c.width = c.height = 20, g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage($('art'), 0, 0, n, n);
+    const d = g.getImageData(0, 0, n, n).data, bins = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
+    for (let i = 0; i < d.length; i += 4) {
+      const [r, g2, b] = [d[i], d[i + 1], d[i + 2]], hi = Math.max(r, g2, b), lo = Math.min(r, g2, b), by = hi - lo;
+      if (by < 28 || hi < 50) continue;
+      const hue = ((hi === r ? ((g2 - b) / by + 6) % 6 : hi === g2 ? (b - r) / by + 2 : (r - g2) / by + 4) * 60 + 15) % 360, weight = (by / 255) ** 1.5 * (hi / 255), x = bins[Math.floor(hue / 30)];
+      x[0] += weight; x[1] += r * weight; x[2] += g2 * weight; x[3] += b * weight;
+    }
+    const top = bins.sort((a, b) => b[0] - a[0])[0];
+    if (top[0] > 0.6) best = top.slice(1).map((x) => x / top[0]);
+  } catch (_) { /* no cover: the accent */ }
+  if (best) { const up = Math.max(1, 225 / Math.max(...best)); best = best.map((x) => Math.round(Math.min(255, x * up))); }
+  songColour = best ? `rgb(${best.join()})` : '';
+  if (songColour) body.style.setProperty('--song', songColour); else body.style.removeProperty('--song');
+}
+$('art').addEventListener('load', () => { colours(); drawWave(); });
+let waveOf = '', hills = [], beat = 0, paint = {};
 function drawWave() {
-  const [dim, bright] = document.querySelectorAll('.wave canvas'), box = $('m-seek'), w = box.clientWidth;
-  if (!(mode === 'tray' && tab === 'music' && music && music.duration && !document.hidden) || !w) { Beat.drop('wave'); if (waveOf) { waveOf = ''; dim.width = dim.height = bright.width = bright.height = 1; } return; } // gives its memory back
-  const k = devicePixelRatio * L.k, name = music.title + music.artist, key = [name, w, k, L.theme].join('/');
+  const c = document.querySelector('.wave canvas'), w = $('m-seek').clientWidth;
+  if (!(mode === 'tray' && tab === 'music' && music && music.duration && !document.hidden) || !w) { HillBeat.drop('wave'); if (waveOf) { waveOf = ''; c.width = c.height = 1; } return; } // gives its memory back
+  const k = devicePixelRatio * L.k, name = music.title + music.artist, key = [name, w, k, L.theme, L.accent, L.tabColors].join('/');
   if (waveOf !== key) {
     waveOf = key;
     let n = 7;
     for (const x of name) n = (n * 31 + x.charCodeAt(0)) >>> 0;
-    const heights = Array.from({ length: BARS }, (_, i) => { n = (n * 1103515245 + 12345) >>> 0; return 0.2 + 0.78 * Math.abs(Math.sin(i * 0.43 + n % 3)) * ((n >>> 16) % 100) / 100 + 0.12 * Math.abs(Math.sin(i * 0.17)); });
-    const css = getComputedStyle(body), step = w / BARS, all = new Path2D();
-    for (let t = 0; t < TURNS; t++) for (let i = 0; i < BARS; i++) {
-      const high = Math.min(1, heights[i] * (0.86 + 0.26 * Math.sin((t / TURNS) * Math.PI * 2 + i * 0.7))) * (HIGH - 6) / 2, y = (t + 0.5) * HIGH;
-      all.moveTo((i + 0.5) * step, y - high); all.lineTo((i + 0.5) * step, y + high);
-    }
-    for (const [c, colour] of [[dim, '--key'], [bright, '--fg']]) {
-      c.width = Math.round(w * k); c.height = Math.round(HIGH * TURNS * k); c.style.width = `${w}px`;
-      const g = c.getContext('2d');
-      g.setTransform(k, 0, 0, k, 0, 0); g.lineWidth = Math.min(3, step * 0.52); g.lineCap = 'round'; g.strokeStyle = css.getPropertyValue(colour); g.stroke(all);
-    }
+    const next = () => { n = (n * 1103515245 + 12345) >>> 0; return (n >>> 16) / 65536; };
+    hills = [0, 1, 2].map(() => Array.from({ length: 3 }, (_, i) => ({ long: [74, 41, 23][i] * (0.8 + next() * 0.5), at: next() * 6.3, high: [0.42, 0.34, 0.24][i] })));
+    c.width = Math.round(w * k); c.height = Math.round(HIGH * k); c.style.width = `${w}px`;
+    const css = getComputedStyle($('tray')); paint = { own: css.getPropertyValue('--accent').trim(), key: css.getPropertyValue('--key') };
   }
-  bright.parentNode.style.width = `${(seeking ? $('m-seek').value / 1000 : Math.min(1, (at() || 0) / music.duration)) * 100}%`;
-  if (music.playing && motion()[0] && !saving()) Beat.add('wave', (i) => { dim.style.transform = bright.style.transform = `translateY(${-HIGH * (i % TURNS)}px)`; }); else Beat.drop('wave');
+  const { own, key: grey } = paint, colour = (music.art && songColour) || own, base = HIGH - 7, x1 = 7 + (w - 14) * (seeking ? $('m-seek').value / 1000 : Math.min(1, (at() || 0) / music.duration)), g = c.getContext('2d');
+  let first = true; // (Beat calls it at once)
+  if (music.playing && motion()[0] && !saving()) { if (!HillBeat.of.has('wave')) HillBeat.add('wave', () => { if (first) { first = false; return; } if (!seeking) { beat += 0.125; drawWave(); } }); } else HillBeat.drop('wave');
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, HIGH); g.lineCap = 'round'; g.lineWidth = 3;
+  const line = (a, b, how) => { g.strokeStyle = how; g.beginPath(); g.moveTo(a, base); g.lineTo(b, base); g.stroke(); };
+  line(2, w - 2, grey);
+  hills.forEach((waves, l) => { // pale behind, its own colour in front; low at both ends
+    g.beginPath(); g.moveTo(2, base);
+    for (let x = 2; x <= x1; x += 3) {
+      const ends = Math.min(1, (x - 2) / 26) * Math.min(1, (x1 - x) / 34), up = waves.reduce((s2, q, i) => s2 + q.high * (0.5 + 0.5 * Math.sin(x / q.long * 6.283 / 1.6 + q.at + beat * (i + 1) * 0.45)), 0);
+      g.lineTo(x, base - up * ends * ends * (3 - 2 * ends) * (base - 1) * [1, 0.8, 0.55][l]);
+    }
+    g.lineTo(x1, base); g.closePath();
+    g.fillStyle = `color-mix(in srgb, ${colour} ${[50, 74, 100][l]}%, white)`; g.globalAlpha = [0.7, 0.8, 0.95][l]; g.fill(); g.globalAlpha = 1;
+  });
+  line(2, x1, colour);
+  g.beginPath(); g.arc(x1, base, 5, 0, 7); g.fillStyle = colour; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
 }
 
 // Live lyrics: the line that is sung, and the next one. A timer for the next line only, and only while it is looked at.
@@ -818,8 +851,11 @@ function drawNow() {
   const d = dateOf(now, false), t = hm(now);
   if ($('date').textContent !== d) $('date').textContent = d;
   if ($('time').textContent !== t) $('time').textContent = t;
-  $('gone').style.display = L.ring === 'off' ? 'none' : '';
-  $('gone').querySelector('.on').style.strokeDashoffset = 1 - (L.ring === 'tasks' ? (l.length ? done / l.length : 0) : (now.getHours() * 60 + now.getMinutes()) / 1440);
+  const cell = L.ring === 'battery', full = battery ? battery.level : 0;
+  $('gone').style.display = L.ring === 'off' || (cell && !(hasBattery && battery)) ? 'none' : '';
+  $('gone').classList.toggle('charging', cell && plugged); $('gone').classList.toggle('low', cell && !plugged && full <= 0.2);
+  $('now').title = cell && hasBattery && battery ? `Battery ${Math.round(full * 100)}%${plugged ? ', charging' : ''}` : '';
+  $('gone').querySelector('.on').style.strokeDashoffset = 1 - (cell ? full : L.ring === 'tasks' ? (l.length ? done / l.length : 0) : (now.getHours() * 60 + now.getMinutes()) / 1440);
   $('tally').textContent = l.length ? `${done}/${l.length}` : '';
 }
 function drawToday() {
@@ -1007,13 +1043,53 @@ function popNext(ms) {
   if (waiting.length) popShow(); else if (mode === 'pop') go(home());
 }
 
+// ---- its own tab: petted, watched as it dances, dressed ----
+let dressed = false;
+// What it can put on stays out of sight until it is asked for, and goes again with the tab.
+function wardrobe(on) {
+  if (dressing === on) return;
+  dressing = on;
+  $('t-notchie').classList.toggle('dressing', on); $('dress').setAttribute('aria-expanded', String(on));
+  if (on) drawWardrobe();
+  if (mode === 'tray' && tab === 'notchie') go('tray');
+}
+$('dress').append(icon('dress'));
+$('dress').onclick = () => wardrobe(!dressing);
+function drawWardrobe() {
+  if (!dressing) return;
+  const key = JSON.stringify([L.face, L.wear, L.accent]), one = (id, label, on, face, wear, to) => {
+    const c = el('canvas'), img = new Image(), b = el('button', on ? 'on' : '', c);
+    c.width = 168; c.height = 152;
+    img.onload = () => c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, 168, 152); // (as small svg pictures their eyes were cut)
+    img.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="168" height="152" viewBox="11.500 0 37 36">${picture(face, 'calm', { id: `w${id}`, wear, accent: L.accent })}</svg>`)}`;
+    b.dataset.id = id; b.title = label; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', String(on));
+    b.onclick = () => { dressed = true; send('dress', to); };
+    return b;
+  };
+  if ($('ears-of').dataset.k === key) return;
+  $('ears-of').dataset.k = key;
+  $('ears-of').replaceChildren(...Object.entries({ notchie: 'Its own', cat: 'Cat', bunny: 'Bunny', eyes: 'Only eyes' }).map(([id, label]) => one(id, label, L.face === id, id, [], { face: id })));
+  $('wear').replaceChildren(...Object.entries(WEAR).map(([id, x]) => {
+    const on = L.wear.includes(id), same = (y) => (WEAR[y].at || 'top') === (x.at || 'top'); // one thing on its head, one round its eyes
+    return one(id, x.label, on, L.face === 'eyes' ? 'notchie' : L.face, [id], { wear: on ? L.wear.filter((y) => y !== id) : [...L.wear.filter((y) => !same(y)), id] });
+  }));
+  $('t-notchie').classList.toggle('bare', L.face === 'eyes');
+}
+face.petting = () => {
+  if (!motion()[0]) return;
+  const h = el('i', 'love', '♥');
+  h.style.setProperty('--at', `${Math.random() * 74 - 46}px`); h.style.setProperty('--x', `${Math.random() * 30 - 15}px`);
+  h.onanimationend = () => h.remove();
+  $('t-notchie').append(h);
+};
+
 // ---- from main.js ----
 const HEAR = {
   look: ({ look }) => {
     const first = !L;
     if (first) tucked = look.tucked;
     asGiven = look;
-    L = !plugged && look.away ? { ...look, face: 'none' } : look;
+    L = !plugged && look.away ? { ...look, face: 'none', tabs: look.tabs.filter((x) => x !== 'notchie') } : look;
     body.className = `s-${L.notch ? 'notch' : L.style} t-${L.theme} ${L.place.startsWith('bottom') ? 'bottom' : 'top'} ${L.place.endsWith('left') ? 'left' : L.place.endsWith('right') ? 'right' : 'mid'}${motion()[0] ? '' : ' still'}${L.face === 'none' ? '' : ' faced'}${L.tabColors ? ' many' : ''}${L.topClock ? ' timed' : ''}`;
     body.style.zoom = L.k;
     body.style.setProperty('--q', real() ? 1 : L.q);
@@ -1024,7 +1100,9 @@ const HEAR = {
     drawTabs(); drawMusic(); drawSound(); drawRezume(); drawToday(); drawTalk(talk); drawClips(); drawNotes(); if (board) drawWindows();
     faceAt.classList.toggle('bare', L.face === 'eyes');
     face.set({ ...L, still: !motion()[0] });
+    if (tab === 'notchie') { if (L.tabs.includes(tab)) drawWardrobe(); else if (L.tabs.length) show(L.tabs[0]); }
     if (first || !['tray', 'carry'].includes(mode)) go(home()); else go(mode);
+    if (dressed) { dressed = false; face.springs.kick({ sy: -4, sx: 3 }); face.feel('joy', 1000); }
   },
   music: ({ music: m }) => {
     const was = music;
@@ -1035,6 +1113,7 @@ const HEAR = {
     if (!was !== !music || (was && music && (was.title !== music.title || was.playing !== music.playing))) titles();
     if (!!(music && music.playing) !== face.music) { face.setMusic(!!(music && music.playing)); if (face.music) face.wake(); }
   },
+  battery: ({ has }) => { hasBattery = has; if (mode === 'tray') drawNow(); },
   song: () => { if (music && !inside) news({ kind: 'song' }); },
   sound: (m) => { sound = m.sound; face.setPhones(!!sound.phones); drawSound(); },
   shelf: (m) => { count = m.count; if (m.items) { items = m.items; drawShelf(); } },
