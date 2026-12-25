@@ -322,6 +322,17 @@ async function run() {
   await js(`(() => { const e = (t, x, y) => new PointerEvent(t, { bubbles: true, button: 0, pointerId: 1, clientX: x, clientY: y, screenX: x + ${b0.x}, screenY: y + ${b0.y} }); $('pill').setPointerCapture = () => {}; $('pill').dispatchEvent(e('pointerdown', ${p.x}, ${p.y})); document.dispatchEvent(e('pointermove', ${p.x + 200}, ${p.y + 150})); window.ends = () => document.dispatchEvent(e('pointerup', ${p.x + 200}, ${p.y + 150})); })()`);
   await tick(120); assert.deepStrictEqual([win.getBounds().x - b0.x, win.getBounds().y - b0.y], [200, 150], 'it goes along');
   await js('ends()'); await tick(250); await take(); assert.ok(w.settings.atX > at0 && w.settings.atY > 5, `and stays: ${w.settings.atX}, ${w.settings.atY}`); await shot('dragged');
+  // Headphones connect: Windows tells every window that a device came, and it looks once.
+  await set({ place: 'top', stay: 2, tabColors: false }); await away(); await mode('rest'); await tick(4200);
+  if (process.platform === 'win32') {
+    assert.ok(win.isWindowMessageHooked(0x0219)); w.buds = true;
+    const hwnd = win.getNativeWindowHandle().readUInt32LE(0);
+    require('child_process').execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -Name U -Namespace N -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);'; [void][N.U]::PostMessage([IntPtr]${hwnd}, 0x0219, [IntPtr]7, [IntPtr]0)`]);
+    await until(() => js("pop && pop.kind === 'blue' && pop.on && $('pop-title').textContent === 'Studio Buds'"), 'the headphones'); await settled(); await shot('pop-bluetooth'); await until(() => js('!pop'), 'gone again');
+  }
+  for (const [name, x] of [['charge', { kind: 'charge', level: 76 }], ['low', { kind: 'low', level: 12 }], ['here', { kind: 'here', title: 'Pixel', phone: true, level: 80 }], ['notify', { kind: 'notify', id: 'q', title: 'Ada North', text: 'The train leaves at 10:20. Shall I wait for you at the station?', app: 'Messages', icon2: SONG.art }]]) {
+    await js(`popNext(); HEAR.pop({ pop: ${JSON.stringify(x)} })`); await until(() => js(`pop && pop.kind === '${name}'`), name); await tick(500); await shot(`pop-${name}`); await js('popNext()'); await tick(60);
+  }
   // Its settings page: each of its tabs draws, a change is kept.
   const sp = new BrowserWindow({ width: 900, height: 660, show: false, webPreferences: { preload: path.join(APP, 'shared/plugin-page-preload.js'), sandbox: true, backgroundThrottling: false } });
   sp.webContents.ipc.handle('plugin-page', async (_e, m) => { if (!m.op) return { ok: true, value: null }; return w.host.call('notchie', m.op, m.args); });
@@ -837,12 +848,17 @@ async function run() {
   await mac({ face: 'none' }); await js("go('rest')"); await settled(); await js('tuck(20)'); await mode('away'); await js('near = false; enter()'); await mode('bar'); await tick(500); await shot('mac-rim');
   assert.deepStrictEqual(await js("(() => { const r = $('rim').querySelector('.on').getBoundingClientRect(), p = wrap.getBoundingClientRect(); return [getComputedStyle($('rim')).opacity, getComputedStyle($('scan')).opacity, getComputedStyle($('bar')).opacity, r.width > 190, r.bottom > 38 && r.bottom <= p.bottom]; })()"), ['1', '0', '0', true, true], 'round it');
   await until(() => js("!tucked && ['rest', 'peek'].includes(mode)"), 'back'); await js('leave()'); await mode('rest'); await mac({ face: 'notchie' }); await settled();
-  for (const m of ['rest', 'peek', 'tray', 'today', 'drop']) {
-    await js(m === 'tray' ? "open('music')" : m === 'today' ? "open('today')" : `go('${m}')`);
+  const NEWSES = { charge: { kind: 'charge', level: 76 }, blue: { kind: 'blue', on: true, audio: true, title: 'Studio Buds' }, notify: { kind: 'notify', id: 'q', title: 'Ada North', text: 'The train leaves at 10:20. Shall I wait for you at the station?', app: 'Messages', icon2: SONG.art }, arrived: { kind: 'arrived', id: 'f', title: 'Report.pdf', can: ['open', 'show'] } };
+  for (const m of ['rest', 'peek', 'charge', 'blue', 'notify', 'arrived', 'devices', 'sound', 'bluetooth', 'one', 'tray', 'today', 'drop']) {
+    if (NEWSES[m]) { await js("clearTimeout(popTimer); pop = null; waiting = []; go('rest')"); await js(`HEAR.pop({ pop: ${JSON.stringify(NEWSES[m])} }); clearTimeout(popTimer)`); await mode('pop'); } else if (['devices', 'sound', 'bluetooth', 'one'].includes(m)) {
+      await js("clearTimeout(popTimer); pop = null; waiting = []; open('devices')"); await until(() => js('devs.length > 1'), 'the devices');
+      if (m !== 'devices') { await js(m === 'one' ? "toPart('one', devs.find((d) => d.phone).id)" : `toPart('${m}')`); await until(() => js(`!!document.querySelector('${{ one: '#one .tile', sound: '#sound .mix', bluetooth: '.blue' }[m]}')`), m); }
+    } else await js(m === 'tray' ? "open('music')" : m === 'today' ? "open('today')" : `go('${m}')`);
     await settled();
     await shot(`mac-${m}`);
-    const hits = await js(`(() => { const p = wrap.getBoundingClientRect(), a = p.left + p.width / 2 - 95, b = a + 190; return [...document.querySelectorAll('#art, #face [data-p="skin"], #left-time, #circle, #now, #time, button, b, .sub, input, .target')].filter((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); let o = 1; for (let x = e; x; x = x.parentElement) o *= getComputedStyle(x).opacity; return s.visibility === 'visible' && o > 0.05 && r.width && r.top < 37.5 && r.right > a + 1 && r.left < b - 1; }).map((e) => e.id || e.className || e.tagName); })()`);
+    const hits = await js(`(() => { const p = wrap.getBoundingClientRect(), a = p.left + p.width / 2 - 95, b = a + 190; return [...document.querySelectorAll('#art, #pop-icon, .tile, .mix, .dev, #face [data-p="skin"], #left-time, #circle, #now, #time, button, b, .sub, input, .target')].filter((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); let o = 1; for (let x = e; x; x = x.parentElement) o *= getComputedStyle(x).opacity; return s.visibility === 'visible' && o > 0.05 && r.width && r.top < 37.5 && r.right > a + 1 && r.left < b - 1; }).map((e) => e.id || e.className || e.tagName); })()`);
     assert.deepStrictEqual(hits, [], `${m}: nothing behind the notch`);
+    if (m === 'tray') assert.ok(await js("(() => { const b = $('m-devs').getBoundingClientRect(), p = wrap.getBoundingClientRect(), t = $('time').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(), off = (x) => x.width === 0 || b.right <= x.left || b.left >= x.right || b.bottom <= x.top || b.top >= x.bottom; return b.right <= p.right && b.top >= p.top && off(t) && off(f); })()"), 'its button clear of the time and Notchie');
     if (m === 'today') assert.ok(await js("(() => { const p = wrap.getBoundingClientRect(), c = p.left + p.width / 2, n = $('now').getBoundingClientRect(), d = $('time').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(); return n.top >= p.top && n.bottom <= p.top + 38 && n.right <= c - 95 && $('date').scrollWidth <= $('date').clientWidth + 1 && d.left >= c + 95 && d.right <= f.left && f.right <= p.right && f.bottom <= p.top + 40; })()"), 'the date left of the notch, the time and Notchie right of it');
   }
   // Every size, round the same notch: Notchie stands beside it, whatever else is there.

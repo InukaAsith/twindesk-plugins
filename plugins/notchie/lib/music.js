@@ -167,11 +167,20 @@ class Music {
     if (this.now) { await this._read(this.now); this.changed(false); }
   }
 
+  // Here: asked of the player itself. A page or an app that doesn't offer it gets the keyboard's media key instead.
+  async _here(a, o) {
+    try { await this.ctx.computer.media.act(a, o); } catch (e) {
+      const what = { toggle: 'playpause', play: 'playpause', pause: 'playpause', next: 'next', prev: 'prev' }[a], keys = this.ctx.actions;
+      const r = what && keys ? await keys.run({ k: 'media', what }) : null;
+      if (!r || !r.ok) { this.changed(false); throw e; }
+    }
+  }
+
   async act(a, o) {
     const x = this.now;
     if (!x) return;
     if (x.far) { await this.ctx.peer.ask(x.device, 'act', { a, ...o }, ASK_MS); this.ctx.after(700, () => { if (this.open && this.picked === x.device) this._ask(x.device); }); return; }
-    if (x.device) await this.ctx.phone.media.act(a, a === 'seek' ? { pos: Math.round(o.pos * 1000) } : {}, x.device); else await this.ctx.computer.media.act(a, o);
+    if (x.device) await this.ctx.phone.media.act(a, a === 'seek' ? { pos: Math.round(o.pos * 1000) } : {}, x.device); else await this._here(a, o);
     if (a === 'seek') { x.position = o.pos; x.at = Date.now(); this.changed(false); }
   }
 

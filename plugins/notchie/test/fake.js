@@ -63,7 +63,7 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
       wins: async () => w.wins, displays: () => w.screens, frame: async (id, at) => w.did.push(['frame', id, [at.x, at.y, at.w, at.h]]), winOp: async (id, op) => w.did.push(['win', id, op]),
       desks: async () => ({ desks: w.desks.map((d) => ({ ...d })), windows: [{ wid: 51, exe: 'C:\\mail.exe', app: 'Mail', title: 'Drafts', x: 200, y: 100, w: 1100, h: 800, desk: 'd2' }], can: { add: true, move: true } }),
       deskGo: async (id) => { w.did.push(['desk', id]); for (const d of w.desks) d.on = d.id === id; }, deskMove: async (id, to) => w.did.push(['deskmove', id, to]),
-      bt: async () => ({ radio: true, devices: [{ id: 'b1', name: 'Studio Buds', connected: false, audio: true }, { id: 'b2', name: 'Mouse', connected: true, audio: false }] }), btConnect: async (id, on) => w.did.push(['bt', id, on]), volume: async (v) => { w.did.push(['volume', v.level, v.mute]); if (v.level !== undefined) w.sound.volume = v.level; if (v.mute !== undefined) w.sound.muted = v.mute; } },
+      bt: async () => ({ radio: true, devices: [{ id: 'b1', name: 'Studio Buds', connected: !!w.buds, audio: true }, { id: 'b2', name: 'Mouse', connected: true, audio: false }] }), btConnect: async (id, on) => w.did.push(['bt', id, on]), volume: async (v) => { w.did.push(['volume', v.level, v.mute]); if (v.level !== undefined) w.sound.volume = v.level; if (v.mute !== undefined) w.sound.muted = v.mute; } },
   });
   const { PluginHost } = shared('plugin-host.js');
   const host = w.host = new PluginHost({

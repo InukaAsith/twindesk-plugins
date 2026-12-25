@@ -23,7 +23,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
   you copied, switch its Wi-Fi, torch or Do Not Disturb, and show this screen on it.
 - **Sound and Bluetooth.** Beside Devices: the output device, the volume of each app, and your Bluetooth devices.
 - **Messages and notifications.** They show as they come, and stay on their own page, where you can reply, use their buttons or clear them.
-- **Calls and news.** Answer or decline a call. See files that arrive and devices that come and go.
+- **Calls and news.** Answer or decline a call. See the charger, Bluetooth and other devices connect. See files that arrive and devices that come and go.
 - **ReZume.** Go on with what you had open on the other device.
 - **This computer’s notifications** too, once you turn that on (Windows and Linux).
 

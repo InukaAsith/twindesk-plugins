@@ -222,3 +222,25 @@ test('this computer’s notifications: what a toast says', () => {
   const t = toast('<toast><visual><binding template="ToastGeneric"><text>Ada &amp; Bo</text><text>Lunch at &quot;one&quot;?</text></binding></visual></toast>');
   assert.ok(JSON.stringify(t).includes('Ada & Bo') && JSON.stringify(t).includes('Lunch at'), JSON.stringify(t));
 });
+
+test('Bluetooth: only what changed is told, and nothing at the start', async () => {
+  const { Blue } = require('../lib/blue.js');
+  const { EventEmitter } = require('events');
+  let l = [{ id: 'a', name: 'Buds', connected: false, audio: true }, { id: 'b', name: 'Mouse', connected: true }], reads = 0;
+  const said = [], out = Object.assign(new EventEmitter(), { setEncoding() {} }), proc = Object.assign(new EventEmitter(), { stdout: out, kill() { proc.dead = true; } });
+  const b = new Blue({ os: 'linux', soon: [5, 20], log() {}, window: () => null, spawn: () => proc, read: async () => { reads++; return l; }, said: (d) => said.push([d.name, d.connected]) });
+  const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+  b.start(); await wait(10); assert.deepStrictEqual([said, reads], [[], 1]);
+  out.emit('data', "/org/bluez/hci0/dev_1: org.freedesktop.DBus.Properties.PropertiesChanged ('org.bluez.Device1', {'RSSI': <int16 -60>}, @as [])\n"); await wait(30); assert.strictEqual(reads, 1, 'not for each signal');
+  l = [{ ...l[0], connected: true }, l[1]]; out.emit('data', "… {'Connected': <true>}, @as [])\n"); await wait(40); assert.deepStrictEqual(said, [['Buds', true]], 'once');
+  l = [l[0]]; b.heard(); await wait(40); assert.strictEqual(said.length, 1);
+  b.stop(); assert.ok(proc.dead); b.heard(); await wait(20); assert.strictEqual(reads, 5);
+});
+
+test('music: a page that doesn’t offer next gets the media key', async () => {
+  const keys = [], ctx = { log() {}, computer: { media: { act: async (a) => { if (a === 'next' || a === 'seek') throw new Error('The app didn’t take it'); } } }, actions: { run: async (a) => { keys.push(a); return { ok: true }; } } };
+  const m = new Music(ctx, () => {}); m.now = { device: '', title: 'x' };
+  await m.act('toggle', {}); await m.act('next', {}); assert.deepStrictEqual(keys, [{ k: 'media', what: 'next' }]);
+  await assert.rejects(m.act('seek', { pos: 3 }), /take it/, 'no key for that');
+  ctx.actions = undefined; await assert.rejects(m.act('next', {}));
+});

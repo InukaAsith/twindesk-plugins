@@ -43,7 +43,7 @@ function pages(o) {
     { id: 'pages', title: 'Pages', cards: [{ rows: rows('tabMusic', 'tabShelf', ...(o.windows ? ['tabWindows'] : []), 'tabDevices', 'tabNotifs', 'tabToday', 'tabAsk', 'clips', 'tabNote', 'tabRezume', 'tabFocus') }, ...(o.windows && s.tabWindows ? [{ title: 'Windows', rows: rows('desks', o.carry && 'carry') }] : [])] },
     { id: 'media', title: 'Media', cards: [{ rows: rows('devicesMedia', 'lyrics', 'titles') }] },
     { id: 'alerts', title: 'Notifications', cards: [
-      { rows: rows('popNotify', o.system && row('sysNotify', o.systemWhy ? { hint: o.systemWhy, bad: true } : {}), 'popCall', 'popFile', 'popSend', 'popSong', 'popDevice', 'popCharge', 'popRezume') },
+      { rows: rows('popNotify', o.system && row('sysNotify', o.systemWhy ? { hint: o.systemWhy, bad: true } : {}), 'popCall', 'popFile', 'popSend', 'popSong', 'popDevice', 'popBlue', 'popCharge', 'popRezume') },
       { rows: rows('stay') },
     ] },
     { id: 'time', title: 'Date and calendar', cards: [

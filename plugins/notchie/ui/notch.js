@@ -802,7 +802,7 @@ document.addEventListener('drop', (e) => {
 
 // ---- devices: the list, this computer's sound, its Bluetooth, and one device with all that can be done with it ----
 I.wifi = '<path d="M3 9.500a13 13 0 0 1 18 0M6 13a8.500 8.500 0 0 1 12 0M9 16.300a4.300 4.300 0 0 1 6 0"/><circle cx="12" cy="19.300" r=".6"/>'; I.bluetooth = '<path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/>'; I.data = '<path d="M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500"/>'; I.hotspot = '<circle cx="12" cy="13" r="2"/><path d="M8 17a5.700 5.700 0 1 1 8 0M5 20a10 10 0 1 1 14 0"/>'; I.torch = '<path d="M8 3h8v4l-2 3.500V21h-4V10.500L8 7zM8 7h8"/>'; I.dnd = '<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>'; I.rotate = '<path d="M4 12a8 8 0 0 1 13.700-5.700L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.700L4 15.500M4 20v-4.500h4.500"/>'; I.saver = '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.500 11v3M11 10v5M8.500 12.500h5"/>';
-I.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'; I.sleep = I.dnd; I.extend = '<rect x="2.500" y="6" width="11" height="9" rx="1.500"/><path d="M16.500 6h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M6 19h4"/>'; I.pointer = '<path d="M6 4l12 7-5.500 1.500L10 18z"/>'; I.unlink = '<path d="M9 15l6-6M10.500 7l1.500-1.500a4 4 0 0 1 6 6L16.500 13M13.500 17L12 18.500a4 4 0 0 1-6-6L7.500 11"/>'; I.vibrate = '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 9v6M19.500 9v6"/>';
+I.phones = '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.500" width="4.500" height="7" rx="2"/><rect x="16.500" y="13.500" width="4.500" height="7" rx="2"/>'; I.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'; I.sleep = I.dnd; I.extend = '<rect x="2.500" y="6" width="11" height="9" rx="1.500"/><path d="M16.500 6h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M6 19h4"/>'; I.pointer = '<path d="M6 4l12 7-5.500 1.500L10 18z"/>'; I.unlink = '<path d="M9 15l6-6M10.500 7l1.500-1.500a4 4 0 0 1 6 6L16.500 13M13.500 17L12 18.500a4 4 0 0 1-6-6L7.500 11"/>'; I.vibrate = '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 9v6M19.500 9v6"/>';
 const PARTS = { list: 'Devices', sound: 'Sound', bluetooth: 'Bluetooth' };
 const QUICK = { wifi: 'Wi-Fi', bluetooth: 'Bluetooth', data: 'Mobile data', hotspot: 'Hotspot', torch: 'Torch', dnd: 'Do Not Disturb', rotate: 'Auto-rotate', saver: 'Battery saver' };
 let sect = 'list', want = '', oneId = '', one = null, mixer = null, blue = null;
@@ -877,6 +877,7 @@ function drawOne() {
   ].filter(Boolean));
   box.scrollTop = at;
 }
+if (/Mac/.test(navigator.platform) && navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => send('sounds')); // headphones came or went
 $('one-back').append(icon('back'));
 $('m-devs').append(icon('devices')); $('m-devs').onclick = () => send('devicesMedia', { on: !L.devicesMedia });
 $('one-back').onclick = () => keep(() => toPart('list'));
@@ -1234,7 +1235,7 @@ function drawRezume() {
 
 // ---- news: one after the other, a call first ----
 let popTimer = 0;
-const ACT = { hello: 'hello', charge: 'charge', unplugged: 'unplugged', low: 'low', here: 'here', gone: 'gone', call: 'call', files: 'here', kept: 'eat', sent: 'here', going: 'happy', arrived: 'here', failed: 'gone', rezume: 'note', notify: 'note', meeting: 'call', break: 'break', back: 'naughty' }; // what it makes of the news
+const ACT = { blue: 'here', hello: 'hello', charge: 'charge', unplugged: 'unplugged', low: 'low', here: 'here', gone: 'gone', call: 'call', files: 'here', kept: 'eat', sent: 'here', going: 'happy', arrived: 'here', failed: 'gone', rezume: 'note', notify: 'note', meeting: 'call', break: 'break', back: 'naughty' }; // what it makes of the news
 const NEWS = {
   song: () => (L.private ? { title: 'Music', tab: 'music' } : { title: music.title, text: music.artist || music.app, tab: 'music' }),
   meeting: (p) => ({ icon: 'today', title: L.private ? 'Next event' : p.title, text: `In ${p.minutes} ${p.minutes === 1 ? 'minute' : 'minutes'}`, ms: 20000, tab: 'today', buttons: p.join ? [btn('Join', 'go', () => { send('join', { url: p.join }); popNext(); })] : undefined }),
@@ -1247,13 +1248,14 @@ const NEWS = {
   failed: (p) => ({ icon: 'off', title: p.title, text: 'It didn’t get there' }),
   sent: (p) => ({ icon: 'check', title: `On the way to ${p.name || 'the device'}`, text: files(p.n) }),
   note: (p) => ({ icon: 'bell', title: p.title }),
-  here: (p) => ({ icon: p.phone ? 'phone' : 'computer', title: p.title, text: 'Connected', tab: 'devices' }),
+  here: (p) => ({ icon: p.phone ? 'phone' : 'computer', title: p.title, text: p.level > 0 ? `Connected, ${p.level}%` : 'Connected', tab: 'devices', ...(p.level > 0 ? { meter: p.level, tone: p.level <= 20 ? 'red' : 'green' } : {}) }),
+  blue: (p) => ({ icon: p.audio ? 'phones' : 'bluetooth', title: p.title, text: p.on ? 'Connected' : 'Disconnected', tab: 'devices', tone: p.on ? 'near' : '' }),
   gone: (p) => ({ icon: 'off', title: p.title, text: 'Disconnected' }),
-  charge: (p) => ({ icon: 'bolt', title: 'Charging', text: `${p.level}%` }),
-  unplugged: (p) => ({ icon: 'low', title: 'On battery', text: `${p.level}%` }),
-  low: (p) => ({ icon: 'low', title: 'Battery low', text: `${p.level}% left` }),
+  charge: (p) => ({ icon: 'bolt', title: 'Charging', text: `${p.level}%`, meter: p.level, tone: 'green' }),
+  unplugged: (p) => ({ icon: 'low', title: 'On battery', text: `${p.level}%`, meter: p.level }),
+  low: (p) => ({ icon: 'low', title: 'Battery low', text: `${p.level}% left`, meter: p.level, tone: 'red' }),
   files: (p) => ({ icon: 'file', title: p.title || files(p.n), text: p.name ? `From ${p.name}` : 'Received', buttons: [p.one && btn('Open', 'go', () => { send('received', { open: true }); popNext(); }), btn(p.one ? 'Folder' : 'Show', p.one ? '' : 'go', () => { send('received'); popNext(); })].filter(Boolean) }),
-  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app, tab: 'notifs' } : { icon: 'bell', title: p.title, text: p.text || p.app, tab: 'notifs' }),
+  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app, tab: 'notifs' } : { icon: 'bell', title: p.title, text: p.text || p.app, tab: 'notifs', picture: p.icon2 }),
   rezume: (p) => ({ icon: 'rezume', title: p.title, text: p.app ? `Go on here, from ${p.app}` : 'Go on here', buttons: [btn('Open', 'go', () => { send('rezume', { a: 'take' }); popNext(); })] }),
   call: (p) => ({ icon: 'call', title: p.title, text: p.text, ms: 45000, buttons: [btn('Answer', 'yes', () => { send('call', { a: 'answer', id: p.id }); popNext(); }), btn('Decline', 'no', () => { send('call', { a: 'hangup', id: p.id }); popNext(); })] }),
   break: (p) => ({ icon: 'cup', title: 'Time for a break', text: `${p.minutes} minutes`, tab: 'focus' }),
@@ -1294,8 +1296,10 @@ function popShow() {
   if (!n) return void popNext();
   pop = { ...p, ...n, since: Date.now() };
   const box = $('pop');
-  box.className = `${p.kind}${n.level ? ' level' : ''}${n.buttons ? ' asks' : ''}`;
+  box.className = `${p.kind}${n.level ? ' level' : ''}${n.buttons ? ' asks' : ''}${n.tone ? ` ${n.tone}` : ''}`;
   if (n.icon) put($('pop-icon'), n.icon);
+  if (n.picture) { const i = el('img'); i.src = n.picture; i.alt = ''; $('pop-icon').replaceChildren(i); }
+  if (n.meter) { $('pop-icon').insertAdjacentHTML('beforeend', '<svg class="meter" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle class="on" cx="18" cy="18" r="16" pathLength="1"/></svg>'); const c = $('pop-icon').querySelector('.on'); c.getBoundingClientRect(); requestAnimationFrame(() => { c.style.strokeDashoffset = 1 - Math.min(1, n.meter / 100); }); }
   $('pop-title').textContent = n.title || '';
   $('pop-text').textContent = n.text || '';
   $('pop-buttons').replaceChildren(...(n.buttons || []));

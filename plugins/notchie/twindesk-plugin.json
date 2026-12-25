@@ -740,7 +740,14 @@
     {
       "key": "popDevice",
       "type": "bool",
-      "label": "Device connections",
+      "label": "TwinDesk device connections",
+      "default": true
+    },
+    {
+      "key": "popBlue",
+      "type": "bool",
+      "label": "Bluetooth connections",
+      "hint": "Headphones, mice and others that connect to this computer or disconnect. On a Mac: audio devices",
       "default": true
     },
     {
@@ -909,6 +916,7 @@
     "net",
     "shortcuts",
     "clipboard",
-    "exec"
+    "exec",
+    "actions"
   ]
 }

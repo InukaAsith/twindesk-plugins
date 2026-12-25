@@ -16,6 +16,7 @@ const { Clips } = require('./lib/clips.js');
 const { Tasks } = require('./lib/tasks.js');
 const { Ask } = require('./lib/ask.js');
 const { System } = require('./lib/system.js');
+const { Blue } = require('./lib/blue.js');
 const { Wayland } = require('./lib/wayland.js');
 
 const TABS = ['music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
@@ -89,7 +90,7 @@ exports.activate = (ctx) => {
     const mine = win = ctx.window.open({ html: 'ui/notch.html', at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
     mine.on('message', (m) => { if (win === mine) Promise.resolve(got(m)).catch(tell); });
     mine.on('drop', dropped);
-    mine.on('shown', () => { if (win === mine) wayland.settle(at); });
+    mine.on('shown', () => { if (win !== mine) return; wayland.settle(at); blue.hook(); });
     mine.on('closed', () => { if (win === mine) win = null; });
     if (!mine.shape({ x: 0, y: 0, width: 1, height: 1 })) mine.place({ width: 1, height: 1 }); // nothing of it until its page says what shows
     if (covered) mine.hide();
@@ -175,9 +176,21 @@ exports.activate = (ctx) => {
     }
   }
 
+  // ---- Bluetooth devices that connect or leave. One that TwinDesk is connected to as well says so itself ----
+  const windowOf = () => { try { return require('electron').BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && /notchie\/ui\/notch\.html/.test(w.webContents.getURL())) || null; } catch (_) { return null; } };
+  const blue = new Blue({ os, log: ctx.log, window: windowOf, read: async () => (await ctx.computer.bluetooth.get()).devices, said: (d) => {
+    if (d.audio) readSound().catch(() => {});
+    if (shown === 'devices') readBluetooth().catch(() => {});
+    if (devices.list().some((x) => x.connected && x.name === d.name) || Date.now() < quiet) return;
+    say({ t: 'pop', pop: { kind: 'blue', on: d.connected, title: d.name, audio: d.audio } });
+  } });
+
   // ---- this computer's own notifications, once they are turned on ----
   const system = new System({ os, log: ctx.log, changed: () => alerts(), heard: (x) => { if (s.popNotify && !tucked && Date.now() > quiet) say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id } }); } });
   const useSystem = () => { if (s.sysNotify && System.on(os)) system.start(); else system.stop(); };
+
+  // The picture of the app it is from, as the phone gave it.
+  const iconOf = (x) => { try { return (ctx.phone.apps.list(x.device).find((a) => a.id === x.app) || {}).icon || ''; } catch (_) { return ''; } };
 
   // ---- the phones' notifications: TwinDesk keeps them, and they are read while their tab shows ----
   function alerts() {
@@ -352,6 +365,7 @@ exports.activate = (ctx) => {
       case 'clear': shelf.clear(); return say({ t: 'shelf', count: 0, items: [] });
       case 'received': return ctx.open(m.open === true && lastGot ? lastGot : ctx.receivedFolder());
       case 'devicesMedia': return ctx.save({ devicesMedia: m.on === true });
+      case 'sounds': return blue.heard();
       case 'part': return part(String(m.id));
       case 'move': return moveTo(m);
       case 'detail': detail = typeof m.id === 'string' ? m.id : ''; return sayDetail();
@@ -440,10 +454,11 @@ exports.activate = (ctx) => {
     if (going.length) { going = []; say({ t: 'going', going }); }
     if (s.full && !ctx.events.why('computer.fullscreen')) ends.push(ctx.events.on('computer.fullscreen', ({ on }) => { covered = on; if (win) { if (on) win.hide(); else win.show(); } }));
     else if (covered) { covered = false; if (win) win.show(); }
+    if (s.popBlue && !tucked && ctx.computer.can().bluetooth) blue.start(); else blue.stop();
     if (tucked) return; // put away it hears of nothing but calls, and an app in full screen
     if (s.popSend) ends.push(ctx.events.on('transfers', () => ctx.after(0, transfers)));
     if (s.popFile) ends.push(pop('popFile', 'file.received', (x) => { lastGot = x.paths.length === 1 ? x.paths[0] : ''; return { kind: 'files', one: !!lastGot, n: x.count, name: ctx.deviceName(x.device), title: lastGot ? path.basename(lastGot) : '' }; }));
-    if (s.popDevice) for (const n of ['device.connected', 'device.disconnected']) ends.push(pop('popDevice', n, (x) => ({ kind: n === 'device.connected' ? 'here' : 'gone', title: named(x), phone: x.phone })));
+    if (s.popDevice) for (const n of ['device.connected', 'device.disconnected']) ends.push(pop('popDevice', n, (x) => ({ kind: n === 'device.connected' ? 'here' : 'gone', title: named(x), phone: x.phone, level: (devices.list().find((d) => d.id === x.device) || {}).battery })));
     if (s.popCharge) {
       let was = null;
       ends.push(ctx.events.on('computer.battery', (x) => {
@@ -454,7 +469,7 @@ exports.activate = (ctx) => {
         else if (!x.charging && before.level > LOW && x.level <= LOW) say({ t: 'pop', pop: { kind: 'low', level: x.level } });
       }));
     }
-    if (s.popNotify) ends.push(pop('popNotify', 'notification', (x) => ({ kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id })));
+    if (s.popNotify) ends.push(pop('popNotify', 'notification', (x) => ({ kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id, icon2: iconOf(x) })));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)
     ends.push(ctx.events.on('battery', () => ctx.after(0, sayCells)));
     if (s.popRezume || s.tabRezume) ends.push(ctx.events.on('rezume', () => { const offer = rezume(); say({ t: 'rezume', offer }); if (offer && s.popRezume && Date.now() > quiet) say({ t: 'pop', pop: { kind: 'rezume', title: offer.title, app: offer.app } }); }));
@@ -479,7 +494,7 @@ exports.activate = (ctx) => {
   ctx.handle('try', () => { say({ t: 'pop', pop: { kind: 'hello' } }); });
 
   const WINDOW = ['size', 'style'], SPOT = ['place', 'display', 'taskbar', 'moveX', 'moveY', 'atX', 'atY'];
-  const HEARD = ['popCall', 'popFile', 'popSend', 'popDevice', 'popCharge', 'popNotify', 'popRezume', 'tabRezume', 'tabNotifs', 'full', 'clips', 'carry'];
+  const HEARD = ['popCall', 'popBlue', 'popFile', 'popSend', 'popDevice', 'popCharge', 'popNotify', 'popRezume', 'tabRezume', 'tabNotifs', 'full', 'clips', 'carry'];
   ctx.onSettings((v) => {
     const was = s;
     s = v;
@@ -495,7 +510,7 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); });
+  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); });
   for (const id of Object.keys(KEYS)) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));
