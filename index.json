@@ -1,10 +1,50 @@
 {
   "format": 1,
-  "serial": 11,
+  "serial": 12,
   "plugins": [
     {
       "id": "notchie",
       "versions": [
+        {
+          "version": "1.0.2",
+          "src": "445f7954e7042010a0393c426b7e5b1f6ed78f8ba497d4d29cc9bd984e886e92",
+          "twindesk": ">=3.4.2",
+          "api": 1,
+          "must": [
+            "window",
+            "events",
+            "computer",
+            "phone",
+            "control",
+            "files",
+            "open",
+            "peer"
+          ],
+          "needs": [
+            "window",
+            "events",
+            "computer",
+            "phone",
+            "control",
+            "files",
+            "open",
+            "peer",
+            "net",
+            "shortcuts",
+            "clipboard"
+          ],
+          "notes": "Bigger pictures in the store.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/notchie-1.0.2/notchie-1.0.2.tdplugin",
+              "sha256": "3168ff73b19e8f50d33c7d761e42cf2548f12ec8719c9f2a2f799a823b1653dc",
+              "size": 94504
+            }
+          ],
+          "date": "2026-12-25"
+        },
         {
           "version": "1.0.1",
           "src": "8d449217aef3d264d2eab9ca40cf22c51d03d14e9d623bf2cbb950bb4aa91206",
@@ -87,7 +127,7 @@
         }
       ],
       "name": "Notchie",
-      "description": "Your screen’s edge, put to work: windows and desktops, phone control, music, files, calendar, notes and Gemini in one small notch.",
+      "description": "A notch for all your devices: a dynamic island that does things. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
       "author": "inukaasith",
       "license": "GPL-3.0",
       "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie",
@@ -95,53 +135,53 @@
       "pictures": [
         {
           "file": "media/notchie/overview.png",
-          "text": "Music, windows, your phone and your day",
-          "sha256": "8533b1180ed33a48fc957faf6a2a7fe1c62fe7da53460c62fe3c6b8c453b210d"
+          "text": "Meet Notchie",
+          "sha256": "56d19b4b0209671d80dffe57731fbb0d04a9f122660db84464e730787d9d7af7"
         },
         {
           "file": "media/notchie/windows.png",
-          "text": "A dock for windows and desktops",
-          "sha256": "cfb81061b938337ad61185231654cc2071577b14a1159286b4e4bd121a7903a1"
+          "text": "Windows and desktops",
+          "sha256": "87602ee58a4b3637f38dea22bf877a9d22aee7a5fa91864d5a2a2a62d07b761a"
         },
         {
           "file": "media/notchie/devices.png",
-          "text": "Control your phone from here",
-          "sha256": "f314379a23c03af41d0e293a2f315416b814b0c8d3c3280e35896f1c38e34e95"
+          "text": "Control your phone",
+          "sha256": "88fe11bf9e0708b03777961d6700bd6077726c4a5b5f5b4742d5dd6be39db8ba"
         },
         {
-          "file": "media/notchie/batteries.png",
-          "text": "Every battery in one place",
-          "sha256": "183b076afd8d412751c28202f55f6a118c35ca33d265ae870f4aa22b5fcd32af"
+          "file": "media/notchie/notifications.png",
+          "text": "Messages, and your replies",
+          "sha256": "94f6a8d7afb2780c230d007f028f03e8ebe2b5887b580228c79f1fa7a6209345"
         },
         {
           "file": "media/notchie/shelf.png",
           "text": "A shelf for files",
-          "sha256": "91aeeb5fe31ef40bbbf205efcb76f15b8aef144af3c3f3821e13ef9d2c7b244c"
+          "sha256": "f8af289446652f1d956147ca2e7e9c4635ffe354eab63237267e687af355f489"
         },
         {
           "file": "media/notchie/music.png",
-          "text": "The song, wherever it plays",
-          "sha256": "f1b3662051ecb38805919e8d59ce675deb8ed4c09dad441abad348b12334a2e9"
+          "text": "Point at it for the song",
+          "sha256": "ff34637807ad1c21ba8e04260fb0282b3de5ca370c9b46b6521c45a8280c8ba7"
         },
         {
           "file": "media/notchie/today.png",
           "text": "Your day",
-          "sha256": "d0d1e9dfc1bac70109414fe96fcca4ffa131f67cf497c070ed8e06dc668dedcd"
+          "sha256": "b7e7890693e6626f05da005d31fc2a93d714391f00b00c3ee41f1542663cc1ed"
         },
         {
           "file": "media/notchie/notes.png",
-          "text": "Notes and what you copied",
-          "sha256": "eb068fc9acb61cb94da75366e44371ba1817a9043f15d3b84d9481c6c7d619e4"
+          "text": "Notes",
+          "sha256": "f64ec48549887a24d2b4e5573831ddf806d0f2d8cf4b82081a1d6f524cec6efb"
         },
         {
           "file": "media/notchie/notchie.png",
-          "text": "Notchie dances, and its clothes",
-          "sha256": "f6b30d89ac4aa14e0a0b8662000e641076ed99fa60e0a6c0cbdf8638fbf39bae"
+          "text": "Dress up Notchie",
+          "sha256": "ca8205a9c3c7859acc780f5562a2080154719b16e2115d5288aa68771d7ac0a3"
         },
         {
           "file": "media/notchie/hide.png",
-          "text": "Out of the way in a click",
-          "sha256": "c3ea32f9d8c8f4067f76c9c86fcc6c490e5365174eeeb4c31b46110cc9d6b8d8"
+          "text": "Hide it, and call it back",
+          "sha256": "9e1534c55bf22a83bb5fce5d6bb073b55866afd08059872e1cfb7d8e0ca05253"
         }
       ],
       "about": "It rests as a notch, a dynamic island or a small spot at the edge of your screen. Click it, and scroll to go from page to page.\n\n## Windows and desktops\n\n- **Your apps in a row**, as when you switch apps, each with its windows. Click one to go there, minimize or close it.\n- **Snapping.** Drag a window onto the small picture of your screens and it goes there: halves, quarters, thirds or all of it.\n- **Your desktops** as small pictures. Click one to go there, or drop a window on it. On Windows you can also hold any window by its\n  title bar, bring it to Notchie and let go on a desktop, once you turn that on.\n\n## Your phone and other computers\n\n- **Phone control.** See its screen, change its music and volume, send it what you copied, or ring it to find it.\n- **Messages and notifications.** They show as they come, and stay on their own page, where you can reply, use their buttons or clear them.\n- **Calls and news.** Answer or decline a call. See files that arrive and devices that come and go.\n- **ReZume.** Go on with what you had open on the other device.\n- **Bluetooth.** Connect your headphones or speaker.\n\n- **Batteries.** Click the ring beside the date for those of your phones and computers. On a computer without a battery it is your phone’s.\n\n## Files\n\n- **A file shelf.** Drop files onto it to keep them at hand, then drag them out, send them to a device, or use AirDrop on a Mac and\n  Share on Windows. It shows how far a transfer is.\n\n## Music\n\n- Cover, controls, the place in the song, volume, sound output and live lyrics, for this computer and your phone.\n- Closed, it shows the cover, Notchie and a small sound wave, all at once or in turns. Paused for a while, they go. Scroll on it to\n  change the volume.\n\n## Your day\n\n- **Today.** A to-do list, the month, and the events of a calendar link you add, with a reminder and a button to join. Type 14:00\n  with a task and it has a time.\n- **Focus timer** with breaks. The date, the time and a laptop’s battery stand at the top.\n\n## Notes, copies and Gemini\n\n- **Notes.** As many small ones as you like. **Clipboard:** search the last texts you copied, once you turn that on.\n\n- **Ask.** Google’s Gemini with your own API key: ask, look something up on the web or translate. What you type there goes to Google,\n  only when you press Enter. Without a key it isn’t there.\n\n## And Notchie\n\n- A face that dances to your music with spins and flips, gets bored, sleeps in a nightcap and is shocked by the charger. Click it for\n  its own page, where you can pet it and dress it up. Click it again for a kiss or a tap back. Not too often: it gets cross.\n- You can switch any of that off, or all of Notchie: everything else stays.\n\n## Make it yours\n\n- A dynamic island, a notch, a small spot, or nothing at all until your pointer waits at the edge.\n- At the top or bottom: left, middle or right.\n- Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.\n- On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.\n- With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.\n- It opens with a click, a hold or by pointing. Pick its colour and animation too.\n- Your own keyboard shortcuts for any page.\n- Privacy mode hides titles, messages, events and copies while others see your screen.\n- Point at it for a small card: the song, or with nothing playing the time, the date and what is next today.\n- Right click and it slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the\n  middle of that edge and it comes back. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.\n\n## Good to know\n\n- **Light on your computer.** Resting takes next to no processor time, and it dances in ready-made pictures. Its window takes some\n  memory, about 30 to 75 MB.\n- **Kind to your battery.** Off the charger it only moves when you use it or something happens. You can hide it then too.\n- **Private.** No account and no server of ours. Only what you turn on goes out: Ask sends your questions to Google. Live lyrics, off until you turn it on, asks [LRCLIB](https://lrclib.net) for the words, with\n  the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.\n- **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.\n- **Headphones** appear when music starts or its tab opens, from the name of the sound device.\n- Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, there is no Share, and on\n  Wayland the system decides where the window goes.\n\nThe songs, files, people and devices in the pictures are made up.",
@@ -413,7 +453,7 @@
         }
       ],
       "about": "## What you get\n\n- **Reach devices without TwinDesk.** Phones, tablets and computers that have the free LocalSend app.\n- **Files, folders and text**, to one device or several at once.\n- **You are asked first.** See who sends what, and leave out the files you don’t want.\n- **Favourites and a PIN** for the devices you trust and the ones you don’t.\n- **No app on the other side?** Share a link that opens in a browser.\n- **Stays on your network.** Nothing goes over the internet.\n\n## In detail\n\nSends files, folders and text to devices on your network that run [LocalSend](https://localsend.org), and receives\nthem, without the LocalSend app on this computer. Works on Windows, Mac and Linux, one-to-one and in Multi-device.\nIt isn't made by LocalSend's authors: it speaks their [protocol](https://github.com/localsend/protocol), v2.2 and v1,\nwritten from the specification.\n\n## Use\n\nThe LocalSend page is in the sidebar.\n\n- **Send**: choose files, a folder or a text, switch on one or more devices, Send. A device that isn't listed: Search,\n  or add its address under Favourites.\n- **Receive**: off at first. Switch on *Receive files and text*. A window asks before files are saved and lets you leave\n  some out. They go where TwinDesk puts received files, or in a folder you choose. A text is just shown.\n- **PIN**: others have to write it first. Five wrong ones from a device, or 20 in all, and it has to wait five minutes.\n- **Favourites**: a device's key is remembered. If it changes, nothing is sent until you say it's right. *Save its files\n  without asking* is for favourites only, and its key is checked at its address each time.\n- **Share with a browser**: a link and a PIN for a device without LocalSend. Not encrypted, and it ends after 30 minutes.\n\n## If a device isn't found\n\n- A firewall: this computer needs TCP port 53317 (or the one the page shows) and UDP port 53317 open for private networks.\n  The plugin says so and never changes the firewall.\n- Guest and some public networks keep devices apart.\n- With the LocalSend app open on the same computer its port is taken: the next free one is used, and the page says so.\n\n## What it does on the network\n\nNothing until the page is open, receiving is on, or a link is shared. Then one HTTPS port and one UDP socket, both closed\nabout 15 seconds after the page is left with receiving off. It announces this computer three times within two seconds\nwhen it starts and at Search, not again unless the network changes. Only Search asks every address (at most 254 for each network).\nNever the internet.\n\n## Limits\n\n- Someone's name proves nothing on this protocol: accept what you expect. Devices with encryption switched off are\n  marked, and can't be saved from without asking.\n- At most 5000 files at once. Links in folders are left out. Another device's *Share via link* isn't opened here: use a browser.\n- Hashes are checked when the sender gives them; this plugin doesn't send them.\n- Texts received are kept until TwinDesk closes. The history has the last 50 transfers.\n\n## Files\n\n`lib/proto.js` what others say, checked, and safe names. `lib/server.js` receiving. `lib/save.js` files on the disk. `lib/send.js`\nsending. `lib/discovery.js` finding devices. `lib/client.js` connections checked by key. `lib/cert.js` this computer's\ncertificate. `lib/share.js` the browser link. `lib/app.js` the page and what is on when. `ui/request.html` the question.\n\nTests, on 127.0.0.1 only: `TWINDESK_APP=<TwinDesk source> node test/receive.js` and `test/send.js`.",
-      "downloads": 137
+      "downloads": 138
     },
     {
       "id": "ai-agents",
