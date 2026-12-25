@@ -51,7 +51,7 @@ const move = new Springs({ w: 96, h: 32, r: 16, ax: 0, ay: 0, as: 0.3, fx: 0, fy
   if (seen2) follow(v, true);
 }, (k) => { const [s, d] = motion(); return !s ? [0, 0] : k === 'h' || k === 'fy' ? [s * 0.86, d * 0.9] : [s, d]; }); // its height a little after its width
 move.fine = { w: 0.15, h: 0.15, r: 0.15, ax: 0.1, ay: 0.1, fx: 0.1, fy: 0.1, sx: 0.15, sy: 0.15 };
-move.still = () => { if (!mode) return; if (L.real) stand(boxOf(move.v), true); else if (seen2) follow(move.v); if (mode === 'rest') wantShot(4000); const r = reach(mode); if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
+move.still = () => { if (!mode) return; if (L.real) stand(boxOf(move.to), true); else if (seen2) follow(move.v); if (mode === 'rest') wantShot(4000); const r = reach(mode); if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
 
 // ---- sizes ----
 const widget = () => !!L.bar;
@@ -100,10 +100,13 @@ function content() {
   if (show2 === 'turns') { const all = ['next', 'device', 'notif', 'shelf'].map(told2).filter((x) => x && x.on).concat(longDay()); return all[turnAt2 % all.length]; }
   return told2(show2) || (show2 === 'next' ? { title: 'Nothing planned', text: dateOf(Date.now()), icon: 'today', tab: 'today', symbol: true } : longDay());
 }
+// On the left at rest, he stays there in what opens.
+const lefty = () => widget() && iconOf() === 'face' && !(tab === 'music' && music);
 function fillWidget() {
   if (!L || !widget()) return;
   const m = holds();
   says2 = content();
+  body.classList.toggle('lefty', lefty());
   const a = says2.title || '', b = says2.text || '';
   $('w-title').textContent = a; $('w-text').textContent = b;
   words2 = Math.ceil(Math.min(low() ? W().wMost * 1.3 : W().wMost, Math.max(24, low() ? wide2(a, 600) + (b ? wide2(b, 400) + 7 : 0) : Math.max(wide2(a, 600), wide2(b, 400))))) + 2;
@@ -228,7 +231,7 @@ function spots(m, w, h) {
   }
   if (m === 'bar') f = n ? [0, pad + 55, 2, f[3]] : [0, 18 + pad, 0.95, f[3]];
   if (m === 'carry') f = [0, 30 + pad, 0.6, 0];
-  if (m === 'peek') { a = [12, 12 + pad, 52 / 84, 1]; f = music ? [0, 38 + pad, 1.5, f[3]] : [w / 2 - 44, 36 + pad, 1.5, f[3]]; if (!music) a[3] = 0; }
+  if (m === 'peek') { a = [12, 12 + pad, 52 / 84, 1]; f = music ? [0, 38 + pad, 1.5, f[3]] : [(w / 2 - 44) * (lefty() ? -1 : 1), 36 + pad, 1.5, f[3]]; if (!music) a[3] = 0; }
   if (m === 'pop') {
     if (pop && pop.kind === 'song') a = [12, 10 + pad, 44 / 84, body.classList.contains('hush') ? 0 : 1];
     if (body.classList.contains('hush')) f = [0, pad + 19, 1.1, f[3]];
@@ -239,7 +242,7 @@ function spots(m, w, h) {
   if (m === 'drop') f = [w / 2 - 38, pad + 22, 1, f[3]];
   if (m === 'tray') {
     if (tab === 'music' && music) a = L.aside ? [(w - big()) / 2, 4 + headroom(), big() / 84, 1] : [22, 2 + headroom(), 64 / 84, 1];
-    f = tab === 'notchie' ? [dressing ? -w / 2 + 114 : 0, (L.aside ? 150 : 90) + headroom(), 3.6, f[3]] : tab === 'music' && !music ? (picks() ? [0, 28 + headroom(), 1.9, f[3]] : [0, 48 + headroom(), 2.7, f[3]]) : tab === 'music' ? [w / 2 - 54, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 42, n.height / 2 - 1.5, 0.85, f[3]] : [w / 2 - 46, 21.2, 1.1, f[3]];
+    f = tab === 'notchie' ? [dressing ? -w / 2 + 114 : 0, (L.aside ? 150 : 90) + headroom(), 3.6, f[3]] : tab === 'music' && !music ? (picks() ? [0, 28 + headroom(), 1.9, f[3]] : [0, 48 + headroom(), 2.7, f[3]]) : tab === 'music' ? [w / 2 - 54, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 42, n.height / 2 - 1.5, 0.85, f[3]] : [(w / 2 - 46) * (lefty() ? -1 : 1), 21.2, 1.1, f[3]];
   }
   if (m === 'away') f[3] = 0;
   if (music && !music.art) a[3] = 0;
@@ -319,12 +322,12 @@ const PANEL = { windows: ['#232323', '#f3f3f3'], mac: ['#1d1e26', '#e9eaf0'], gn
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 let desk = ''; // the picture that is set
 function material() {
-  const p = L.paint, win11 = !!L.real, mica = !win11 && (widget() ? L.kind === 'windows' && W().wPanel !== 'solid' : ['mica', 'acrylic'].includes(L.theme)), glass = widget() ? L.kind === 'mac' : L.theme === 'glass';
+  const p = L.paint, win11 = !!L.real, mica = !win11 && (widget() ? L.kind === 'windows' && ['acrylic', 'mica'].includes(W().wPanel) : ['mica', 'acrylic'].includes(L.theme)), glass = widget() ? L.kind === 'mac' : L.theme === 'glass';
   if (glass && L.tone === 'auto' && bright !== null) L.light = bright; // as Apple's own: it goes with what is behind it
-  const same = widget() && L.kind === 'windows' && L.match && !(L.tone !== 'auto' && L.light !== L.sysLight) ? L.match : ''; // the taskbar's own colour
+  const same = widget() && L.kind === 'windows' && L.match; // the taskbar's own colour, or one that was picked
   const hex = same || (win11 || (glass && !widget()) ? (L.light ? '#f3f3f3' : glass ? '#1d1e26' : '#1c1c1c') : widget() ? PANEL[L.kind][L.light ? 1 : 0] : mica ? (L.light ? '#f3f3f3' : '#1c1b1b') : L.theme === 'custom' ? p.colour : COLOURS[L.theme] || '#000000'), [r, g, b] = rgb(hex);
   body.classList.toggle('real', win11); if (!glass) clearGlass();
-  const veil2 = same ? 90 : L.light !== L.sysLight ? Math.max(72, L.veil) : L.veil; // the system's own is dark, or light: the other one takes more
+  const veil2 = L.light !== L.sysLight ? Math.max(72, L.veil) : L.veil; // the system's own is dark, or light: the other one takes more
   body.style.setProperty('--over', `rgba(${r}, ${g}, ${b}, ${Math.max(2, veil2) / 100})`);
   const gt = rgb(L.glassTint), clear2 = L.glassTint === '#24283a'; body.style.setProperty('--gt', clear2 && L.light ? '250, 250, 253' : gt.join(', '));
   const see = widget() || mica || glass || win11 ? 0 : p.clear;
@@ -343,7 +346,10 @@ const boxOf = (v) => {
 };
 function follow(v, on) { // on: as it moves
   const b = boxOf(v);
-  if (L.real) return stand(b, !on && !move.frame);
+  if (L.real) { // there, to the eye: the last half pixel takes the springs a while
+    const there = ['w', 'h', 'sx', 'sy'].every((k) => Math.abs(move.to[k] - move.v[k]) < 0.6 && Math.abs(move.speed[k]) < 14);
+    return there ? stand(boxOf(move.to), true) : stand(b, !on && !move.frame);
+  }
   if (!shotAt) return undefined;
   $('glass').style.transform = `translate(${shotAt.x - b.x}px, ${shotAt.y - b.y}px)`;
   const Z = 0.86; // the rim shows what is beside it, drawn together, as thick glass does
@@ -362,6 +368,7 @@ function stand(b, still2) {
     return;
   }
   clearTimeout(leaveBy); leaveBy = 0;
+  if (key === standAt && !body.classList.contains('going')) { mat(mode === 'away' ? null : b); return; }
   standAt = key;
   mat(mode === 'away' ? null : b);
   clearTimeout(showBy); showBy = setTimeout(() => body.classList.remove('going'), 50);

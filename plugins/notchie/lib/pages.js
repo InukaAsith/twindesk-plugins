@@ -29,20 +29,20 @@ function pages(o) {
   const screens = o.displays.length > 1 && row('display', { kind: 'select', options: [{ value: '', label: 'Primary' }, ...o.displays.map((d, i) => ({ value: d.id, label: d.name || `Display ${i + 1}` }))] });
   const match = (what, label, hint) => ({ label, hint, kind: 'button', button: 'Match', op: 'match', args: { what } });
   const themes = widget
-    ? { title: 'Style', rows: rows(pick('widget', { value: o.kind }), o.kind === 'windows' && pick('wPanel'), pick('tone'), o.kind === 'windows' && o.real11 && ['acrylic', 'mica'].includes(s.wPanel) && 'veil', ...(o.kind === 'mac' ? ['glassTint', 'glass'] : []), pick('wPlate'), pick('wRound')) }
+    ? { title: 'Style', rows: rows(pick('widget', { value: o.kind }), o.kind === 'windows' && pick('wPanel'), o.kind === 'windows' && s.wPanel === 'solid' && 'wBack', !(o.kind === 'windows' && ['taskbar', 'solid'].includes(s.wPanel)) && pick('tone'), o.kind === 'windows' && o.real11 && ['acrylic', 'mica'].includes(s.wPanel) && 'veil', ...(o.kind === 'mac' ? ['glassTint', 'glass'] : []), pick('wPlate'), pick('wRound')) }
     : { title: 'Background', rows: rows(pick('theme', { options: pick('theme').options.filter((x) => x.value !== 'acrylic' || o.real11 || s.theme === 'acrylic') }), s.theme === 'custom' && 'back', !solid && pick('tone'), seeing && o.real11 && 'veil', ...(s.theme === 'glass' ? ['glassTint', 'glass'] : []), solid && 'clear', o.picks && match('taskbar', 'Match taskbar colour', 'Reads the colour of the taskbar or panel from the screen once'), o.picks && match('here', 'Match colour at this position', 'Reads the colour beside Notchie from the screen once')) };
   const shows = { title: 'Contents', rows: rows('wSong', s.wSong && pick('wKeys'), pick('wShow'), ...(s.wShow === 'lines' ? ['wLine1', 'wLine2'] : []), ...(['device', 'auto', 'turns'].includes(s.wShow) || (s.wShow === 'lines' && [s.wLine1, s.wLine2].some((x) => /^device/.test(x))) ? [row('wDevice', { kind: 'select', options: [{ value: '', label: 'Any' }, ...o.devices] })] : []), s.wShow === 'turns' && 'wTurn', ...(s.wShow === 'text' || (s.wShow === 'lines' && [s.wLine1, s.wLine2].some((x) => /^text/.test(x))) ? ['wTitle', 'wText'] : []), 'wTap', pick('wGrow')) };
   return [
     { id: 'type', title: 'Type', cards: [{ rows: rows(pick('style', { value: o.style }), o.real && { label: 'Built-in notch', hint: 'The notch shape surrounds it; other shapes sit below it', kind: 'info', value: round ? 'In use' : 'Not in use' }) }, themes] },
-    ...(widget ? [{ id: 'widget', title: 'Widget', cards: [shows, { title: 'Layout', rows: rows(pick('wLines'), pick('wIcon'), 'wFont', 'wMost') }] }] : []),
+    ...(widget ? [{ id: 'widget', title: 'Widget', cards: [shows, { title: 'Layout', rows: rows(pick('wLines'), pick('wIcon'), 'wFont', 'wMost', row('size', { label: 'Size of the open panel', hint: '' })) }] }] : []),
     { id: 'position', title: 'Position', cards: [widget ? { note: o.wayland || '', rows: rows(pick('widgetAt', { hint: s.widgetAt === 'manual' ? dragged : DEF.get('widgetAt').hint }), ...(s.widgetAt === 'manual' ? ['widgetX', 'lock'] : []), screens) } :
       { note: o.wayland || '', rows: rows(pick('place', { hint: manual ? 'Drag Notchie on the screen, or use the sliders' : DEF.get('place').hint }), ...(manual ? ['atX', 'atY', 'lock'] : o.room ? [move('moveX', o.room.x), move('moveY', o.room.y)] : []), 'taskbar',
         screens) },
     ] },
-    { id: 'shape', title: 'Size', cards: [
-      { rows: rows(pick('size', widget ? { hint: 'The open panel. Closed, it is as high as the taskbar or Dock' } : {}), ...(round || spot ? [] : widget ? [] : ['wider', 'taller'])) },
-      ...(widget ? [] : [{ title: 'Closed shape', rows: rows(!round && !spot && pick('width'), !spot && pick('clock'), pick('right'), s.right === 'bars' && 'waves') }]),
-    ] },
+    ...(widget ? [] : [{ id: 'shape', title: 'Size', cards: [
+      { rows: rows(pick('size'), ...(round || spot ? [] : ['wider', 'taller'])) },
+      { title: 'Closed shape', rows: rows(!round && !spot && pick('width'), !spot && pick('clock'), pick('right'), s.right === 'bars' && 'waves') },
+    ] }]),
     { id: 'look', title: 'Appearance', cards: [{ rows: rows('accent', 'tabColors') }, { title: 'Motion', rows: rows('motion', pick('alive'), { label: 'Preview', kind: 'button', button: 'Show', op: 'try' }) }] },
     { id: 'face', title: 'Face', cards: [{ rows: rows(pick('face')) }, ...(s.face === 'none' ? [] : [{ title: 'Behaviour', rows: rows('look', 'blink', 'sleep', 'acts', 'shift', 'dance') }, { title: 'Performance', rows: rows('frames', 'battery') }])] },
     { id: 'open', title: 'Opening', cards: [

@@ -48,10 +48,17 @@ class Back {
     this.at = r;
     const p = this.pane;
     if (!p || p.isDestroyed() || !this.w || this.w.isDestroyed()) return;
-    if (!r || !this.w.isVisible()) { p.setBounds({ x: FAR, y: 0, width: 40, height: 40 }); return; }
-    if (came) this.w.moveTop();
+    if (!r || !this.w.isVisible()) { clearInterval(this.fading); p.setBounds({ x: FAR, y: 0, width: 40, height: 40 }); return; }
+    if (came) { this.w.moveTop(); this._fade(p); }
     const [x, y] = this.w.getPosition(), l = Math.round(r.x), t = Math.round(r.y);
     p.setBounds({ x: x + l, y: y + t, width: Math.max(1, Math.round(r.x + r.w) - l), height: Math.max(1, Math.round(r.y + r.h) - t) });
+  }
+  // It comes softly, its shadow too.
+  _fade(p) {
+    clearInterval(this.fading);
+    let n = 0;
+    p.setOpacity(0);
+    this.fading = setInterval(() => { if (p.isDestroyed() || ++n >= 10) clearInterval(this.fading); if (!p.isDestroyed()) p.setOpacity(Math.min(1, n / 10)); }, 24);
   }
   // The same place again, after something else moved or raised it: only another size makes Windows look at its border again.
   again() {
@@ -61,7 +68,7 @@ class Back {
   }
   // On top again, what is behind it comes along.
   up() { if (this.w && !this.w.isDestroyed() && !(this.pane && this.at)) this.w.moveTop(); }
-  drop() { for (const x of [this.pane, this.root]) if (x && !x.isDestroyed()) x.destroy(); this.pane = this.root = this.w = null; }
+  drop() { clearInterval(this.fading); for (const x of [this.pane, this.root]) if (x && !x.isDestroyed()) x.destroy(); this.pane = this.root = this.w = null; }
 }
 
 // May the screen be looked at without asking the person anything?

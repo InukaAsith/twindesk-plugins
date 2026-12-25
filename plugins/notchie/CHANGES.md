@@ -1,7 +1,7 @@
-- Real Mica and Acrylic on Windows 11, drawn by Windows itself, with a tint you can set.
-- Liquid glass now blurs what is behind it and bends it at the edge, and comes in the system’s colours.
-- The widget opens in place, so your pointer stays on it and a click goes straight to the menu. Its panel has your taskbar’s colour.
-- Widget: choose what each line shows.
-- Light or dark for the widget, Mica, Acrylic and Liquid glass.
-- Settings use TwinDesk’s own background, style and theme, and show pictures for the widget’s options.
-- Settings that do nothing for the widget are no longer shown with it.
+- Fixed: settings now really use TwinDesk’s background, style and theme.
+- Fixed: opening the settings no longer takes off what Notchie is wearing.
+- The widget’s panel keeps one look as it opens, without a shadow appearing afterwards. Acrylic and Mica fade in softly.
+- Notchie stays on the left in what opens when he is on the left in the widget.
+- Solid: pick the panel’s colour.
+- The widget shows the date by default when nothing is playing.
+- The Size page is gone for the widget. The size of its panel is under Widget.

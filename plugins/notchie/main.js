@@ -21,7 +21,7 @@ const { Wayland } = require('./lib/wayland.js');
 const Bar = require('./lib/bar.js');
 const Widget = require('./lib/widget.js');
 const Back = require('./lib/back.js');
-const { dress } = require('./lib/dress.js');
+const Theme = require('./lib/theme.js');
 
 const TABS = ['music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
 const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
@@ -71,7 +71,7 @@ exports.activate = (ctx) => {
     const k = G.scale(s), own = style() === 'notch', d = G.displayOf(displays, s), widget = G.widget(s) && s.bar, px = (v) => v / k;
     // The page is drawn k times as big, a Mac's notch is not.
     return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
-     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : '', glass: s.glass, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
+     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
       q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear } };
   };
   const custom = () => (G.widget(s) ? s.widgetAt : s.place) === 'manual';
@@ -79,7 +79,7 @@ exports.activate = (ctx) => {
   const kind = () => (s.widget !== 'auto' ? s.widget : os === 'win' ? 'windows' : os === 'mac' ? 'mac' : /KDE/i.test(process.env.XDG_CURRENT_DESKTOP || '') ? 'kde' : 'gnome');
   // Behind it: is the system dark, and for Mica the desktop's picture. Read when wanted; the system says when its colours change.
   const dim = { light: false, app: false, desktop: '', at: 0, bar: '' };
-  const wantsDesktop = () => !material() && (G.widget(s) ? kind() === 'windows' && s.wPanel !== 'solid' : ['mica', 'acrylic'].includes(s.theme));
+  const wantsDesktop = () => !material() && (G.widget(s) ? kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) : ['mica', 'acrylic'].includes(s.theme));
   async function readDesktop(ms = 0) {
     if (!wantsDesktop() || Date.now() - dim.at < ms) return;
     dim.at = Date.now();
@@ -165,7 +165,7 @@ exports.activate = (ctx) => {
     mine.on('hidden', () => back.put(null)); mine.on('shown', () => { w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === w) back.drop(); });
   }
   // Windows' own material, where it is wanted and there is one.
-  const material = () => { const k = G.widget(s) ? (kind() === 'windows' && s.wPanel !== 'solid' ? (s.wPanel === 'taskbar' ? 'acrylic' : s.wPanel) : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
+  const material = () => { const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
   // Liquid glass: what is behind it, looked at as it rests, as the pointer comes and as another app comes to the front.
   const glassy = () => (G.widget(s) ? kind() === 'mac' : s.theme === 'glass');
   let grabbing = false;
@@ -587,7 +587,7 @@ exports.activate = (ctx) => {
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());
   // Its page stands on TwinDesk's own background, in the colours TwinDesk has now (its style, a theme): only read, from its window.
-  ctx.handle('dress', () => dress(windows(), ctx.log));
+  ctx.handle('theme', () => Theme.of(windows(), ctx.log));
   ctx.handle('set', ({ key, value }) => {
     if (Widget.DEF.has(key)) {
       if (!extra.set(key, value)) return;

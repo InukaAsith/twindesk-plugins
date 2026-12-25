@@ -288,3 +288,6 @@ body.still #bar i { transition-duration: var(--bar) !important; }
 #pill .kiss { position: absolute; z-index: 4; margin: -10px 0 0 -8px; font-style: normal; font-size: 17px; line-height: 20px; color: #ff4f79; pointer-events: none; animation: kiss 1s ease-in both; }
 @keyframes kiss { from { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; transform: translate(-46px, 26px) rotate(-14deg) scale(4.2); } }
 .dressing .love { left: calc(92px + var(--at)); }
+
+/* The Widget with Notchie at its left: he keeps that side in what opens. */
+.lefty #glance { left: 84px; } .lefty:not([data-tab="music"]):not([data-tab="notchie"]) #now { left: 80px; } .lefty.faced:not([data-tab="music"]):not([data-tab="notchie"]) #time { right: 24px; }
