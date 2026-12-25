@@ -20,6 +20,7 @@ const TABS = ['music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 
 const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
 const KEYS = { open: 'Open and close the tray', private: 'Privacy mode', ...PAGES };
 const LOW = 15; // percent
+const CATCH_MS = 160; // a window is held this long at Notchie before it opens for it
 const PHONES = /head|ear|buds|pods|airpod|kopfh|casque|auricular|cuffie|fones|słuchawk|наушник|навушник|kulakl|אוזניות|耳/i; // the sound goes to something worn
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
@@ -34,7 +35,8 @@ exports.activate = (ctx) => {
   const tell = (e) => { ctx.log(e.message); say({ t: 'pop', pop: { kind: 'note', title: e.message } }); };
 
   // ---- what its page draws ----
-  const music = new Music(ctx, (started) => { say({ t: 'music', music: music.view() }); if (started) readSound().catch(() => {}); if (started && s.popSong && Date.now() > quiet) say({ t: 'song' }); });
+  const music = new Music(ctx, (started) => { sayMusic(); if (started) readSound().catch(() => {}); if (started && s.popSong && Date.now() > quiet) say({ t: 'song' }); });
+  const sayMusic = () => say({ t: 'music', music: music.view(), places: music.places(), on: music.on(), level: music.level() });
   const devices = new Devices(ctx, () => say({ t: 'devices', devices: devices.list() }));
   const rezume = () => { const o = ctx.control.rezume.offer(); return o && { kind: o.kind, title: o.title || o.name || o.app, app: o.app, icon: o.icon }; };
   const rezumeOn = () => { try { return ctx.control.get('rezume.on') === true; } catch (_) { return true; } }; // TwinDesk without that switch
@@ -49,11 +51,13 @@ exports.activate = (ctx) => {
     fs.writeFileSync(wearFile, JSON.stringify(wear));
     return say(look());
   }
+  // What opens the tray. With the small card first, the pointer on it only brings that.
+  const opening = () => (s.peek !== 'tray' && s.open === 'hover' ? 'click' : s.open);
   const look = () => {
-    const { theme, accent, motion, open, wait, bar, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive } = s;
+    const { theme, accent, motion, wait, bar, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive } = s;
     const k = G.scale(s), own = style() === 'notch';
     // The page is drawn k times as big, a Mac's notch is not.
-    return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own), place: G.place(s), k, q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open, wait, bar, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, calm: alive === 'off', tucked, wear } };
+    return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own), place: G.place(s), k, q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, bar, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear } };
   };
   // Has this computer a battery? Asked once, the first time its ring is wanted; how full it is the page knows itself.
   let cell = null;
@@ -66,7 +70,7 @@ exports.activate = (ctx) => {
     ctx.events.now('computer.battery').then((x) => { cell = !!x; say({ t: 'battery', has: cell }); }).catch(() => {});
   };
   const all = () => { say(look()); state(); };
-  const state = () => { sayCell(); say({ t: 'music', music: music.view() }); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
+  const state = () => { sayCell(); sayMusic(); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
 
   // ---- the window ----
   async function open() {
@@ -113,21 +117,28 @@ exports.activate = (ctx) => {
     ctx.after(400, () => { if (shown === 'windows') listWindows().catch(tell); });
   }
 
-  // ---- a window held by its title bar and brought here: the desktops to let it go on. Heard of only while that's on ----
+  // ---- a window held by its title bar and brought here: the desktops or the part of a screen to let it go on. Heard of only while that's on ----
   const canCarry = () => canWindows() && !ctx.events.why('computer.windowDrag');
-  let carrying = 0; // 1: asked for the desktops, 2: they show
+  let carrying = 0, resting = null; // 1: asked for the screens and desktops, 2: they show; resting: held there a moment, not only passing
+  const passed = () => { if (resting) { resting(); resting = null; } };
   function carry(e) {
     if (!win || covered) return;
     const d = G.displayOf(displays, s), f = G.full(s, notch), at = G.place(s);
     if (!d) return;
     const x = e.x - (at.endsWith('left') ? d.x : at.endsWith('right') ? d.x + d.width - f.width : d.x + (d.width - f.width) / 2), y = e.y - (at.startsWith('bottom') ? d.y + d.height - f.height : d.y);
     const edge = at.startsWith('bottom') ? f.height - y : y, in2 = (px, py) => x > px && x < f.width - px && edge >= -4 && edge < py;
-    if (e.at === 'end') { if (carrying === 2) say({ t: 'carry', at: 'end', id: e.id, x, y }); carrying = 0; return; }
+    const at2 = { x, y, w: f.width, h: f.height };
+    if (e.at === 'end') { passed(); if (carrying === 2) say({ t: 'carry', at: 'end', id: e.id, ...at2 }); carrying = 0; return; }
     if (!carrying && in2(f.width * 0.22, 46)) {
-      carrying = 1;
-      ctx.computer.windows.board().then((board) => { if (carrying !== 1) return; carrying = 2; say({ t: 'carry', at: 'start', board, id: e.id, x, y }); }).catch(() => { carrying = 0; });
-    } else if (carrying === 2) {
-      if (in2(-30, 190)) say({ t: 'carry', at: 'move', x, y }); else { carrying = 0; say({ t: 'carry', at: 'off' }); }
+      if (resting) return;
+      resting = ctx.after(CATCH_MS, () => {
+        resting = null;
+        carrying = 1;
+        ctx.computer.windows.board().then((board) => { if (carrying !== 1) return; carrying = 2; say({ t: 'carry', at: 'start', board, id: e.id, ...at2 }); }).catch(() => { carrying = 0; });
+      });
+    } else if (!carrying) passed();
+    else if (carrying === 2) {
+      if (in2(-30, 215 * G.scale(s) + (notch ? notch.height : 0))) say({ t: 'carry', at: 'move', ...at2 }); else { carrying = 0; say({ t: 'carry', at: 'off' }); }
     }
   }
 
@@ -159,6 +170,10 @@ exports.activate = (ctx) => {
   const has = { notchie: () => s.face !== 'none', ask: () => !!ask.key, clips: () => s.clips, windows: () => canWindows() };
   const tabs = () => TABS.filter((x) => (s[`tab${cap(x)}`] ?? true) && (!has[x] || has[x]()));
   const tabsAll = () => TABS.filter((x) => x !== 'windows' || canWindows());
+  // The tab that was open last: the tray opens there again, after a restart too.
+  const tabFile = path.join(ctx.dataDir(), 'tab.txt'), PAGES_KEPT = new Set(TABS.filter((x) => !['rezume', 'notchie', 'power'].includes(x)));
+  let lastTab = '';
+  try { const x = fs.readFileSync(tabFile, 'utf8'); if (PAGES_KEPT.has(x)) lastTab = x; } catch (_) { /* never open yet */ }
   const keysFile = path.join(ctx.dataDir(), 'keys.json');
   let keys = {};
   try { keys = JSON.parse(fs.readFileSync(keysFile, 'utf8')) || {}; } catch (_) { /* none picked */ }
@@ -246,7 +261,9 @@ exports.activate = (ctx) => {
   // The tab that shows, '' while the tray is closed: only then is anything asked.
   function tab(id) {
     shown = id;
+    if (PAGES_KEPT.has(id) && id !== lastTab) { lastTab = id; fs.writeFile(tabFile, id, () => {}); }
     devices.setOpen(id === 'devices');
+    music.setOpen(id === 'music');
     if (id === 'devices') say({ t: 'devices', devices: devices.list() });
     if (id === 'music') { music.look(); readSound().catch(() => {}); }
     if (id === 'shelf') say({ t: 'shelf', count: shelf.size, items: shelf.view() });
@@ -277,6 +294,8 @@ exports.activate = (ctx) => {
       case 'desks': return ctx.save({ desks: m.on === true });
       case 'tab': return tab(TABS.includes(m.id) ? m.id : '');
       case 'look': return music.look();
+      case 'unplay': return music.dismiss();
+      case 'place': return music.choose(String(m.id));
       case 'glance': glance(); if (s.tabToday && calendar.link) { await readCalendar(1800000); glance(); } return undefined;
       case 'lyrics': return words(m);
       case 'media': return music.act(m.a, { pos: Number(m.pos) || 0 });
@@ -394,6 +413,7 @@ exports.activate = (ctx) => {
   const P = () => require('./lib/pictures.js');
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   const pick = (key, label) => ({ label: label || def(key).label, pick: { op: 'set', args: { key }, value: key === 'style' ? style() : s[key], options: def(key).options.filter((o) => o.value !== 'auto').map((o) => ({ ...o, image: P().of(key, o.value) })) } });
+  const fullWith = () => { const r = pick('open'); r.pick.value = opening(); r.pick.options = r.pick.options.filter((o) => o.value !== 'hover'); return r; };
   const plain = (...keys) => keys.map((k) => ({ setting: k }));
   ctx.handle('set', ({ key, value }) => { if (def(key)) ctx.save({ [key]: value }); });
   ctx.handle('try', () => { say({ t: 'pop', pop: { kind: 'hello' } }); });
@@ -410,7 +430,7 @@ exports.activate = (ctx) => {
       { title: 'Face', rows: [pick('face'), ...(s.face === 'none' ? [] : plain('look', 'blink', 'sleep', 'acts', 'shift', 'dance', 'frames', 'battery'))] },
       { title: 'Look', rows: [pick('theme'), ...plain('accent', 'tabColors'), pick('right'), ...plain('lyrics', 'titles')] },
       { title: 'Date and time', rows: plain('topClock', ...(s.topClock ? ['ring'] : []), 'hours', ...(s.tabToday ? ['week'] : [])) },
-      { title: 'Opening', rows: [pick('open'), ...(s.open === 'click' ? [] : plain('wait')), ...plain('wheel', 'tuck', 'full'), ...(s.full && ctx.events.why('computer.fullscreen') ? [{ label: 'Full screen', hint: ctx.events.why('computer.fullscreen') }] : [])] },
+      { title: 'Opening', rows: [pick('peek'), ...(s.peek === 'tray' ? [pick('open')] : [pick('peekOpen'), fullWith()]), ...(opening() === 'click' && (s.peek === 'tray' || s.peekOpen !== 'hold') ? [] : plain('wait')), ...plain('wheel', 'tuck', 'full'), ...(s.full && ctx.events.why('computer.fullscreen') ? [{ label: 'Full screen', hint: ctx.events.why('computer.fullscreen') }] : [])] },
       { title: 'In the tray', rows: plain('tabMusic', 'tabShelf', ...(canWindows() ? ['tabWindows', 'desks', ...(canCarry() ? ['carry'] : [])] : []), 'tabDevices', 'tabNotifs', 'tabToday', 'tabAsk', 'tabNote', 'clips', 'tabRezume', 'tabFocus', 'focus', 'rest') },
       { title: 'Calendar', rows: [{ label: 'Calendar link', hint: calendarSays || (calendar.link ? 'Linked. Its events are in Today' : 'The secret iCal address of Google Calendar, Outlook or iCloud. It is kept encrypted'), kind: calendarSays ? 'bad' : undefined, input: { op: 'calendar', value: calendar.link, placeholder: 'https://…/basic.ics', max: 2000, password: true } }, ...plain('remind')] },
       ...(s.tabAsk ? [{ title: 'Ask', rows: [

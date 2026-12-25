@@ -5,7 +5,7 @@
 
 // [all of it, the resting shape once more]: the small ones shrink most where they always show, and stay readable open.
 const SIZES = { micro: [0.68, 0.66], mini: [0.76, 0.82], small: [0.86, 1], normal: [1, 1], large: [1.18, 1] };
-const FULL = { width: 492, height: 350 }; // the tray, the gap to the edge and a little for a bounce
+const FULL = { width: 588, height: 350 }; // the tray (560 for notifications), the gap to the edge and a little for a bounce
 const PLACES = ['top-left', 'top', 'top-right', 'bottom-left', 'bottom', 'bottom-right'];
 
 const scale = (s) => (SIZES[s.size] || SIZES.small)[0];

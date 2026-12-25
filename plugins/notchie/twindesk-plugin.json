@@ -1,7 +1,7 @@
 {
   "id": "notchie",
   "name": "Notchie",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "A notch for all your devices: a dynamic island that does things. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -33,7 +33,7 @@
         "title": "Notchie",
         "desc": "A little friend at the edge of your screen.",
         "icon": {
-          "line": "M32 53C46 53 53 48 52 36C51 22 50 13 45 13C40 13 38 19 32 19C26 19 24 13 19 13C14 13 13 22 12 36C11 48 18 53 32 53ZM24.500 32v5M39.500 32v5M28 44q4 3 8 0"
+          "fill": "M32 56.3C48.9 56.3 56.2 51.8 56.2 38.6C55.7 25 52.8 8.6 46.2 8.6C39.3 8.6 38 18.1 32 18.1C26 18.1 24.7 8.6 17.8 8.6C11.2 8.6 8.3 25 7.8 38.6C7.8 51.8 15.1 56.3 32 56.3ZM17.1 36.5Q22.6 27.8 28.1 36.5Q26.6 38 25.4 36.5Q22.6 33.2 19.8 36.5Q18.6 38 17.1 36.5ZM35.9 36.5Q41.4 27.8 46.9 36.5Q45.4 38 44.2 36.5Q41.4 33.2 38.6 36.5Q37.4 38 35.9 36.5ZM27.9 41.7Q32 44.6 36.1 41.7Q36.9 43 35.6 43.8Q32 49.2 28.4 43.8Q27.1 43 27.9 41.7Z"
         },
         "color": "#7c6cf0"
       }
@@ -281,9 +281,45 @@
       ]
     },
     {
+      "key": "peek",
+      "type": "choice",
+      "label": "Small card first",
+      "default": "card",
+      "options": [
+        {
+          "value": "card",
+          "label": "On"
+        },
+        {
+          "value": "tray",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "peekOpen",
+      "type": "choice",
+      "label": "Small card opens with",
+      "default": "hover",
+      "options": [
+        {
+          "value": "click",
+          "label": "A click"
+        },
+        {
+          "value": "hover",
+          "label": "The pointer on it"
+        },
+        {
+          "value": "hold",
+          "label": "A press and hold"
+        }
+      ]
+    },
+    {
       "key": "open",
       "type": "choice",
-      "label": "Opens with",
+      "label": "Full menu opens with",
       "default": "click",
       "options": [
         {
@@ -706,9 +742,9 @@
     {
       "key": "carry",
       "type": "bool",
-      "label": "Bring a window to Notchie to change its desktop",
-      "hint": "Hold a window by its title bar, move it here and let go on a desktop",
-      "default": false
+      "label": "Catch a window you drag to Notchie",
+      "hint": "Hold a window by its title bar, bring it here and let go on a part of the screen or on a desktop",
+      "default": true
     },
     {
       "key": "tabNote",

@@ -81,7 +81,7 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 - It opens with a click, a hold or by pointing. Pick its colour and animation too.
 - Your own keyboard shortcuts for any page.
 - Privacy mode hides titles, messages, events and copies while others see your screen.
-- Point at it for a small card: the song, or with nothing playing the time, the date and what is next today.
+- Point at it for a small card: the song, or with nothing playing the time, the date and what is next today. A click opens the full menu, on the tab you had open last. What opens each (a click, the pointer or a hold) is in its settings, and the small card can be off.
 - Right click and it slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the
   middle of that edge and it comes back. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.
 
