@@ -1,0 +1,41 @@
+{
+  "id": "classic-simple",
+  "name": "Classic Simple",
+  "version": "1.0.0",
+  "description": "TwinDesk’s flat look before the redesign: plain cards, coloured tiles, no gradient. Light and dark.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/classic-simple",
+  "engines": {
+    "api": 1,
+    "twindesk": ">=3.5.0"
+  },
+  "platforms": [
+    "mac",
+    "win",
+    "linux"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "simple",
+        "name": "Classic Simple",
+        "base": "simple",
+        "light": {
+          "background": "#f5f5f7",
+          "sidebar": "#e6e6ea",
+          "card": "#ffffff",
+          "text": "#1d1d1f",
+          "accent": "#0a6fdc"
+        },
+        "dark": {
+          "background": "#1e1e20",
+          "sidebar": "#161618",
+          "card": "#2e2e31",
+          "text": "#f5f5f7",
+          "accent": "#0a84ff"
+        }
+      }
+    ]
+  }
+}

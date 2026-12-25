@@ -23,6 +23,8 @@ in here. Every plugin and every update is a pull request that's read before it's
 | | |
 |---|---|
 | <a href="plugins/pastels"><img src="media/pastels/dark.png" width="360" alt="Pastels"></a> | <img src="media/pastels/icon.svg" width="28" align="top" alt=""> **[Pastels](plugins/pastels)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Mint, peach and lavender on quiet, rounded cards. Light and dark. |
+| <a href="plugins/classic-glass"><img src="media/classic-glass/dark.png" width="360" alt="Classic Glass"></a> | <img src="media/classic-glass/icon.svg" width="28" align="top" alt=""> **[Classic Glass](plugins/classic-glass)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>TwinDesk’s look before Aether: frosted panes over a soft gradient. Light and dark. Needs TwinDesk 3.5. |
+| <a href="plugins/classic-simple"><img src="media/classic-simple/dark.png" width="360" alt="Classic Simple"></a> | <img src="media/classic-simple/icon.svg" width="28" align="top" alt=""> **[Classic Simple](plugins/classic-simple)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>TwinDesk’s flat look before the redesign. Light and dark. Needs TwinDesk 3.5. |
 
 All of them are free and open source: the code that runs is the code you see here.
 
