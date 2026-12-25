@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "serial": 7,
+  "serial": 8,
   "plugins": [
     {
       "id": "key-mapping",
@@ -54,82 +54,216 @@
       "featured": true
     },
     {
-      "id": "ping",
+      "id": "pastels",
       "versions": [
         {
-          "version": "1.1.1",
-          "src": "4ca2c5060e0a4541906b4687e13f1e425045a5d3e8664b05ff729162391e7457",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "peer",
-            "notify"
-          ],
-          "notes": "Its own icon in the sidebar.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.1.1/ping-1.1.1.tdplugin",
-              "sha256": "255c80253a44567d216bc9dca4f76fc16b59fdd2cd328154fc044e5ea2b71643",
-              "size": 2527
-            }
-          ],
-          "date": "2026-12-23"
-        },
-        {
           "version": "1.1.0",
-          "src": "ecdef0a9f479e02696273f7787654c08754862d956a9ba9c96293c9819da3c98",
+          "src": "8d56e78f5e59a53ee88b0cc61e25b2089da312aa66ea87e6c59d5157f8f4d077",
           "twindesk": ">=3.4.0",
-          "needs": [
-            "peer",
-            "notify"
-          ],
-          "notes": "Ping now has its own page in the sidebar.",
+          "needs": [],
+          "notes": "Its own accent colours: mint, peach, lavender, sky, rose and butter.",
           "files": [
             {
               "os": "any",
               "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.1.0/ping-1.1.0.tdplugin",
-              "sha256": "5fee8568bf9d42722afb9ceea545de266e1cf9a127eb463626a779d93b388e9d",
-              "size": 2512
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/pastels-1.1.0/pastels-1.1.0.tdplugin",
+              "sha256": "22efb28a09f59cc5193aa93092329fd567c9f5f2bb6f745ab0164d263aeb9849",
+              "size": 1451
             }
           ],
           "date": "2026-12-23"
         },
         {
           "version": "1.0.0",
-          "src": "905cf8521d745a303fc624ecd35c8ca356c6f9055588b8b7c4c44e6ed7460927",
-          "twindesk": "",
-          "needs": [
-            "peer",
-            "notify"
-          ],
-          "notes": "",
+          "src": "0a5a554ff3f97417d9748bfe964c6e20e68718997b16e8bfc7b48220847ac486",
+          "twindesk": ">=3.4.0",
+          "needs": [],
+          "notes": "The first version.",
           "files": [
             {
               "os": "any",
               "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.0.0/ping-1.0.0.tdplugin",
-              "sha256": "10f789240356a6acf5eff091351029bf0d4c4245bbde06c9675a4786439fbb67",
-              "size": 1666
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/pastels-1.0.0/pastels-1.0.0.tdplugin",
+              "sha256": "7eae29fae04cf73091f8d51cac3fd3b46427161d87afcbb08b32582fc63f002b",
+              "size": 1277
             }
-          ]
+          ],
+          "date": "2026-12-23"
         }
       ],
-      "name": "Ping",
-      "description": "Measure the response time of your connected computers. Also a sample project for plugin developers.",
-      "author": "icariantk",
+      "name": "Pastels",
+      "description": "A theme for TwinDesk’s window: mint, peach and lavender on quiet, rounded cards. Light and dark.",
+      "author": "inukaasith",
       "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ping",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1ZmUwN2QiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyOGE3NDUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDMzaDExbDYtMTUgMTEgMjkgNy0yMCA0IDZoOSIvPjwvZz4KPC9zdmc+Cg==",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/pastels",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzE4MWEiLz48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2I1ZWFkMSIvPjxyZWN0IHg9IjEyIiB5PSIyNi41IiB3aWR0aD0iMjkiIGhlaWdodD0iMTEiIHJ4PSI1LjUiIGZpbGw9IiNmZmNjYWIiLz48cmVjdCB4PSIxMiIgeT0iNDEiIHdpZHRoPSIzNSIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2QzYjhmYiIvPjwvc3ZnPgo=",
       "pictures": [
         {
-          "file": "media/ping/ping.png",
-          "text": "Ping with one computer connected",
-          "sha256": "1c311b3caac75ea7620e578be9fffa4c79d35ebb387c31e0530d53cd6efb56f9"
+          "file": "media/pastels/dark.png",
+          "text": "Pastels, dark",
+          "sha256": "ee34b6a53fd4ad0649cf6f1faa533bb4839a9e19418439db29abb0410a9b094d"
+        },
+        {
+          "file": "media/pastels/light.png",
+          "text": "Pastels, light",
+          "sha256": "d8ada14527fe4963c432636ef81123be0f4267fca23a2f5b963a134bf16ca692"
         }
       ],
-      "about": "## What you get\n\n- **Response time** for every connected computer that has Ping, at the press of a button.\n- **Regular checks**, if you want them, as often as you choose.\n- **A notification** when a computer stops answering.\n\n## For plugin developers\n\nThis is the sample to start from: one short file with settings, a page in the sidebar and messages between computers.\nCopy `plugins/ping`, change the id, and read [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md)."
+      "about": "## What you get\n\n- **Three soft colours** taking turns on the sidebar's icons and the tiles that are on.\n- **Rounded, quiet cards**, near black in dark and warm white in light.\n- **Six accent colours of its own**: mint, peach, lavender, sky, rose and butter, in General › Appearance › Accent colour.\n- **Only colours.** Nothing runs, so it costs nothing.\n\n## Use it\n\nIn TwinDesk 3.4 or later: Plugins › Themes, Install, then Use. Or pick it later in General › Appearance › Style.",
+      "theme": true
+    },
+    {
+      "id": "crossing-animations",
+      "versions": [
+        {
+          "version": "1.2.0",
+          "src": "53c393886b3740245224d008ab777ca59d845c4142fb89023d4d71db067791ae",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "crossing"
+          ],
+          "notes": "Multicolour, every animation as a picture on the Mouse page, any colour you like, and a second colour.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.2.0/crossing-animations-1.2.0.tdplugin",
+              "sha256": "2f8ea1447679650f713439ca232224938ce30d2077052c1b4160d7c6568923e6",
+              "size": 8681
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.1.0",
+          "src": "11be5ee234cf7fe231993d75b5e54d407d7ca88c9b4564966ad18e672b6e5af4",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "crossing"
+          ],
+          "notes": "Colours of your own: set Colour to Your own, then pick the main and the second one.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.1.0/crossing-animations-1.1.0.tdplugin",
+              "sha256": "b1ce612990d8899509d857f817b783f2d520221b8a9f7dd7b9aff31821d75179",
+              "size": 6889
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.0.0",
+          "src": "1a7d688af94f487eb1e20d17ea4a7a21a1ec571e27e8abd320e569692db44b55",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "crossing"
+          ],
+          "notes": "First version: eight animations, with colour, size and speed.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.0.0/crossing-animations-1.0.0.tdplugin",
+              "sha256": "51cdc8f6de3e879b7d77e9ac019edf6c8d230a696c064ff8805b6bdce442cf43",
+              "size": 6499
+            }
+          ],
+          "date": "2026-12-23"
+        }
+      ],
+      "name": "Crossing animations",
+      "description": "Eight more animations for when your pointer crosses to another computer: tide, aurora, petals, stars, confetti, sound bars, frost and fireflies, in the colour, size and speed you like.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/crossing-animations",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzZWM4ZjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjc3ZDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNCAxM3YzOCIvPjxwYXRoIGQ9Ik0yNCAyM2M1IDUgNSAxMyAwIDE4IiBvcGFjaXR5PSIuOSIvPjxwYXRoIGQ9Ik0zMiAxNmM5IDkgOSAyMyAwIDMyIiBvcGFjaXR5PSIuNiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Im00NCAyNiA5IDYtOSA2eiIvPjwvZz4KPC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/crossing-animations/styles.png",
+          "text": "The eight animations: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies",
+          "sha256": "42ba769730e26d346080f77ef1bf3a6215795c8202d04e5a46fa58a6cd1a0068"
+        }
+      ],
+      "about": "## What you get\n\n- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.\n- **Your colour, size and speed.** Multicolour at first, or the system's accent colour, one of six, or any colour you like, and a second one with it.\n- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.\n- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.\n\n## Use it\n\nMouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.\nThe last swatch under Colour and Second colour takes any colour.\n*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.\n- With animations turned off in Windows or macOS, none is shown."
+    },
+    {
+      "id": "localsend",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "src": "6a0592fce7783ef003f6e7cfb4fcc374c2328b86d68cffda23f5c6296ce7ca08",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "net",
+            "files",
+            "window",
+            "notify",
+            "open",
+            "clipboard"
+          ],
+          "notes": "Its own icon in the sidebar.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/localsend-1.0.1/localsend-1.0.1.tdplugin",
+              "sha256": "ff260610ae990f476291c8e4443c5288fb002545754f07616173323d572e435b",
+              "size": 39263
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.0.0",
+          "src": "4fe4940390d0bf4ab5452ab86959219842b6ffddda4f6eab3fed32b46c934511",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "net",
+            "files",
+            "window",
+            "notify",
+            "open",
+            "clipboard"
+          ],
+          "notes": "The first version: send and receive files, folders and text, favourites, PIN, and a link for a browser.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/localsend-1.0.0/localsend-1.0.0.tdplugin",
+              "sha256": "6d611657111272d4dbec28e021fddf4757fb63d7a37e7212a0f1f3aab0812774",
+              "size": 39292
+            }
+          ],
+          "date": "2026-12-23"
+        }
+      ],
+      "name": "LocalSend",
+      "description": "Send and receive files, folders and text with nearby devices that run LocalSend. Transfers stay on your local network, and incoming files require your approval unless you trust the device.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMyNmMyYTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjg1NzMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMCAzMiA1MyAxMyA0MyA1MiAzMCAzOHoiLz48cGF0aCBkPSJNMzAgMzggNTMgMTMiLz48L2c+Cjwvc3ZnPgo=",
+      "pictures": [
+        {
+          "file": "media/localsend/send.png",
+          "text": "Sending a text to a computer nearby",
+          "sha256": "56587ae3e0cad3663e0049b71a2d1280c35d3b3cc284cb27be850dbf90a520ab"
+        },
+        {
+          "file": "media/localsend/receive.png",
+          "text": "Receiving, with a folder and a PIN",
+          "sha256": "60745779d4861b606c53eb85314860ebc7190a19afa7aaec9efea31d819a342e"
+        },
+        {
+          "file": "media/localsend/question.png",
+          "text": "The question before files are saved",
+          "sha256": "c3a0c747ecd920d4172575be2615b5a52f3372b7cff66902a588fd13f087d165"
+        }
+      ],
+      "about": "## What you get\n\n- **Reach devices without TwinDesk.** Phones, tablets and computers that have the free LocalSend app.\n- **Files, folders and text**, to one device or several at once.\n- **You are asked first.** See who sends what, and leave out the files you don’t want.\n- **Favourites and a PIN** for the devices you trust and the ones you don’t.\n- **No app on the other side?** Share a link that opens in a browser.\n- **Stays on your network.** Nothing goes over the internet.\n\n## In detail\n\nSends files, folders and text to devices on your network that run [LocalSend](https://localsend.org), and receives\nthem, without the LocalSend app on this computer. Works on Windows, Mac and Linux, one-to-one and in Multi-device.\nIt isn't made by LocalSend's authors: it speaks their [protocol](https://github.com/localsend/protocol), v2.2 and v1,\nwritten from the specification.\n\n## Use\n\nThe LocalSend page is in the sidebar.\n\n- **Send**: choose files, a folder or a text, switch on one or more devices, Send. A device that isn't listed: Search,\n  or add its address under Favourites.\n- **Receive**: off at first. Switch on *Receive files and text*. A window asks before files are saved and lets you leave\n  some out. They go where TwinDesk puts received files, or in a folder you choose. A text is just shown.\n- **PIN**: others have to write it first. Five wrong ones from a device, or 20 in all, and it has to wait five minutes.\n- **Favourites**: a device's key is remembered. If it changes, nothing is sent until you say it's right. *Save its files\n  without asking* is for favourites only, and its key is checked at its address each time.\n- **Share with a browser**: a link and a PIN for a device without LocalSend. Not encrypted, and it ends after 30 minutes.\n\n## If a device isn't found\n\n- A firewall: this computer needs TCP port 53317 (or the one the page shows) and UDP port 53317 open for private networks.\n  The plugin says so and never changes the firewall.\n- Guest and some public networks keep devices apart.\n- With the LocalSend app open on the same computer its port is taken: the next free one is used, and the page says so.\n\n## What it does on the network\n\nNothing until the page is open, receiving is on, or a link is shared. Then one HTTPS port and one UDP socket, both closed\nabout 15 seconds after the page is left with receiving off. It announces this computer three times within two seconds\nwhen it starts and at Search, not again unless the network changes. Only Search asks every address (at most 254 for each network).\nNever the internet.\n\n## Limits\n\n- Someone's name proves nothing on this protocol: accept what you expect. Devices with encryption switched off are\n  marked, and can't be saved from without asking.\n- At most 5000 files at once. Links in folders are left out. Another device's *Share via link* isn't opened here: use a browser.\n- Hashes are checked when the sender gives them; this plugin doesn't send them.\n- Texts received are kept until TwinDesk closes. The history has the last 50 transfers.\n\n## Files\n\n`lib/proto.js` what others say, checked, and safe names. `lib/server.js` receiving. `lib/save.js` files on the disk. `lib/send.js`\nsending. `lib/discovery.js` finding devices. `lib/client.js` connections checked by key. `lib/cert.js` this computer's\ncertificate. `lib/share.js` the browser link. `lib/app.js` the page and what is on when. `ui/request.html` the question.\n\nTests, on 127.0.0.1 only: `TWINDESK_APP=<TwinDesk source> node test/receive.js` and `test/send.js`."
     },
     {
       "id": "ai-agents",
@@ -308,165 +442,156 @@
       "about": "## What you get\n\n- **Start from a ready-made one.** Lock when you walk away, mute for a call, copy sign-in codes, and nine more.\n- **Many things can start one.** Calls, messages, notifications, files, battery, Wi-Fi, the app in front, a time or a shortcut.\n- **Do several steps.** Run actions, ask you, wait, repeat, send, copy, or choose between steps.\n- **Try it first.** Test runs the steps with made-up values, and History says why a run did nothing.\n- **Costs nothing while off**, and watches only what your automations use.\n\n## In detail\n\n\"When this happens, do this\", for your computers and phones. A page in TwinDesk's sidebar.\n\n- **When**: a device connects, leaves, is nearby or no longer is; a call rings, starts or ends; a text message or a\n  notification, from someone or some app, or with some text; a file arrives, by name or type; battery levels and\n  charging, of a phone or this computer; locked, unlocked, nobody there; Wi-Fi networks; the app in front; something\n  copied; media starts or stops; mouse and keyboard move to another device; a time on chosen days; every few minutes; a\n  keyboard shortcut. Several in one automation, and Run now.\n- **Only if**: time of day, days, which device, connected, battery, app in front, Wi-Fi network, locked, a value or\n  variable. All of them, or any.\n- **Do**: the Deck's actions and the phone's, notifications, questions and lists to choose from, wait, if and otherwise,\n  repeat, variables, copy, open a link, send files, text messages and replies, calls, a TwinDesk setting, another\n  automation, a web address. Values of what started it go into text as `{sender}`, `{text}`, `{file}` and so on.\n\n**Setup**: Ready-made has twelve to start from. They are added switched off. New automation makes one of your own. Test does\nits steps at once, with made-up values. History says why a run did nothing or failed.\n\n## Limits\n\n- Calls, Messages and Notifications have to be on in TwinDesk for what needs them; the list says when one is off.\n- On Wayland nothing tells which app is in front, and no app gets global shortcuts. The page says so.\n- A battery, Wi-Fi or app automation runs when something changes, not for how it already was as TwinDesk started.\n- What this computer can't tell (say, the Wi-Fi's name with Location off) never counts as yes.\n- At a time the computer slept through, an automation is skipped, or runs as it wakes if you chose that. A clock changed by hand is\n  noticed within the hour.\n- A web address gets no headers or passwords of yours. 20 text messages an hour is the most, for all automations together.\n\n## Safety\n\n- **Values from outside are only text.** What a message, a file name or a web address says can be shown, copied, stored or\n  sent. It is never put into a program, script, path, key press or typing; in an address only after the `?`, encoded.\n- **Somebody else's automations** are shown in full before they are added, start switched off, and ask before a run's\n  first step that opens, runs, types, sends or contacts something, until you allow that automation. Export leaves your devices out, but\n  not the numbers, addresses and texts in your steps.\n- **Nothing runs wild**: one run at a time (skip, wait or start again), 20 times a minute, 10 minutes, 500 steps, a pause\n  between runs if you want one. One that starts itself is held back for a minute, and switched off the third time. Stop all, and\n  Pause all.\n\n## What it asks for\n\nActions, events and asking you: always used. Phones: messages, replies, calls, media and switches in steps, and battery\nconditions. TwinDesk's settings: the setting step, sending files, copying, mouse and keyboard back here. Shortcuts, windows (choosing\nfrom a list), notifications, clipboard, files (Choose, in the editor), your devices' names. The internet: only for\n\"Call a web address\", to the address in the step.\n\n## Cost\n\nWith everything off: no listener, timer or message, and about 1 MB of memory. On: only the events in use are watched, once each; times share one\ntimer, set for the next one due and looked at once an hour at most until then. Conditions are read when they are asked."
     },
     {
-      "id": "command-palette",
+      "id": "ping",
       "versions": [
         {
-          "version": "1.1.0",
-          "src": "ea8cd6ab275b865f1bf1c5a3e544b441484990189ae2f1f3ddb656b6693b9e66",
+          "version": "1.1.1",
+          "src": "4ca2c5060e0a4541906b4687e13f1e425045a5d3e8664b05ff729162391e7457",
           "twindesk": ">=3.4.0",
           "needs": [
-            "window",
-            "shortcuts",
-            "actions",
-            "control",
-            "phone",
-            "files",
+            "peer",
             "notify"
-          ],
-          "notes": "A page of its own in the sidebar, with the shortcut, what it finds, its size and its history.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/command-palette-1.1.0/command-palette-1.1.0.tdplugin",
-              "sha256": "50bda324b4c60c6e8d2518bfef738a0606c712d663ffce0110d72b238a6d4422",
-              "size": 31013
-            }
-          ],
-          "date": "2026-12-23"
-        },
-        {
-          "version": "1.0.0",
-          "src": "bda929d8d1d750cf1bb721c14477730b5798083355e20719112097a25be4669c",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "window",
-            "shortcuts",
-            "actions",
-            "control",
-            "phone",
-            "files",
-            "notify"
-          ],
-          "notes": "The first version: search and run actions, devices, layouts, contacts, settings, phone apps, notifications and sums from one shortcut.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/command-palette-1.0.0/command-palette-1.0.0.tdplugin",
-              "sha256": "1a916bb190944a14b58b1532be7538a79023381ff648cc8c32954afcb7f89350",
-              "size": 30968
-            }
-          ],
-          "date": "2026-12-23"
-        }
-      ],
-      "name": "Command palette",
-      "description": "Find and run actions, devices, contacts, phone apps, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts and notifications are read only while it is open.",
-      "author": "inukaasith",
-      "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/command-palette",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM3ZDdhZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YjQ4ZDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjExIiB5PSIxMyIgd2lkdGg9IjQyIiBoZWlnaHQ9IjE0IiByeD0iNyIvPjxwYXRoIGQ9Im0xOSAxOCAzIDItMyAyIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTUgMzdoMzRNMTUgNDhoMjEiIG9wYWNpdHk9Ii44NSIvPjwvZz4KPC9zdmc+Cg==",
-      "pictures": [
-        {
-          "file": "media/command-palette/home.png",
-          "text": "The palette as it opens",
-          "sha256": "9077298df6c0936cf0084f72c2c22f56757e98195a798c771fac6f8fad38b187"
-        },
-        {
-          "file": "media/command-palette/settings.png",
-          "text": "Switching a setting without leaving it",
-          "sha256": "14b2b4d191f1f50ef181ad8d7e7390f82f031f45955829c4ba0e6faae34ea315"
-        },
-        {
-          "file": "media/command-palette/more.png",
-          "text": "What can be done with a contact",
-          "sha256": "2581444878de0fc51ee49a4489b2af24639ef10f44e716ea4980a3a3fb16c043"
-        },
-        {
-          "file": "media/command-palette/question.png",
-          "text": "The question before a text is sent",
-          "sha256": "31dab6d63f676a01d876e173d90364cc916390ca73bc3635df2c74e5f2f73bdd"
-        }
-      ],
-      "about": "## What you get\n\n- **Type a few letters.** Find actions, devices, contacts, phone apps, notifications, settings and pages.\n- **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.\n- **It learns.** What you use often comes first, and you can pin the rest.\n- **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.\n- **It asks before it sends or calls**, and forgets contacts and notifications when it closes.\n\n## In detail\n\nA shortcut opens a small window over whatever is open. Type to find something, Enter to run it. It works on Windows, Mac and\nLinux, one-to-one and in Multi-device.\n\n## What it finds\n\n| | |\n|---|---|\n| Actions `>` | what the Deck can do on this computer (sound, media, windows, apps, websites, files, scripts, OBS Studio) and what a phone can be told. What one needs is asked for step by step |\n| Devices `>` | connect one that is near, open a phone's screen, ring, lock, send files or the clipboard, move the keyboard and mouse there (Multi-device) |\n| Layouts `>` | one-to-one: where the other computer is. Multi-device: save the layout under a name, and go back to it |\n| Contacts `@` | message or call |\n| Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |\n| Phone apps `/` | open in a window here |\n| Notifications `!` | copy the code, reply, the app's own buttons, dismiss |\n| Recent copies | put one back on the clipboard. Off at first |\n| Sums | `2*(3+4)`: Enter copies the result |\n\nThe sign in front keeps only that kind. Words can be in any order, without accents, shortened (`clpbrd`) or with one letter\nwrong. What you use often and lately comes first; what you pinned is at the top before you type.\n\n**Keys**: arrows, Enter, Tab for what else can be done with an entry (also to pin it), Esc back and close, Ctrl or Command\nwith 1 to 9 for the first nine. The mouse works too.\n\n**It asks first** before it sends or calls, before an app's own notification button, before running a script, closing a window\nor sleeping, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.\n\n## Setup\n\nCommand palette in TwinDesk's sidebar (after the restart it asks for): the\nshortcut, what is searched, the size, and Clear history. The shortcut is Ctrl+Alt+Enter at first, Ctrl+Shift+Space on a Mac.\nIf another app has it, that is said there.\n\n**Wayland** lets no app have a shortcut that works everywhere. The page shows a command instead: add a shortcut of your own that\nruns it in your system's keyboard settings. It takes a moment longer, as the system starts it each time, and some desktops\nopen the window without giving it the keyboard.\n\n## Private\n\nContacts, notifications, phone apps and copies are read when the palette opens and dropped when it closes; the phone is asked\nfor its contacts only once you type, or when one of them is among what you used or pinned. What you used and\npinned is kept in one file on this computer; devices, contacts and phone apps are in it only as a salted hash, notifications,\ncopies and what you typed never. Only a layout you save has its name and its devices' ids there. Nothing goes to the internet.\n\n## Limits\n\n- Contacts, phone apps, reply and the phone's screen need an Android phone and those switches on in TwinDesk. The palette\n  never switches them on.\n- Settings that let another device in can only be switched on in TwinDesk; the palette opens the page.\n- Connecting is for devices that are already paired.\n- A Bluetooth device or sound output is asked for by its id; for an output, empty goes to the next one.\n\n## What it costs\n\nClosed: one shortcut. No timer, no listener, no message. The window is made at the first use, hidden after, and let go after\n3 minutes unused.\n\n## Permissions\n\nWindows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, choosing files and a\nnotification when something didn't work after the palette closed."
-    },
-    {
-      "id": "localsend",
-      "versions": [
-        {
-          "version": "1.0.1",
-          "src": "6a0592fce7783ef003f6e7cfb4fcc374c2328b86d68cffda23f5c6296ce7ca08",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "net",
-            "files",
-            "window",
-            "notify",
-            "open",
-            "clipboard"
           ],
           "notes": "Its own icon in the sidebar.",
           "files": [
             {
               "os": "any",
               "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/localsend-1.0.1/localsend-1.0.1.tdplugin",
-              "sha256": "ff260610ae990f476291c8e4443c5288fb002545754f07616173323d572e435b",
-              "size": 39263
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.1.1/ping-1.1.1.tdplugin",
+              "sha256": "255c80253a44567d216bc9dca4f76fc16b59fdd2cd328154fc044e5ea2b71643",
+              "size": 2527
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.1.0",
+          "src": "ecdef0a9f479e02696273f7787654c08754862d956a9ba9c96293c9819da3c98",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "peer",
+            "notify"
+          ],
+          "notes": "Ping now has its own page in the sidebar.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.1.0/ping-1.1.0.tdplugin",
+              "sha256": "5fee8568bf9d42722afb9ceea545de266e1cf9a127eb463626a779d93b388e9d",
+              "size": 2512
             }
           ],
           "date": "2026-12-23"
         },
         {
           "version": "1.0.0",
-          "src": "4fe4940390d0bf4ab5452ab86959219842b6ffddda4f6eab3fed32b46c934511",
-          "twindesk": ">=3.4.0",
+          "src": "905cf8521d745a303fc624ecd35c8ca356c6f9055588b8b7c4c44e6ed7460927",
+          "twindesk": "",
           "needs": [
-            "net",
-            "files",
-            "window",
-            "notify",
-            "open",
-            "clipboard"
+            "peer",
+            "notify"
           ],
-          "notes": "The first version: send and receive files, folders and text, favourites, PIN, and a link for a browser.",
+          "notes": "",
           "files": [
             {
               "os": "any",
               "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/localsend-1.0.0/localsend-1.0.0.tdplugin",
-              "sha256": "6d611657111272d4dbec28e021fddf4757fb63d7a37e7212a0f1f3aab0812774",
-              "size": 39292
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/ping-1.0.0/ping-1.0.0.tdplugin",
+              "sha256": "10f789240356a6acf5eff091351029bf0d4c4245bbde06c9675a4786439fbb67",
+              "size": 1666
+            }
+          ]
+        }
+      ],
+      "name": "Ping",
+      "description": "Measure the response time of your connected computers. Also a sample project for plugin developers.",
+      "author": "icariantk",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/ping",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1ZmUwN2QiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyOGE3NDUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDMzaDExbDYtMTUgMTEgMjkgNy0yMCA0IDZoOSIvPjwvZz4KPC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/ping/ping.png",
+          "text": "Ping with one computer connected",
+          "sha256": "1c311b3caac75ea7620e578be9fffa4c79d35ebb387c31e0530d53cd6efb56f9"
+        }
+      ],
+      "about": "## What you get\n\n- **Response time** for every connected computer that has Ping, at the press of a button.\n- **Regular checks**, if you want them, as often as you choose.\n- **A notification** when a computer stops answering.\n\n## For plugin developers\n\nThis is the sample to start from: one short file with settings, a page in the sidebar and messages between computers.\nCopy `plugins/ping`, change the id, and read [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md)."
+    },
+    {
+      "id": "twindesk-cli",
+      "versions": [
+        {
+          "version": "1.1.0",
+          "src": "b7a17117168e4f89bc1df53cbadb483b7e0cb6d0678495528ef0764155bd96ee",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "control",
+            "net",
+            "exec",
+            "actions",
+            "events",
+            "phone",
+            "notify"
+          ],
+          "notes": "A page of its own in the sidebar.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/twindesk-cli-1.1.0/twindesk-cli-1.1.0.tdplugin",
+              "sha256": "b2b47abfb532b50b62fe1b3eae3a4d92909208354f7689432e1cfc00d890dbd6",
+              "size": 41216
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.0.0",
+          "src": "c8367aec4b451c4adaa51e273df8594a09b02a854e17632802320978909a72b0",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "control",
+            "net",
+            "exec",
+            "actions",
+            "events",
+            "phone",
+            "notify"
+          ],
+          "notes": "The first version: twenty-four commands, JSON output, shell completion, and settings and layouts while TwinDesk is closed.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/twindesk-cli-1.0.0/twindesk-cli-1.0.0.tdplugin",
+              "sha256": "e8a266f5835591cbe46aaf6de9f8ada34fe6e77596b91408a6c3f2437131116a",
+              "size": 41188
             }
           ],
           "date": "2026-12-23"
         }
       ],
-      "name": "LocalSend",
-      "description": "Send and receive files, folders and text with nearby devices that run LocalSend. Transfers stay on your local network, and incoming files require your approval unless you trust the device.",
+      "name": "TwinDesk CLI",
+      "description": "Control TwinDesk from your terminal: layouts, mouse and keyboard, sound, clipboard, files, screen sharing and settings. Includes JSON output for scripts. The command is added to your PATH only when you choose.",
       "author": "inukaasith",
       "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMyNmMyYTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjg1NzMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMCAzMiA1MyAxMyA0MyA1MiAzMCAzOHoiLz48cGF0aCBkPSJNMzAgMzggNTMgMTMiLz48L2c+Cjwvc3ZnPgo=",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/twindesk-cli",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM0YTRhNTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZjFmMjMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xNSAyMSAxMiAxMS0xMiAxMSIvPjxwYXRoIGQ9Ik0zMyA0NWgxNiIvPjwvZz4KPC9zdmc+Cg==",
       "pictures": [
         {
-          "file": "media/localsend/send.png",
-          "text": "Sending a text to a computer nearby",
-          "sha256": "56587ae3e0cad3663e0049b71a2d1280c35d3b3cc284cb27be850dbf90a520ab"
+          "file": "media/twindesk-cli/examples.png",
+          "text": "A few commands and their answers",
+          "sha256": "d5bc1edb8e31076539afc3cb3aae1ae6799bc92275c02aa8e012cfeec9b02ae5"
         },
         {
-          "file": "media/localsend/receive.png",
-          "text": "Receiving, with a folder and a PIN",
-          "sha256": "60745779d4861b606c53eb85314860ebc7190a19afa7aaec9efea31d819a342e"
-        },
-        {
-          "file": "media/localsend/question.png",
-          "text": "The question before files are saved",
-          "sha256": "c3a0c747ecd920d4172575be2615b5a52f3372b7cff66902a588fd13f087d165"
+          "file": "media/twindesk-cli/commands.png",
+          "text": "Every command",
+          "sha256": "da5345fb0882ed48a003fba12d9d491d326868c43996298629b18da6935c652a"
         }
       ],
-      "about": "## What you get\n\n- **Reach devices without TwinDesk.** Phones, tablets and computers that have the free LocalSend app.\n- **Files, folders and text**, to one device or several at once.\n- **You are asked first.** See who sends what, and leave out the files you don’t want.\n- **Favourites and a PIN** for the devices you trust and the ones you don’t.\n- **No app on the other side?** Share a link that opens in a browser.\n- **Stays on your network.** Nothing goes over the internet.\n\n## In detail\n\nSends files, folders and text to devices on your network that run [LocalSend](https://localsend.org), and receives\nthem, without the LocalSend app on this computer. Works on Windows, Mac and Linux, one-to-one and in Multi-device.\nIt isn't made by LocalSend's authors: it speaks their [protocol](https://github.com/localsend/protocol), v2.2 and v1,\nwritten from the specification.\n\n## Use\n\nThe LocalSend page is in the sidebar.\n\n- **Send**: choose files, a folder or a text, switch on one or more devices, Send. A device that isn't listed: Search,\n  or add its address under Favourites.\n- **Receive**: off at first. Switch on *Receive files and text*. A window asks before files are saved and lets you leave\n  some out. They go where TwinDesk puts received files, or in a folder you choose. A text is just shown.\n- **PIN**: others have to write it first. Five wrong ones from a device, or 20 in all, and it has to wait five minutes.\n- **Favourites**: a device's key is remembered. If it changes, nothing is sent until you say it's right. *Save its files\n  without asking* is for favourites only, and its key is checked at its address each time.\n- **Share with a browser**: a link and a PIN for a device without LocalSend. Not encrypted, and it ends after 30 minutes.\n\n## If a device isn't found\n\n- A firewall: this computer needs TCP port 53317 (or the one the page shows) and UDP port 53317 open for private networks.\n  The plugin says so and never changes the firewall.\n- Guest and some public networks keep devices apart.\n- With the LocalSend app open on the same computer its port is taken: the next free one is used, and the page says so.\n\n## What it does on the network\n\nNothing until the page is open, receiving is on, or a link is shared. Then one HTTPS port and one UDP socket, both closed\nabout 15 seconds after the page is left with receiving off. It announces this computer three times within two seconds\nwhen it starts and at Search, not again unless the network changes. Only Search asks every address (at most 254 for each network).\nNever the internet.\n\n## Limits\n\n- Someone's name proves nothing on this protocol: accept what you expect. Devices with encryption switched off are\n  marked, and can't be saved from without asking.\n- At most 5000 files at once. Links in folders are left out. Another device's *Share via link* isn't opened here: use a browser.\n- Hashes are checked when the sender gives them; this plugin doesn't send them.\n- Texts received are kept until TwinDesk closes. The history has the last 50 transfers.\n\n## Files\n\n`lib/proto.js` what others say, checked, and safe names. `lib/server.js` receiving. `lib/save.js` files on the disk. `lib/send.js`\nsending. `lib/discovery.js` finding devices. `lib/client.js` connections checked by key. `lib/cert.js` this computer's\ncertificate. `lib/share.js` the browser link. `lib/app.js` the page and what is on when. `ui/request.html` the question.\n\nTests, on 127.0.0.1 only: `TWINDESK_APP=<TwinDesk source> node test/receive.js` and `test/send.js`."
+      "about": "## What you get\n\n- **Twenty-four commands** for layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n- **Made for scripts.** `--json` with every command, clear exit codes, and `watch` to follow what happens.\n- **Works while TwinDesk is closed** for settings and layouts. They apply when it starts.\n- **Nothing else to install**, and completion for your shell.\n- **Private.** It uses a pipe on this computer, not the network, and never shows keys or passwords.\n\n## In detail\n\nA `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n\n## Setup\n\n1. Install the plugin and restart TwinDesk.\n2. TwinDesk CLI in the sidebar: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.\n3. Open a new terminal: `twindesk help`.\n\nOn Windows it writes `twindesk.cmd` in the plugin's data folder and adds that folder to your own PATH, keeping the rest of it and its type as they are; the PATH from before is kept in `path-backup.json`. On Mac and Linux it writes `~/.local/bin/twindesk` and never edits a shell's profile: it shows the line to add if your terminal doesn't find the command. Press Remove before you uninstall the plugin.\n\n## Examples\n\n```\ntwindesk status\ntwindesk layout set \"Work PC\" left            twindesk layout save desk\ntwindesk mouse speed 1.5                      twindesk settings list\ntwindesk kvm to Mac                           twindesk clipboard send \"hello\"\ntwindesk send report.pdf --to \"Work PC\"       twindesk share start --mode extend\ntwindesk watch --json                         twindesk completion powershell\n```\n\n`--json` works with every command. Exit codes: 0 done, 1 refused or failed, 2 wrong command line, 3 needs TwinDesk running, 4 settings file damaged or busy.\n\n## With and without TwinDesk running\n\n- **Running:** the command asks TwinDesk, and changes apply at once.\n- **Not running:** settings, layouts, the paired devices and the last known monitors work on TwinDesk's own files, through its own checks, with a copy in the data folder's `backup`. Changes apply when TwinDesk starts. When another computer connects, values the two share can still come from that one.\n- **Only while it runs:** moving the keyboard and mouse, the pointer lock, connecting, the clipboard, sending files, notifications, phones, actions, plugins, watch and screen sharing. `twindesk start --hidden` starts it in the background; `share start` does so itself.\n\n## Does it start Electron?\n\nIt starts TwinDesk's own program file, which is Electron, with `ELECTRON_RUN_AS_NODE=1`. That makes it a plain Node.js: no window, no Chromium, no graphics process, and it ends with the command. So you need no Node.js of your own. Measured on a Windows 11 PC with Electron 44: `twindesk status` took about 0.1 s and 41 MB while it ran (the first one after a while can take over a second).\n\n## Limits\n\n- Pairing, and switching on what lets another device in, need you at TwinDesk's window. Keys, tokens and passwords are never shown.\n- One-to-one has a side and an offset; the grid, the map and `kvm to` are Multi-device's.\n- TwinDesk has no settings for pointer acceleration or screen corners.\n- cmd replaces `%NAME%` in what you type, and Windows PowerShell drops double quotes inside a word. For such text use `-` and standard input: `Get-Content note.txt | twindesk clipboard set -`.\n- TwinDesk Portable unpacks itself for each run, so its command works only while it runs.\n\n## Private\n\nWhile the plugin is on and the command was added, TwinDesk listens on a pipe of this computer (a Unix socket on Mac and Linux), not on the network. Its key is in a file in your own profile, new at each start, and both ends prove they know it without sending it. Any program that runs as you can read that file, as it can your other files."
     },
     {
       "id": "neko",
@@ -552,213 +677,113 @@
       "about": "## What you get\n\n- **A cat that follows your pointer.** It runs after it, sits when it stops, washes itself, yawns and falls asleep.\n- **It changes computers with you.** When your pointer goes to another computer, the cat runs to that edge of the screen, scratches it, and comes in on the next one.\n- **Four looks**: Neko, Tabby, Dog and a cat drawn for this plugin, or your own sprite sheet.\n- **Zoomies.** One button, and it runs laps around the screen for 10 seconds.\n- **Out of the way when you want.** *Only on the desktop* keeps it on your wallpaper, behind every window.\n\n## On its page\n\n- **Call the cat** brings it to this computer.\n- **Look, Size and Speed** are the same on every computer.\n- **Your computers** says where Neko is on, and why if it isn't running there.\n- **Paths between screens** are learned as your pointer moves from one computer to another. *Forget paths* starts over.\n\n## How it works\n\nThe cat is a small window of its own, drawn from the readable files in `helper/`: PowerShell on Windows, `osascript` on the Mac,\nand `python3` with GTK 3 on Linux. Nothing is downloaded, and nothing goes to the internet.\n\n## Limits\n\n- On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.\n- Linux needs `python3` with GTK 3.\n\n## Permissions\n\n- **Other computers**: the cat's place, its look and the paths between your screens.\n- **Run programs**: the window that draws the cat.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk). Neko, Tabby and Dog are classic sheets that\n[The Neko Archive](https://bomvel.neocities.org/neko/) lists as public domain."
     },
     {
-      "id": "twindesk-cli",
-      "versions": [
-        {
-          "version": "1.1.0",
-          "src": "b7a17117168e4f89bc1df53cbadb483b7e0cb6d0678495528ef0764155bd96ee",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "control",
-            "net",
-            "exec",
-            "actions",
-            "events",
-            "phone",
-            "notify"
-          ],
-          "notes": "A page of its own in the sidebar.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/twindesk-cli-1.1.0/twindesk-cli-1.1.0.tdplugin",
-              "sha256": "b2b47abfb532b50b62fe1b3eae3a4d92909208354f7689432e1cfc00d890dbd6",
-              "size": 41216
-            }
-          ],
-          "date": "2026-12-23"
-        },
-        {
-          "version": "1.0.0",
-          "src": "c8367aec4b451c4adaa51e273df8594a09b02a854e17632802320978909a72b0",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "control",
-            "net",
-            "exec",
-            "actions",
-            "events",
-            "phone",
-            "notify"
-          ],
-          "notes": "The first version: twenty-four commands, JSON output, shell completion, and settings and layouts while TwinDesk is closed.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/twindesk-cli-1.0.0/twindesk-cli-1.0.0.tdplugin",
-              "sha256": "e8a266f5835591cbe46aaf6de9f8ada34fe6e77596b91408a6c3f2437131116a",
-              "size": 41188
-            }
-          ],
-          "date": "2026-12-23"
-        }
-      ],
-      "name": "TwinDesk CLI",
-      "description": "Control TwinDesk from your terminal: layouts, mouse and keyboard, sound, clipboard, files, screen sharing and settings. Includes JSON output for scripts. The command is added to your PATH only when you choose.",
-      "author": "inukaasith",
-      "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/twindesk-cli",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM0YTRhNTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZjFmMjMiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0xNSAyMSAxMiAxMS0xMiAxMSIvPjxwYXRoIGQ9Ik0zMyA0NWgxNiIvPjwvZz4KPC9zdmc+Cg==",
-      "pictures": [
-        {
-          "file": "media/twindesk-cli/examples.png",
-          "text": "A few commands and their answers",
-          "sha256": "d5bc1edb8e31076539afc3cb3aae1ae6799bc92275c02aa8e012cfeec9b02ae5"
-        },
-        {
-          "file": "media/twindesk-cli/commands.png",
-          "text": "Every command",
-          "sha256": "da5345fb0882ed48a003fba12d9d491d326868c43996298629b18da6935c652a"
-        }
-      ],
-      "about": "## What you get\n\n- **Twenty-four commands** for layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n- **Made for scripts.** `--json` with every command, clear exit codes, and `watch` to follow what happens.\n- **Works while TwinDesk is closed** for settings and layouts. They apply when it starts.\n- **Nothing else to install**, and completion for your shell.\n- **Private.** It uses a pipe on this computer, not the network, and never shows keys or passwords.\n\n## In detail\n\nA `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n\n## Setup\n\n1. Install the plugin and restart TwinDesk.\n2. TwinDesk CLI in the sidebar: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.\n3. Open a new terminal: `twindesk help`.\n\nOn Windows it writes `twindesk.cmd` in the plugin's data folder and adds that folder to your own PATH, keeping the rest of it and its type as they are; the PATH from before is kept in `path-backup.json`. On Mac and Linux it writes `~/.local/bin/twindesk` and never edits a shell's profile: it shows the line to add if your terminal doesn't find the command. Press Remove before you uninstall the plugin.\n\n## Examples\n\n```\ntwindesk status\ntwindesk layout set \"Work PC\" left            twindesk layout save desk\ntwindesk mouse speed 1.5                      twindesk settings list\ntwindesk kvm to Mac                           twindesk clipboard send \"hello\"\ntwindesk send report.pdf --to \"Work PC\"       twindesk share start --mode extend\ntwindesk watch --json                         twindesk completion powershell\n```\n\n`--json` works with every command. Exit codes: 0 done, 1 refused or failed, 2 wrong command line, 3 needs TwinDesk running, 4 settings file damaged or busy.\n\n## With and without TwinDesk running\n\n- **Running:** the command asks TwinDesk, and changes apply at once.\n- **Not running:** settings, layouts, the paired devices and the last known monitors work on TwinDesk's own files, through its own checks, with a copy in the data folder's `backup`. Changes apply when TwinDesk starts. When another computer connects, values the two share can still come from that one.\n- **Only while it runs:** moving the keyboard and mouse, the pointer lock, connecting, the clipboard, sending files, notifications, phones, actions, plugins, watch and screen sharing. `twindesk start --hidden` starts it in the background; `share start` does so itself.\n\n## Does it start Electron?\n\nIt starts TwinDesk's own program file, which is Electron, with `ELECTRON_RUN_AS_NODE=1`. That makes it a plain Node.js: no window, no Chromium, no graphics process, and it ends with the command. So you need no Node.js of your own. Measured on a Windows 11 PC with Electron 44: `twindesk status` took about 0.1 s and 41 MB while it ran (the first one after a while can take over a second).\n\n## Limits\n\n- Pairing, and switching on what lets another device in, need you at TwinDesk's window. Keys, tokens and passwords are never shown.\n- One-to-one has a side and an offset; the grid, the map and `kvm to` are Multi-device's.\n- TwinDesk has no settings for pointer acceleration or screen corners.\n- cmd replaces `%NAME%` in what you type, and Windows PowerShell drops double quotes inside a word. For such text use `-` and standard input: `Get-Content note.txt | twindesk clipboard set -`.\n- TwinDesk Portable unpacks itself for each run, so its command works only while it runs.\n\n## Private\n\nWhile the plugin is on and the command was added, TwinDesk listens on a pipe of this computer (a Unix socket on Mac and Linux), not on the network. Its key is in a file in your own profile, new at each start, and both ends prove they know it without sending it. Any program that runs as you can read that file, as it can your other files."
-    },
-    {
-      "id": "crossing-animations",
+      "id": "command-palette",
       "versions": [
         {
           "version": "1.2.0",
-          "src": "53c393886b3740245224d008ab777ca59d845c4142fb89023d4d71db067791ae",
+          "src": "d9572144c0b4db58595d0c2fddaf0e11fcf1bf8419f1c821b5110b9b8769fefc",
           "twindesk": ">=3.4.0",
           "needs": [
-            "crossing"
+            "window",
+            "shortcuts",
+            "actions",
+            "control",
+            "phone",
+            "files",
+            "notify"
           ],
-          "notes": "Multicolour, every animation as a picture on the Mouse page, any colour you like, and a second colour.",
+          "notes": "Finds this computer’s apps and files, controls media here and on the phone, and takes “volume 40”.",
           "files": [
             {
               "os": "any",
               "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.2.0/crossing-animations-1.2.0.tdplugin",
-              "sha256": "2f8ea1447679650f713439ca232224938ce30d2077052c1b4160d7c6568923e6",
-              "size": 8681
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/command-palette-1.2.0/command-palette-1.2.0.tdplugin",
+              "sha256": "f3cf14c02ff86e23b2597f9d777912934639cc8fe64d0ca2dd8965d24b893744",
+              "size": 35184
             }
           ],
-          "date": "2026-12-23"
+          "date": "2026-12-25"
         },
         {
           "version": "1.1.0",
-          "src": "11be5ee234cf7fe231993d75b5e54d407d7ca88c9b4564966ad18e672b6e5af4",
+          "src": "ea8cd6ab275b865f1bf1c5a3e544b441484990189ae2f1f3ddb656b6693b9e66",
           "twindesk": ">=3.4.0",
           "needs": [
-            "crossing"
+            "window",
+            "shortcuts",
+            "actions",
+            "control",
+            "phone",
+            "files",
+            "notify"
           ],
-          "notes": "Colours of your own: set Colour to Your own, then pick the main and the second one.",
+          "notes": "A page of its own in the sidebar, with the shortcut, what it finds, its size and its history.",
           "files": [
             {
               "os": "any",
               "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.1.0/crossing-animations-1.1.0.tdplugin",
-              "sha256": "b1ce612990d8899509d857f817b783f2d520221b8a9f7dd7b9aff31821d75179",
-              "size": 6889
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/command-palette-1.1.0/command-palette-1.1.0.tdplugin",
+              "sha256": "50bda324b4c60c6e8d2518bfef738a0606c712d663ffce0110d72b238a6d4422",
+              "size": 31013
             }
           ],
           "date": "2026-12-23"
         },
         {
           "version": "1.0.0",
-          "src": "1a7d688af94f487eb1e20d17ea4a7a21a1ec571e27e8abd320e569692db44b55",
+          "src": "bda929d8d1d750cf1bb721c14477730b5798083355e20719112097a25be4669c",
           "twindesk": ">=3.4.0",
           "needs": [
-            "crossing"
+            "window",
+            "shortcuts",
+            "actions",
+            "control",
+            "phone",
+            "files",
+            "notify"
           ],
-          "notes": "First version: eight animations, with colour, size and speed.",
+          "notes": "The first version: search and run actions, devices, layouts, contacts, settings, phone apps, notifications and sums from one shortcut.",
           "files": [
             {
               "os": "any",
               "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/crossing-animations-1.0.0/crossing-animations-1.0.0.tdplugin",
-              "sha256": "51cdc8f6de3e879b7d77e9ac019edf6c8d230a696c064ff8805b6bdce442cf43",
-              "size": 6499
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/command-palette-1.0.0/command-palette-1.0.0.tdplugin",
+              "sha256": "1a916bb190944a14b58b1532be7538a79023381ff648cc8c32954afcb7f89350",
+              "size": 30968
             }
           ],
           "date": "2026-12-23"
         }
       ],
-      "name": "Crossing animations",
-      "description": "Eight more animations for when your pointer crosses to another computer: tide, aurora, petals, stars, confetti, sound bars, frost and fireflies, in the colour, size and speed you like.",
+      "name": "Command palette",
+      "description": "Find and open apps and files, control media, and run actions for devices, contacts, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts, notifications and file names are read only while it is open.",
       "author": "inukaasith",
       "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/crossing-animations",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzZWM4ZjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjc3ZDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xNCAxM3YzOCIvPjxwYXRoIGQ9Ik0yNCAyM2M1IDUgNSAxMyAwIDE4IiBvcGFjaXR5PSIuOSIvPjxwYXRoIGQ9Ik0zMiAxNmM5IDkgOSAyMyAwIDMyIiBvcGFjaXR5PSIuNiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Im00NCAyNiA5IDYtOSA2eiIvPjwvZz4KPC9zdmc+Cg==",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/command-palette",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM3ZDdhZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0YjQ4ZDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjExIiB5PSIxMyIgd2lkdGg9IjQyIiBoZWlnaHQ9IjE0IiByeD0iNyIvPjxwYXRoIGQ9Im0xOSAxOCAzIDItMyAyIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTUgMzdoMzRNMTUgNDhoMjEiIG9wYWNpdHk9Ii44NSIvPjwvZz4KPC9zdmc+Cg==",
       "pictures": [
         {
-          "file": "media/crossing-animations/styles.png",
-          "text": "The eight animations: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies",
-          "sha256": "42ba769730e26d346080f77ef1bf3a6215795c8202d04e5a46fa58a6cd1a0068"
-        }
-      ],
-      "about": "## What you get\n\n- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.\n- **Your colour, size and speed.** Multicolour at first, or the system's accent colour, one of six, or any colour you like, and a second one with it.\n- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.\n- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.\n\n## Use it\n\nMouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.\nThe last swatch under Colour and Second colour takes any colour.\n*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.\n- With animations turned off in Windows or macOS, none is shown."
-    },
-    {
-      "id": "pastels",
-      "versions": [
-        {
-          "version": "1.1.0",
-          "src": "8d56e78f5e59a53ee88b0cc61e25b2089da312aa66ea87e6c59d5157f8f4d077",
-          "twindesk": ">=3.4.0",
-          "needs": [],
-          "notes": "Its own accent colours: mint, peach, lavender, sky, rose and butter.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/pastels-1.1.0/pastels-1.1.0.tdplugin",
-              "sha256": "22efb28a09f59cc5193aa93092329fd567c9f5f2bb6f745ab0164d263aeb9849",
-              "size": 1451
-            }
-          ],
-          "date": "2026-12-23"
+          "file": "media/command-palette/home.png",
+          "text": "The palette as it opens",
+          "sha256": "9077298df6c0936cf0084f72c2c22f56757e98195a798c771fac6f8fad38b187"
         },
         {
-          "version": "1.0.0",
-          "src": "0a5a554ff3f97417d9748bfe964c6e20e68718997b16e8bfc7b48220847ac486",
-          "twindesk": ">=3.4.0",
-          "needs": [],
-          "notes": "The first version.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/pastels-1.0.0/pastels-1.0.0.tdplugin",
-              "sha256": "7eae29fae04cf73091f8d51cac3fd3b46427161d87afcbb08b32582fc63f002b",
-              "size": 1277
-            }
-          ],
-          "date": "2026-12-23"
-        }
-      ],
-      "name": "Pastels",
-      "description": "A theme for TwinDesk’s window: mint, peach and lavender on quiet, rounded cards. Light and dark.",
-      "author": "inukaasith",
-      "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/pastels",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNzE4MWEiLz48cmVjdCB4PSIxMiIgeT0iMTIiIHdpZHRoPSI0MCIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2I1ZWFkMSIvPjxyZWN0IHg9IjEyIiB5PSIyNi41IiB3aWR0aD0iMjkiIGhlaWdodD0iMTEiIHJ4PSI1LjUiIGZpbGw9IiNmZmNjYWIiLz48cmVjdCB4PSIxMiIgeT0iNDEiIHdpZHRoPSIzNSIgaGVpZ2h0PSIxMSIgcng9IjUuNSIgZmlsbD0iI2QzYjhmYiIvPjwvc3ZnPgo=",
-      "pictures": [
-        {
-          "file": "media/pastels/dark.png",
-          "text": "Pastels, dark",
-          "sha256": "ee34b6a53fd4ad0649cf6f1faa533bb4839a9e19418439db29abb0410a9b094d"
+          "file": "media/command-palette/settings.png",
+          "text": "Switching a setting without leaving it",
+          "sha256": "14b2b4d191f1f50ef181ad8d7e7390f82f031f45955829c4ba0e6faae34ea315"
         },
         {
-          "file": "media/pastels/light.png",
-          "text": "Pastels, light",
-          "sha256": "d8ada14527fe4963c432636ef81123be0f4267fca23a2f5b963a134bf16ca692"
+          "file": "media/command-palette/more.png",
+          "text": "What can be done with a contact",
+          "sha256": "2581444878de0fc51ee49a4489b2af24639ef10f44e716ea4980a3a3fb16c043"
+        },
+        {
+          "file": "media/command-palette/question.png",
+          "text": "The question before a text is sent",
+          "sha256": "31dab6d63f676a01d876e173d90364cc916390ca73bc3635df2c74e5f2f73bdd"
         }
       ],
-      "about": "## What you get\n\n- **Three soft colours** taking turns on the sidebar's icons and the tiles that are on.\n- **Rounded, quiet cards**, near black in dark and warm white in light.\n- **Six accent colours of its own**: mint, peach, lavender, sky, rose and butter, in General › Appearance › Accent colour.\n- **Only colours.** Nothing runs, so it costs nothing.\n\n## Use it\n\nIn TwinDesk 3.4 or later: Plugins › Themes, Install, then Use. Or pick it later in General › Appearance › Style.",
-      "theme": true
+      "about": "## What you get\n\n- **Type a few letters.** Find this computer’s apps and files, actions, devices, contacts, phone apps, notifications, settings and pages.\n- **Control what plays.** Play, pause, skip and change the volume, here or on the phone. `volume 40` sets it.\n- **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.\n- **It learns.** What you use often comes first, and you can pin the rest.\n- **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.\n- **It asks before it sends or calls**, and forgets contacts and notifications when it closes.\n\n## In detail\n\nA shortcut opens a small window over whatever is open. Type to find something, Enter to run it. It works on Windows, Mac and\nLinux, one-to-one and in Multi-device.\n\n## What it finds\n\n| | |\n|---|---|\n| Actions `>` | what the Deck can do on this computer (sound, media, windows, apps, websites, files, scripts, OBS Studio) and what a phone can be told. What one needs is asked for step by step |\n| Devices `>` | connect one that is near, open a phone's screen, ring, lock, send files or the clipboard, move the keyboard and mouse there (Multi-device) |\n| Layouts `>` | one-to-one: where the other computer is. Multi-device: save the layout under a name, and go back to it |\n| Contacts `@` | message or call |\n| Apps on this computer `/` | open one |\n| Files on this computer `?` | by name: open it, open its folder, send it to a device, copy its path |\n| Media | play, pause and skip here and on a phone, volume and brightness up and down, `volume 40`, `brightness 70` |\n| Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |\n| Phone apps `/` | open in a window here |\n| Notifications `!` | copy the code, reply, the app's own buttons, dismiss |\n| Recent copies | put one back on the clipboard. Off at first |\n| Sums | `2*(3+4)`: Enter copies the result |\n\nThe sign in front keeps only that kind. Words can be in any order, without accents, shortened (`clpbrd`) or with one letter\nwrong. What you use often and lately comes first; what you pinned is at the top before you type.\n\n**Keys**: arrows, Enter, Tab for what else can be done with an entry (also to pin it), Esc back and close, Ctrl or Command\nwith 1 to 9 for the first nine. The mouse works too.\n\n**It asks first** before it sends or calls, before an app's own notification button, before running a script or a program found as a file, closing a window\nor sleeping, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.\n\n## Setup\n\nCommand palette in TwinDesk's sidebar (after the restart it asks for): the\nshortcut, what is searched, the size, and Clear history. The shortcut is Ctrl+Alt+Enter at first, Ctrl+Shift+Space on a Mac.\nIf another app has it, that is said there.\n\n**Wayland** lets no app have a shortcut that works everywhere. The page shows a command instead: add a shortcut of your own that\nruns it in your system's keyboard settings. It takes a moment longer, as the system starts it each time, and some desktops\nopen the window without giving it the keyboard.\n\n## Private\n\nFiles are found by name only, in your home folder and without hidden folders or other apps’ own. Nothing is looked through\nuntil you type three letters (on a Mac, until you type `?` first, as macOS then asks whether TwinDesk may see your folders),\nand the names are dropped when the palette closes. What is in a file is never read.\n\nContacts, notifications, phone apps and copies are read when the palette opens and dropped when it closes; the phone is asked\nfor its contacts only once you type, or when one of them is among what you used or pinned. What you used and\npinned is kept in one file on this computer; devices, contacts and phone apps are in it only as a salted hash, notifications,\ncopies and what you typed never. Only a layout you save has its name and its devices' ids there. Nothing goes to the internet.\n\n## Limits\n\n- File search takes the first 20,000 names, those near the top of your home folder first, and stops after 5 seconds.\n- Contacts, phone apps, reply and the phone's screen need an Android phone and those switches on in TwinDesk. The palette\n  never switches them on.\n- Settings that let another device in can only be switched on in TwinDesk; the palette opens the page.\n- Connecting is for devices that are already paired.\n- A Bluetooth device or sound output is asked for by its id; for an output, empty goes to the next one.\n\n## What it costs\n\nClosed: one shortcut. No timer, no listener, no message, no list of files. The window is made at the first use, hidden after, and let go after\n3 minutes unused.\n\n## Permissions\n\nWindows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, choosing files and a\nnotification when something didn't work after the palette closed."
     }
   ]
 }
