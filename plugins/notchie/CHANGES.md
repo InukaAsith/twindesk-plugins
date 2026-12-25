@@ -1,1 +1,1 @@
-Its own face as its icon.
+Bigger pictures in the store.
