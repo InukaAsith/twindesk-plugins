@@ -1,0 +1,50 @@
+// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// The pictures to pick from on Notchie's page: small drawings, made here.
+'use strict';
+
+const svg = (body, w = 160, h = 100) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`).toString('base64')}`;
+const COVER = '<linearGradient id="c" x2="1" y2="1"><stop stop-color="#ff9a8b"/><stop offset="1" stop-color="#8a6bf2"/></linearGradient>';
+const WALL = '<linearGradient id="w" x2="1" y2="1"><stop stop-color="#7fb7ff"/><stop offset="1" stop-color="#c7a5ff"/></linearGradient>';
+const screen = (body) => svg(`<defs>${WALL}${COVER}</defs><rect width="160" height="100" rx="10" fill="url(#w)"/><rect y="0" width="160" height="100" rx="10" fill="#fff" opacity=".12"/>${body}`);
+const eyes = (x, y, k = 1, c = '#fff') => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><rect x="-8" y="-6" width="5" height="12" rx="2.5"/><rect x="3" y="-6" width="5" height="12" rx="2.5"/></g>`;
+const dots = (x, y) => [0, 5, 10].map((d) => `<circle cx="${x + d}" cy="${y}" r="1.6" fill="#fff" opacity=".85"/>`).join('');
+const cover = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * 0.24}" fill="url(#c)"/>`;
+
+const Face = require('../ui/face.js');
+const THEMES = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum: '#2b1738', ocean: '#0b2a3f' };
+
+const STYLES = {
+  hidden: screen(`<rect x="60" y="4" width="40" height="24" rx="11" fill="#000" opacity=".8"/>${eyes(80, 14, 0.8)}<rect x="68" y="22" width="24" height="2.500" rx="1.200" fill="#fff" opacity=".25"/><rect x="68" y="22" width="15" height="2.500" rx="1.200" fill="#fff"/>`),
+  island: screen(`<rect x="40" y="7" width="80" height="19" rx="9.500" fill="#000"/>${cover(44, 10.500, 12)}${dots(103, 16.500)}${eyes(80, 16.500, 0.62)}`),
+  notch: screen(`<path d="M32 0h96c-4 0-6 2-6 6v5c0 7-4 11-11 11H49c-7 0-11-4-11-11V6c0-4-2-6-6-6z" fill="#000"/>${cover(44, 5, 12)}${dots(103, 11)}${eyes(80, 11, 0.62)}`),
+  spot: screen(`<circle cx="80" cy="18" r="11" fill="#000"/>${eyes(80, 18, 0.72)}`),
+};
+const WIDTHS = {
+  wide: screen(`<rect x="30" y="38" width="100" height="24" rx="12" fill="#000"/>${cover(35, 43, 14)}${dots(111, 50)}${eyes(80, 50, 0.75)}`),
+  narrow: screen(`<rect x="52" y="38" width="56" height="24" rx="12" fill="#000"/>${cover(57, 43, 14)}${eyes(94, 50, 0.75)}`),
+};
+const place = (at) => {
+  const w = 44, x = at.endsWith('left') ? 6 : at.endsWith('right') ? 160 - w - 6 : 80 - w / 2, y = at.startsWith('bottom') ? 82 : 6;
+  return screen(`<rect x="${x}" y="${y}" width="${w}" height="12" rx="6" fill="#000"/>${eyes(x + w / 2, y + 6, 0.45)}`);
+};
+const { SIZES } = require('./geo.js');
+const size = (id) => { const [k, q] = SIZES[id], z = k * q; return screen(`<g transform="translate(80 50) scale(${(z * 1.05).toFixed(3)})"><rect x="-58" y="-11" width="116" height="22" rx="11" fill="#000"/>${cover(-52, -7, 14)}${dots(38, 0)}${eyes(0, 0, 0.75)}</g>`); };
+const face = (id) => svg(`<rect width="160" height="100" rx="12" fill="#0b0b0d"/>${id === 'none' ? '<path d="M66 50h28" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>' : `<g transform="translate(20 4) scale(2)">${Face.picture(id, 'happy')}</g>`}`);
+const theme = (id) => { const c = THEMES[id]; return svg(`<defs>${WALL}</defs><rect width="160" height="100" rx="10" fill="url(#w)"/><rect x="30" y="32" width="100" height="36" rx="18" fill="${c}"/>${eyes(80, 50, 1.150, id === 'white' ? '#111' : '#fff')}`); };
+const RIGHT = {
+  dots: `${dots(72, 50).replace(/r="1.6"/g, 'r="4"').replace(/cx="(\d+)"/g, (m, x) => `cx="${80 + (x - 77) * 3}"`)}`,
+  pause: '<rect x="68" y="34" width="8" height="32" rx="3" fill="#fff"/><rect x="84" y="34" width="8" height="32" rx="3" fill="#fff"/>',
+  bars: [[62, 18], [72, 34], [82, 24], [92, 38]].map(([x, h]) => `<rect x="${x}" y="${50 - h / 2}" width="6" height="${h}" rx="3" fill="#fff"/>`).join(''),
+};
+const right = (id) => svg(`<rect width="160" height="100" rx="12" fill="#0b0b0d"/>${RIGHT[id]}`);
+const HAND = '<path d="M0 0l11 28 5.500-11.500L28 12z" fill="#fff" stroke="#222" stroke-width="1.800" stroke-linejoin="round"/>';
+const OPEN = {
+  click: screen(`<rect x="50" y="8" width="60" height="16" rx="8" fill="#000"/><g transform="translate(82 26)">${HAND}<path d="M-6-6l-5-5M0-9v-7M8-7l4-5" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></g>`),
+  hover: screen(`<rect x="50" y="8" width="60" height="16" rx="8" fill="#000"/><g transform="translate(82 26)">${HAND}</g>`),
+  hold: screen(`<rect x="50" y="8" width="60" height="16" rx="8" fill="#000"/><g transform="translate(82 30)"><circle r="11" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><path d="M0-11a11 11 0 1 1-10.500 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${HAND}</g>`),
+};
+const MAKE = { style: (v) => STYLES[v], width: (v) => WIDTHS[v], place, size, face, theme, right, open: (v) => OPEN[v] };
+const made = new Map();
+const of = (key, value) => { const k = `${key}/${value}`; if (!made.has(k)) made.set(k, MAKE[key](value)); return made.get(k); };
+
+module.exports = { of, has: (key) => key in MAKE };

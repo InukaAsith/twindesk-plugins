@@ -60,6 +60,11 @@ function plugins() {
     if (!r.ok) throw new Error(`${id}: ${r.why}`);
     const { m } = r;
     if (m.id !== id) throw new Error(`${id}: its manifest says ${m.id}`);
+    // Its permissions, and the TwinDesk they came with: an older one then doesn't offer to install it.
+    for (const c of [...m.needs, ...m.wants]) {
+      const { since } = M.CAPS[c];
+      if (since && !M.satisfies(M.from(m.twindesk) || '0.0.0', `>=${since}`)) throw new Error(`${id}: ${c} came with TwinDesk ${since}: "engines": {"twindesk": ">=${since}"}`);
+    }
     // In the sidebar a plugin is known by its own icon, not one of TwinDesk's.
     if (((m.contributes && m.contributes.pages) || []).some((p) => typeof p.icon !== 'object')) throw new Error(`${id}: contributes.pages: icon: its own drawing, {"line": "M…"} on 64 × 64 (the lines of media/${id}/icon.svg)`);
     for (const k of ['description', 'author', 'license']) if (!m[k]) throw new Error(`${id}: ${k} is missing`);
@@ -158,7 +163,7 @@ async function index() {
     Object.assign(p, { name: m.name, description: m.description, author: m.author, license: m.license, homepage: m.homepage });
     const notes = path.join(ROOT, 'plugins', m.id, 'CHANGES.md'); // what's new in this version, a line or two
     p.versions.unshift({
-      version: m.version, src, twindesk: m.twindesk, needs: [...m.needs, ...m.wants], notes: fs.existsSync(notes) ? fs.readFileSync(notes, 'utf8').trim().slice(0, 2000) : '',
+      version: m.version, src, twindesk: m.twindesk, api: M.API, must: m.needs, needs: [...m.needs, ...m.wants], notes: fs.existsSync(notes) ? fs.readFileSync(notes, 'utf8').trim().slice(0, 2000) : '',
       files: (m.platforms.length === 3 ? ['any'] : m.platforms).map((os) => ({ os, arch: 'any', url: `${RELEASES}/${nameOf(m)}/${nameOf(m)}.tdplugin`, sha256: sha(data), size: data.length })),
     });
   }
@@ -167,13 +172,15 @@ async function index() {
     if (!p.versions[0].date) p.versions[0].date = dayOf(p.id);
   }
   const first = featured();
-  let got = {};
+  let got = {}, counted = !process.env.STORE_ROOT;
   try { got = await downloads(); } catch (e) { // no counts: the order it had
     console.log(`index: ${e.message}`);
+    counted = false;
     v.plugins.forEach((p, i) => { got[p.id] = v.plugins.length - i; });
   }
   const themes = new Set(plugins().filter(({ m }) => M.onlyThemes(m)).map(({ m }) => m.id));
   for (const p of kept) {
+    if (counted) p.downloads = got[p.id] || 0; // shown in the store; GitHub silent: the last ones stay
     if (first.includes(p.id)) p.featured = true; else delete p.featured;
     if (themes.has(p.id)) p.theme = true; else delete p.theme; // the Themes tab
   }

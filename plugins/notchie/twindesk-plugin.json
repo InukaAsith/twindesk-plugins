@@ -1,0 +1,721 @@
+{
+  "id": "notchie",
+  "name": "Notchie",
+  "version": "1.0.0",
+  "description": "A little friend at the edge of your screen: music, files, your devices and what’s new.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie",
+  "engines": {
+    "api": 1,
+    "twindesk": ">=3.4.2"
+  },
+  "platforms": [
+    "win",
+    "mac",
+    "linux"
+  ],
+  "main": "main.js",
+  "needs": [
+    "window",
+    "events",
+    "computer",
+    "phone",
+    "control",
+    "files",
+    "open",
+    "peer"
+  ],
+  "contributes": {
+    "pages": [
+      {
+        "id": "main",
+        "title": "Notchie",
+        "desc": "A little friend at the edge of your screen.",
+        "icon": {
+          "line": "M32 53C46 53 53 48 52 36C51 22 50 13 45 13C40 13 38 19 32 19C26 19 24 13 19 13C14 13 13 22 12 36C11 48 18 53 32 53ZM24.500 32v5M39.500 32v5M28 44q4 3 8 0"
+        },
+        "color": "#7c6cf0"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "style",
+      "type": "choice",
+      "label": "Shape",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "island",
+          "label": "Dynamic island"
+        },
+        {
+          "value": "notch",
+          "label": "Notch"
+        },
+        {
+          "value": "spot",
+          "label": "Dynamic spot"
+        }
+      ],
+      "hint": "Automatic: round the real notch of a Mac that has one, a dynamic island anywhere else"
+    },
+    {
+      "key": "place",
+      "type": "choice",
+      "label": "Place",
+      "default": "top",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top",
+          "label": "Top middle"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom middle"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "key": "display",
+      "type": "text",
+      "label": "Display",
+      "default": "",
+      "max": 40
+    },
+    {
+      "key": "width",
+      "type": "choice",
+      "label": "Width",
+      "default": "wide",
+      "options": [
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "narrow",
+          "label": "Narrow"
+        }
+      ]
+    },
+    {
+      "key": "size",
+      "type": "choice",
+      "label": "Size",
+      "default": "small",
+      "options": [
+        {
+          "value": "micro",
+          "label": "Micro"
+        },
+        {
+          "value": "mini",
+          "label": "Mini"
+        },
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ]
+    },
+    {
+      "key": "theme",
+      "type": "choice",
+      "label": "Colour",
+      "default": "black",
+      "options": [
+        {
+          "value": "black",
+          "label": "Black"
+        },
+        {
+          "value": "graphite",
+          "label": "Graphite"
+        },
+        {
+          "value": "white",
+          "label": "White"
+        },
+        {
+          "value": "plum",
+          "label": "Plum"
+        },
+        {
+          "value": "ocean",
+          "label": "Ocean"
+        }
+      ]
+    },
+    {
+      "key": "accent",
+      "type": "color",
+      "label": "Accent",
+      "hint": "Buttons, the loading bar and the timer",
+      "default": "#7cc4ff",
+      "options": [
+        {
+          "value": "#7cc4ff",
+          "label": "Sky"
+        },
+        {
+          "value": "#ff8fb1",
+          "label": "Pink"
+        },
+        {
+          "value": "#ffd166",
+          "label": "Honey"
+        },
+        {
+          "value": "#8ce99a",
+          "label": "Mint"
+        },
+        {
+          "value": "#c3a6ff",
+          "label": "Lilac"
+        },
+        {
+          "value": "#ff9f7a",
+          "label": "Peach"
+        }
+      ]
+    },
+    {
+      "key": "tabColors",
+      "type": "bool",
+      "label": "A colour for each tab",
+      "hint": "Off: your accent everywhere",
+      "default": true
+    },
+    {
+      "key": "motion",
+      "type": "choice",
+      "label": "Animation",
+      "default": "bouncy",
+      "options": [
+        {
+          "value": "bouncy",
+          "label": "Bouncy"
+        },
+        {
+          "value": "smooth",
+          "label": "Smooth"
+        },
+        {
+          "value": "quick",
+          "label": "Quick"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "key": "open",
+      "type": "choice",
+      "label": "Opens with",
+      "default": "click",
+      "options": [
+        {
+          "value": "click",
+          "label": "A click"
+        },
+        {
+          "value": "hover",
+          "label": "The pointer on it"
+        },
+        {
+          "value": "hold",
+          "label": "A press and hold"
+        }
+      ]
+    },
+    {
+      "key": "wait",
+      "type": "number",
+      "label": "How long to point or hold",
+      "hint": "Milliseconds",
+      "default": 450,
+      "min": 100,
+      "max": 2000
+    },
+    {
+      "key": "bar",
+      "type": "number",
+      "label": "Loading bar of the hidden shape",
+      "hint": "Milliseconds with the pointer at the edge",
+      "default": 900,
+      "min": 100,
+      "max": 2500
+    },
+    {
+      "key": "full",
+      "type": "bool",
+      "label": "Go away while an app is in full screen",
+      "default": true
+    },
+    {
+      "key": "wheel",
+      "type": "bool",
+      "label": "Scroll on it to change the volume",
+      "default": true
+    },
+    {
+      "key": "tuck",
+      "type": "bool",
+      "label": "Right click puts it away",
+      "hint": "It slips into the edge. Hold the pointer there and it comes back",
+      "default": true
+    },
+    {
+      "key": "face",
+      "type": "choice",
+      "label": "Face",
+      "default": "notchie",
+      "options": [
+        {
+          "value": "notchie",
+          "label": "Notchie"
+        },
+        {
+          "value": "cat",
+          "label": "Cat"
+        },
+        {
+          "value": "bunny",
+          "label": "Bunny"
+        },
+        {
+          "value": "eyes",
+          "label": "Only eyes"
+        },
+        {
+          "value": "none",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "look",
+      "type": "bool",
+      "label": "It looks at the pointer when it’s near",
+      "default": true
+    },
+    {
+      "key": "blink",
+      "type": "bool",
+      "label": "It blinks",
+      "default": true
+    },
+    {
+      "key": "wink",
+      "type": "bool",
+      "label": "It winks when a song starts",
+      "default": true
+    },
+    {
+      "key": "sleep",
+      "type": "bool",
+      "label": "It falls asleep when nothing happens",
+      "default": true
+    },
+    {
+      "key": "acts",
+      "type": "bool",
+      "label": "Moods",
+      "hint": "It is glad, bored, naughty, shocked by the charger, hungry for files and more",
+      "default": true
+    },
+    {
+      "key": "shift",
+      "type": "bool",
+      "label": "Shapeshifting",
+      "hint": "Now and then Notchie is a cat or a bunny for a while",
+      "default": true
+    },
+    {
+      "key": "dance",
+      "type": "choice",
+      "label": "Dances to music",
+      "hint": "Clicking it dances until the song is over",
+      "default": "some",
+      "options": [
+        {
+          "value": "some",
+          "label": "Now and then"
+        },
+        {
+          "value": "always",
+          "label": "All the time"
+        },
+        {
+          "value": "off",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "key": "saver",
+      "type": "bool",
+      "label": "Rest on battery",
+      "hint": "Off the charger it only moves when you point at it, open it or something happens",
+      "default": true
+    },
+    {
+      "key": "away",
+      "type": "bool",
+      "label": "Hide Notchie on battery",
+      "hint": "Its face goes until you plug in; the music, shelf and the rest stay",
+      "default": false
+    },
+    {
+      "key": "right",
+      "type": "choice",
+      "label": "Beside the cover",
+      "default": "bars",
+      "options": [
+        {
+          "value": "bars",
+          "label": "Sound wave"
+        },
+        {
+          "value": "pause",
+          "label": "Pause button"
+        },
+        {
+          "value": "dots",
+          "label": "Three dots"
+        }
+      ]
+    },
+    {
+      "key": "lyrics",
+      "type": "bool",
+      "label": "Live lyrics",
+      "hint": "From lrclib.net, which is told the title, artist, album and length of the song",
+      "default": false
+    },
+    {
+      "key": "titles",
+      "type": "bool",
+      "label": "Song title now and then",
+      "hint": "While music plays, Notchie steps aside for the title for a moment",
+      "default": true
+    },
+    {
+      "key": "topClock",
+      "type": "bool",
+      "label": "Date and time in the open tray",
+      "default": true
+    },
+    {
+      "key": "clock",
+      "type": "choice",
+      "label": "Clock while it rests",
+      "hint": "While no music plays",
+      "default": "off",
+      "options": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "time",
+          "label": "Time"
+        },
+        {
+          "value": "date",
+          "label": "Date and time"
+        }
+      ]
+    },
+    {
+      "key": "ring",
+      "type": "choice",
+      "label": "Ring beside the date",
+      "default": "day",
+      "options": [
+        {
+          "value": "day",
+          "label": "How much of the day is gone"
+        },
+        {
+          "value": "tasks",
+          "label": "How much of the list is done"
+        },
+        {
+          "value": "off",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "hours",
+      "type": "choice",
+      "label": "Hours",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "As on this computer"
+        },
+        {
+          "value": "24",
+          "label": "24 hours"
+        },
+        {
+          "value": "12",
+          "label": "12 hours"
+        }
+      ]
+    },
+    {
+      "key": "week",
+      "type": "choice",
+      "label": "The week starts on",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "As on this computer"
+        },
+        {
+          "value": "mon",
+          "label": "Monday"
+        },
+        {
+          "value": "sun",
+          "label": "Sunday"
+        },
+        {
+          "value": "sat",
+          "label": "Saturday"
+        }
+      ]
+    },
+    {
+      "key": "popSong",
+      "type": "bool",
+      "label": "A song that starts",
+      "default": true
+    },
+    {
+      "key": "popCall",
+      "type": "bool",
+      "label": "Calls on your phone",
+      "default": true
+    },
+    {
+      "key": "popFile",
+      "type": "bool",
+      "label": "Files that arrive",
+      "default": true
+    },
+    {
+      "key": "popSend",
+      "type": "bool",
+      "label": "Files on their way",
+      "hint": "How far a file you send or get is",
+      "default": true
+    },
+    {
+      "key": "popRezume",
+      "type": "bool",
+      "label": "Something to go on with",
+      "default": true
+    },
+    {
+      "key": "popDevice",
+      "type": "bool",
+      "label": "Devices that come and go",
+      "default": true
+    },
+    {
+      "key": "popCharge",
+      "type": "bool",
+      "label": "Charging and a low battery",
+      "default": true
+    },
+    {
+      "key": "popNotify",
+      "type": "bool",
+      "label": "Notifications of your phone",
+      "default": false
+    },
+    {
+      "key": "stay",
+      "type": "number",
+      "label": "How long they stay",
+      "hint": "Seconds",
+      "default": 4,
+      "min": 2,
+      "max": 15
+    },
+    {
+      "key": "tabMusic",
+      "type": "bool",
+      "label": "Music",
+      "default": true
+    },
+    {
+      "key": "tabShelf",
+      "type": "bool",
+      "label": "File shelf",
+      "default": true
+    },
+    {
+      "key": "tabDevices",
+      "type": "bool",
+      "label": "Devices",
+      "default": true
+    },
+    {
+      "key": "tabRezume",
+      "type": "bool",
+      "label": "ReZume",
+      "default": true,
+      "hint": "Shows while there is something to go on with"
+    },
+    {
+      "key": "tabFocus",
+      "type": "bool",
+      "label": "Focus timer",
+      "default": true
+    },
+    {
+      "key": "tabWindows",
+      "type": "bool",
+      "label": "Windows",
+      "default": true
+    },
+    {
+      "key": "desks",
+      "type": "bool",
+      "label": "Desktops in Windows",
+      "hint": "Click one to go there, or drop a window on it",
+      "default": true
+    },
+    {
+      "key": "carry",
+      "type": "bool",
+      "label": "Bring a window to Notchie to change its desktop",
+      "hint": "Hold a window by its title bar, move it here and let go on a desktop",
+      "default": false
+    },
+    {
+      "key": "tabNote",
+      "type": "bool",
+      "label": "Note",
+      "default": true
+    },
+    {
+      "key": "tabToday",
+      "type": "bool",
+      "label": "Today",
+      "hint": "Your to-do list, the month and the time",
+      "default": true
+    },
+    {
+      "key": "tabAsk",
+      "type": "bool",
+      "label": "Ask",
+      "hint": "Shows once a Gemini key is set",
+      "default": true
+    },
+    {
+      "key": "askModel",
+      "type": "text",
+      "label": "Gemini model",
+      "default": "gemini-3.5-flash-lite",
+      "max": 80
+    },
+    {
+      "key": "askLanguage",
+      "type": "text",
+      "label": "Translate into",
+      "hint": "Empty: this computer’s language",
+      "default": "",
+      "max": 40
+    },
+    {
+      "key": "focus",
+      "type": "number",
+      "label": "Focus",
+      "hint": "Minutes",
+      "default": 25,
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "rest",
+      "type": "number",
+      "label": "Break",
+      "hint": "Minutes",
+      "default": 5,
+      "min": 1,
+      "max": 60
+    },
+    {
+      "key": "clips",
+      "type": "bool",
+      "label": "Clipboard",
+      "hint": "Keeps the last 50 texts you copied, for 24 hours, in memory only. What a password manager hides is left out",
+      "default": false
+    },
+    {
+      "key": "remind",
+      "type": "number",
+      "label": "Tell me before a meeting",
+      "hint": "Minutes. 0 turns it off",
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "private",
+      "type": "bool",
+      "label": "Privacy mode",
+      "hint": "Hides titles, messages, copies and events, for when others see your screen",
+      "default": false
+    }
+  ],
+  "wants": [
+    "net",
+    "shortcuts",
+    "clipboard"
+  ]
+}

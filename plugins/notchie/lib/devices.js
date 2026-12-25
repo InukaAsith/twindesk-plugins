@@ -1,0 +1,77 @@
+// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// The Devices tab: the connected phones and computers, with what plays there and their volume. A phone tells TwinDesk; a
+// computer is asked by its own Notchie (peer), and only while the tab is open. This computer answers the others the same way.
+'use strict';
+
+const ASK_MS = 2500;
+const ACTS = ['toggle', 'next', 'prev'];
+
+class Devices {
+  constructor(ctx, changed) {
+    this.ctx = ctx;
+    this.changed = changed;
+    this.told = new Map(); // id → {media, level, muted}
+    this.open = false;
+    ctx.peer.on('now', async () => this.mine());
+    ctx.peer.on('act', async (a) => { if (a && ACTS.includes(a.a)) await ctx.computer.media.act(a.a); return true; });
+    ctx.peer.on('volume', async (a) => { if (a && Number.isFinite(a.level)) await ctx.computer.sound.set({ level: Math.min(1, Math.max(0, a.level)), muted: false }); return true; });
+  }
+
+  async mine() {
+    const quiet = (p) => p.catch(() => null);
+    const [m, s] = await Promise.all([quiet(this.ctx.computer.media.now({ art: true })), quiet(this.ctx.computer.sound.get())]);
+    return { media: m && { title: m.title, artist: m.artist, playing: m.playing, art: (m.art || '').length < 200000 ? m.art || '' : '' }, level: s ? s.level : null, muted: !!(s && s.muted) };
+  }
+
+  list() {
+    const phones = new Map(this.ctx.phone.devices().map((p) => [p.id, p]));
+    const peers = new Map(this.ctx.peer.devices().map((p) => [p.id, p]));
+    return this.ctx.control.devices.list().filter((d) => d.connected || d.connect).map((d) => {
+      const p = phones.get(d.id), t = this.told.get(d.id) || {};
+      return {
+        id: d.id, name: d.name, os: d.os, phone: !!d.phone, connected: !!d.connected, battery: p ? p.battery : null, charging: !!(p && p.charging),
+        notchie: d.phone || !!(peers.get(d.id) || {}).has, media: t.media || null, level: Number.isFinite(t.level) ? t.level : null, muted: !!t.muted,
+      };
+    });
+  }
+
+  // One look at each, on opening the tab and after something was done there.
+  async look(only) {
+    await Promise.all(this.list().filter((d) => d.connected && d.notchie && (!only || d.id === only)).map(async (d) => {
+      try {
+        if (d.phone) {
+          const quiet = (p) => p.catch(() => null);
+          const [m, t] = await Promise.all([quiet(this.ctx.phone.media.state(d.id)), quiet(Promise.resolve().then(() => this.ctx.phone.toggles.get(d.id)))]);
+          this.told.set(d.id, { media: m && m.title ? { title: m.title, artist: m.artist, playing: m.playing, art: m.art || '' } : null, level: t && Number.isFinite(t.volume) ? t.volume : null });
+        } else this.told.set(d.id, await this.ctx.peer.ask(d.id, 'now', null, ASK_MS));
+      } catch (_) { this.told.delete(d.id); }
+    }));
+    if (this.open) this.changed();
+  }
+
+  setOpen(on) {
+    if (this.open === on) return;
+    this.open = on;
+    if (this.stop) { this.stop(); this.stop = null; }
+    if (!on) return;
+    this.look();
+    this.stop = this.ctx.every(6000, () => this.look()); // while it's looked at
+  }
+
+  async act(id, what, arg) {
+    const d = this.list().find((x) => x.id === id);
+    if (!d) return;
+    const { ctx } = this;
+    if (what === 'connect') { await ctx.control.devices.connect(id); return; }
+    if (what === 'screen') { if (d.phone) await ctx.phone.screen(id); else ctx.control.screen(id); return; }
+    if (what === 'clip') { await ctx.control.clipboard.send(id); return; }
+    if (what === 'ring') { await ctx.phone.ring(true, id); return; }
+    if (what === 'volume') { const t = this.told.get(id); if (t) t.level = arg; if (d.phone) await ctx.phone.toggles.set('volume', arg, id); else await ctx.peer.ask(id, 'volume', { level: arg }, ASK_MS); return; }
+    if (ACTS.includes(what)) {
+      if (d.phone) await ctx.phone.media.act(what, {}, id); else await ctx.peer.ask(id, 'act', { a: what }, ASK_MS);
+      ctx.after(700, () => this.look(id));
+    }
+  }
+}
+
+module.exports = { Devices };

@@ -7,6 +7,7 @@ in here. Every plugin and every update is a pull request that's read before it's
 
 | | |
 |---|---|
+| <a href="plugins/notchie"><img src="media/notchie/music.png" width="360" alt="Notchie"></a> | <img src="media/notchie/icon.svg" width="28" align="top" alt=""> **[Notchie](plugins/notchie)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>A little friend at the edge of your screen: music, files, your devices and what’s new. |
 | <a href="plugins/key-mapping"><img src="media/key-mapping/editor.png" width="360" alt="Key mapping"></a> | <img src="media/key-mapping/icon.svg" width="28" align="top" alt=""> **[Key mapping](plugins/key-mapping)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Play phone games with your keyboard, mouse or controller. |
 | <a href="plugins/ai-agents"><img src="media/ai-agents/agents.png" width="360" alt="AI agents"></a> | <img src="media/ai-agents/icon.svg" width="28" align="top" alt=""> **[AI agents](plugins/ai-agents)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Let Claude, Cursor and other AI agents use your phone and TwinDesk, as far as you allow. |
 | <a href="plugins/automations"><img src="media/automations/automations.png" width="360" alt="Automations"></a> | <img src="media/automations/icon.svg" width="28" align="top" alt=""> **[Automations](plugins/automations)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>When this happens, do that: for your computers and phones. |

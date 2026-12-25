@@ -1,0 +1,649 @@
+// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// The real window in TwinDesk's real sandbox, with everything it hears made up (fake.js). Not seen and not clickable while it
+// is tested. Run with Electron: electron test/window.js   NOTCHIE_SHOTS=<folder>: pictures.
+'use strict';
+
+if (!process.versions.electron) { console.log('window: run with Electron'); return; }
+const { app, BrowserWindow } = require('electron');
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { setup, APP, SONG, SONG2, tick } = require('./fake.js');
+
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-profile-'));
+app.setPath('userData', temp);
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+if (process.env.NOTCHIE_SCALE) { app.commandLine.appendSwitch('force-device-scale-factor', process.env.NOTCHIE_SCALE); app.disableHardwareAcceleration(); } // sharper pictures
+app.on('window-all-closed', () => {});
+app.on('browser-window-created', (_e, w) => { w.setOpacity(0); w.setIgnoreMouseEvents(true); });
+const watchdog = setTimeout(() => { console.error('window: timed out'); app.exit(1); }, 90000);
+const until = async (fn, what) => { for (let i = 0; i < 200; i++) { const v = await fn(); if (v) return v; await tick(25); } throw new Error(`never: ${what}`); };
+const PART = process.env.NOTCHIE_PART || ''; // 'music', 'tray', 'more', 'looks' or 'mac': only that part
+const shots = process.env.NOTCHIE_SHOTS;
+
+async function run() {
+  let windows = null;
+  const { PluginWindows } = require(path.join(APP, 'shared/plugin-windows.js'));
+  const w = setup({ settings: { popDevice: true }, windows: (host) => (windows ||= new PluginWindows({ host, mainWin: () => null, language: () => 'en', accent: () => '#0a84ff', log() {} })) });
+  const cuts = [];
+  const setShape = BrowserWindow.prototype.setShape;
+  BrowserWindow.prototype.setShape = function shape(r) { cuts.push(r[0] || null); return setShape.call(this, r); };
+  const ran = performance.now();
+  assert.ok(w.host.run('notchie').ok, w.logs.join('\n'));
+  const errors = [];
+  let win, page;
+  const js = (code) => page.executeJavaScript(code);
+  const take = async () => {
+    win = await until(() => BrowserWindow.getAllWindows()[0], 'the window');
+    if (page === win.webContents) return;
+    page = win.webContents;
+    page.on('console-message', (e) => { if (['error', 'warning'].includes(e.level)) errors.push(`${e.message} ${e.lineNumber}`); });
+    await until(() => js("typeof mode === 'string' && mode !== ''").catch(() => false), 'drawn');
+  };
+  await take();
+  report = async () => console.error(await js('mode'), await js('JSON.stringify([pop, waiting, inside, music && music.title])').catch(String), errors, w.logs, w.did.slice(-4));
+  const mode = (m) => until(async () => (await js('mode')) === m, m);
+  const box = (sel) => js(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height }; })()`);
+  const mouse = (type, x, y, o) => page.sendInputEvent({ type, x: Math.round(x), y: Math.round(y), ...o });
+  const move = async (sel, dx = 0, dy = 0) => { const b = await box(sel); mouse('mouseMove', b.x + dx, b.y + dy); await tick(30); };
+  const click = async (sel) => { const b = await box(sel); mouse('mouseMove', b.x, b.y); mouse('mouseDown', b.x, b.y, { button: 'left', clickCount: 1 }); mouse('mouseUp', b.x, b.y, { button: 'left', clickCount: 1 }); await tick(30); };
+  const away = async () => { mouse('mouseMove', 2, 295); page.sendInputEvent({ type: 'mouseLeave', x: 0, y: 0 }); await js("document.documentElement.dispatchEvent(new MouseEvent('mouseleave'))"); };
+  const shot = async (name) => { if (!shots) return; await tick(650); fs.mkdirSync(shots, { recursive: true }); fs.writeFileSync(path.join(shots, `${name}.png`), (await page.capturePage()).toPNG()); };
+  const set = async (v) => { await w.host.setSettings('notchie', v); await tick(120); await take(); };
+  const settled = async () => { await tick(120); await until(() => js('!move.frame'), 'still'); await tick(40); };
+
+  // ---- at rest: a face, and only so much of the window there as shows ----
+  await mode('rest');
+  await settled();
+  const [W] = win.getSize();
+  assert.ok(cuts.at(-1).width < 140 && cuts.at(-1).height < 50 && Math.abs(cuts.at(-1).x * 2 + cuts.at(-1).width - W) <= 2, `the pill alone, in the middle: ${JSON.stringify(cuts.at(-1))}`);
+  assert.ok(win.isAlwaysOnTop() && !win.isFocused());
+  await shot('rest-face');
+
+  if (!PART || PART === 'music') {
+  // ---- the pointer: it looks, and a click opens it; it closes once the pointer left ----
+  await move('#pill', 20, 5);
+  assert.notStrictEqual(await js("face.springs.to.px"), 0, 'it looks at the pointer');
+  await click('#pill');
+  await mode('tray');
+  assert.strictEqual(cuts.at(-1), null, 'all of the window while it moves');
+  await settled();
+  assert.ok(cuts.at(-1).width > 360, 'the tray');
+  assert.strictEqual(await js('tab'), 'music');
+  await shot('tray-music-none');
+  await away();
+  await mode('rest');
+
+  // ---- a song: the face, a wink, then what plays, then its cover at rest ----
+  await tick(Math.max(0, 4100 - performance.now() + ran));
+  w.play(SONG);
+  await mode('pop');
+  if (shots) { await tick(380); await shot('song'); }
+  await until(() => js("getComputedStyle(document.getElementById('pop')).visibility === 'visible' && document.getElementById('pop-title').textContent === 'Paper Lanterns'"), 'the song');
+  await mode('rest');
+  await settled();
+  assert.ok(await js("document.getElementById('art').src.startsWith('data:image')"));
+  await shot('rest-music');
+  await move('#pill');
+  await mode('peek');
+  await shot('peek');
+  await click('#peek-play');
+  await until(() => w.did.some((x) => x[0] === 'media' && x[1] === 'toggle'), 'paused');
+  assert.strictEqual(await js('mode'), 'peek', 'its button doesn’t open the tray');
+  w.playing = { ...SONG, state: 'playing' };
+  await click('#peek-title');
+  await mode('tray');
+  await until(() => js("document.getElementById('m-at').textContent.startsWith('0:4')"), 'where the song is');
+  await settled();
+  await shot('tray-music');
+  await js("(() => { const v = document.getElementById('m-volume'); v.value = 80; v.dispatchEvent(new Event('input')); })()");
+  await until(() => w.sound.volume === 0.8, 'louder');
+  await js("(() => { const v = document.getElementById('m-seek'); v.value = 500; v.dispatchEvent(new Event('input')); v.dispatchEvent(new Event('change')); })()");
+  await until(() => w.did.some((x) => x[0] === 'media' && x[1] === 'seek' && Math.round(x[2]) === 107), 'another place in it');
+
+  // ---- clicked, it dances till the song is over; clicked again, it stops ----
+  await click('#face');
+  await until(() => js("face.partying && face.mood === 'groove'"), 'it dances');
+  await tick(500);
+  if (shots) fs.writeFileSync(path.join(shots, 'tray-dance.png'), (await page.capturePage()).toPNG());
+  await click('#face');
+  await until(() => js("!face.partying && face.mood !== 'groove'"), 'it stops');
+
+  // ---- closed, it dances on in ready-made pictures: nothing is drawn; on battery it stands still ----
+  await js('power(true); face.party(true); 0');
+  await away();
+  await mode('rest');
+  await until(() => js("faceAt.classList.contains('strip')"), 'the pictures');
+  await settled();
+  await until(() => js('!face.springs.frame'), 'nothing drawn under them');
+  if (shots) for (let i = 0; i < 4; i++) { await tick(220); fs.writeFileSync(path.join(shots, `strip-${i}.png`), (await page.capturePage()).toPNG()); }
+  await js('power(false); 0');
+  assert.ok(!await js("faceAt.classList.contains('strip')"));
+  await until(() => js('!face.springs.frame && !face.next && !face.dull'), 'nothing runs, nothing waits');
+  assert.ok(await js('!!face.partying'), 'it goes on when it is opened or charged');
+  await js('power(true); 0');
+  await until(() => js("faceAt.classList.contains('strip')"), 'charged: the pictures again');
+  await js('HEAR.look({ look: { ...L, away: true } }); power(false); 0');
+  assert.deepStrictEqual(await js('[L.face, faceAt.style.opacity]'), ['none', '0'], 'hidden on battery, when wanted');
+  await js('power(true); 0');
+  assert.deepStrictEqual(await js('[L.face, faceAt.style.opacity]'), ['notchie', '1']);
+  await js('face.party(false); 0');
+  await click('#pill');
+  await mode('tray');
+  await settled();
+
+  // ---- live lyrics: only once asked for (the words here are made up) ----
+  const words = [];
+  globalThis.fetch = async (u) => { words.push(u); return new Response(JSON.stringify({ syncedLyrics: '[00:00.00]Paper boats and paper light\n[01:40.00]Down the river, through the night\n[02:50.00]Home again' })); };
+  assert.ok(!await js('L.lyrics'));
+  await js('music.position = 107; music.heard = performance.now(); 0'); // the made-up player forgets a seek
+  await click('#m-lyrics');
+  await until(() => js("document.querySelector('#sung b').textContent === 'Down the river, through the night'"), 'the line that is sung');
+  assert.deepStrictEqual(words.map((u) => [new URL(u).host, new URL(u).searchParams.get('track_name')]), [['lrclib.net', 'Paper Lanterns']]);
+  await settled();
+  await shot('tray-lyrics');
+  assert.ok(await js("(() => { const a = document.getElementById('m-volume').getBoundingClientRect(), b = wrap.getBoundingClientRect(); return a.bottom < b.bottom - 4; })()"), 'the tray made room');
+  await click('#m-lyrics');
+  await until(() => js('!L.lyrics'), 'off again');
+
+  // ---- the shelf ----
+  const files = ['Plan.pdf', 'Beach.png', 'Notes.txt', 'Songs'].map((n) => path.join(w.dir, n));
+  fs.writeFileSync(files[0], 'x'); fs.writeFileSync(files[2], 'x'); fs.mkdirSync(files[3]);
+  fs.writeFileSync(files[1], (await win.webContents.capturePage({ x: 20, y: 55, width: 80, height: 70 })).toPNG());
+  w.inside().shelf.add(files);
+  await js("show('shelf')");
+  await until(() => js("document.querySelectorAll('.file').length === 4"), 'the files');
+  await until(() => js("[...document.querySelectorAll('.file .pic')].some((p) => p.style.backgroundImage.startsWith('url'))"), 'the picture, small');
+  await shot('tray-shelf');
+  await js("document.querySelector('.file').click()");
+  await until(() => js("document.querySelectorAll('.file.on').length === 1"), 'one is picked');
+  await js("[...document.querySelectorAll('#shelf-foot .btn')].find((b) => b.textContent === 'Studio').click()");
+  await until(() => w.did.some((x) => /files|sendFiles/.test(x[0]) && JSON.stringify(x).includes('Plan.pdf') && !JSON.stringify(x).includes('Notes.txt')), `sent: ${JSON.stringify(w.did.slice(-3))} ${w.logs.slice(-3)}`);
+
+  await js("[...document.querySelectorAll('#shelf-foot .btn')].find((b) => b.textContent === 'Share').click()");
+  await until(() => w.did.some((x) => x[0] === 'share' && x[1].length === 1), 'the system’s Share');
+
+  // ---- a file on its way: how far, and that it got there ----
+  w.tx.start('b1', { dir: 'out', kind: 'send', peer: 'phone1', peerName: 'Pixel', name: 'Holiday.zip', files: 1, bytes: 1000, root: 'b1' });
+  w.tx.file('b1', 'f', 'Holiday.zip', 1000);
+  w.tx.add('b1', 'f', 420);
+  await until(() => js("document.getElementById('going').textContent.includes('42%')"), 'how far');
+  await shot('tray-sending');
+  await away();
+  await mode('rest');
+  await until(() => js("document.getElementById('circle').style.opacity === '1'"), 'at rest too');
+  await shot('rest-sending');
+  w.tx.add('b1', 'f', 580); w.tx.fileEnd('b1', 'f', true); w.tx.finish('b1', 'done');
+  await until(() => js("pop && pop.kind === 'arrived'"), 'it is there');
+  await shot('pop-sent');
+  await js('popNext(0.001)');
+  await mode('rest');
+  await settled();
+  // The closed tray: none of its buttons is there to be clicked.
+  assert.ok(await js("document.getElementById('t-shelf').classList.contains('on') && [...Array(40)].every((_, i) => { const r = wrap.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width * (i + 0.5) / 40, r.top + r.height / 2); return !e || !e.closest('#tray, #drop, #pop, #peek'); })"), 'nothing of the closed tray under the pointer');
+  await click('#pill');
+  await mode('tray');
+
+  if (PART) return end();
+  } else { w.play(SONG); await until(() => js('!!music'), 'the song'); }
+
+  if (!PART || PART === 'tray') {
+  if (PART) { await click('#pill'); await mode('tray'); }
+  // ---- devices ----
+  w.phonePlays = { app: 'x', appName: 'Radio', title: 'Morning Show', artist: 'Radio One', playing: true, duration: 0, position: 0, art: SONG2.art };
+  await js("show('devices')");
+  await until(() => js("document.querySelectorAll('.dev:not(.blue)').length === 2"), 'both devices');
+  await until(() => js("document.querySelector('#devices').textContent.includes('Morning Show')"), 'what the phone plays');
+  await shot('tray-devices');
+  await js("[...document.querySelectorAll('.dev')].find((d) => d.textContent.includes('Pixel')).querySelector('[title=\"See its screen\"]').click()");
+  await until(() => w.did.some((x) => x[0] === 'screen'), 'its screen');
+
+  // ---- ReZume ----
+  w.rezume({ id: '1', kind: 'web', title: 'How paper lanterns are made', url: 'https://example.com/', appName: 'Browser', ways: ['open'] });
+  await until(() => js('!!offer'), 'the offer');
+  await js("show('rezume')");
+  await shot('tray-rezume');
+  await js("document.querySelector('#o-foot .go').click()");
+  await until(() => w.did.some((x) => x[0] === 'rezume' && x[1].a === 'take'), 'taken');
+  w.rezume(null);
+  await away();
+  await mode('rest');
+
+  // ---- the focus timer ----
+  await click('#pill');
+  await mode('tray');
+  await js("show('focus')");
+  await tick(60);
+  await js("document.querySelector('#f-foot .go').click()");
+  await until(() => js('!!focus && focus.running'), 'it runs');
+  await shot('tray-focus');
+  await js("[...document.querySelectorAll('#f-foot .btn')].at(-1).click()");
+  await until(() => js('!focus'), 'it stops');
+  await away();
+  await mode('rest');
+
+  // ---- files over it ----
+  await js("(() => { const d = new DataTransfer(); d.items.add(new File(['x'], 'a.txt')); window.dt = d; document.getElementById('pill').dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: d })); })()");
+  await mode('drop');
+  await until(() => js("document.querySelectorAll('.target').length === 4"), 'where to');
+  await js("document.querySelectorAll('.target')[1].dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: window.dt }))");
+  await shot('drop');
+  await js("document.querySelectorAll('.target')[1].dispatchEvent(new DragEvent('dragleave', { bubbles: true, relatedTarget: null }))");
+  await mode('rest');
+
+  // ---- louder with the wheel ----
+  await settled();
+  const p = await box('#pill');
+  mouse('mouseMove', p.x, p.y);
+  await tick(200);
+  w.sound.volume = 0.5; await js('setSound(0.5)');
+  page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p.x), y: Math.round(p.y), deltaX: 0, deltaY: 120, canScroll: true });
+  await until(() => js("mode === 'pop' && pop.kind === 'volume'"), 'the volume');
+  await shot('volume');
+  await away();
+  await until(() => js("mode === 'rest'"), 'and away');
+
+  // ---- hidden: nothing at all, and a bar for the pointer at the edge ----
+  await set({ style: 'hidden' });
+  await mode('away');
+  await settled();
+  assert.ok(cuts.at(-1).height <= 4, 'a line at the edge, no more');
+  await shot('hidden');
+  mouse('mouseMove', W / 2, 1);
+  await mode('bar');
+  if (shots) { await tick(330); fs.writeFileSync(path.join(shots, 'hidden-bar.png'), (await page.capturePage()).toPNG()); }
+  await until(() => js("mode === 'rest' || mode === 'peek'"), 'the pill');
+  await away();
+  await mode('away');
+  mouse('mouseMove', W / 2, 1);
+  await mode('bar');
+  await away();
+  await mode('away');
+
+  // ---- behind an app in full screen ----
+  w.full(true);
+  await until(() => !win.isVisible(), 'out of the way');
+  w.full(false);
+  await until(() => win.isVisible(), 'back');
+
+  if (PART) return end();
+  }
+
+  if (!PART || PART === 'more') {
+  // ---- windows: apps in a row, an app's windows after its icon; one grabbed snaps where it's let go ----
+  w.play(SONG);
+  await until(() => js('!!music'), 'a song');
+  await until(async () => !(await js('pop || waiting.length')), 'its news over');
+  await click('#pill');
+  await mode('tray');
+  await js("show('windows')");
+  await until(() => js("document.querySelectorAll('.app').length === 4"), 'four apps');
+  assert.deepStrictEqual(await js("[...document.querySelectorAll('.app')].map((a) => a.querySelectorAll('.win').length)"), [2, 0, 0, 0]);
+  await settled();
+  await move('.app .win:last-child');
+  await shot('tray-windows');
+  const drag = async (from, x, y, name) => {
+    const a = await box(from);
+    mouse('mouseMove', a.x, a.y); mouse('mouseDown', a.x, a.y, { button: 'left', clickCount: 1 });
+    mouse('mouseMove', a.x + 12, a.y + 12, { button: 'left', modifiers: ['leftButtonDown'] });
+    await until(() => js("body.classList.contains('snapping')"), 'the screens');
+    const s = await js("(() => { const r = document.querySelectorAll('.screen')[1].getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()");
+    const to = [s[0] + s[2] * x, s[1] + s[3] * y];
+    mouse('mouseMove', ...to, { button: 'left', modifiers: ['leftButtonDown'] });
+    await tick(60);
+    if (name) await tick(200);
+    const lit = await js("[...document.querySelectorAll('.screen')].map((x) => [getComputedStyle(x.lastChild).opacity, x.lastChild.getBoundingClientRect().width / x.getBoundingClientRect().width])");
+    if (name) assert.ok(lit[0][0] === '0' && Number(lit[1][0]) > 0.5 && Math.abs(lit[1][1] - 0.5) < 0.05, `where it goes is lit: ${JSON.stringify(lit)}`);
+    if (name) await shot(name);
+    mouse('mouseUp', ...to, { button: 'left', clickCount: 1 });
+    await until(() => js("!body.classList.contains('snapping')"), 'let go');
+    await tick(80);
+    return w.did.filter((d) => d[0] === 'frame').at(-1);
+  };
+  assert.deepStrictEqual(await drag('.app .win:last-child', 0.9, 0.5, 'tray-snap'), ['frame', 12, [2880, 0, 960, 1040]], 'the right half of the other screen');
+  assert.deepStrictEqual(await drag('.app:nth-child(2) .icon', 0.1, 0.1), ['frame', 21, [1920, 0, 960, 520]], 'a corner');
+  assert.deepStrictEqual(await drag('.app:nth-child(2) .icon', 0.5, 0.5), ['frame', 21, [1920, 0, 1920, 1040]], 'all of it');
+  assert.deepStrictEqual(await drag('.app:nth-child(2) .icon', 0.5, 0.9), ['frame', 21, [2560, 0, 640, 1040]], 'the middle third');
+  // ---- the virtual desktops: a window dropped on one, a click goes there, folded away and back ----
+  assert.strictEqual(await js("document.querySelectorAll('#desks .desk').length"), 4, 'three and a new one');
+  const dropOn = async (from, to) => {
+    const a = await box(from);
+    mouse('mouseMove', a.x, a.y); mouse('mouseDown', a.x, a.y, { button: 'left', clickCount: 1 });
+    mouse('mouseMove', a.x + 12, a.y + 12, { button: 'left', modifiers: ['leftButtonDown'] });
+    await until(() => js("body.classList.contains('snapping')"), 'the screens');
+    const b = await box(to);
+    mouse('mouseMove', b.x, b.y, { button: 'left', modifiers: ['leftButtonDown'] });
+    await tick(200);
+    await shot('tray-desk-drop');
+    mouse('mouseUp', b.x, b.y, { button: 'left', clickCount: 1 });
+    await until(() => js("!body.classList.contains('snapping')"), 'let go');
+  };
+  await dropOn('.app:nth-child(2) .icon', '#snap-desks .desk:nth-child(3)');
+  await until(() => w.did.some((d) => d[0] === 'deskmove' && d[1] === 21 && d[2] === 'd3'), 'moved to the third desktop');
+  await js("document.querySelector('#w-foot .fold').click()");
+  await until(() => js("!$('t-windows').classList.contains('desks')"), 'folded away');
+  await js("document.querySelector('#w-foot .fold').click()");
+  await until(() => js("$('t-windows').classList.contains('desks')"), 'and back');
+  await click('#desks .desk:nth-child(2)');
+  await until(() => w.did.some((d) => d[0] === 'desk' && d[1] === 'd2'), 'to the second desktop');
+  w.desks.forEach((d) => { d.on = d.id === 'd1'; });
+  await away(); await mode('rest');
+
+  // ---- a window of any app, held by its title bar and brought here ----
+  const hold = (at, x, y) => js(`HEAR.carry(${JSON.stringify({ at, x, y, id: 99 })})`);
+  const { board } = { board: await js('JSON.stringify(board)') };
+  await js(`HEAR.carry({ at: 'start', id: 99, x: 230, y: 20, board: ${board} })`);
+  await mode('carry'); await settled();
+  const third = await box('#carry-desks .desk:nth-child(3)');
+  await hold('move', third.x, third.y); await tick(150);
+  await shot('carry');
+  assert.strictEqual(await js("document.querySelectorAll('#carry-desks .over').length"), 1);
+  await hold('end', third.x, third.y);
+  await until(() => w.did.some((d) => d[0] === 'deskmove' && d[1] === 99 && d[2] === 'd3'), 'that window moved');
+  await mode('rest');
+  await js(`HEAR.carry({ at: 'start', id: 99, x: 230, y: 20, board: ${board} })`);
+  await mode('carry');
+  const n0 = w.did.length;
+  await hold('off', 0, 0);
+  await mode('rest');
+  assert.strictEqual(w.did.length, n0, 'taken away again: nothing moved');
+
+  // ---- the sound wave: two pictures in turn while it plays, still when paused or on battery ----
+  const turns = async () => { const seen = new Set(); for (let i = 0; i < 12; i++) { seen.add(await js("$('right').querySelector('.bars').classList.contains('two')")); await tick(100); } return seen.size; };
+  w.play(SONG); await until(() => js("!!(music && music.playing && $('right').querySelector('.bars'))"), 'the wave'); await away(); await mode('rest');
+  assert.strictEqual(await turns(), 2, 'it waves');
+  await js('power(false); 0'); assert.strictEqual(await turns(), 1, 'still on battery'); await js('power(true); 0');
+  w.play({ ...SONG, state: 'paused' }); await until(() => js('!music || !music.playing'), 'paused');
+  assert.strictEqual(await js('wavingBy'), 0, 'nothing runs when paused');
+
+  // ---- put away with a right click; held at the edge it comes back ----
+  const p0 = await box('#pill');
+  mouse('mouseMove', p0.x, p0.y); await tick(60);
+  mouse('mouseDown', p0.x, p0.y, { button: 'right', clickCount: 1 }); mouse('mouseUp', p0.x, p0.y, { button: 'right', clickCount: 1 });
+  await until(() => js('tucked && tucking'), 'going');
+  await tick(620); await shot('tuck');
+  await mode('away');
+  await js("HEAR.pop({ pop: { kind: 'note', title: 'x' } })");
+  await tick(80);
+  assert.strictEqual(await js('mode'), 'away', 'quiet while put away');
+  await away(); await tick(60);
+  mouse('mouseMove', p0.x, 1);
+  await mode('bar');
+  await away(); await mode('away'); // passed by only
+  mouse('mouseMove', p0.x, 1);
+  await mode('bar'); await tick(250); await shot('untuck');
+  await until(() => js("!tucked && mode !== 'away' && mode !== 'bar'"), 'back');
+  await away(); await mode('rest'); await tick(300);
+  assert.strictEqual(await js('mode'), 'rest', 'and it stays');
+  await click('#pill'); await mode('tray');
+  await js("show('windows')");
+  await until(() => js("document.querySelectorAll('.app').length === 4"), 'the apps again');
+  await settled();
+  w.did.length = 0;
+  await click('.app:nth-child(3) .icon');
+  await until(() => w.did.some((d) => d[0] === 'winRaise') || w.did.some((d) => d[0] === 'win'), 'to the front');
+  await away();
+  await mode('rest');
+
+  // ---- where the sound goes, Bluetooth, the focus timer's lengths ----
+  await click('#pill'); await mode('tray');
+  await js("show('music')"); await settled();
+  await until(() => js("!$('m-out').hidden"), 'two outputs');
+  await click('#m-out'); await tick(60); await shot('tray-outputs');
+  await click('#outs button:last-child');
+  await until(() => w.did.some((d) => d[0] === 'output' && d[1] === 'mon'), 'the monitor');
+  await js("show('devices')");
+  await until(() => js("document.querySelectorAll('.blue').length === 1"), 'the headphones, not the mouse');
+  await shot('tray-bluetooth');
+  await js("show('focus')"); await shot('tray-focus-lengths');
+  await js("[...document.querySelectorAll('#f-foot button')][2].click()");
+  await until(() => js('focus && focus.whole === 3000000'), '50 minutes');
+  await js("[...document.querySelectorAll('#f-foot button')].find((b) => b.textContent === '+5').click()");
+  await until(() => js('focus && focus.whole === 3300000'), 'and five');
+  await js("send('focus', { a: 'stop' })");
+
+  // ---- the clipboard: kept only once asked for, copied back, hidden in privacy mode ----
+  assert.deepStrictEqual(await js("[...document.querySelectorAll('#tabs button')].map((b) => b.dataset.tab)"), ['music', 'shelf', 'windows', 'devices', 'today', 'note', 'focus'], 'only the tabs there is something for');
+  await set({ clips: true });
+  await until(() => js("L.tabs.includes('clips')"), 'the clipboard, once it is kept');
+  await js("show('clips')"); await tick(80);
+  for (const text of ['Platform 4, 10:20', 'https://example.com/trails', 'Bread, tea, two lemons']) w.inside().clips.add(text);
+  await until(() => js("document.querySelectorAll('#clips .row').length === 3"), 'three');
+  await shot('tray-clips');
+  await js("$('find').value = 'TRAILS'; $('find').oninput()");
+  assert.strictEqual(await js("document.querySelectorAll('#clips .row').length"), 1, 'found');
+  await js("$('find').value = ''; $('find').oninput()");
+
+  // ---- today ----
+  const tray0 = () => BrowserWindow.getAllWindows()[0];
+  const at = (min) => new Date(Date.now() + min * 60000).toISOString().replace(/[-:]|\.\d+/g, '');
+  globalThis.fetch = async () => new Response(`BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:Design review\r\nDTSTART:${at(12)}\r\nDTEND:${at(42)}\r\nLOCATION:https://meet.google.com/abc-defg-hij\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b\r\nSUMMARY:Lunch with Ada\r\nDTSTART:${at(-10)}\r\nDTEND:${at(35)}\r\nLOCATION:Harbour cafe\r\nEND:VEVENT\r\nEND:VCALENDAR`);
+  await w.call('calendar', { value: 'webcal://example.com/me.ics' });
+  await js("show('today')");
+  await until(() => js("document.querySelectorAll('#events .row').length === 2"), 'two events');
+  await settled();
+  await click('#add');
+  await until(() => tray0().isFocusable(), 'the keyboard for a task');
+  const write = async (text) => { for (const c of text) page.sendInputEvent({ type: 'char', keyCode: c }); await tick(40); page.sendInputEvent({ type: 'keyDown', keyCode: 'Return' }); };
+  await write('Water the plants');
+  await until(() => js("document.querySelectorAll('.task').length === 1"), 'a task');
+  await write('23:59 Plan the sprint');
+  await until(() => js("document.querySelectorAll('.task').length === 2"), 'one with a time');
+  await js("[...document.querySelectorAll('.task')].find((x) => /Water/.test(x.textContent)).querySelector('.tick').click()");
+  await until(() => js("$('tally').textContent === '1/2'"), 'done');
+  await shot('tray-today');
+  assert.ok(await js("(() => { const p = $('pill').getBoundingClientRect(), t = $('tabs').getBoundingClientRect(), y = $('t-today').getBoundingClientRect(), n = $('now').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(), b = document.querySelector('#tabs [aria-selected=\"true\"]').getBoundingClientRect(); const c = $('time').getBoundingClientRect(); return n.right <= c.left && c.right <= f.left && n.bottom <= y.top + 1 && y.bottom <= t.top && t.bottom <= p.bottom && b.left >= t.left && b.right <= t.right; })()"), 'the date and Notchie on top, the page, the icons');
+  assert.ok(await js("(() => { const p = $('pill').getBoundingClientRect(), g = $('month').getBoundingClientRect(), l = [...document.querySelectorAll('#grid button')].pop().getBoundingClientRect(); return document.querySelectorAll('#grid .today').length === 1 && document.querySelectorAll('#grid button').length % 7 === 0 && l.bottom <= p.bottom - 4 && g.right <= p.right; })()"), 'the month, inside');
+  await js("[...document.querySelectorAll('.task')].find((x) => /Water/.test(x.textContent)).querySelector('.text').click()");
+  assert.strictEqual(await js("$('add').value"), 'Water the plants');
+  await js("$('add').value = 'Water the trees'"); page.sendInputEvent({ type: 'keyDown', keyCode: 'Return' });
+  await until(() => js("[...document.querySelectorAll('.task')].some((x) => /trees/.test(x.textContent))"), 'changed');
+  await js("$('after').click()"); await js("[...document.querySelectorAll('#grid button:not(.other)')][9].click()");
+  assert.strictEqual(await js("document.querySelectorAll('#events .row').length"), 0, 'another day has its own');
+  await js("$('which').click()");
+  await until(() => js("document.querySelectorAll('#events .row').length === 4"), 'back to today');
+  await js("document.querySelector('.task .off').click()");
+  await until(() => js("document.querySelectorAll('.task').length === 1"), 'removed');
+  await js("document.querySelector('#events .btn').click()");
+  await until(() => w.opened.includes('https://meet.google.com/abc-defg-hij'), 'joined');
+
+  // ---- a shortcut for a page: picked, set, cleared ----
+  const rows = () => { const x = JSON.stringify(w.host.surface('notchie', 'page', 'main')); return [/Open Today/.test(x), /Add a shortcut/.test(x)].join(); };
+  assert.strictEqual(rows(), 'false,true');
+  await w.call('addkey', { value: 'today' }); assert.strictEqual(rows(), 'true,true', 'picked');
+  await w.call('key', { id: 'today', value: 'Control+Alt+T' }); assert.strictEqual(rows(), 'true,true', 'set');
+  await w.call('key', { id: 'today', value: '' }); assert.strictEqual(rows(), 'false,true', 'cleared, so gone');
+  await js("HEAR.toggle({ tab: 'today' })"); await mode('rest').catch(() => {}); await js("HEAR.toggle({ tab: 'today' })"); await mode('tray');
+  assert.strictEqual(await js('tab'), 'today', 'what the keys do');
+  await until(() => js("document.activeElement.id === 'add'"), 'ready to type');
+
+  // ---- ask: only with a key ----
+  assert.ok(!(await js("L.tabs.includes('ask')")));
+  await w.call('gemini', { value: 'k' });
+  await until(() => js("L.tabs.includes('ask')"), 'its tab');
+  let told = null, say2 = null;
+  globalThis.fetch = (url, o) => { told = { url, key: o.headers['x-goog-api-key'], body: JSON.parse(o.body) }; return new Promise((r) => { say2 = (x, status = 200) => r(new Response(JSON.stringify(x), { status })); }); };
+  await js("show('ask')"); await settled(); await shot('tray-ask-empty');
+  await click('#ask'); await write('Plan a weekend in Bandung');
+  await until(() => js('talk.busy'), 'asked'); await settled(); await shot('tray-ask-busy');
+  say2({ candidates: [{ content: { parts: [{ text: 'hm', thought: true }, { text: 'Saturday: coffee and a slow walk along **Braga Street**. Sunday: sunrise at the volcano crater, then the hot springs.' }] } }] });
+  await until(() => js("document.querySelectorAll('#talk .it').length === 1 && !talk.busy"), 'answered');
+  assert.deepStrictEqual([/gemini-3\.5-flash-lite:generateContent$/.test(told.url), told.key, /\*|hm/.test(await js("$('talk').textContent"))], [true, 'k', false]);
+  await settled(); await tick(200); await shot('tray-ask');
+  await write('And Monday?'); await until(() => told.body.contents.length === 3, 'with the talk so far');
+  say2({ error: { message: 'x' } }, 429);
+  await until(() => js("!!document.querySelector('#talk .bad')"), 'why it failed');
+  assert.strictEqual(await js("$('ask').value"), 'And Monday?', 'to send again');
+  await js("$('ask').value = ''; [...document.querySelectorAll('#a-foot .btn')].pop().click()");
+  await until(() => js("!document.querySelector('#talk .me')"), 'a new chat');
+  await js("document.activeElement.blur(); type(false)");
+  await js("show('today')"); await tick(150);
+
+  // ---- privacy mode ----
+  await set({ private: true });
+  await until(() => js('L.private'), 'private');
+  assert.ok(await js("$('t-note').classList.contains('empty')"), 'the notes too');
+  const seen = await js("document.getElementById('pill').textContent");
+  for (const x of ['Paper Lanterns', 'Design review', 'lemons']) assert.ok(!seen.includes(x), `${x} is hidden`);
+  await shot('tray-private');
+  await set({ private: false });
+  await until(() => js('!L.private'), 'no longer');
+
+  // ---- the note ----
+  const tray = BrowserWindow.getAllWindows()[0];
+  assert.strictEqual(tray.isFocusable(), false);
+  await js("show('note')"); await settled();
+  await click('#note');
+  await until(() => tray.isFocusable(), 'the keyboard, once the note is clicked');
+  for (const c of 'Buy film') page.sendInputEvent({ type: 'char', keyCode: c });
+  await until(() => js("$('note').value === 'Buy film'"), 'typed');
+  await shot('tray-note');
+  await away(); await tick(700);
+  assert.strictEqual(await js('mode'), 'tray', 'it stays while something is typed');
+  const kept = () => { const f = fs.readdirSync(w.dir, { recursive: true }).find((x) => /notes\.json$/.test(x)); return f ? JSON.parse(fs.readFileSync(path.join(w.dir, f), 'utf8')).join('|') : ''; };
+  await until(() => kept() === 'Buy film', 'saved');
+  await js("document.querySelector('#notes > button').click()");
+  for (const c of 'Call Ada') page.sendInputEvent({ type: 'char', keyCode: c });
+  await until(() => kept() === 'Buy film|Call Ada', 'a second note');
+  assert.strictEqual(await js("[...document.querySelectorAll('#notes > div button')].map((b) => b.textContent).join('|')"), 'Buy film|Call Ada');
+  await shot('tray-note');
+  await js("document.querySelector('#notes > div button').click()");
+  assert.strictEqual(await js("$('note').value"), 'Buy film');
+  await js("document.querySelector('#notes .bin').click()");
+  await until(() => kept() === 'Call Ada', 'deleted');
+  await js("document.querySelector('#notes .bin').click()");
+  await until(() => kept() === 'Buy film|Call Ada', 'and back');
+  await js("notes = null; $('note').value = ''; HEAR.note({ notes: ['Buy film', 'Call Ada'] })");
+  assert.strictEqual(await js("$('note').value"), 'Buy film', 'read while the keyboard is already here');
+  await js("$('note').focus()");
+  page.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' });
+  await until(() => !tray.isFocusable(), 'and given back');
+  assert.ok(tray.isAlwaysOnTop());
+  assert.strictEqual(BrowserWindow.getAllWindows().length, 1, 'all in the one window');
+  await mode('rest');
+
+  // ---- scrolled over the tray: the next tab, the one before ----
+  await click('#pill'); await mode('tray');
+  await js("show('music')"); await settled();
+  const p1 = await box('#tray'), roll = async (deltaY) => { page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p1.x), y: Math.round(p1.y), deltaX: 0, deltaY, canScroll: true }); await tick(330); return js('tab'); };
+  assert.deepStrictEqual([await roll(-120), await roll(-120), await roll(120), await roll(120), await roll(120)], ['shelf', 'windows', 'shelf', 'music', 'music']);
+  // Over the icons the wheel does the same.
+  const p2 = await box('#tabs'); await tick(300); page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p2.x), y: Math.round(p2.y), deltaX: 0, deltaY: -120, canScroll: true });
+  await until(() => js("tab === 'shelf'"), 'the wheel over the icons');
+
+  // ---- the title now and then ----
+  await away();
+  await mode('rest');
+  await settled();
+  await js("body.classList.add('titled'); $('rest-title').textContent = music.title; 0");
+  await shot('rest-title');
+  await js('titles()');
+  if (PART) return end();
+  }
+  if (PART !== 'mac') {
+
+  // ---- every shape, place, face and colour, drawn ----
+  for (const [name, v] of Object.entries({ notch: { style: 'notch' }, spot: { style: 'spot' }, mini: { style: 'island', size: 'mini' }, micro: { style: 'island', size: 'micro' }, 'micro-spot': { style: 'spot', size: 'micro' }, 'white-notchie': { style: 'island', theme: 'white', face: 'notchie' }, 'white-cat': { style: 'island', theme: 'white', face: 'cat' }, 'corner-pause': { place: 'bottom-right', theme: 'plum', face: 'bunny', right: 'pause' }, 'notch-left': { place: 'top-left', style: 'notch', theme: 'ocean', face: 'cat', right: 'bars' }, 'large-pixel': { place: 'bottom', style: 'island', size: 'large', face: 'eyes', theme: 'graphite' } })) {
+    await set(v);
+    await mode('rest');
+    await shot(`look-${name}`);
+    if (v.style === 'notch' || v.place) { await click('#pill'); await mode('tray'); await shot(`look-${name}-tray`); const o = await js("(() => { const r = document.getElementById('pill').getBoundingClientRect(); return [r.left >= -12, r.top >= -1, r.right <= innerWidth + 1, r.bottom <= innerHeight + 1]; })()"); assert.deepStrictEqual(o, [true, true, true, true], `${name}: inside its window`); await away(); await mode('rest'); }
+  }
+
+  // ---- the time at rest ----
+  w.play(null); await until(() => js('!music'), 'quiet').catch(() => js("HEAR.music({ music: null })"));
+  for (const [name, v] of Object.entries({ time: { clock: 'time', width: 'wide' }, date: { clock: 'date', width: 'wide' }, narrow: { clock: 'date', width: 'narrow' } })) {
+    await set({ style: 'island', place: 'top', size: 'small', theme: 'black', ...v }); await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')"); await settled(); await tick(250); await shot(`clock-${name}`);
+    const c = await js("(() => { const p = $('pill').getBoundingClientRect(), t = $('left-time').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(); return [t.width > 20, t.left > p.left, t.right <= f.left, f.right <= p.right].join(); })()");
+    assert.strictEqual(c, 'true,true,true,true', `the clock, ${name}`);
+  }
+  await set({ clock: 'off', width: 'wide' });
+
+  // ---- its moods: each drawn, and still again once it's over: nothing runs ----
+  await set({ style: 'island', place: 'top', size: 'large', theme: 'black', face: 'notchie', blink: false, shift: false, acts: true, sleep: false });
+  w.play(null);
+  await until(() => js('!music'), 'quiet').catch(() => js("HEAR.music({ music: null })"));
+  await click('#pill');
+  await mode('tray');
+  await js("face.setPhones(false)");
+  for (const m of ['happy', 'joy', 'naughty', 'cheeky', 'sad', 'love', 'cat', 'bunny', 'yawn', 'asleep']) { await js(`face._stop(); face._be('${m}', { px: 0, py: 0, lx: 0, ly: 0 })`); await tick(shots ? 100 : 60); await shot(`mood-${m}`); }
+  await js("void face.act('charge')"); await tick(300);
+  if (shots) fs.writeFileSync(path.join(shots, 'mood-zapped.png'), (await page.capturePage()).toPNG());
+  await tick(3400);
+  await js("face._stop(); clearTimeout(face.always)");
+  await until(() => js('!face.springs.frame && !move.frame'), 'still');
+  await js("face.setPhones(true)"); await tick(1300);
+  if (shots) fs.writeFileSync(path.join(shots, 'mood-phones.png'), (await page.capturePage()).toPNG());
+  await away();
+  await mode('rest');
+
+  if (PART) return end();
+  }
+  // ---- a Mac's own notch: round it, with nothing drawn on it, or an island under it ----
+  { const real = BrowserWindow.getAllWindows()[0], z = real.getBounds(); real.setBounds({ ...z, x: z.x - Math.round((580 - z.width) / 2), width: 580, height: 400 }); await tick(150); } // as big as on a Mac at this size
+  const mac = (o) => js(`HEAR.look({ look: { ...L, k: 1, q: 1, ...${JSON.stringify(o)} } })`);
+  w.play(SONG2);
+  await until(() => js('!!music'), 'a song');
+  await js("send('targets'); clearTimeout(popTimer); pop = null; waiting = []; body.classList.remove('hush')");
+  await mac({ style: 'notch', notch: { width: 190, height: 38 }, under: 0 });
+  for (const m of ['rest', 'peek', 'tray', 'today', 'drop']) {
+    await js(m === 'tray' ? "open('music')" : m === 'today' ? "open('today')" : `go('${m}')`);
+    await settled();
+    await shot(`mac-${m}`);
+    const hits = await js(`(() => { const p = wrap.getBoundingClientRect(), a = p.left + p.width / 2 - 95, b = a + 190; return [...document.querySelectorAll('#art, #face [data-p="skin"], #left-time, #circle, #now, #time, button, b, .sub, input, .target')].filter((e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); let o = 1; for (let x = e; x; x = x.parentElement) o *= getComputedStyle(x).opacity; return s.visibility === 'visible' && o > 0.05 && r.width && r.top < 37.5 && r.right > a + 1 && r.left < b - 1; }).map((e) => e.id || e.className || e.tagName); })()`);
+    assert.deepStrictEqual(hits, [], `${m}: nothing behind the notch`);
+    if (m === 'today') assert.ok(await js("(() => { const p = wrap.getBoundingClientRect(), c = p.left + p.width / 2, n = $('now').getBoundingClientRect(), d = $('time').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(); return n.top >= p.top && n.bottom <= p.top + 38 && n.right <= c - 95 && $('date').scrollWidth <= $('date').clientWidth + 1 && d.left >= c + 95 && d.right <= f.left && f.right <= p.right && f.bottom <= p.top + 40; })()"), 'the date left of the notch, the time and Notchie right of it');
+  }
+  // Every size, round the same notch: Notchie stands beside it, whatever else is there.
+  // The wave has Notchie's place while the song plays; Notchie comes for a moment, and stays when it is paused.
+  const who = () => js("[getComputedStyle(faceAt).opacity === '1', !$('right').hidden, Math.round(wrap.getBoundingClientRect().width)].join()");
+  await mac({ right: 'bars', style: 'notch', notch: { width: 190, height: 38 }, under: 0 });
+  await js("go('rest')"); await settled(); await shot('mac-wave');
+  assert.strictEqual(await who(), 'false,true,266', 'the wave');
+  await js("turn = true; go('rest')"); await settled(); await shot('mac-turn');
+  assert.strictEqual(await who(), 'true,false,266', 'Notchie, no wider');
+  await js("turn = false; go('rest')"); await settled();
+  w.play({ ...SONG2, state: 'paused' }); await until(() => js('!music.playing'), 'paused'); await settled(); await tick(250);
+  assert.strictEqual(await who(), 'true,false,266', 'paused: Notchie');
+  for (const [size, [k, q]] of Object.entries(require('../lib/geo.js').SIZES)) for (const right of ['bars', 'dots', 'pause']) {
+    await js("go('rest')");
+    await mac({ k, q, right, style: 'notch', notch: { width: 190 / k, height: 38 / k }, under: 0 });
+    await settled();
+    if (right !== 'pause' || size === 'mini') await shot(`mac-rest-${size}-${right}`);
+    const at = await js("(() => { const p = wrap.getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(), a = art.getBoundingClientRect(), mid = p.left + p.width / 2; return { high: Math.round(p.height), wide: Math.round(p.width), seen: getComputedStyle(faceAt).opacity, free: f.left >= mid + 94 || f.right <= mid - 94, in: f.left >= p.left && f.right <= p.right, art: a.right <= mid - 94 && (f.left > a.right || f.left > mid) }; })()");
+    assert.deepStrictEqual({ ...at, wide: 0 }, { high: 38, wide: 0, seen: '1', free: true, in: true, art: true }, `${size} ${right}, ${at.wide} wide`);
+  }
+  // Narrow, on a computer without a notch: the cover and Notchie, or the wave, close together and apart.
+  for (const style of ['island', 'notch']) for (const [size, [k, q]] of Object.entries(require('../lib/geo.js').SIZES)) {
+    await js("go('rest')");
+    await mac({ k, q, style, narrow: true, notch: null, under: 0, right: 'bars' }); // (the song is paused: Notchie)
+    await js("go('rest')"); await settled(); await tick(200);
+    if (['small', 'micro'].includes(size)) await shot(`narrow-${style}-${size}`);
+    const at = await js("(() => { const p = wrap.getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(), a = art.getBoundingClientRect(); return { wide: Math.round(p.width), seen: getComputedStyle(faceAt).opacity, wave: !$('right').hidden, apart: a.right <= f.left, in: a.left >= p.left && f.right <= p.right && f.bottom <= p.bottom + 1 }; })()");
+    assert.deepStrictEqual(at, { wide: Math.round(90 * q * k), seen: '1', wave: false, apart: true, in: true }, `${style} ${size}`);
+  }
+  w.play({ ...SONG2, state: 'playing' }); await until(() => js('music.playing'), 'playing'); await mac({ narrow: true, style: 'island', notch: null, under: 0, right: 'bars' });
+  await js("go('rest')"); await settled(); await tick(250); await shot('narrow-wave');
+  assert.strictEqual(await who(), 'false,true,90', 'narrow, the wave');
+  await js('HEAR.music({ music: null })'); await js("go('rest')"); await settled(); await tick(250); await shot('narrow-alone');
+  assert.strictEqual(await who(), 'true,false,60', 'narrow, Notchie alone');
+  w.play({ ...SONG2, state: 'playing', title: 'Again' }); await until(() => js('!!music'), 'a song');
+  await js('clearTimeout(popTimer); pop = null; waiting = []');
+  await mac({ style: 'island', narrow: false, notch: null, under: 38 });
+  await js("go('rest')"); await settled(); await shot('mac-island');
+  assert.ok(await js('wrap.getBoundingClientRect().top >= 38'), 'the island is under it');
+  return end();
+
+  // ---- its page, and off ----
+  async function end() {
+  const v = w.host.surface('notchie', 'page', 'main');
+  assert.ok(v.running && !v.error, v.error);
+  assert.deepStrictEqual(errors, []);
+  assert.deepStrictEqual(w.logs.filter((l) => / on$/.test(l) === false), []);
+  w.done();
+  await until(() => !BrowserWindow.getAllWindows().length, 'closed');
+  }
+}
+let report = null;
+app.whenReady().then(run).then(() => { clearTimeout(watchdog); console.log('window: ok'); app.exit(0); }, async (e) => { console.error(e); if (report) await report().catch(() => {}); app.exit(1); });

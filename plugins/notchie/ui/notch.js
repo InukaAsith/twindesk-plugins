@@ -1,0 +1,1068 @@
+// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// What the window shows and how it moves. One pill changes its size (#wrap), a cover and a face fly in it, and the rest fades.
+// The window always has room for the open tray: main.js cuts it to what shows ({t: 'shape'}), wider before a move, closer after.
+'use strict';
+
+/* global TwinDesk, Face */
+const $ = (id) => document.getElementById(id);
+const send = (t, o) => TwinDesk.send({ t, ...o });
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k !== null && k !== undefined && k !== false)); return e; };
+const I = {
+  play: '<path d="M7 4.500l12 7.500-12 7.500z"/>', pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>', next: '<path d="M5 5l9 7-9 7zM17 5h2v14h-2z"/>', prev: '<path d="M19 5l-9 7 9 7zM5 5h2v14H5z"/>',
+  music: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>', shelf: '<path d="M4 13h4l1.500 3h5L16 13h4M4 13l3-8h10l3 8v6H4z"/>', devices: '<rect x="3" y="5" width="13" height="10" rx="1.500"/><path d="M6 19h6"/><rect x="17" y="9" width="5" height="10" rx="1.200"/>',
+  rezume: '<path d="M4 12a8 8 0 1 0 3-6.200M4 4v4h4"/><path d="M10 9l5 3-5 3z"/>', focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>', phone: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>', computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  screen: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l4.500 2.500L10 13zM8 21h8"/>', clip: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5a3 3 0 0 1 6 0M9 12h6M9 16h4"/>', ring: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', loud: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',
+  file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>', folder: '<path d="M3 6h6l2 2h10v11H3z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>', low: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.500 11v3M6 11v3"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', call: '<path d="M6 3l3 5-2 2a13 13 0 0 0 6 6l2-2 5 3-1 4C11 21 3 13 3 5z"/>', check: '<path d="M5 12.500l4.500 4.500L19 7"/>', cup: '<path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2.500M12 3v2.500"/>', share: '<path d="M12 15V4M8.500 7L12 3.500 15.500 7M7 11H5v9.500h14V11h-2"/>', airdrop: '<path d="M8.200 15.800a5.200 5.200 0 1 1 7.600 0M5.500 18.500a9 9 0 1 1 13 0"/><path d="M12 12.500l4.500 8h-9z"/>', keep: '<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>', off: '<path d="M8 8l8 8M16 8l-8 8"/><circle cx="12" cy="12" r="9"/>',
+};
+const icon = (n) => { const t = document.createElement('template'); t.innerHTML = `<svg class="i${['play', 'pause', 'next', 'prev'].includes(n) ? ' f' : ''}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`; return t.content.firstChild; };
+const put = (e, n) => { if (e.dataset.i !== n) { e.dataset.i = n; e.replaceChildren(icon(n)); } };
+const btn = (label, cls, fn, i) => { const b = el('button', `btn ${cls || ''}`, i && icon(i), label); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
+const clock = (sec) => { const s = Math.max(0, Math.round(sec)); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+I.bin = '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>'; I.windows = '<rect x="3" y="4" width="12" height="10" rx="2"/><path d="M18 9h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2"/>'; I.today = '<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>'; I.clips = I.clip; I.note = '<path d="M5 4h14v10l-6 6H5zM13 20v-6h6"/>'; I.eye = '<path d="M3 12c5-8 13-8 18 0-5 8-13 8-18 0z"/><circle cx="12" cy="12" r="2.500"/>'; I.hide = '<path d="M4 9c4 6 12 6 16 0M7 13l-2 3M12 14v3.500M17 13l2 3"/>'; I.out = '<path d="M7 17H4V6h16v11h-3M12 14l4.500 6h-9z"/>'; I.min = '<path d="M6 17h12"/>'; I.find = '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/>';
+I.ask = '<path d="M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16v4M17 18h4"/>'; I.translate = '<path d="M4 6h9M8.500 4v2M11 6c-.8 4-3.500 6.500-7 8M6 9c1.200 2.200 3 3.800 5 4.800M12.500 20l4-10 4 10M14 17h5"/>'; I.web = '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17c-5-5-5-12 0-17"/>'; I.back = '<path d="M14.500 6L8.500 12l6 6"/>'; I.on = '<path d="M9.500 6l6 6-6 6"/>';
+I.words = '<path d="M4 5h16v11H11l-4.500 4v-4H4zM8 9h8M8 12h5"/>';
+const files = (n) => (n === 1 ? '1 file' : `${n} files`);
+
+let L = null; // the look: main.js look()
+let music = null, focus = null, offer = null, going = [], rezumeOn = true, sound = null, count = 0, items = [], devs = [];
+let mode = ''; // away | bar | rest | peek | pop | drop | tray
+let tab = '';
+let inside = false; // the pointer is on it
+let pop = null, waiting = [];
+const face = new Face($('face'));
+const body = document.body;
+
+// ---- how it moves: springs (face.js), so a move that is interrupted goes on from where and how fast it was ----
+const MOTION = { bouncy: [300, 22], smooth: [230, 29], quick: [720, 50], none: [0, 0] };
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const motion = () => MOTION[still.matches ? 'none' : L.motion] || MOTION.smooth;
+const wrap = $('wrap'), art = $('art'), faceAt = $('face'), earR = document.querySelector('#ears .r'); // (their places, by springs)
+const move = new Springs({ w: 96, h: 32, r: 16, ax: 0, ay: 0, as: 0.3, fx: 0, fy: 16, fs: 0.6 }, (v) => {
+  wrap.style.width = `${v.w}px`; wrap.style.height = `${v.h}px`; wrap.style.setProperty('--r', `${Math.max(0, v.r)}px`);
+  art.style.transform = `translate(${v.ax}px, ${v.ay}px) scale(${v.as})`;
+  faceAt.style.transform = `translate(${v.fx}px, ${v.fy}px) scale(${v.fs})`;
+  earR.style.transform = `translateX(${v.w}px)`;
+}, (k) => { const [s, d] = motion(); return !s ? [0, 0] : k === 'h' || k === 'fy' ? [s * 0.86, d * 0.9] : [s, d]; }); // its height a little after its width
+move.fine = { w: 0.15, h: 0.15, r: 0.15, ax: 0.1, ay: 0.1, fx: 0.1, fy: 0.1 };
+move.still = () => { if (!mode) return; const r = reach(mode); if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
+
+// ---- sizes ----
+const real = () => L.notch; // a Mac's own: its middle can't be drawn on
+// So round it all is beside it: the cover or the time on its left, Notchie on its right. A mark that is wanted there (pause,
+// a file on its way) sends Notchie to the left, next to the cover if there is one. The sound wave and Notchie take turns on the
+// right, so it stays short: the wave while a song plays, Notchie for a moment now and then, and when it is paused or danced to.
+let turn = false, turnBy = 0;
+const tight = () => !!(L.notch || L.narrow); // no room in the middle
+const shares = () => !!(tight() && L.face !== 'none' && music && L.right === 'bars' && !going.length);
+const faced = () => !shares() || !music.playing || turn || !!face.partying;
+function turns() {
+  clearTimeout(turnBy);
+  if (!shares() || !music.playing || mode !== 'rest' || saving() || !motion()[0] || document.hidden) { turn = false; return; }
+  turnBy = setTimeout(() => { turn = !turn; go('rest'); }, turn ? 6000 : 40000);
+}
+function sides() {
+  const face = L.face !== 'none', mark = !!(going.length || (music && (L.right === 'pause' || !face))), left = !!(music || focus || going.length || clocked());
+  const says = !music && !focus && !going.length && clocked();
+  const by = !face ? '' : !mark ? 'right' : music ? 'cover' : 'left';
+  return { by, wing: by === 'cover' ? 62 : by === 'left' && left ? 72 : left && !music ? (says ? 56 : 50) : left || face ? 38 : 0 };
+}
+// The open tray: the date on the left, the time and Notchie on the right, beside a real notch as on any other screen, then the page, then the icons.
+const headroom = () => (real() ? real().height + 8 : L.topClock || L.face !== 'none' ? 46 : 14);
+const trayWide = () => (real() ? Math.max(440, real().width + (L.topClock ? 248 : 140)) : 440);
+function size(m) {
+  const n = real();
+  const pad = n && m !== 'rest' ? n.height : 0;
+  const spot = L.style === 'spot';
+  if (m === 'away') return [120, 24, 12];
+  if (m === 'bar') return [Math.max(L.face === 'none' ? 84 : 92, n ? n.width + 16 : 0), (L.face === 'none' ? 22 : 48) + pad, L.face === 'none' ? 11 : 21];
+  if (m === 'carry') return [Math.min(440, Math.max(190, carried.length * (62 * aspect() + 9) + 28)), 112 + pad, 28];
+  if (m === 'rest') {
+    const busy = music || focus || going.length || clocked();
+    if (clocked() && !tight()) return [dated() ? 240 : 142, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+    if (n) return [n.width + 2 * sides().wing, n.height, 10];
+    if (spot) return [36 * L.q, 36 * L.q, 18 * L.q];
+    if (L.narrow) return [busy ? 14 + 2 * sides().wing : 60, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+    return [music ? 196 : busy ? 136 : L.face === 'none' ? 76 : 104, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+  }
+  if (m === 'peek') return [n ? Math.max(270, n.width + 36) : 270, 118 + pad, 26];
+  if (m === 'pop') return body.classList.contains('hush') ? [n ? n.width + 76 : 104, (n ? n.height : 0) + 40, 20] : [pop && pop.buttons ? 372 : n ? Math.max(312, n.width + 40) : 312, 64 + pad, pad ? 26 : 30];
+  if (m === 'drop') return [440, 156 + pad, 30];
+  return [trayWide(), headroom() + 214 + (tab === 'music' && sings() ? 44 : tab === 'today' ? 44 : tab === 'ask' && (talk.talk.length || talk.busy) ? 54 : 0), 30];
+}
+// Where the cover and the face are in each: x, y, scale, seen.
+function spots(m, w, h) {
+  const n = real(), pad = n && m !== 'rest' ? n.height : 0, spot = L.style === 'spot';
+  let a = [w / 2 - 20, 4, 0.2, 0], f = [0, h / 2 - 1.5, 0.9, L.face === 'none' ? 0 : 1];
+  if (m === 'rest') {
+    const q = n ? 1 : L.q;
+    f = [0, h / 2 - 1.5 * q, 0.9 * q, f[3]];
+    if (music) { a = spot ? [5 * q, 5 * q, 26 * q / 84, 1] : [8 * q, (h - 22 * q) / 2, 22 * q / 84, 1]; if (spot) f[3] = 0; }
+    if (n || (L.narrow && !spot && (music || focus || going.length || clocked()))) { const { by, wing } = sides(); f = [by === 'right' ? w / 2 - wing * q / 2 : -w / 2 + (by === 'cover' ? 46 : wing - 19) * q, h / 2 - 1.5 * q, 0.85 * q, f[3]]; if (!faced()) { f[2] = 0.4; f[3] = 0; } }
+  }
+  if (m === 'rest' && clocked() && !tight()) f[0] = w / 2 - 21 * L.q;
+  if (m === 'bar') f = [0, 18 + pad, 0.95, f[3]];
+  if (m === 'carry') f = [0, 30 + pad, 0.6, 0];
+  if (m === 'peek') { a = [12, 12 + pad, 52 / 84, 1]; f = [0, 38 + pad, 1.5, f[3]]; }
+  if (m === 'pop') {
+    if (pop && pop.kind === 'song') a = [12, 10 + pad, 44 / 84, body.classList.contains('hush') ? 0 : 1];
+    if (body.classList.contains('hush')) f = [0, pad + 19, 1.1, f[3]];
+    else if (pop && pop.kind === 'hello') f = [-w / 2 + 38, pad + 29, 1.35, f[3]];
+    else if (pop && !pop.buttons) f = [w / 2 - 42, pad + 29, 1.35, f[3]];
+    else f[3] = 0;
+  }
+  if (m === 'drop') f = [w / 2 - 38, pad + 22, 1, f[3]];
+  if (m === 'tray') {
+    if (tab === 'music' && music) a = [14, 2 + headroom(), 64 / 84, 1];
+    f = tab === 'music' && !music ? [0, 48 + headroom(), 2.7, f[3]] : tab === 'music' ? [w / 2 - 46, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 34, n.height / 2 - 1.5, 0.85, f[3]] : [w / 2 - 38, 25, 1.1, f[3]];
+  }
+  if (m === 'away') f[3] = 0;
+  if (music && !music.art) a[3] = 0;
+  return [a, f];
+}
+const gap = () => (L.style === 'notch' || real() ? 0 : 6 + L.under); // under: a Mac's notch it isn't round
+// What the pointer finds of it, from the edge: the gap too, so the very edge of the screen counts.
+function reach(m) {
+  if (m === 'away') return { w: 230, h: 3 };
+  const [w, h] = size(m), side = L.place.endsWith('left') || L.place.endsWith('right') ? gap() : 0, ear = L.style === 'notch' ? 12 : 0;
+  return { w: w + (side ? side : ear * (side ? 1 : 2)), h: h + gap() };
+}
+
+function go(m) {
+  const from = mode;
+  mode = m;
+  turns();
+  const [w, h, r] = size(m), [a, f] = spots(m, w, h);
+  if (go.cut) { send('shape', { r: null }); go.cut = null; } // room first; cut closer once it is still (move.still)
+  body.dataset.mode = m;
+  body.classList.toggle('away', m === 'away');
+  body.classList.toggle('loading', m === 'bar' && !tucking);
+  body.style.setProperty('--top', `${headroom()}px`); body.style.setProperty('--high', `${real() ? real().height : 46}px`); body.style.setProperty('--date', `${(trayWide() - (real() ? real().width : 0)) / 2 - 18}px`);
+  body.style.setProperty('--pad', `${real() && m !== 'rest' ? real().height : 0}px`);
+  art.style.opacity = a[3]; faceAt.style.opacity = f[3];
+  if (from === 'away' && m === 'bar') move.set({ w: 40, h: 6, r: 3, fx: 0, fy: -6, fs: 0.4 }, true); // out of the edge
+  const small = m === 'away' ? { w: 40, h: 6, r: 3, fy: -6 } : {};
+  move.set({ w, h, r, ax: a[0], ay: a[1], as: a[2], fx: f[0], fy: f[1], fs: f[2], ...small }, !from);
+  spare();
+  drawRight();
+  titles();
+  if (m !== 'tray') { drawWave(); $('t-music').classList.remove('outs'); }
+  face.show(m !== 'away' && !document.hidden && f[3] > 0);
+  if (m !== 'tray' && typing) { saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); }
+  if (m !== 'tray' && tab) { tab = ''; send('tab', { id: '' }); }
+  if (m !== 'peek') slideEnd(); else { slide(); if (music && from !== 'peek') send('look'); }
+  if (L.lyrics) { askWords(); sing(); }
+  tick();
+}
+// On battery nothing moves by itself: only what you do, and news. (The page is told when the plug goes in or out.)
+let plugged = true, asGiven = null;
+const saving = () => !plugged && L.saver;
+const spare = () => face.where(['rest', 'away'].includes(mode), saving());
+function power(on) { if (plugged === on) return; plugged = on; if (!L || !mode) return; if (L.away) HEAR.look({ look: asGiven }); spare(); drawTime(); waving(); }
+if (navigator.getBattery) navigator.getBattery().then((b) => { power(b.charging); b.onchargingchange = () => power(b.charging); }).catch(() => {});
+const home = () => ((L.style === 'hidden' || tucked) && !inside ? 'away' : 'rest');
+const settle = () => { if (pop || waiting.length || mode === 'carry') return; if (mode !== home()) go(home()); };
+
+// ---- the pointer ----
+let hovering = 0, leaving = 0, holding = 0;
+const clear = () => { clearTimeout(hovering); clearTimeout(leaving); clearTimeout(holding); };
+// Put away with a right click: its eyes, a small hop, into the edge. The pointer held there brings it back.
+let tucked = false, tucking = 0, near = false; // near: the pointer was at the very edge as it went, so it has to leave first
+const HOLD = () => Math.max(L.bar, tucked ? 600 : 60);
+function tuck(at) {
+  if (!L || !L.tuck || tucking || grab || ['away', 'drop', 'carry'].includes(mode) || (pop && pop.kind === 'call')) return;
+  clear(); clearTimeout(popTimer);
+  pop = null; waiting = []; inside = false; tucked = true; near = at < 6;
+  body.classList.remove('hush', 'titled');
+  send('tuck', { on: true });
+  face.watch(false);
+  tucking = setTimeout(() => {
+    $('wrap').classList.add('gone');
+    tucking = setTimeout(() => { tucking = 0; go('away'); }, motion()[0] ? 420 : 20);
+  }, motion()[0] ? 480 : 0);
+  go('bar');
+  if (L.face !== 'none') face.wink();
+}
+function untuck() {
+  clearTimeout(tucking); tucking = 0;
+  $('wrap').classList.remove('gone');
+  if (tucked) { tucked = false; send('tuck', { on: false }); }
+}
+function enter() {
+  if (inside || !L || tucking || near) return;
+  inside = true;
+  face.watch(true);
+  clear();
+  face.wake(true);
+  if (mode === 'away') {
+    $('wrap').classList.remove('gone');
+    body.style.setProperty('--bar', `${HOLD()}ms`);
+    go('bar');
+    face.arrive(HOLD());
+    hovering = setTimeout(() => { if (inside && mode === 'bar') { untuck(); go('rest'); face.feel('happy', 900); if (L.open === 'hover') point(); else if (music) hovering = setTimeout(() => { if (inside && mode === 'rest') go('peek'); }, 420); } }, HOLD() + 30);
+    return;
+  }
+  if (mode === 'rest') { if (face.mood === face.base) { if (music) face.dance(2600); else face.feel('happy', 800); } point(); }
+}
+function point() {
+  if (music && mode === 'rest') hovering = setTimeout(() => { if (inside && mode === 'rest') go('peek'); if (L.open === 'hover') wait(); }, 90);
+  else if (L.open === 'hover') wait();
+}
+const wait = () => { hovering = setTimeout(() => { if (inside && (mode === 'rest' || mode === 'peek')) open(); }, L.wait); };
+function leave() {
+  if (!inside || grab) return;
+  inside = false;
+  if (typing) return; // it stays while something is typed
+  face.watch(false);
+  clear();
+  $('wrap').classList.remove('press');
+  cancelAnimationFrame(looked); looked = 0;
+  face.look(0, 0);
+  if (mode === 'bar') return go('away');
+  leaving = setTimeout(() => { if (!inside && mode !== 'drop' && mode !== 'carry') { if (pop) popNext(1500); else settle(); } }, mode === 'tray' ? 480 : 220);
+  return undefined;
+}
+document.documentElement.addEventListener('mouseenter', enter);
+document.documentElement.addEventListener('mouseleave', () => { near = false; leave(); });
+let looked = 0, lookAt = 0;
+document.addEventListener('mousemove', (e) => {
+  dragOut = false;
+  if (!inside) enter();
+  if (!L || !L.looks || L.face === 'none' || looked) return;
+  looked = requestAnimationFrame(() => {
+    looked = 0;
+    const r = faceAt.getBoundingClientRect();
+    if (mode !== 'rest' && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) face.stroke();
+    if (performance.now() - lookAt < 110) return;
+    lookAt = performance.now();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.max(60, Math.hypot(dx, dy));
+    face.look(dx / d, dy / d, true);
+  });
+});
+$('pill').addEventListener('pointerdown', (e) => {
+  if (e.button || e.target.closest('button, input') || (mode !== 'rest' && mode !== 'peek' && mode !== 'pop')) return;
+  $('wrap').classList.add('press');
+  if (L.open === 'hold') holding = setTimeout(() => { $('wrap').classList.remove('press'); open(); }, L.wait);
+});
+document.addEventListener('pointerup', () => { clearTimeout(holding); $('wrap').classList.remove('press'); });
+$('pill').addEventListener('click', (e) => {
+  if (e.target.closest('button, input')) return;
+  const r = faceAt.getBoundingClientRect();
+  if (['tray', 'pop'].includes(mode) && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return face.poke();
+  if (mode === 'pop' && pop && pop.tab) return open(pop.tab);
+  if (L.open !== 'hold' && (mode === 'rest' || mode === 'peek')) open();
+  return undefined;
+});
+document.addEventListener('contextmenu', (e) => { e.preventDefault(); if (e.target.closest('input')) return; tuck(body.classList.contains('bottom') ? innerHeight - e.clientY : e.clientY); });
+
+// Scrolled on it: louder or quieter; swiped to the side with two fingers: the next song, or the one before.
+let loudAt = 0, swiped = 0, swipeAt = 0;
+addEventListener('wheel', (e) => {
+  if (!L || !L.wheel || !music || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !['rest', 'peek'].includes(mode)) return;
+  if (e.timeStamp - swipeAt > 250) swiped = 0;
+  swipeAt = e.timeStamp;
+  if (swiped === null) return; // this swipe has done its part
+  swiped += e.deltaX;
+  if (Math.abs(swiped) > 90) { send('media', { a: swiped > 0 ? 'next' : 'prev' }); swiped = null; }
+}, { passive: true });
+addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (!L || !L.wheel || !['rest', 'peek', 'pop'].includes(mode) || (pop && pop.buttons)) return;
+  if (!sound || sound.level === null) { if (Date.now() - loudAt > 1000) { loudAt = Date.now(); send('sound'); } return; }
+  setSound(Math.min(1, Math.max(0, sound.level - Math.sign(e.deltaY) * 0.04)));
+  popNow({ kind: 'volume' });
+}, { passive: true });
+function setSound(level, muted) {
+  const was = sound;
+  sound = { ...sound, level, muted: muted === undefined ? false : muted };
+  if (level >= 0.98 && was && was.level < 0.98) face.act('loud'); else if ((sound.muted || !level) && was && !was.muted && was.level) face.act('hush');
+  send('sound', sound);
+  drawSound();
+}
+
+// ---- the tray ----
+const TABS = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer' };
+let last = '';
+function open(id) {
+  if (tucked) untuck();
+  clear();
+  pop = null; waiting = []; clearTimeout(popTimer);
+  body.classList.remove('hush');
+  const to = [id, going.length ? 'shelf' : '', last, music ? 'music' : '', offer ? 'rezume' : '', count ? 'shelf' : '', L.tabs[0]].find((x) => x && L.tabs.includes(x));
+  if (!to) return;
+  show(to);
+  go('tray');
+  face.wake();
+}
+function show(id) {
+  if (tab === id) return;
+  if (typing) { saveNote(); type(false); document.activeElement.blur(); }
+  if (id !== 'rezume') last = id;
+  tab = id;
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === id));
+  for (const t of document.querySelectorAll('.tab')) t.classList.toggle('on', t.id === `t-${id}`);
+  body.dataset.tab = id;
+  inView();
+  send('tab', { id });
+  if (id !== 'today' && L.topClock && L.ring === 'tasks' && !day) days();
+  if (id === 'shelf' || id === 'devices') send('targets');
+  if (id === 'today') { dayOn = dayKey(Date.now()); monthAt = 0; days(); }
+  if (mode === 'tray') go('tray');
+}
+// ReZume only while there is something to go on with.
+const tabsNow = () => L.tabs.filter((id) => id !== 'rezume' || offer || tab === 'rezume');
+// The strip of icons is short, and scrolls: the one that is open stands in its middle.
+function inView(now) { const b = $('tabs').querySelector('[aria-selected="true"]'); if (b) $('tabs').scrollTo({ left: b.offsetLeft - ($('tabs').clientWidth - b.offsetWidth) / 2, behavior: !now && mode === 'tray' && motion()[0] ? 'smooth' : 'instant' }); }
+function drawTabs() {
+  $('tabs').replaceChildren(...tabsNow().map((id) => { const b = el('button', id === 'rezume' && offer ? 'new' : '', icon(id)); b.dataset.tab = id; b.title = TABS[id]; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', TABS[id]); b.setAttribute('aria-selected', String(id === tab)); b.onclick = () => show(id); return b; }));
+  inView(true);
+}
+// Scrolled over the open tray: the next tab or the one before. A list, or a text, that can still scroll that way does so first.
+let turned = 0, turning = 0, turnAt = 0;
+$('tray').addEventListener('wheel', (e) => {
+  if (mode !== 'tray' || grab) return;
+  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY), by = side ? e.deltaX : e.deltaY;
+  for (let x = e.target; x && x !== $('tray'); x = x.parentElement) {
+    const across = x.scrollWidth > x.clientWidth + 1 && (['apps', 'desks', 'files'].includes(x.id) || x.parentElement.id === 'notes'), down = !side && x.scrollHeight > x.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(x).overflowY);
+    if (across && (by > 0 ? x.scrollLeft + x.clientWidth < x.scrollWidth - 1 : x.scrollLeft > 0)) { if (!side) x.scrollLeft += by; turnAt = e.timeStamp; return; }
+    if (down && (by > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 0)) { turnAt = e.timeStamp; return; }
+  }
+  const pause = e.timeStamp - turnAt;
+  turnAt = e.timeStamp;
+  if (pause > 200) turning = 0; else if (e.timeStamp - turned < 260) return; // one flick of a touchpad is one tab
+  turning += by;
+  if (Math.abs(turning) < 50) return;
+  const l = tabsNow(), to = l[l.indexOf(tab) + Math.sign(turning)];
+  turning = 0; turned = e.timeStamp;
+  if (to) show(to);
+}, { passive: true });
+
+// ---- the keyboard, only while something is typed here: a click elsewhere, or Escape, gives it back ----
+let typing = false;
+function type(on) { if (typing === on) return; typing = on; send('keyboard', { on }); }
+for (const id of ['note', 'find', 'add', 'ask']) {
+  $(id).addEventListener('pointerdown', () => type(true));
+  $(id).addEventListener('focus', () => type(true));
+  $(id).addEventListener('keydown', (e) => { if (e.key === 'Escape') { $(id).blur(); inside = false; go(home()); } e.stopPropagation(); });
+}
+addEventListener('blur', () => { if (!typing) return; saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); if (!document.documentElement.matches(':hover')) { inside = false; if (mode === 'tray') go(home()); } });
+let noteLater = 0;
+// The notes, each named by its first line. null until they are read: nothing is written over what isn't here yet.
+let notes = null, noteAt = 0, binned = null;
+const noteName = (x) => x.trim().split('\n')[0].slice(0, 40) || 'New note';
+function saveNote() { if (!noteLater) return; clearTimeout(noteLater); noteLater = 0; send('note', { notes: notes.filter((x) => x.trim()) }); }
+function noteSoon() { clearTimeout(noteLater); noteLater = setTimeout(saveNote, 600); }
+function pickNote(i, write) { noteAt = Math.max(0, Math.min(i, notes.length - 1)); drawNotes(); if (write || typing) { type(true); $('note').focus(); } }
+function drawNotes() {
+  $('t-note').classList.toggle('empty', L.private);
+  if (!notes) return;
+  if (!notes.length) notes.push('');
+  if ($('note').value !== notes[noteAt]) $('note').value = notes[noteAt];
+  const one = (text, label, fn) => { const b = el('button', '', text); b.title = label; b.setAttribute('aria-label', label); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
+  const list = el('div', '', ...notes.map((x, i) => { const b = one(noteName(x), noteName(x), () => pickNote(i)); b.setAttribute('aria-pressed', String(i === noteAt)); return b; }));
+  const bin = binned ? one('Undo', 'Bring the note back', () => { const x = binned; binned = null; if (notes.length === 1 && !notes[0].trim()) notes = []; notes.splice(x.i, 0, x.text); noteSoon(); pickNote(x.i); saveNote(); })
+    : one(icon('bin'), 'Delete this note', () => { const text = notes[noteAt]; if (text.trim()) binned = { i: noteAt, text }; notes.splice(noteAt, 1); if (!notes.length) notes.push(''); noteSoon(); pickNote(noteAt); saveNote(); });
+  bin.classList.add('bin'); bin.classList.toggle('back', !!binned);
+  $('notes').replaceChildren(list, one('+', 'New note', () => { const i = notes.findIndex((x) => !x.trim()); if (i < 0) notes.push(''); binned = null; pickNote(i < 0 ? notes.length - 1 : i, true); }), bin);
+  const on = list.children[noteAt];
+  list.scrollLeft = on.offsetLeft - list.offsetLeft - 40;
+}
+$('note').oninput = () => {
+  if (!notes) return;
+  notes[noteAt] = $('note').value;
+  if (binned) { binned = null; drawNotes(); } else { const b = $('notes').firstChild.children[noteAt]; b.textContent = b.title = noteName(notes[noteAt]); b.setAttribute('aria-label', b.title); }
+  noteSoon();
+};
+$('find').oninput = () => drawClips();
+$('find').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = $('clips').querySelector('.row'); if (b) b.click(); } });
+
+// ---- music ----
+const at = () => (music && music.position !== null ? Math.min(music.duration || Infinity, music.position + (music.playing ? (performance.now() - music.heard) / 1000 : 0)) : null);
+const media = (a, o) => (e) => { e.stopPropagation(); if (music && a === 'toggle') { music.position = at(); music.heard = performance.now(); music.playing = !music.playing; drawMusic(); } send('media', { a, ...o }); };
+$('right').onclick = (e) => { if (L.right === 'dots' || !music) { e.stopPropagation(); if (L.open !== 'hold') open(); } else media('toggle')(e); };
+$('peek-play').onclick = media('toggle');
+for (const b of document.querySelectorAll('[data-media]')) { b.onclick = media(b.dataset.media); put(b, b.dataset.media === 'toggle' ? 'play' : b.dataset.media); }
+let seeking = false;
+$('m-seek').oninput = () => { seeking = true; drawTime(); };
+$('m-seek').onchange = () => { seeking = false; if (!music || !music.duration) return; music.position = ($('m-seek').value / 1000) * music.duration; music.heard = performance.now(); send('media', { a: 'seek', pos: music.position }); drawTime(); sing(); };
+$('m-volume').oninput = () => setSound($('m-volume').value / 100);
+$('m-mute').onclick = () => { if (sound) setSound(sound.level, !sound.muted); };
+function drawSound() {
+  const v = sound && sound.level !== null ? sound.level : 0;
+  if (document.activeElement !== $('m-volume') || !$('m-volume').matches(':active')) $('m-volume').value = v * 100;
+  $('m-volume').style.setProperty('--at', `${v * 100}%`);
+  const outs = (sound && sound.outputs) || [];
+  $('m-out').hidden = outs.length < 2;
+  if (outs.length < 2) $('t-music').classList.remove('outs');
+  $('outs').replaceChildren(...outs.map((o) => { const b = el('button', o.on ? 'on' : '', o.name); b.onclick = () => { $('t-music').classList.remove('outs'); send('output', { id: o.id }); }; return b; }));
+  put($('m-mute'), sound && (sound.muted || !v) ? 'mute' : 'loud');
+  if (!pop || pop.kind === 'volume') $('pop-level').firstChild.style.transform = `scaleX(${sound && sound.muted ? 0 : v})`;
+}
+function drawTime() {
+  const p = at(), long = music && music.duration;
+  $('m-seek').parentNode.classList.toggle('no', !long || p === null);
+  if (!long || p === null) return;
+  if (!seeking) $('m-seek').value = (p / long) * 1000;
+  $('m-at').textContent = clock(seeking ? ($('m-seek').value / 1000) * long : p);
+  $('m-long').textContent = clock(long);
+  drawWave();
+}
+function drawRight() {
+  const r = $('right'), kind = music ? L.right : 'none';
+  const on = going[0] && L.style !== 'spot';
+  $('circle').style.opacity = on ? 1 : 0;
+  if (on) { $('circle').classList.toggle('in', !going[0].out); $('circle').querySelector('.on').style.strokeDashoffset = 1 - going[0].part; }
+  r.hidden = !music || L.style === 'spot' || on || !!(tight() && L.face !== 'none' && (kind === 'dots' || (shares() && faced()))); // there Notchie has that side
+  r.classList.toggle('playing', !!(music && music.playing));
+  if (kind === 'pause') put(r, music.playing ? 'pause' : 'play');
+  else if (r.dataset.i !== kind) { r.dataset.i = kind; r.replaceChildren(...(kind === 'none' ? [] : [kind === 'bars' ? wavePictures() : el('span', kind, el('i'), el('i'), el('i'))])); }
+  waving();
+}
+// The sound wave beside the cover: two still pictures that take turns while a song plays and it can be seen. Nothing is drawn or
+// moved in between, and on battery it stands still.
+const WAVES = [[5, 13, 7, 11], [11, 6, 14, 5]];
+function wavePictures() {
+  const s = el('span', 'bars');
+  s.innerHTML = WAVES.map((w) => `<svg viewBox="0 0 17 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" d="${w.map((h, i) => `M${2 + i * 4.3} ${8 - (h - 2.5) / 2}v${h - 2.5}`).join('')}"/></svg>`).join('');
+  return s;
+}
+let wavingBy = 0;
+function waving() {
+  const s = $('right').querySelector('.bars'), on = !!(s && music && music.playing && mode === 'rest' && !document.hidden && !$('right').hidden && motion()[0] && !saving());
+  if (on === !!wavingBy) return;
+  clearInterval(wavingBy); wavingBy = on ? setInterval(() => { const b = $('right').querySelector('.bars'); if (b) b.classList.toggle('two'); }, 800) : 0;
+}
+function drawMusic() {
+  const m = !music ? { title: '', artist: '' } : L.private ? { ...music, title: 'Music', artist: '', from: '', app: '' } : music;
+  if (m.art && $('art').src !== m.art) $('art').src = m.art;
+  const by = [m.artist, m.from && `on ${m.from}`].filter(Boolean).join(', ') || m.app || '';
+  for (const [id, text] of [['peek-title', m.title], ['m-title', m.title], ['peek-artist', by], ['m-artist', by]]) if ($(id).textContent !== text) $(id).textContent = text;
+  for (const b of [$('peek-play'), document.querySelector('[data-media="toggle"]')]) put(b, m.playing ? 'pause' : 'play');
+  $('t-music').classList.toggle('empty', !music);
+  askWords();
+  drawRight(); drawTime(); sing();
+}
+// The song's place, as a waveform: bars of its own for each song, the played ones bright. Drawn once in eight pictures, one
+// under the other, which take turns while it plays and the tab is open (face.js Beat); else it stands still.
+const BARS = 58, TURNS = 8, HIGH = 26;
+let waveOf = '';
+function drawWave() {
+  const [dim, bright] = document.querySelectorAll('.wave canvas'), box = $('m-seek'), w = box.clientWidth;
+  if (!(mode === 'tray' && tab === 'music' && music && music.duration && !document.hidden) || !w) { Beat.drop('wave'); if (waveOf) { waveOf = ''; dim.width = dim.height = bright.width = bright.height = 1; } return; } // gives its memory back
+  const k = devicePixelRatio * L.k, name = music.title + music.artist, key = [name, w, k, L.theme].join('/');
+  if (waveOf !== key) {
+    waveOf = key;
+    let n = 7;
+    for (const x of name) n = (n * 31 + x.charCodeAt(0)) >>> 0;
+    const heights = Array.from({ length: BARS }, (_, i) => { n = (n * 1103515245 + 12345) >>> 0; return 0.2 + 0.78 * Math.abs(Math.sin(i * 0.43 + n % 3)) * ((n >>> 16) % 100) / 100 + 0.12 * Math.abs(Math.sin(i * 0.17)); });
+    const css = getComputedStyle(body), step = w / BARS, all = new Path2D();
+    for (let t = 0; t < TURNS; t++) for (let i = 0; i < BARS; i++) {
+      const high = Math.min(1, heights[i] * (0.86 + 0.26 * Math.sin((t / TURNS) * Math.PI * 2 + i * 0.7))) * (HIGH - 6) / 2, y = (t + 0.5) * HIGH;
+      all.moveTo((i + 0.5) * step, y - high); all.lineTo((i + 0.5) * step, y + high);
+    }
+    for (const [c, colour] of [[dim, '--key'], [bright, '--fg']]) {
+      c.width = Math.round(w * k); c.height = Math.round(HIGH * TURNS * k); c.style.width = `${w}px`;
+      const g = c.getContext('2d');
+      g.setTransform(k, 0, 0, k, 0, 0); g.lineWidth = Math.min(3, step * 0.52); g.lineCap = 'round'; g.strokeStyle = css.getPropertyValue(colour); g.stroke(all);
+    }
+  }
+  bright.parentNode.style.width = `${(seeking ? $('m-seek').value / 1000 : Math.min(1, (at() || 0) / music.duration)) * 100}%`;
+  if (music.playing && motion()[0] && !saving()) Beat.add('wave', (i) => { dim.style.transform = bright.style.transform = `translateY(${-HIGH * (i % TURNS)}px)`; }); else Beat.drop('wave');
+}
+
+// Live lyrics: the line that is sung, and the next one. A timer for the next line only, and only while it is looked at.
+let words = null, asked = '', sung = 0; // words: {song, lines}
+const songOf = () => (music ? `${music.title}/${music.artist}` : '');
+const sings = () => !!(L.lyrics && words && words.song === songOf() && words.lines && words.lines.length && music.position !== null);
+const lookedAt = () => (mode === 'tray' && tab === 'music') || mode === 'peek';
+function askWords() { if (L.lyrics && music && lookedAt() && asked !== songOf()) { asked = songOf(); send('lyrics'); } }
+$('m-lyrics').onclick = () => { asked = songOf(); send('lyrics', { on: !L.lyrics }); };
+put($('m-lyrics'), 'words');
+put($('m-out'), 'out');
+$('m-out').onclick = () => $('t-music').classList.toggle('outs');
+function sing() {
+  clearTimeout(sung);
+  const on = L.lyrics && music && sings();
+  $('t-music').classList.toggle('sings', !!on);
+  $('m-lyrics').classList.toggle('on', L.lyrics);
+  if (!on || !lookedAt() || document.hidden) return;
+  const now = at() + 0.15, all = words.lines, i = all.findLastIndex((x) => x.at <= now);
+  const line = i < 0 ? '' : all[i].text, [b, s] = $('sung').children;
+  if (b.textContent !== line) { b.textContent = line || '♪'; if (motion()[0]) b.animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1)' }); }
+  s.textContent = all[i + 1] ? all[i + 1].text : '';
+  if (mode === 'peek' && line) $('peek-artist').textContent = line;
+  if (music.playing && all[i + 1]) sung = setTimeout(sing, Math.max(60, (all[i + 1].at - now) * 1000));
+}
+
+// A title too long for it goes past, twice, and stays.
+let sliding = null;
+function slideEnd() { if (sliding) { sliding.cancel(); sliding = null; } }
+function slide() {
+  slideEnd();
+  const t = $('peek-title'), over = t.scrollWidth - (270 - 28) + 24;
+  if (over <= 24 || !motion()[0]) return;
+  sliding = t.animate([{ transform: 'none' }, { transform: 'none', offset: 0.18 }, { transform: `translateX(${-over}px)`, offset: 0.82 }, { transform: `translateX(${-over}px)` }], { duration: 2200 + over * 26, iterations: 2, direction: 'alternate', easing: 'linear' });
+}
+
+// ---- the time: beside Notchie while nothing else is there, and in Today. Looked at once a minute, only while it is seen ----
+const clocked = () => !!(L.clock !== 'off' && L.style !== 'spot' && !music && !focus && !going.length);
+const dated = () => clocked() && L.clock === 'date' && !tight();
+const HOURS = { 24: { hourCycle: 'h23' }, 12: { hour12: true } };
+const hm = (t) => new Date(t).toLocaleTimeString([], { hour: L.hours === '12' ? 'numeric' : '2-digit', minute: '2-digit', ...HOURS[L.hours] });
+const dateOf = (t, year) => new Date(t).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
+const nextMinute = () => 60050 - (Date.now() % 60000);
+
+// ---- what counts seconds, and only while they are seen ----
+let ticker = 0;
+function tick() {
+  clearTimeout(ticker);
+  ticker = 0;
+  if (document.hidden || !L) return;
+  drawFocus();
+  if (mode === 'tray') drawNow();
+  if (mode === 'tray' && tab === 'music' && music && music.playing && music.duration) { drawTime(); ticker = setTimeout(tick, 1000); return; }
+  if (mode === 'rest' && clocked()) { ticker = setTimeout(tick, nextMinute()); return; }
+  if (mode === 'tray' && !(tab === 'focus' && focus && focus.running)) { ticker = setTimeout(tick, nextMinute()); return; }
+  if (!focus || !focus.running) return;
+  const left = leftNow();
+  if (mode === 'tray' && tab === 'focus') ticker = setTimeout(tick, 1000);
+  else if (mode === 'rest' && left > 0) ticker = setTimeout(tick, (left % 60000) + 50); // its minutes
+}
+const leftNow = () => (focus ? Math.max(0, focus.running ? focus.left - (performance.now() - focus.heard) : focus.left) : 0);
+function drawFocus() {
+  const left = leftNow();
+  $('left-time').textContent = music || L.style === 'spot' ? '' : going[0] ? `${Math.round(going[0].part * 100)}%` : focus ? `${Math.ceil(left / 60000)}m` : clocked() ? [dated() && dateOf(Date.now()), hm(Date.now())].filter(Boolean).join('  ') : '';
+  if (tab !== 'focus') return;
+  $('f-time').textContent = clock(focus ? left / 1000 : L.minutes.focus * 60);
+  $('ring-on').style.strokeDashoffset = focus ? 1 - left / focus.whole : 1;
+  $('f-what').textContent = !focus ? 'Focus' : focus.kind === 'focus' ? 'Focusing' : 'Break';
+  $('f-sub').textContent = !focus ? `${L.minutes.focus} minutes, then a ${L.minutes.rest} minute break` : focus.running ? 'Notchie tells you when it’s over' : 'Paused';
+  const key = focus ? `on${focus.running}` : 'off';
+  if ($('f-foot').dataset.k === key) return;
+  $('f-foot').dataset.k = key;
+  $('f-foot').replaceChildren(...(focus ? [btn(focus.running ? 'Pause' : 'Go on', 'go', () => send('focus', { a: focus.running ? 'pause' : 'go' })), btn('+5', '', () => send('focus', { a: 'more' })), btn('Stop', '', () => send('focus', { a: 'stop' }))] : [15, 25, 50].concat([15, 25, 50].includes(L.minutes.focus) ? [] : [L.minutes.focus]).map((n) => btn(`${n} min`, n === L.minutes.focus ? 'go' : '', () => send('focus', { a: 'start', minutes: n })))));
+}
+
+// ---- the shelf ----
+const picked = new Set(), thumbs = new Map();
+let dragOut = false; // files of its own on their way out: not to be dropped on itself
+async function thumb(f, pic) {
+  if (!thumbs.has(f.id)) {
+    thumbs.set(f.id, '');
+    try {
+      const img = new Image();
+      img.src = await TwinDesk.call('picture', { id: f.id });
+      await img.decode();
+      const c = document.createElement('canvas'), k = 80 / Math.min(img.width, img.height);
+      c.width = c.height = 80;
+      c.getContext('2d').drawImage(img, (80 - img.width * k) / 2, (80 - img.height * k) / 2, img.width * k, img.height * k);
+      thumbs.set(f.id, c.toDataURL('image/webp', 0.8));
+      if (thumbs.size > 80) thumbs.delete(thumbs.keys().next().value);
+    } catch (_) { /* its letters stay */ }
+  }
+  if (thumbs.get(f.id)) { pic.style.backgroundImage = `url(${thumbs.get(f.id)})`; pic.replaceChildren(); }
+}
+function drawShelf() {
+  $('t-shelf').classList.toggle('empty', !items.length && !going.length);
+  for (const id of picked) if (!items.some((f) => f.id === id)) picked.delete(id);
+  $('files').replaceChildren(...items.map((f) => {
+    const pic = el('div', 'pic', f.folder ? icon('folder') : f.ext || icon('file'));
+    if (f.picture) thumb(f, pic);
+    const x = el('button', '', icon('x'));
+    x.setAttribute('aria-label', `Take ${f.name} off the shelf`);
+    x.onclick = (e) => { e.stopPropagation(); send('remove', { id: f.id }); };
+    const d = el('div', `file${picked.has(f.id) ? ' on' : ''}`, pic, el('span', '', f.name), x);
+    d.title = f.name;
+    d.draggable = true;
+    d.onclick = () => { if (!picked.delete(f.id)) picked.add(f.id); drawShelf(); };
+    d.ondblclick = () => send('open', { id: f.id });
+    d.ondragstart = (e) => { e.preventDefault(); dragOut = true; send('drag', { ids: picked.has(f.id) ? [...picked] : [f.id] }); };
+    return d;
+  }));
+  drawFoot();
+}
+function drawFoot() {
+  const ids = picked.size ? [...picked] : items.map((f) => f.id);
+  const deviceIcon = (d) => (d.phone ? 'phone' : 'computer');
+  $('shelf-foot').replaceChildren(el('span', 'sub', targets.length || share ? `Send ${picked.size || 'all'} to` : files(items.length)), ...targets.slice(0, share ? 2 : 3).map((d) => btn(d.name, 'go', () => send('send', { ids, to: d.id }), deviceIcon(d))), share && btn(share, '', () => send('send', { ids, to: 'share' }), share === 'AirDrop' ? 'airdrop' : 'share'), btn('Clear', 'end', () => send('clear')));
+}
+
+// Files on their way, both ways.
+const goingRows = new Map();
+function drawGoing() {
+  const list = going.slice(0, 2);
+  for (const [id, x] of goingRows) if (!list.some((g) => g.id === id)) { x.remove(); goingRows.delete(id); }
+  for (const g of list) {
+    let row = goingRows.get(g.id);
+    if (!row) { row = el('div', 'go-row', icon(g.out ? 'share' : 'keep'), el('span'), el('b'), el('i')); goingRows.set(g.id, row); $('going').append(row); }
+    row.children[1].textContent = `${g.name}${g.to ? ` ${g.out ? 'to' : 'from'} ${g.to}` : ''}`;
+    row.children[2].textContent = `${Math.round(g.part * 100)}%`;
+    row.children[3].style.transform = `scaleX(${g.part})`;
+  }
+  $('t-shelf').style.setProperty('--under', `${38 + list.length * 35}px`);
+  $('t-shelf').classList.toggle('empty', !items.length && !list.length);
+  if (pop && pop.kind === 'going') { const g = going.find((x) => x.id === pop.id); if (g) { $('pop-level').firstChild.style.transform = `scaleX(${g.part})`; $('pop-title').textContent = goingTitle(g); } }
+}
+const goingTitle = (g) => `${g.out ? 'Sending' : 'Getting'} ${g.files > 1 ? files(g.files) : g.name}, ${Math.round(g.part * 100)}%`;
+
+// ---- files over it ----
+let targets = [], share = '', overAt = 0;
+function drawTargets() {
+  const one = (id, name, i) => { const t = el('div', 'target', icon(i), el('span', '', name)); t.dataset.to = id; return t; };
+  $('targets').replaceChildren(one('', 'Keep here', 'keep'), ...targets.slice(0, share ? 3 : 4).map((d) => one(d.id, d.name, d.phone ? 'phone' : 'computer')), ...(share ? [one('share', share, share === 'AirDrop' ? 'airdrop' : 'share')] : []));
+}
+const theirs = (e) => !dragOut && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+const over = (t) => { for (const x of $('targets').children) x.classList.toggle('over', x === t); };
+document.addEventListener('dragenter', (e) => { if (!theirs(e)) return; e.preventDefault(); inside = true; clear(); if (mode !== 'drop') { pop = null; waiting = []; send('targets'); drawTargets(); go('drop'); face.act('hungry'); } });
+document.addEventListener('dragover', (e) => { if (!theirs(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; clearTimeout(overAt); over(e.target.closest('.target')); });
+const dragEnd = () => { if (mode !== 'drop') return; inside = false; go(home()); popShow(); };
+document.addEventListener('dragleave', (e) => { if (mode === 'drop' && !e.relatedTarget) { clearTimeout(overAt); overAt = setTimeout(() => { face.act('gone'); dragEnd(); }, 260); } });
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  if (!theirs(e)) return;
+  clearTimeout(overAt);
+  const t = e.target.closest('.target');
+  send('to', { id: t ? t.dataset.to : '' });
+  TwinDesk.drop([...e.dataTransfer.files]);
+  face.act('eat');
+  dragEnd();
+});
+
+// ---- devices ----
+const rows = new Map(); // kept, so a slider that is held isn't taken away
+function drawDevices() {
+  $('t-devices').classList.toggle('empty', !devs.length);
+  const box = $('devices');
+  for (const [id, r] of rows) if (!devs.some((d) => d.id === id)) { r.remove(); rows.delete(id); }
+  for (const d of devs) {
+    const key = JSON.stringify({ ...d, level: 0 });
+    let r = rows.get(d.id);
+    if (!r || r.dataset.k !== key) {
+      const act = (what, i, label) => { const b = el('button', '', icon(i)); b.title = label; b.setAttribute('aria-label', `${label}: ${d.name}`); b.onclick = () => send('device', { id: d.id, what }); return b; };
+      const pic = el('div', 'pic', icon(d.phone ? 'phone' : 'computer'));
+      if (d.media && d.media.art) { pic.style.backgroundImage = `url(${d.media.art})`; pic.replaceChildren(); }
+      const power = d.battery === null ? '' : `${Math.round(d.battery)}%${d.charging ? ', charging' : ''}`;
+      const sub = !d.connected ? 'Nearby' : d.media ? [d.media.title, d.media.artist].filter(Boolean).join(', ') : power || (d.notchie ? 'Nothing is playing' : 'Install Notchie there for its music');
+      const kids = [pic, el('div', 'text', el('b', '', d.name), el('span', 'sub', sub))];
+      if (!d.connected) kids.push(btn('Connect', 'go', () => send('device', { id: d.id, what: 'connect' })));
+      else {
+        if (d.media) kids.push(act('toggle', d.media.playing ? 'pause' : 'play', 'Play or pause'), act('next', 'next', 'Next'));
+        if (d.level !== null) { const v = el('input'); v.type = 'range'; v.max = 100; v.setAttribute('aria-label', `Volume: ${d.name}`); v.oninput = () => { v.style.setProperty('--at', `${v.value}%`); clearTimeout(v.t); v.t = setTimeout(() => send('device', { id: d.id, what: 'volume', level: v.value / 100 }), 90); }; kids.push(v); }
+        kids.push(act('screen', 'screen', 'See its screen'), act('clip', 'clip', 'Send what’s copied'));
+        if (d.phone) kids.push(act('ring', 'ring', 'Ring'));
+      }
+      const fresh = el('div', 'dev', ...kids);
+      fresh.dataset.k = key;
+      if (r) r.replaceWith(fresh); else box.append(fresh);
+      rows.set(d.id, r = fresh);
+    }
+    const v = r.querySelector('input');
+    if (v && !v.matches(':active')) { v.value = d.level * 100; v.style.setProperty('--at', `${d.level * 100}%`); }
+  }
+}
+
+// Headphones and speakers of this computer, under the devices.
+let blue = [];
+function drawBlue() {
+  $('t-devices').classList.toggle('empty', !devs.length && !blue.length);
+  for (const x of document.querySelectorAll('.blue')) x.remove();
+  $('devices').append(...blue.map((d) => { const b = btn(d.connected ? 'Disconnect' : 'Connect', d.connected ? '' : 'go', () => { b.textContent = '…'; send('bluetooth', { id: d.id, on: !d.connected }); }); return el('div', 'dev blue', el('div', 'pic', icon('loud')), el('div', 'text', el('b', '', d.name), el('span', 'sub', d.connected ? 'Connected' : 'Bluetooth')), b); }));
+}
+
+// ---- windows: a click brings one to the front; grabbed, the tray is a small picture of the screens, and it snaps where it's let go ----
+let board = null, chosen = 0, grab = null; // grab: {id, icon, x, y, on}
+const pictureOf = (a) => { if (!a.icon) return el('span', 'letter', a.name.slice(0, 1).toUpperCase()); const i = el('img'); i.src = a.icon; i.alt = ''; return i; };
+const ofWindow = (id) => { for (const a of (board && board.apps) || []) { const w = a.windows.find((x) => x.id === id); if (w) return [a, w]; } return [null, null]; };
+function drawWindows() {
+  if (grab) return;
+  const apps = (board && board.apps) || [];
+  $('t-windows').classList.toggle('empty', !apps.length);
+  if (!ofWindow(chosen)[1]) chosen = 0;
+  const one = (a, w, cls, ...kids) => {
+    const b = el('button', `${cls}${w.minimized ? ' away' : ''}${w.id === chosen ? ' on' : ''}`, ...kids);
+    b.title = L.private ? a.name : w.title || a.name;
+    b.setAttribute('aria-label', `${a.name}: ${b.title}`);
+    b.onpointerdown = (e) => { if (e.button) return; b.setPointerCapture(e.pointerId); grab = { id: w.id, app: a, x: e.clientX, y: e.clientY, on: false }; };
+    b.onpointermove = (e) => { if (grab) dragWindow(e); };
+    b.onpointerup = (e) => { const g = grab; if (!g) return; if (g.on) { dropWindow(e); return; } grab = null; send('window', { a: 'front', id: w.id }); go(home()); };
+    b.onpointercancel = () => { grab = null; body.classList.remove('snapping'); };
+    b.onmouseenter = () => { if (chosen !== w.id) { chosen = w.id; for (const x of $('apps').querySelectorAll('.on')) x.classList.remove('on'); b.classList.add('on'); drawWindowFoot(); } };
+    return b;
+  };
+  $('apps').replaceChildren(...apps.map((a) => el('div', `app${a.windows.length > 1 ? ' many' : ''}`, one(a, a.windows[0], 'icon', pictureOf(a)), ...(a.windows.length > 1 ? a.windows.slice(0, 5).map((w) => one(a, w, 'win', el('span', '', L.private ? a.name : w.title || a.name))) : []))));
+  drawWindowFoot();
+  drawDesks();
+}
+// The desktops folded away, and back.
+function foldKey() {
+  const l = board ? ownDesks(board) : [];
+  if (!l.length) return [];
+  const b = btn(`${l.findIndex((d) => d.current) + 1}/${l.length}`, 'fold', () => send('desks', { on: !L.desks }), 'windows');
+  b.title = L.desks ? 'Hide the desktops' : 'Show the desktops'; b.setAttribute('aria-label', b.title);
+  return [b];
+}
+function drawWindowFoot() {
+  const [a, w] = ofWindow(chosen), act = (label, i, m) => { const b = btn('', '', () => send('window', { id: w.id, ...m }), i); b.title = label; b.setAttribute('aria-label', label); return b; };
+  $('w-foot').replaceChildren(el('span', 'sub', w ? (L.private ? a.name : [a.name, w.title].filter((x, i, l) => x && l.indexOf(x) === i).join(', ')) : 'Click one to go there, or drag it to place it'), ...(w ? [board.displays.length > 1 && !w.minimized && act('To the next screen', 'screen', { a: 'snap', next: true }), !w.minimized && act('Minimize', 'min', { a: 'minimize' }), act('Close', 'x', { a: 'close' })].filter(Boolean) : []), ...foldKey());
+}
+// Where a drop puts it, as in the Deck: a corner a quarter, a side a half, the middle all of it; low in the middle, a third.
+function zone(x, y) {
+  const e = 0.27, l = x < e, r2 = x > 1 - e, t = y < e, b = y > 1 - e;
+  if (b && !l && !r2) return [Math.min(2, Math.floor(((x - e) / (1 - 2 * e)) * 3)) / 3, 0, 1 / 3, 1];
+  return [r2 ? 0.5 : 0, b ? 0.5 : 0, l || r2 ? 0.5 : 1, (l || r2) && (t || b) ? 0.5 : t ? 0.5 : 1];
+}
+function dragWindow(e) {
+  if (!grab.on) {
+    if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
+    grab.on = true;
+    const ds = board.displays.slice(0, 3), W = 440 - 28 - 10 * (ds.length - 1), H = size('tray')[1] - (board.can && board.can.move && ownDesks(board).length > 1 ? 98 : 48) - (real() ? real().height : 0), k = Math.min(H / Math.max(...ds.map((d) => d.height)), W / ds.reduce((n, d) => n + d.width, 0));
+    $('screens').replaceChildren(...ds.map((d) => {
+      const s = el('div', 'screen', ...board.apps.flatMap((a) => a.windows.filter((w) => w.display === d.id && w.width && w.id !== grab.id).map((w) => { const u = el('u', '', a.icon && w.width * d.width * k > 26 && pictureOf(a)); Object.assign(u.style, { left: `${w.x * 100}%`, top: `${w.y * 100}%`, width: `${w.width * 100}%`, height: `${w.height * 100}%` }); return u; })), el('s'));
+      s.dataset.id = d.id; s.style.width = `${d.width * k}px`; s.style.height = `${d.height * k}px`;
+      return s;
+    }));
+    $('snap-desks').replaceChildren(...(board.can && board.can.move && ownDesks(board).length > 1 ? deskCards(board, 'div') : []));
+    $('ghost').replaceChildren(pictureOf(grab.app));
+    body.classList.add('snapping');
+  }
+  $('ghost').style.transform = `translate(${e.clientX / L.k}px, ${e.clientY / L.k}px)`;
+  let to = null;
+  for (const s of $('screens').children) {
+    const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, over = x >= 0 && x <= 1 && y >= 0 && y <= 1;
+    s.classList.toggle('over', over);
+    if (!over) continue;
+    to = { display: s.dataset.id, part: zone(x, y) };
+    const p = to.part, m = s.lastChild.style, key = [s.dataset.id, ...p].join();
+    if (grab.key !== key) { grab.key = key; m.left = `calc(${p[0] * 100}% + 2px)`; m.top = `calc(${p[1] * 100}% + 2px)`; m.width = `calc(${p[2] * 100}% - 4px)`; m.height = `calc(${p[3] * 100}% - 4px)`; }
+  }
+  const desk = overDesk($('snap-desks'), e.clientX, e.clientY);
+  grab.to = desk ? { desk } : to;
+}
+function dropWindow(e) {
+  dragWindow(e);
+  const { id, to } = grab;
+  grab = null;
+  body.classList.remove('snapping');
+  if (to) { send('window', { a: to.desk ? 'desk' : 'snap', id, ...to }); face.act('eat'); }
+  const r = wrap.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { inside = true; leave(); }
+}
+
+// ---- the virtual desktops ----
+let carried = []; // the desktops while a window from outside is held over Notchie
+const mainOf = (b) => b.displays.find((d) => d.primary) || b.displays[0];
+const aspect = () => { const d = board && mainOf(board); return d && d.height ? Math.min(2.2, Math.max(1, d.width / d.height)) : 1.6; };
+const ownDesks = (b) => { const d = mainOf(b); return (b.desktops || []).filter((x) => !x.display || (d && x.display === d.id)); }; // a Mac's displays each have their own
+function deskCards(b, tag, onClick) {
+  const d = mainOf(b);
+  return ownDesks(b).map((x, i) => {
+    const wins = (x.current ? b.apps.flatMap((a) => a.windows.map((w) => ({ ...w, icon: a.icon, app: a.name }))) : x.windows).filter((w) => w.width && d && w.display === d.id && !(grab && w.id === grab.id)).slice(0, 10).reverse();
+    const e = el(tag, `desk${x.current ? ' now' : ''}`, ...wins.map((w) => { const u = el('u', '', pictureOf({ icon: w.icon, name: w.app || ' ' })), at = (v) => Math.min(0.95, Math.max(0, v)); Object.assign(u.style, { left: `${at(w.x) * 100}%`, top: `${at(w.y) * 100}%`, width: `${Math.min(1 - at(w.x), w.width) * 100}%`, height: `${Math.min(1 - at(w.y), w.height) * 100}%` }); return u; }), el('em', '', `${i + 1}`));
+    e.dataset.id = x.id; e.title = (!L.private && x.name) || `Desktop ${i + 1}`; e.setAttribute('aria-label', e.title);
+    e.style.width = `calc(var(--dh, 43px) * ${aspect()})`;
+    if (onClick) e.onclick = () => onClick(x);
+    return e;
+  });
+}
+function drawDesks() {
+  const has = L.desks && board && board.can && ownDesks(board).length > 0;
+  $('t-windows').classList.toggle('desks', !!has);
+  if (!has) { $('desks').replaceChildren(); return; }
+  const left = $('desks').scrollLeft, add = board.can.add && el('button', 'desk add', '+');
+  if (add) { add.title = 'New desktop'; add.setAttribute('aria-label', add.title); add.onclick = () => send('window', { a: 'desk', desk: 'new' }); }
+  $('desks').replaceChildren(...deskCards(board, 'button', (x) => { if (!x.current) send('window', { a: 'desk', desk: x.id }); inside = false; go(home()); }), ...(add ? [add] : []));
+  if (left) $('desks').scrollLeft = left; else { const now = $('desks').querySelector('.now'); if (now) now.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+}
+// The card under the pointer lit; its desktop's id, unless it's the one shown.
+function overDesk(box, x, y) {
+  let to = '';
+  for (const c of box.querySelectorAll('.desk')) { const r = c.getBoundingClientRect(), on = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && !c.classList.contains('now'); c.classList.toggle('over', on); if (on) to = c.dataset.id; }
+  return to;
+}
+// A window of any app, held by its title bar and brought here.
+function carry(m) {
+  if (!L) return;
+  if (m.at === 'start') {
+    board = m.board; carried = ownDesks(board);
+    if (carried.length < 2 || !board.can.move || tucking || mode === 'drop') { carried = []; return; }
+    clear();
+    if (pop) { clearTimeout(popTimer); pop = null; }
+    $('carry-desks').replaceChildren(...deskCards(board, 'div'));
+    $('wrap').classList.remove('gone');
+    go('carry');
+  }
+  if (mode !== 'carry') return;
+  const to = m.at === 'off' ? '' : overDesk($('carry-desks'), m.x, m.y);
+  if (m.at === 'end' && to) send('window', { a: 'desk', id: m.id, desk: to });
+  if (m.at === 'end' || m.at === 'off') { carried = []; inside = false; go(home()); popShow(); }
+}
+
+// ---- today ----
+let day = null;
+// The month it shows, the day picked in it, and what is on then: the calendar's events and the to-do list.
+let dayOn = '', monthAt = 0, editing = '', newDay = '';
+const pad2 = (n) => String(n).padStart(2, '0'), dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const dayAt = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
+const firstDay = () => { if (L.week !== 'auto') return { mon: 1, sun: 0, sat: 6 }[L.week]; try { const l = new Intl.Locale(navigator.language), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return w.firstDay % 7; } catch (_) { return 1; } };
+// The days in the grid, whole weeks: those of the month before and after too.
+function gridDays() {
+  const n = new Date(), first = new Date(n.getFullYear(), n.getMonth() + monthAt, 1), back = (first.getDay() - firstDay() + 7) % 7, many = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  return { first, days: Array.from({ length: Math.ceil((back + many) / 7) * 7 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), i + 1 - back)) };
+}
+function days() { const { days: l } = gridDays(), end = l[l.length - 1]; send('days', { from: +l[0], to: +new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1) }); }
+const tasksOn = (key) => { const today = dayKey(Date.now()); return ((day && day.tasks) || []).filter((x) => x.day === key || (key === today && !x.done && x.day < today)); };
+const eventsOn = (key) => { const a = dayAt(key), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1); return ((day && day.events) || []).filter((e) => e.start < +b && (e.end > +a || e.start >= +a)); };
+function drawNow() {
+  const now = new Date(), today = dayKey(now), l = tasksOn(today), done = l.filter((x) => x.done).length;
+  if (tab === 'today' && newDay && newDay !== today) { if (dayOn === newDay) dayOn = today; newDay = today; days(); }
+  if (tab === 'today') newDay = today;
+  const d = dateOf(now, false), t = hm(now);
+  if ($('date').textContent !== d) $('date').textContent = d;
+  if ($('time').textContent !== t) $('time').textContent = t;
+  $('gone').style.display = L.ring === 'off' ? 'none' : '';
+  $('gone').querySelector('.on').style.strokeDashoffset = 1 - (L.ring === 'tasks' ? (l.length ? done / l.length : 0) : (now.getHours() * 60 + now.getMinutes()) / 1440);
+  $('tally').textContent = l.length ? `${done}/${l.length}` : '';
+}
+function drawToday() {
+  if (tab !== 'today' || !dayOn) return;
+  drawNow();
+  const now = Date.now(), today = dayKey(now), here = dayOn === today, asked = (x) => { const b = el('button', '', icon(x)); return b; };
+  const events = eventsOn(dayOn).filter((e) => !here || e.day || e.end > now || e.start > now).map((e) => {
+    const on = e.start <= now && !e.day && e.end > now, mins = Math.round((e.start - now) / 60000);
+    const sub = [e.day ? 'All day' : on ? `Now, until ${hm(e.end)}` : here && mins < 60 ? `In ${mins} min` : `Until ${hm(e.end)}`, L.private ? '' : e.place && !/^https?:/.test(e.place) ? e.place : ''].filter(Boolean).join(', ');
+    return { at: e.day ? '' : hm24(e.start), row: el('div', `row${on ? ' now' : ''}`, el('time', '', e.day ? '' : hm(e.start)), el('div', 'text', el('b', '', L.private ? 'Busy' : e.title), el('span', 'sub', sub)), here && e.join && btn('Join', 'go', () => send('join', { url: e.join }))) };
+  });
+  const todo = tasksOn(dayOn).map((x) => {
+    const tick2 = asked('check'), off = asked('x'), t = x.time && dayAt(x.day);
+    tick2.className = 'tick'; tick2.setAttribute('role', 'checkbox'); tick2.setAttribute('aria-checked', String(x.done)); tick2.setAttribute('aria-label', L.private ? 'A task' : x.text);
+    tick2.onclick = () => { if (!x.done) face.act('happy'); send('task', { a: 'done', id: x.id, on: !x.done }); };
+    off.className = 'off'; off.title = 'Remove'; off.setAttribute('aria-label', 'Remove'); off.onclick = () => { if (editing === x.id) stopEdit(); send('task', { a: 'remove', id: x.id }); };
+    const name = el('button', 'text', el('b', '', L.private ? 'A task' : x.text), (t || x.day < dayOn) && el('span', 'sub', [t && hm(+t + (Number(x.time.slice(0, 2)) * 60 + Number(x.time.slice(3))) * 60000), x.day < dayOn && `From ${dateOf(dayAt(x.day))}`].filter(Boolean).join(', ')));
+    name.title = 'Change it'; name.onclick = () => { if (L.private) return; editing = x.id; $('add').value = [x.time, x.text].filter(Boolean).join(' '); drawToday(); type(true); $('add').focus(); };
+    return { at: x.done ? '99' : x.time || '98', row: el('div', `row task${x.done ? ' done' : ''}${editing === x.id ? ' now' : ''}`, tick2, name, off) };
+  });
+  const rows = [...events, ...todo].sort((a, b) => a.at.localeCompare(b.at)).map((x) => x.row);
+  const none = day && !rows.length && el('p', 'sub', day.why || (here ? 'Nothing planned today' : `Nothing on ${dateOf(dayAt(dayOn))}`), !day.linked && here && btn('Add your calendar', '', () => send('settings')));
+  $('events').replaceChildren(...(none ? [none] : rows));
+  $('add').placeholder = here ? 'Add a task, 14:00 if you like' : `Add a task for ${dateOf(dayAt(dayOn))}`;
+  $('add').hidden = L.private;
+  const { first, days: l } = gridDays();
+  $('which').textContent = first.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  $('grid').replaceChildren(...l.slice(0, 7).map((d) => el('i', '', d.toLocaleDateString([], { weekday: 'narrow' }))), ...l.map((d) => {
+    const k = dayKey(d), n = tasksOn(k).filter((x) => !x.done).length, e = eventsOn(k).length;
+    const b = el('button', [d.getMonth() !== first.getMonth() && 'other', k === today && 'today', k === dayOn && 'on', (n || e) && 'busy', n && 'todo'].filter(Boolean).join(' '), String(d.getDate()));
+    b.setAttribute('aria-label', d.toLocaleDateString([], { day: 'numeric', month: 'long' })); b.setAttribute('aria-pressed', String(k === dayOn));
+    b.onclick = () => { dayOn = k; stopEdit(); drawToday(); };
+    return b;
+  }));
+}
+const hm24 = (t) => { const d = new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+function stopEdit() { if (editing) $('add').value = ''; editing = ''; }
+for (const [id, by, i] of [['before', -1, 'back'], ['after', 1, 'on']]) { $(id).append(icon(i)); $(id).onclick = () => { monthAt += by; drawToday(); days(); }; }
+$('which').onclick = () => { monthAt = 0; dayOn = dayKey(Date.now()); drawToday(); days(); };
+$('add').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { stopEdit(); return; }
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const text = $('add').value.trim();
+  if (text) send('task', editing ? { a: 'edit', id: editing, text } : { a: 'add', text, day: dayOn });
+  editing = ''; $('add').value = '';
+});
+
+// ---- Ask: Gemini ----
+let talk = { talk: [], busy: false, error: '' }, translate = false, search = false;
+for (const [id, i] of [['a-translate', 'translate'], ['a-search', 'web']]) $(id).append(icon(i));
+$('a-translate').onclick = () => { translate = !translate; if (translate) search = false; drawTalk(talk); $('ask').focus(); };
+$('a-search').onclick = () => { search = !search; if (search) translate = false; drawTalk(talk); $('ask').focus(); };
+$('ask').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || talk.busy || !$('ask').value.trim()) return;
+  send('ask', { text: $('ask').value, translate, search }); $('ask').value = '';
+});
+function drawTalk(was) {
+  $('t-ask').classList.toggle('empty', L.private);
+  $('ask').placeholder = translate ? 'Type what to translate' : search ? 'Look something up' : talk.talk.length ? 'Ask a follow-up' : 'Ask anything';
+  for (const [id, on] of [['a-translate', translate], ['a-search', search]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', String(on)); }
+  if (talk.back && !$('ask').value) $('ask').value = talk.back;
+  const links = (l) => !!(l && l.length) && el('div', 'links', ...l.map((x) => btn(x.title, '', () => send('ask', { a: 'link', url: x.url }), x.search ? 'find' : '')));
+  $('talk').replaceChildren(...(L.private ? [] : [...talk.talk.map((x) => el('div', x.who, el('p', '', x.text), links(x.links))), talk.busy && el('div', 'it', el('p', 'sub', 'Thinking…')), talk.error && el('div', 'it', el('p', 'bad', talk.error)), !talk.talk.length && !talk.busy && !talk.error && el('p', 'sub hint', 'Press Enter to ask. What you type goes to Google’s Gemini')].filter(Boolean)));
+  $('a-foot').replaceChildren(...[el('span', 'sub', 'Gemini'), el('span', 'end'), talk.busy && btn('Stop', '', () => send('ask', { a: 'stop' })), !talk.busy && talk.talk.length && btn('Copy', '', () => { send('ask', { a: 'copy' }); face.act('eat'); }), talk.talk.length && btn('New chat', '', () => send('ask', { a: 'new' }))].filter(Boolean));
+  const news = was !== talk, grew = news && (talk.talk.length !== was.talk.length || talk.busy !== was.busy);
+  if (news && was.busy && !talk.busy && !talk.error && talk.talk.length > was.talk.length) face.act('happy');
+  if (news && mode === 'tray' && tab === 'ask' && !!(talk.talk.length || talk.busy) !== !!(was.talk.length || was.busy)) go('tray');
+  // A new answer from its question on, so a long one is read from its start.
+  if (grew) { const last2 = [...$('talk').querySelectorAll('.me')].pop(); if (last2) $('talk').scrollTop = last2.offsetTop - $('talk').offsetTop; }
+}
+
+// ---- the clipboard ----
+let copies = null;
+function drawClips() {
+  const l = (copies && copies.clips) || [];
+  $('t-clips').classList.toggle('empty', !l.length || L.private);
+  $('clips-none').textContent = L.private ? 'Hidden in Privacy mode' : 'What you copy shows here';
+  const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean), found = l.filter((c) => words.every((x) => c.text.toLowerCase().includes(x)));
+  $('clips').replaceChildren(...(L.private ? [] : [...found.map((c) => { const b = el('button', 'row', el('span', 'line', c.text.trim().slice(0, 160))); b.onclick = () => { send('copy', { id: c.id }); face.act('eat'); $('find').value = ''; inside = false; go(home()); }; return b; }), found.length ? !words.length && el('div', 'bar', btn('Clear', '', () => send('clips', { a: 'clear' }))) : el('p', 'sub', 'Nothing like that')].filter(Boolean)));
+}
+
+// ---- now and then while music plays: Notchie, the song's title, Notchie ----
+let titling = 0;
+function titles() {
+  clearTimeout(titling);
+  body.classList.remove('titled');
+  if (!L || !L.titles || L.private || !music || !music.playing || mode !== 'rest' || inside || L.style === 'spot' || tight() || saving() || document.hidden) return;
+  titling = setTimeout(() => {
+    $('rest-title').textContent = music.title;
+    body.classList.add('titled');
+    titling = setTimeout(titles, 5000);
+  }, 40000);
+}
+
+// ---- ReZume ----
+function drawRezume() {
+  $('t-rezume').classList.toggle('empty', !offer);
+  $('o-none').textContent = rezumeOn ? 'What you have open on the other device shows here' : 'ReZume is off in TwinDesk';
+  if (offer) { $('o-title').textContent = offer.title; $('o-app').textContent = [offer.app, { web: 'a tab', doc: 'a document', app: 'an app', window: 'a window' }[offer.kind]].filter(Boolean).join(', '); if (offer.icon) $('o-icon').src = offer.icon; else $('o-icon').removeAttribute('src'); }
+  $('o-foot').replaceChildren(...(offer ? [btn('Go on here', 'go', () => { send('rezume', { a: 'take' }); go(home()); }), btn('Not now', '', () => send('rezume', { a: 'dismiss' }))] : rezumeOn ? [] : [btn('Turn it on', 'go', () => send('rezume', { a: 'on' }))]));
+  drawTabs();
+}
+
+// ---- news: one after the other, a call first ----
+let popTimer = 0;
+const ACT = { hello: 'hello', charge: 'charge', unplugged: 'unplugged', low: 'low', here: 'here', gone: 'gone', call: 'call', files: 'here', kept: 'eat', sent: 'here', going: 'happy', arrived: 'here', failed: 'gone', rezume: 'note', notify: 'note', meeting: 'call', break: 'break', back: 'naughty' }; // what it makes of the news
+const NEWS = {
+  song: () => (L.private ? { title: 'Music', tab: 'music' } : { title: music.title, text: music.artist || music.app, tab: 'music' }),
+  meeting: (p) => ({ icon: 'today', title: L.private ? 'Next event' : p.title, text: `In ${p.minutes} ${p.minutes === 1 ? 'minute' : 'minutes'}`, ms: 20000, tab: 'today', buttons: p.join ? [btn('Join', 'go', () => { send('join', { url: p.join }); popNext(); })] : undefined }),
+  answer: () => ({ icon: 'ask', title: 'Gemini answered', text: '', tab: 'ask' }),
+  hello: () => ({ title: 'Hi, I’m Notchie', text: L.style === 'hidden' ? 'Point at the edge and I’m there' : 'Click me, or drop a file on me' }),
+  volume: () => ({ icon: sound.muted || !sound.level ? 'mute' : 'loud', title: `Volume ${Math.round(sound.level * 100)}%`, level: true, ms: 1300 }),
+  kept: (p) => ({ icon: 'shelf', title: `${files(p.n)} on the shelf`, text: 'Drag them out when you need them', tab: 'shelf' }),
+  going: (p) => { const g = going.find((x) => x.id === p.id); return g ? { icon: g.out ? 'share' : 'keep', title: goingTitle(g), level: true, tab: 'shelf' } : null; },
+  arrived: (p) => ({ icon: 'check', title: p.title, text: p.out ? `Sent to ${p.name || 'the device'}` : `From ${p.name || 'the device'}` }),
+  failed: (p) => ({ icon: 'off', title: p.title, text: 'It didn’t get there' }),
+  sent: (p) => ({ icon: 'check', title: `On the way to ${p.name || 'the device'}`, text: files(p.n) }),
+  note: (p) => ({ icon: 'bell', title: p.title }),
+  here: (p) => ({ icon: p.phone ? 'phone' : 'computer', title: p.title, text: 'Connected', tab: 'devices' }),
+  gone: (p) => ({ icon: 'off', title: p.title, text: 'Disconnected' }),
+  charge: (p) => ({ icon: 'bolt', title: 'Charging', text: `${p.level}%` }),
+  unplugged: (p) => ({ icon: 'low', title: 'On battery', text: `${p.level}%` }),
+  low: (p) => ({ icon: 'low', title: 'Battery low', text: `${p.level}% left` }),
+  files: (p) => ({ icon: 'file', title: p.title || files(p.n), text: p.name ? `From ${p.name}` : 'Received', buttons: [btn('Show', 'go', () => { send('received'); popNext(); })] }),
+  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app } : { icon: 'bell', title: p.title, text: p.text || p.app }),
+  rezume: (p) => ({ icon: 'rezume', title: p.title, text: p.app ? `Go on here, from ${p.app}` : 'Go on here', buttons: [btn('Open', 'go', () => { send('rezume', { a: 'take' }); popNext(); })] }),
+  call: (p) => ({ icon: 'call', title: p.title, text: p.text, ms: 45000, buttons: [btn('Answer', 'yes', () => { send('call', { a: 'answer', id: p.id }); popNext(); }), btn('Decline', 'no', () => { send('call', { a: 'hangup', id: p.id }); popNext(); })] }),
+  break: (p) => ({ icon: 'cup', title: 'Time for a break', text: `${p.minutes} minutes`, tab: 'focus' }),
+  back: () => ({ icon: 'focus', title: 'The break is over', text: 'Ready for another round?', tab: 'focus' }),
+};
+function news(p) {
+  if (tucked && p.kind !== 'call') return; // put away: only a call brings it out
+  if (!L || !NEWS[p.kind] || ['tray', 'drop', 'carry'].includes(mode)) { if (p.kind === 'call' && L && mode === 'tray') { go(home()); popNow(p); } return; }
+  if (p.kind === 'call') return void popNow(p);
+  if (pop && pop.kind === p.kind && !pop.buttons) return void popNow(p);
+  if (waiting.length < 4) waiting.push(p);
+  popShow();
+}
+// At once, instead of what shows.
+function popNow(p) {
+  if (pop && pop.kind === 'call' && p.kind !== 'call') return;
+  pop = null;
+  waiting = waiting.filter((x) => x.kind !== p.kind);
+  waiting.unshift(p);
+  popShow();
+}
+function popShow() {
+  if (pop || !waiting.length || tucking || ['tray', 'drop', 'carry'].includes(mode)) return;
+  $('wrap').classList.remove('gone');
+  const p = waiting.shift();
+  if ((p.kind === 'song' && !music) || (p.kind === 'volume' && !sound)) return void popNext();
+  const n = NEWS[p.kind](p);
+  if (!n) return void popNext();
+  pop = { ...p, ...n };
+  const box = $('pop');
+  box.className = `${p.kind}${n.level ? ' level' : ''}${n.buttons ? ' asks' : ''}`;
+  if (n.icon) put($('pop-icon'), n.icon);
+  $('pop-title').textContent = n.title || '';
+  $('pop-text').textContent = n.text || '';
+  $('pop-buttons').replaceChildren(...(n.buttons || []));
+  clearTimeout(popTimer);
+  const stay = () => { popTimer = setTimeout(popNext, n.ms || L.stay * 1000); };
+  // A song: the face comes up first and winks, then what plays.
+  if (p.kind === 'song' && L.wink && L.face !== 'none' && motion()[0]) {
+    body.classList.add('hush');
+    go('pop');
+    const mine = pop;
+    popTimer = setTimeout(() => face.act('song'), 420);
+    setTimeout(() => { if (pop !== mine) return; body.classList.remove('hush'); go('pop'); face.dance(3400); stay(); }, 1080);
+    return;
+  }
+  body.classList.remove('hush');
+  if (p.kind === 'going') drawGoing(); else if (n.level) drawSound();
+  go('pop');
+  face.wake();
+  if (ACT[p.kind]) face.act(ACT[p.kind]);
+  stay();
+}
+function popNext(ms) {
+  clearTimeout(popTimer);
+  if (inside && pop && !pop.level && !ms && mode === 'pop' && !pop.done) { pop.done = true; popTimer = setTimeout(popNext, 1200); return; } // read a little longer
+  if (ms > 0) { popTimer = setTimeout(popNext, ms); return; }
+  pop = null;
+  body.classList.remove('hush');
+  if (waiting.length) popShow(); else if (mode === 'pop') go(home());
+}
+
+// ---- from main.js ----
+const HEAR = {
+  look: ({ look }) => {
+    const first = !L;
+    if (first) tucked = look.tucked;
+    asGiven = look;
+    L = !plugged && look.away ? { ...look, face: 'none' } : look;
+    body.className = `s-${L.notch ? 'notch' : L.style} t-${L.theme} ${L.place.startsWith('bottom') ? 'bottom' : 'top'} ${L.place.endsWith('left') ? 'left' : L.place.endsWith('right') ? 'right' : 'mid'}${motion()[0] ? '' : ' still'}${L.face === 'none' ? '' : ' faced'}${L.tabColors ? ' many' : ''}${L.topClock ? ' timed' : ''}`;
+    body.style.zoom = L.k;
+    body.style.setProperty('--q', real() ? 1 : L.q);
+    body.style.setProperty('--accent', L.accent);
+    body.style.setProperty('--gap', `${gap()}px`);
+    body.style.setProperty('--side', `${gap()}px`);
+    body.style.setProperty('--bar', `${L.bar}ms`);
+    drawTabs(); drawMusic(); drawSound(); drawRezume(); drawToday(); drawTalk(talk); drawClips(); drawNotes(); if (board) drawWindows();
+    faceAt.classList.toggle('bare', L.face === 'eyes');
+    face.set({ ...L, still: !motion()[0] });
+    if (first || !['tray', 'carry'].includes(mode)) go(home()); else go(mode);
+  },
+  music: ({ music: m }) => {
+    const was = music;
+    music = m && { ...m, heard: performance.now() - m.ago };
+    if (!L) return;
+    drawMusic();
+    if (!was !== !music || (was && music && (was.art !== music.art || (shares() && was.playing !== music.playing)))) { if (mode === 'peek' && !music) go(home()); else if (mode) go(mode); } else tick();
+    if (!was !== !music || (was && music && (was.title !== music.title || was.playing !== music.playing))) titles();
+    if (!!(music && music.playing) !== face.music) { face.setMusic(!!(music && music.playing)); if (face.music) face.wake(); }
+  },
+  song: () => { if (music && !inside) news({ kind: 'song' }); },
+  sound: (m) => { sound = m.sound; face.setPhones(!!sound.phones); drawSound(); },
+  shelf: (m) => { count = m.count; if (m.items) { items = m.items; drawShelf(); } },
+  windows: (m) => { board = m.board; drawWindows(); },
+  bluetooth: (m) => { blue = m.devices; drawBlue(); },
+  today: (m) => { day = m; drawToday(); },
+  ask: (m) => { const was = talk; talk = m; drawTalk(was); },
+  clips: (m) => { copies = m; drawClips(); },
+  carry,
+  note: (m) => { notes ||= m.notes; drawNotes(); },
+  // From a shortcut; at a tab to type in, with the keyboard.
+  toggle: ({ tab: id }) => {
+    untuck();
+    if (mode === 'tray' && (!id || tab === id)) { inside = false; go(home()); return; }
+    open(id);
+    const box = { note: 'note', clips: 'find', today: 'add', ask: 'ask' }[id];
+    if (box && !L.private) { type(true); $(box).focus(); }
+  },
+  going: (m) => { const was = going.length; going = m.going; if (!L) return; drawGoing(); drawRight(); drawFocus(); if (!was !== !going.length && mode === 'rest') go('rest'); },
+  lyrics: (m) => { words = m; if (m.lines === null) asked = ''; sing(); if (mode === 'tray') go('tray'); },
+  targets: (m) => { targets = m.devices; share = m.share; drawTargets(); drawFoot(); },
+  devices: (m) => { devs = m.devices; drawDevices(); drawBlue(); },
+  rezume: (m) => { offer = m.offer; if (m.on !== undefined) rezumeOn = m.on; if (L) drawRezume(); },
+  focus: ({ focus: f }) => { const was = !!focus; focus = f && { ...f, heard: performance.now() }; if (!L) return; face.settle(focus && focus.running && focus.kind === 'focus' ? 'focus' : 'calm'); delete $('f-foot').dataset.k; if (was !== !!focus && mode === 'rest') go('rest'); else tick(); },
+  pop: (m) => news(m.pop),
+  unpop: (m) => { waiting = waiting.filter((x) => x.kind !== m.kind); if (pop && pop.kind === m.kind) popNext(); },
+};
+TwinDesk.onMessage((m) => { if (m && Object.hasOwn(HEAR, m.t)) HEAR[m.t](m); });
+document.addEventListener('visibilitychange', () => { if (!L) return; turns(); face.show(!document.hidden && mode !== 'away' && faceAt.style.opacity !== '0'); waving(); tick(); });
+if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => { if (music || mode === 'tray') send('sound'); }); // headphones on or off
+send('ready');
