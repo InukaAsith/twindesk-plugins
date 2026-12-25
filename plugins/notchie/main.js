@@ -638,7 +638,7 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); });
+  ctx.onStop(() => { ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
   for (const id of Object.keys(KEYS)) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));

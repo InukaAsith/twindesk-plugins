@@ -16,6 +16,8 @@ const read = (names) => {
     card: { background: card.background, border: card.border, radius: card.borderRadius, shadow: card.boxShadow }, btn: { background: btn.background, border: btn.border, radius: btn.borderRadius, color: btn.color, shadow: btn.boxShadow },
   };
   probe.remove();
+  // What TwinDesk says until a page is there stands behind it, and would be seen through it.
+  for (const e of document.querySelectorAll('.plugin-sheet > .hint')) if (e.offsetParent && !e.dataset.notchie) { e.dataset.notchie = '1'; e.style.visibility = 'hidden'; }
   return out;
 };
 async function of(windows, log = () => {}) {
@@ -30,4 +32,7 @@ async function of(windows, log = () => {}) {
   } catch (e) { log(`theme: ${e.message}`); }
   return null;
 }
-module.exports = { of };
+// Off: TwinDesk says so there again.
+const back = () => { for (const e of document.querySelectorAll('[data-notchie]')) { delete e.dataset.notchie; e.style.visibility = ''; } };
+function leave(windows) { for (const w of windows) if (/app\.html/.test(w.webContents.getURL())) w.webContents.executeJavaScript(`(${back})()`).catch(() => {}); }
+module.exports = { of, leave };

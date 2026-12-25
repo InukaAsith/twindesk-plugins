@@ -5,3 +5,4 @@
 - Solid: pick the panel’s colour.
 - The widget shows the date by default when nothing is playing.
 - The Size page is gone for the widget. The size of its panel is under Widget.
+- 2.1.2, fixed: “Starting…” no longer shows through the settings.
