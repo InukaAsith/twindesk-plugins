@@ -24,13 +24,12 @@ class Devices {
   }
 
   list() {
-    const phones = new Map(this.ctx.phone.devices().map((p) => [p.id, p]));
     const peers = new Map(this.ctx.peer.devices().map((p) => [p.id, p]));
     return this.ctx.control.devices.list().filter((d) => d.connected || d.connect).map((d) => {
-      const p = phones.get(d.id), t = this.told.get(d.id) || {};
+      const t = this.told.get(d.id) || {}, st = (d.connected && this.ctx.control.devices.state(d.id)) || null, heard = Number.isFinite(t.level) ? t.level : st && !d.phone ? st.volume : null;
       return {
-        id: d.id, name: d.name, os: d.os, phone: !!d.phone, connected: !!d.connected, battery: p ? p.battery : null, charging: !!(p && p.charging),
-        notchie: d.phone || !!(peers.get(d.id) || {}).has, media: t.media || null, level: Number.isFinite(t.level) ? t.level : null, muted: !!t.muted,
+        id: d.id, name: d.name, os: d.os, phone: !!d.phone, connected: !!d.connected, battery: d.battery, charging: !!d.charging, ring: !!d.phone || !!(st && st.can.includes('ring')),
+        notchie: d.phone || !!(peers.get(d.id) || {}).has, media: t.media || null, level: heard, muted: !!t.muted,
       };
     });
   }
@@ -65,8 +64,8 @@ class Devices {
     if (what === 'connect') { await ctx.control.devices.connect(id); return; }
     if (what === 'screen') { if (d.phone) await ctx.phone.screen(id); else ctx.control.screen(id); return; }
     if (what === 'clip') { await ctx.control.clipboard.send(id); return; }
-    if (what === 'ring') { await ctx.phone.ring(true, id); return; }
-    if (what === 'volume') { const t = this.told.get(id); if (t) t.level = arg; if (d.phone) await ctx.phone.toggles.set('volume', arg, id); else await ctx.peer.ask(id, 'volume', { level: arg }, ASK_MS); return; }
+    if (what === 'ring') { if (d.phone) await ctx.phone.ring(true, id); else await ctx.control.devices.do(id, 'ring'); return; }
+    if (what === 'volume') { const t = this.told.get(id); if (t) t.level = arg; if (d.phone) await ctx.phone.toggles.set('volume', arg, id); else if (d.notchie) await ctx.peer.ask(id, 'volume', { level: arg }, ASK_MS); else await ctx.control.devices.do(id, 'volume', arg); return; }
     if (ACTS.includes(what)) {
       if (d.phone) await ctx.phone.media.act(what, {}, id); else await ctx.peer.ask(id, 'act', { a: what }, ASK_MS);
       ctx.after(700, () => this.look(id));

@@ -90,7 +90,7 @@ test('its faces and pictures: every mood of every kind can be drawn', () => {
 test('every setting its code uses is there, and the other way round', () => {
   const code = ['main.js', 'lib/geo.js', 'lib/music.js', 'lib/devices.js', 'lib/clips.js', 'ui/notch.js', 'ui/face.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
   for (const s of manifest.settings) assert.ok(new RegExp(`\\b${s.key}\\b`).test(code) || /^tab/.test(s.key), s.key);
-  assert.ok(manifest.settings.length <= 60);
+  assert.ok(manifest.settings.length <= 80);
 });
 
 test('today: summer time, repeats, what was moved or left out, the meeting’s link', () => {

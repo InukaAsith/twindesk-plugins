@@ -20,9 +20,14 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 ![Control your phone from here](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/devices.png)
 
 - **Phone control.** See its screen, change its music and volume, send it what you copied, or ring it to find it.
-- **Calls and news.** Answer or decline a call. See files that arrive, devices that come and go, and notifications if you like.
+- **Messages and notifications.** They show as they come, and stay on their own page, where you can reply, use their buttons or clear them.
+- **Calls and news.** Answer or decline a call. See files that arrive and devices that come and go.
 - **ReZume.** Go on with what you had open on the other device.
 - **Bluetooth.** Connect your headphones or speaker.
+
+![Every battery in one place](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/batteries.png)
+
+- **Batteries.** Click the ring beside the date for those of your phones and computers. On a computer without a battery it is your phone’s.
 
 ## Files
 
@@ -36,7 +41,8 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 ![The song, wherever it plays](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/music.png)
 
 - Cover, controls, the place in the song, volume, sound output and live lyrics, for this computer and your phone.
-- Closed, it shows the cover and a small sound wave. Scroll on it to change the volume.
+- Closed, it shows the cover, Notchie and a small sound wave, all at once or in turns. Paused for a while, they go. Scroll on it to
+  change the volume.
 
 ## Your day
 
@@ -52,8 +58,6 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 - **Notes.** As many small ones as you like. **Clipboard:** search the last texts you copied, once you turn that on.
 
-![Ask Gemini](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/ask.png)
-
 - **Ask.** Google’s Gemini with your own API key: ask, look something up on the web or translate. What you type there goes to Google,
   only when you press Enter. Without a key it isn’t there.
 
@@ -61,21 +65,25 @@ It rests as a notch, a dynamic island or a small spot at the edge of your screen
 
 ![Notchie dances, and its clothes](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notchie.png)
 
-- A face that dances to your music, gets bored, sleeps in a nightcap and is shocked by the charger. Click it for its own tab, where
-  you can pet it and dress it up. You can switch any of that off, or all of Notchie: everything else stays.
-
-![Some of its moods](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/moods.png)
+- A face that dances to your music with spins and flips, gets bored, sleeps in a nightcap and is shocked by the charger. Click it for
+  its own page, where you can pet it and dress it up. Click it again for a kiss or a tap back. Not too often: it gets cross.
+- You can switch any of that off, or all of Notchie: everything else stays.
 
 ## Make it yours
 
+![Out of the way in a click](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/hide.png)
+
 - A dynamic island, a notch, a small spot, or nothing at all until your pointer waits at the edge.
 - At the top or bottom: left, middle or right.
-- Five sizes, from Micro to Large, and a colour for each tab or your own accent everywhere.
+- Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.
 - On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.
+- With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.
 - It opens with a click, a hold or by pointing. Pick its colour and animation too.
 - Your own keyboard shortcuts for any page.
 - Privacy mode hides titles, messages, events and copies while others see your screen.
-- Right click and it slips into the edge. Hold the pointer there and it comes back.
+- Point at it for a small card: the song, or with nothing playing the time, the date and what is next today.
+- Right click and it slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the
+  middle of that edge and it comes back. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.
 
 ## Install
 
@@ -88,7 +96,7 @@ In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, t
 - **Kind to your battery.** Off the charger it only moves when you use it or something happens. You can hide it then too.
 - **Private.** No account and no server of ours. Only what you turn on goes out: Ask sends your questions to Google. Live lyrics, off until you turn it on, asks [LRCLIB](https://lrclib.net) for the words, with
   the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.
-- **Other computers** show their music and volume here when Notchie is installed there too.
+- **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.
 - **Headphones** appear when music starts or its tab opens, from the name of the sound device.
 - Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, there is no Share, and on
   Wayland the system decides where the window goes.

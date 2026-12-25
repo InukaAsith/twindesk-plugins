@@ -46,15 +46,16 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
     return {};
   } });
   shared('web/pcmedia.js').PcMedia.useHelper((cmd, a) => helper.request(cmd, a)); // as TwinDesk does on Windows
-  const settings = { kvm: {}, clipboard: {}, notifs: {}, audio: {}, files: {}, ui: {}, modules: { off: [] }, rezume: { on: true }, hub: { calls: true, messages: true, media: true, files: true } };
+  const settings = { kvm: {}, clipboard: {}, notifs: { receive: true }, audio: {}, files: {}, ui: {}, modules: { off: [] }, rezume: { on: true }, hub: { calls: true, messages: true, media: true, files: true } };
   const act = (n) => (...a) => { w.did.push([n, ...a]); return true; };
-  const actions = { getState: () => ({}), rezumeDo: act('rezume'), openMonitor: act('openMonitor'), remoteScreen: act('remoteScreen'), selectPeer: act('selectPeer'), setActivePeer: act('setActivePeer'), sendFiles: act('sendFiles'), sendClipboard: act('sendClipboard') };
+  const actions = { getState: () => ({}), notifReply: act('nreply'), rezumeDo: act('rezume'), openMonitor: act('openMonitor'), remoteScreen: act('remoteScreen'), selectPeer: act('selectPeer'), setActivePeer: act('setActivePeer'), sendFiles: act('sendFiles'), sendClipboard: act('sendClipboard') };
   const { Transfers, TransferQueue } = shared('transfers.js');
   const tx = w.tx = new Transfers({ shown: () => false }), queue = new TransferQueue({ tx, drop: { outbox: { all: [] } }, recv: () => [], partials: null });
   const phone = { info: { battery: 80 }, apps: [] };
   const views = { openScreen: act('screen'), openApp: act('app') };
   const deps = { settings, t: (s) => s, actions, helper, goTab: act('page'), discovery: { list: () => [] }, state: () => ({ rezume: { on: true, incoming: w.offer }, files: { transfers: queue.view } }),
-    devctl: { do: act('ctl'), remote: { qs: { volume: 0.4 } } }, hub: () => ({}), files: { tx, send: (p) => { w.did.push(['files', p]); if (process.env.NOTCHIE_LOG) console.error(new Error('files').stack); return true; } }, phones: { all: [{ phone, views }], unit: () => ({ phone, views }) }, api: { control: {} } };
+    devctl: { byId: new Map([['phone1', { do: act('ctl'), remote: { can: { ring: true, lock: true }, qs: { volume: 0.4 } } }], ['pc2', { do: act('ctl2'), remote: { can: { ring: true, volume: true }, volume: 0.6, battery: 55, charging: true } }]]) },
+    notifs: w.notifs = { history: [], act: act('nact'), dismiss: (id) => { w.did.push(['ndismiss', id]); w.notifs.history = w.notifs.history.filter((x) => x.id !== id); return true; } }, hub: () => ({}), files: { tx, send: (p) => { w.did.push(['files', p]); if (process.env.NOTCHIE_LOG) console.error(new Error('files').stack); return true; } }, phones: { all: [{ phone, views }], unit: () => ({ phone, views }) }, api: { control: {} } };
   const { PluginServices } = shared('plugin-services.js');
   const services = w.services = new PluginServices({
     system, net: () => host.net, log() {}, windows: () => windows(() => host), electron: { powerMonitor: new EventEmitter(), nativeImage: {}, globalShortcut: { isRegistered: () => false, register: () => true, unregister() {} } }, deps: () => deps,
@@ -74,7 +75,7 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
   // Somebody presses play here: Windows' helper says something changed, and TwinDesk reads it.
   w.play = (x) => { w.playing = x; helper.emit('event', 'sys', { who: 'media' }); };
   w.phonePlay = (x) => { w.phonePlays = x; bus.emit(T.PHONE_MEDIA, { t: T.PHONE_MEDIA, ...x }, 'phone1'); };
-  w.emit = (name, x) => services.emitFor(name, x);
+  w.notice = (x) => { w.notifs.history = [{ from: 'phone1', at: Date.now(), ...x }, ...w.notifs.history]; bus.emit(T.NOTIF, { t: T.NOTIF, ...x }, 'phone1'); };
   w.rezume = (o) => { w.offer = o; shared('rezume.js').heard.emit('offer', o); };
   w.full = (on) => helper.emit('event', 'sys', { who: 'fullscreen', on });
   w.inside = () => require(path.join(dir, 'plugins/notchie/main.js')).inside;

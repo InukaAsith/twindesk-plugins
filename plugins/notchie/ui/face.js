@@ -59,6 +59,7 @@ const BASE = {
   // the eyes and where it turns
   mouth: 0, smile: 0.6, gap: 0, mw: 2, skew: 0, tongue: 0, blush: 0, tear: 0,
   ear: 1, earL: 0, earR: 0, point: 0, long: 0, dip: 1, melt: 0, fat: 0, // the body
+  mad: 0, paw: 0, spin: 0, // cross; a paw at the glass; round its middle
   hp: 0, cap: 0, zap: 0, spiky: 0, wisk: 0, dx: 0, dy: 0, rot: 0, sx: 1, sy: 1,
 };
 const KINDS = {
@@ -77,6 +78,9 @@ const MOODS = {
   scream: { up: 0.7, tilt: 0.5, mouth: 1, smile: 0, gap: 1.7, mw: 3.4, ear: 2.4, sy: 1.26, sx: 0.88, py: -0.4 },
   naughty: { down: 0.4, tilt: 0.35, px: 0.65, mouth: 1, smile: 0.8, skew: 0.7, mw: 1.9, rot: -8, ear: 1.2, earL: 1.2, point: 0.5 },
   cheeky: { shutR: 1, mouth: 1, smile: 0.8, tongue: 1, mw: 2.4, rot: -12, blush: 0.6, ear: 1.4 },
+  kiss: { up: 1, mouth: 1, smile: 0, gap: 0.3, mw: 0.95, blush: 1, ear: 1.5, rot: 7 },
+  angry: { down: 0.12, tilt: 1, mouth: 1, smile: -0.7, mw: 2, ear: 0.45, dip: 0.6, mad: 1, sx: 1.05 },
+  sulk: { down: 0.4, tilt: 0.9, px: -1, rot: -6, mouth: 1, smile: -0.7, mw: 1.6, ear: 0.4, mad: 0.55 },
   sad: { tilt: -0.5, py: 0.55, mouth: 1, smile: -0.7, mw: 1.7, ear: 0.2, melt: 0.35, dip: 0.5 },
   cry: { tilt: -0.5, py: 0.35, mouth: 1, smile: -0.9, mw: 1.9, tear: 1, ear: 0.1, melt: 0.5, dip: 0.5 },
   bored: { down: 0.5, px: -0.6, py: 0.3, rot: -7, ear: 0.6, melt: 0.35 },
@@ -122,8 +126,10 @@ function outline(v) {
 function parts(K, v) {
   const out = [], on = (id, k, x) => out.push([id, k, x]), seen = (id, x) => on(id, 'opacity', r2(Math.min(1, Math.max(0, x)))), bare = K.bare;
   // It stands on its foot: squashed, it sits lower instead of floating.
-  on('body', 'transform', `translate(${r2(30 + v.dx + v.lx * 0.4)} ${r2(33.6 + v.dy + v.ly * 0.3)}) rotate(${r2(v.rot)}) scale(${r2(v.sx * (bare ? 1.5 : 1))} ${r2(v.sy * (bare ? 1.5 : 1))}) translate(0 ${bare ? -8 : -11.6})`);
-  if (!bare) on('skin', 'd', outline(v));
+  on('body', 'transform', `translate(${r2(30 + v.dx + v.lx * 0.4)} ${r2(33.6 + v.dy + v.ly * 0.3)}) rotate(${r2(v.rot)}) scale(${r2(v.sx * (bare ? 1.5 : 1))} ${r2(v.sy * (bare ? 1.5 : 1))}) translate(0 ${bare ? -8 : -11.6})${v.spin ? ` rotate(${r2(v.spin)})` : ''}`);
+  if (!bare) { const d = outline(v); on('skin', 'd', d); if (v.mad > 0.01) on('flush', 'd', d); }
+  seen('flush', bare ? 0 : v.mad * 0.34); seen('vein', bare ? 0 : v.mad * 1.4 - 0.4);
+  on('paw', 'transform', `translate(${r2(6.5 - v.paw * 2)} ${r2(8 - v.paw * 5)}) scale(${r2(Math.max(0.01, v.paw))})`); seen('paw', bare ? 0 : v.paw * 4);
   const turn = Math.max(-1.1, Math.min(1.1, v.px)), nod = Math.max(-1.1, Math.min(1.1, v.py)), ey = 0.4 + nod * 3.6 + v.melt * 1.4;
   for (const [n, side] of [['L', -1], ['R', 1]]) {
     const x = side * 4.5 + turn * 5 + v.gx * 2.3, near = Math.sqrt(Math.max(0.12, 1 - (x / 12.4) ** 2)); // narrower towards the edge of the body: it is round
@@ -171,7 +177,7 @@ const fitted = (v, wear) => ((wear || []).some((id) => WEAR[id] && WEAR[id].at =
 const HEART = 'M0 2.700C-4.500-.3-3-3.300-1.260-3.150-.45-3.090 0-2.400 0-1.800 0-2.400.45-3.090 1.260-3.150 3-3.300 4.500-.3 0 2.700Z';
 const draw = (id) => {
   const one = (n) => `<g data-p="eye${n}"><path class="ball" data-p="ball${n}"/><path class="shine" data-p="shine${n}" transform="scale(0)" d="M.72 0C.72.96-.72.96-.72 0-.72-.96.72-.96.72 0Z"/><path class="heart" data-p="heart${n}" opacity="0" d="${HEART}"/></g>`;
-  return `<svg viewBox="0 0 60 40"><defs><radialGradient id="${id}s" cx=".36" cy=".2" r=".95"><stop class="s1" offset="0"/><stop class="s2" offset=".52"/><stop class="s3" offset="1"/></radialGradient></defs><g data-p="body"><path class="hair" data-p="spiky" opacity="0" d="M-10 3l-2.500-5 4 1.500-.5-5.500 4 3.500L-3.500-8 0-3.500 3.500-8 5-2.500 9-6l-.5 5.500 4-1.500L10 3"/><path class="skin" data-p="skin" fill="url(#${id}s)"/>${['L', 'R'].map((n) => `<ellipse class="blush" data-p="blush${n}" opacity="0" rx="1.900" ry="1.150"/>`).join('')}${one('L')}${one('R')}<path class="line" data-p="mouth" opacity="0"/><path class="tongue" data-p="tongue" opacity="0" d="M-1.200 0h2.400v1.500a1.200 1.200 0 0 1-2.400 0z"/><path class="line thin" data-p="wisk" opacity="0" d="M-9.500-.5l-5-.9M-9.500 1.300l-5 .9M9.500-.5l5-.9M9.500 1.300l5 .9"/><path class="tear" data-p="tear" opacity="0" d="M0-2q2.300 2.900 0 4q-2.300-1.100 0-4"/><g data-p="specs"></g><g data-p="top"></g><g data-p="cap" opacity="0"><path d="M-7.200-8.200C-6.400-14.500-1-18.600 5.200-16.600 10.800-14.800 14-10.400 14.600-5.600 11.400-9.200 9-9.800 7-8.200Z" fill="#7f9cf5"/><path d="M-3.900-13.500C-2.800-11.800-2.500-10-2.700-8.300M2.300-17C4-14.200 4.600-11 4.200-8.300M8.600-15.200C10-13 10.400-11 10.200-9.300" fill="none" stroke="#c9d6ff" stroke-width="1.300" stroke-linecap="round"/><path d="M-7.600-7.700Q0-5.900 7.600-7.700" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="14.700" cy="-4.600" r="2.300" fill="#fff"/></g><g data-p="hp" opacity="0"><path class="band" d="M-13.600 0C-15-21 15-21 13.600 0"/><rect class="cup" x="-16.200" y="-4.500" width="5.600" height="10" rx="2.800"/><rect class="cup" x="10.600" y="-4.500" width="5.600" height="10" rx="2.800"/></g></g><g data-p="zap" opacity="0"><path class="zap" d="M9 9l3.500 3.500-3 1 3.500 4.500M51 9l-3.500 3.500 3 1-3.500 4.500M8 25l3.500 1.500-2.500 2 3.500 2.500M52 25l-3.500 1.500 2.500 2-3.500 2.500"/></g><g class="zz"><path d="M49 12h3.200l-3.200 3.800h3.200"/><path d="M53.500 4.500h4.200l-4.200 5h4.200"/></g></svg>`;
+  return `<svg viewBox="0 0 60 40"><defs><radialGradient id="${id}s" cx=".36" cy=".2" r=".95"><stop class="s1" offset="0"/><stop class="s2" offset=".52"/><stop class="s3" offset="1"/></radialGradient></defs><g data-p="body"><path class="hair" data-p="spiky" opacity="0" d="M-10 3l-2.500-5 4 1.500-.5-5.500 4 3.500L-3.500-8 0-3.500 3.500-8 5-2.500 9-6l-.5 5.500 4-1.500L10 3"/><path class="skin" data-p="skin" fill="url(#${id}s)"/><path class="flush" data-p="flush" opacity="0"/>${['L', 'R'].map((n) => `<ellipse class="blush" data-p="blush${n}" opacity="0" rx="1.900" ry="1.150"/>`).join('')}${one('L')}${one('R')}<path class="line" data-p="mouth" opacity="0"/><path class="tongue" data-p="tongue" opacity="0" d="M-1.200 0h2.400v1.500a1.200 1.200 0 0 1-2.400 0z"/><path class="line thin" data-p="wisk" opacity="0" d="M-9.500-.5l-5-.9M-9.500 1.300l-5 .9M9.500-.5l5-.9M9.500 1.300l5 .9"/><path class="tear" data-p="tear" opacity="0" d="M0-2q2.300 2.900 0 4q-2.300-1.100 0-4"/><g data-p="specs"></g><g data-p="top"></g><g data-p="cap" opacity="0"><path d="M-7.200-8.200C-6.400-14.500-1-18.600 5.200-16.600 10.800-14.800 14-10.400 14.600-5.600 11.400-9.200 9-9.800 7-8.200Z" fill="#7f9cf5"/><path d="M-3.900-13.500C-2.800-11.800-2.500-10-2.700-8.300M2.300-17C4-14.200 4.600-11 4.200-8.300M8.600-15.200C10-13 10.400-11 10.200-9.300" fill="none" stroke="#c9d6ff" stroke-width="1.300" stroke-linecap="round"/><path d="M-7.600-7.700Q0-5.900 7.600-7.700" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="14.700" cy="-4.600" r="2.300" fill="#fff"/></g><path class="vein" data-p="vein" opacity="0" d="M7.200-8.800Q9.200-8.400 9.100-10.400M10.500-10.400Q10.400-8.400 12.400-8.800M12.400-7.300Q10.400-7.600 10.500-5.700M9.100-5.700Q9.200-7.600 7.200-7.300"/><g data-p="hp" opacity="0"><path class="band" d="M-13.600 0C-15-21 15-21 13.600 0"/><rect class="cup" x="-16.200" y="-4.500" width="5.600" height="10" rx="2.800"/><rect class="cup" x="10.600" y="-4.500" width="5.600" height="10" rx="2.800"/></g><g data-p="paw" opacity="0"><circle class="paw" r="6"/><ellipse class="pad" cy="1.700" rx="2.500" ry="2"/><circle class="pad" cx="-3" cy="-1.500" r="1.050"/><circle class="pad" cy="-2.900" r="1.150"/><circle class="pad" cx="3" cy="-1.500" r="1.050"/></g></g><g data-p="zap" opacity="0"><path class="zap" d="M9 9l3.500 3.500-3 1 3.500 4.500M51 9l-3.500 3.500 3 1-3.500 4.500M8 25l3.500 1.500-2.500 2 3.500 2.500M52 25l-3.500 1.500 2.500 2-3.500 2.500"/></g><g class="zz"><path d="M49 12h3.200l-3.200 3.800h3.200"/><path d="M53.500 4.500h4.200l-4.200 5h4.200"/></g></svg>`;
 };
 const kindOf = (id) => KINDS[id] || KINDS.notchie;
 const target = (kind, mood) => { const a = kindOf(kind).always || {}, m = MOODS[mood] || {}, o = { ...BASE, ...a, ...m }; if (a.ear) o.ear = a.ear * Math.min(1.25, 0.55 + (m.ear === undefined ? 1 : m.ear) * 0.4); if (a.point) o.point = 1; return o; };
@@ -183,7 +189,7 @@ const picture = (kind, mood, { id = 'n', extra = {}, coat = COAT, eyes = '#fff',
   const K = kindOf(kind), put = new Map(), ink = K.bare ? eyes : '#1b1c26';
   for (const [p, k, x] of parts(K, fitted({ ...target(kind, mood), ...(wear.includes('phones') ? { hp: 1 } : {}), ...extra }, wear))) { if (!put.has(p)) put.set(p, {}); put.get(p)[k] = x; }
   s = s.replace(/data-p="(\w+)"( opacity="0"| transform="scale\(0\)")?/g, (all, p) => Object.entries(put.get(p) || {}).map(([k, x]) => `${k}="${x}"`).join(' '));
-  const css = `.s1{stop-color:${coat[0]}}.s2{stop-color:${coat[1]}}.s3{stop-color:${coat[2]}}.i-${id} .ball{fill:${ink};stroke:${ink};stroke-width:.9;stroke-linejoin:round}.shine{fill:${K.bare ? 'none' : '#fff'}}.heart{fill:#ff4f79}.line{stroke:#1b1c26;stroke-width:1.050;stroke-linecap:round;stroke-linejoin:round}.thin{stroke:#8d95b8;stroke-width:.8}.blush{fill:#ff8fab}.tongue{fill:#ff8fa3}.tear{fill:#5bb8ff}.band{fill:none;stroke:${accent};stroke-width:2.2}.cup{fill:${accent}}.hair{fill:#dfe3f3}.zap{fill:none;stroke:#ffd84a;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.zz{fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:${mood === 'asleep' ? 0.8 : 0}}`;
+  const css = `.s1{stop-color:${coat[0]}}.s2{stop-color:${coat[1]}}.s3{stop-color:${coat[2]}}.i-${id} .ball{fill:${ink};stroke:${ink};stroke-width:.9;stroke-linejoin:round}.shine{fill:${K.bare ? 'none' : '#fff'}}.heart{fill:#ff4f79}.line{stroke:#1b1c26;stroke-width:1.050;stroke-linecap:round;stroke-linejoin:round}.thin{stroke:#8d95b8;stroke-width:.8}.blush{fill:#ff8fab}.tongue{fill:#ff8fa3}.tear{fill:#5bb8ff}.band{fill:none;stroke:${accent};stroke-width:2.2}.cup{fill:${accent}}.hair{fill:#dfe3f3}.flush{fill:#ff3b3b}.vein{fill:none;stroke:#ff4545;stroke-width:1.1;stroke-linecap:round}.paw{fill:#fff;stroke:#c9cfe6;stroke-width:.6}.pad{fill:#ff9db3}.zap{fill:none;stroke:#ffd84a;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.zz{fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:${mood === 'asleep' ? 0.8 : 0}}`;
   return `<style>${css}</style><g class="i-${id}">${s.replace(/<svg viewBox="0 0 60 40">|<\/svg>/g, '')}</g>`;
 };
 
@@ -191,12 +197,19 @@ const picture = (kind, mood, { id = 'n', extra = {}, coat = COAT, eyes = '#fff',
 const FEEL = { gx: [330, 28], gy: [330, 28], open: [420, 24], shutL: [1500, 62], shutR: [1500, 62], px: [330, 28], py: [330, 28], lx: [190, 21], ly: [190, 21], rot: [150, 13], dy: [260, 15], dx: [260, 17], sx: [330, 15], sy: [330, 15], ear: [260, 11], earL: [240, 10], earR: [240, 10], point: [190, 17], long: [190, 15], melt: [90, 15], fat: [200, 12], hp: [170, 14], gap: [340, 22], smile: [260, 19], spiky: [420, 16], tear: [40, 11], heart: [260, 22] };
 // Its moves, at a of the beat (a turn is one there and back), e strong: bounce, sway, twirl, shuffle. Another one each time.
 const ears = (v, a, e) => { v.earL += Math.max(0, a) * 1.3 * e; v.earR += Math.max(0, -a) * 1.3 * e; }; // they keep time
+const part = (at) => { const f = at / (Math.PI * 2); return (f % 1 + 1) % 1; }, ease = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const MOVES = [
   (v, at, e) => { const a = Math.sin(at), b = Math.abs(a); ears(v, a, e); v.dy -= b * 5.5 * e; v.sy += (b - 0.45) * 0.24 * e; v.sx -= (b - 0.45) * 0.2 * e; },
   (v, at, e) => { const a = Math.sin(at); ears(v, a, e); v.rot += a * 17 * e; v.dx += a * 3 * e; v.px += a * 0.5 * e; },
   (v, at, e) => { const a = Math.sin(at); ears(v, a, e); v.px += Math.sin(at / 2) * 1.05 * e; v.sx *= 1 - (1 - Math.abs(Math.cos(at / 2))) * 0.16 * e; v.dy -= Math.abs(a) * 2.5 * e; },
   (v, at, e) => { const a = Math.sin(at); ears(v, a, e); v.dx += Math.sign(a) * Math.min(1, Math.abs(a) * 3) * 3.6 * e; v.dy -= Math.abs(Math.sin(at * 2)) * 2 * e; v.rot -= a * 6 * e; },
+  // once round, a flip like a card, a somersault, a shimmy
+  (v, at, e) => { const f = part(at / 2), t = ease(f / 0.62); v.spin += 360 * t * e; v.dy -= Math.sin(t * Math.PI) * 2.5 * e; ears(v, Math.sin(at), e); if (t === 1) v.sy -= Math.abs(Math.sin(at)) * 0.1 * e; },
+  (v, at, e) => { const f = part(at / 2), t = ease(f / 0.55); v.sx *= mix(1, Math.cos(t * Math.PI * 2), e); v.dy -= Math.sin(t * Math.PI) * 5 * e; ears(v, Math.sin(at), e); v.rot += (t === 1 ? Math.sin(at) * 8 : 0) * e; },
+  (v, at, e) => { const f = part(at / 2), t = ease((f - 0.12) / 0.5), low = f < 0.12 ? f / 0.12 : f > 0.62 && f < 0.78 ? 1 - (f - 0.62) / 0.16 : 0; v.spin -= 360 * t * e; v.dy -= Math.sin(t * Math.PI) * 8 * e; v.sy -= low * 0.18 * e; v.sx += low * 0.14 * e; },
+  (v, at, e) => { const a = Math.sin(at * 3); v.dx += a * 1.7 * e; v.rot += a * 5 * e; v.dy += (Math.sin(at) * 0.5 + 0.5) * 2 * e; v.sy -= (Math.sin(at) * 0.5 + 0.5) * 0.12 * e; ears(v, a, e); },
 ];
+const TWICE = new Set([2, 4, 5, 6]); // these take two beats
 // One clock for all ready-made pictures, so what moves moves in the same drawing: a slow one, one for the dance beside the song, 12 a second or as is picked.
 const clockOf = (ms) => ({
   of: new Map(), n: 0, timer: 0,
@@ -226,7 +239,7 @@ class Face {
   get idle() { return !this.home && !(this.lively && !this.saving) && (!this.small || this.saving); }
   get hp() { return this.phones || (this.o.wear || []).includes('phones') ? 1 : 0; }
 
-  // o: main.js's look: face, looks, blink, wink, sleep, acts, shift, dance
+  // o: main.js's look: face, looks, blink, sleep, acts, shift, dance
   set(o) {
     if (this.o.frames && this.o.frames !== o.frames) this._live();
     this.o = { ...o, none: o.still };
@@ -248,7 +261,7 @@ class Face {
     this.wake();
   }
   watch(on) { this.watched = on; } // the pointer is on it
-  show(on) { if (this.seen === on) return; this.seen = on; this.springs.hold(!on || this.kind === 'none'); if (on) { this.wake(); this._party(); } else { this._stop(); this._live(); clearTimeout(this.partying); this.partying = 0; } }
+  show(on) { if (this.seen === on) return; this.seen = on; this.springs.hold(!on || this.kind === 'none'); if (on) { this.wake(); this._party(); this._jam(); } else { clearTimeout(this.jamming); this.jamming = 0; this._stop(); this._live(); clearTimeout(this.partying); this.partying = 0; } }
   _stop() { clearTimeout(this.turning); for (const k of ['next', 'night', 'dull', 'back']) { clearTimeout(this[k]); this[k] = 0; } }
   get on() { return this.seen && this.kind !== 'none'; }
 
@@ -351,8 +364,9 @@ class Face {
   // Ready-made pictures (_strip), but drawn as it goes when it was just clicked.
   dance(ms, asked, live) {
     if (!this.on || (this.o.dance === 'off' && !asked) || (this.idle && !asked)) return;
-    this.step = ((this.step === undefined ? -1 : this.step) + 1) % 4;
-    const way = this.step;
+    if (!this.picks || !this.lively) this.picks = MOVES.map((_, i) => i);
+    this.step = ((this.step === undefined ? -1 : this.step) + 1) % this.picks.length;
+    const way = this.picks[this.step];
     if (!(live || (this.lively && this.o.frames === 'full')) || this.small) { this.feel('groove', ms, undefined, true); if (!this.small || !this.saving) this._strip(way); return; }
     this.feel('groove', ms);
     const beat = 5.6 + Math.random();
@@ -360,12 +374,12 @@ class Face {
   }
   // A round of the dance drawn once, as a strip of pictures, and the strip shifted: nothing is drawn again, whatever it lasts.
   async _strip(way) {
-    const mine = this.turn, fast = !!this.lively && this.o.frames !== 'saver', per = fast ? 12 : 8, n = way === 2 ? per * 2 : per, W = 84, H = 66, k = Math.min(3, this.el.getBoundingClientRect().width / 60 * devicePixelRatio || 1);
+    const mine = this.turn, fast = !!this.lively && this.o.frames !== 'saver', per = fast ? 12 : 8, n = TWICE.has(way) ? per * 2 : per, W = 84, H = 66, k = Math.min(3, this.el.getBoundingClientRect().width / 60 * devicePixelRatio || 1);
     const css = getComputedStyle(this.el), white = document.body.classList.contains('t-white');
     const look = { coat: white ? ['#eef0fb', '#cfd5ee', '#8f99c6'] : COAT, eyes: css.getPropertyValue('--fg').trim() || '#fff', accent: this.o.accent || '#7cc4ff', wear: this.o.wear || [] };
     const low = this.small; // there's no room above its ears in the closed shape
     const all4 = JSON.stringify([this.kind, low, fast, this.hp, Math.round(k * 20), look]);
-    if (this.drawn.key !== all4) this.drawn = { key: all4 }; // each of its four dances is drawn once, and kept while it looks the same
+    if (this.drawn.key !== all4) this.drawn = { key: all4 }; // each of its dances is drawn once, and kept while it looks the same
     const drawn = this.drawn;
     if (!drawn[way]) {
       const to = { ...target(this.kind, 'groove'), hp: this.hp };
@@ -379,12 +393,14 @@ class Face {
       g.globalCompositeOperation = 'lighter';
       for (const img of shots) { g.globalAlpha = img.part; g.drawImage(img, 0, 0); }
       drawn[way] = c;
+      const old = Object.keys(drawn).filter((x) => x !== 'key' && Number(x) !== way); if (old.length > 3) delete drawn[old[Math.floor(Math.random() * old.length)]]; // four of them are kept
     }
     if (mine !== this.turn || !this.on) return;
     if (this.strip.firstChild !== drawn[way]) this.strip.replaceChildren(drawn[way]);
     this.el.classList.add('strip');
     const c = this.strip.firstChild;
-    (fast ? SongBeat : Beat).add('dance', (i) => { c.style.transform = `translateX(${-W * (i % n)}px)`; });
+    let from = -1;
+    (fast ? SongBeat : Beat).add('dance', (i) => { if (from < 0) from = i; c.style.transform = `translateX(${-W * ((i - from) % n)}px)`; });
   }
   _live() { Beat.drop('dance'); SongBeat.drop('dance'); this.el.classList.remove('strip'); }
   // Small at the edge, or where someone looks; and whether to spare the battery: then nothing moves by itself.
@@ -399,6 +415,20 @@ class Face {
     if (danced && this.on && this.awake) { this.turn += 1; this._be(this.base); }
     if (this.on && this.awake) this.wake();
     this._party();
+    this._jam();
+  }
+  // Beside the song it dances along in ready-made pictures: four moves, then a breather, when it looks round or at the pointer.
+  _jam() {
+    const yes = () => this.lively && !this.saving && this.music && this.o.dance !== 'off' && this.on;
+    if (!yes()) { clearTimeout(this.jamming); this.jamming = 0; return; }
+    if (this.jamming) return;
+    this.picks = MOVES.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 4); this.step = -1;
+    const next = (n) => {
+      if (!yes()) { this.jamming = 0; return; }
+      if (n < 4 && (this.mood === this.base || this.mood === 'groove')) this.dance(2050);
+      this.jamming = setTimeout(() => next((n + 1) % 5), n < 4 ? 2000 : 3000);
+    };
+    this.jamming = setTimeout(() => next(0), 500);
   }
   // At home it dances as long as music plays, one move after another.
   _party() { if (this.home && this.music && this.o.dance !== 'off' && this.on && !this.partying) this.party(true); }
@@ -412,7 +442,7 @@ class Face {
   }
   async act(what) {
     if (!this.on) return;
-    if (!this.o.acts) { if (what === 'song' && this.o.wink) this.wink(); return; }
+    if (!this.o.acts) { if (what === 'song' && this.o.blink) this.wink(); return; }
     this.wake();
     const S = this.springs, shake = (ms, by) => S.wave('shake', ms, (t, v, k) => { v.dx += Math.sin(t * 74) * by * (1 - k); v.rot += Math.sin(t * 61) * by * (1 - k); });
     switch (what) {
@@ -437,19 +467,34 @@ class Face {
       default: this.feel(what, 1500);
     }
   }
-  // Poked: it minds, then plays along, then it has had enough.
+  // Clicked: a kiss, a tap back, a wink, something else each time. Again and again: it is cross, then it sulks.
   poke() {
     if (!this.on || !this.o.acts) return;
-    const now = performance.now();
-    this.pokes = now - this.poked < 1600 ? this.pokes + 1 : 1;
+    const now = performance.now(), ways = ['kiss', 'tap', 'cheeky', 'flip', 'naughty', 'surprised'];
+    this.pokes = now - this.poked < 1100 ? this.pokes + 1 : 1;
     this.poked = now;
     this.wake();
     this.springs.kick({ sy: -5, sx: 4, dy: 60 });
-    if (this.music) return void this.party(true); // another move
-    if (this.pokes <= 1) this.feel('surprised', 500).then((mine) => mine && this.feel('happy', 700));
-    else if (this.pokes === 2) this.feel('naughty', 1500);
-    else if (this.pokes <= 4) this.feel('cheeky', 1500);
-    else if (this.pokes <= 6) { this.springs.wave('dizzy', 1700, (t, v) => { v.px = Math.cos(t * 9) * 0.95; v.py = Math.sin(t * 9) * 0.8; v.rot += Math.sin(t * 5) * 7; }); this.feel('dizzy', 1700); } else { this.pokes = 0; this.act('loud'); }
+    if (this.pokes >= 8) { this.pokes = 0; this.react('sulk'); } else if (this.pokes === 6) this.react('dizzy'); else if (this.pokes >= 4) this.react('angry'); else { this.react(ways[this.way = ((this.way === undefined ? -1 : this.way) + 1) % ways.length]); }
+  }
+  async react(what) {
+    const S = this.springs, S1 = (fn) => { if (this.on) fn(); };
+    clearTimeout(this.partying); this.partying = 0; S.calm('dance'); // it stops dancing for it
+    let mine;
+    switch (what) {
+      case 'kiss': setTimeout(() => S1(() => this.kissed && this.kissed()), 330); S.wave('kiss', 700, (t, v, k) => { const a = Math.sin(k * Math.PI); v.sx += a * 0.1; v.sy += a * 0.08; v.dy -= a * 1.5; }); mine = await this.feel('kiss', 800) && await this.feel('love', 900); break;
+      case 'tap': // at the glass, twice
+        for (const ms of [190, 560]) setTimeout(() => S1(() => this.knock && this.knock()), ms);
+        S.wave('tap', 1000, (t, v, k) => { v.paw = Math.min(1, t * 6, (1 - k) * 6) * (0.8 + 0.55 * Math.max(0, Math.sin(t * 17 - 1.6))); });
+        mine = await this.feel('curious', 1000, { rot: -4 }) && await this.feel('happy', 700); break;
+      case 'flip': S.wave('flip', 700, (t, v, k) => { const e = ease(k); v.spin += 360 * e; v.dy -= Math.sin(e * Math.PI) * 9; }); mine = await this.feel('joy', 1300); break;
+      case 'angry': S.wave('shake', 520, (t, v, k) => { v.dx += Math.sin(t * 62) * 1.5 * (1 - k); }); if (this.pokes === 5) { setTimeout(() => S1(() => this.knock && this.knock()), 190); S.wave('tap', 620, (t, v, k) => { v.paw = Math.min(1, t * 7, (1 - k) * 6) * (0.9 + 0.7 * Math.max(0, Math.sin(t * 17 - 1.6))); }); } mine = await this.feel('angry', 1700); break;
+      case 'dizzy': S.wave('dizzy', 1500, (t, v) => { v.px = Math.cos(t * 9) * 0.95; v.py = Math.sin(t * 9) * 0.8; v.rot += Math.sin(t * 5) * 7; }); mine = await this.feel('dizzy', 1500); break;
+      case 'sulk': mine = await this.feel('sulk', 3000) && await this.feel('curious', 700) && await this.feel('happy', 900); break; // and it's good again
+      case 'surprised': mine = await this.feel('surprised', 500) && await this.feel('happy', 700); break;
+      default: mine = await this.feel(what, 1500);
+    }
+    if (mine) this._party();
   }
   // The pointer back and forth over it.
   stroke() {
@@ -470,7 +515,7 @@ class Face {
     this.music = on;
     if (!on) { if (this.mood === 'groove') this._be(this.base); this.wake(); } // to bed, then
     if (!on && this.partying) this.party(false);
-    this._party();
+    this._party(); this._jam();
     clearTimeout(this.always);
     if (on && this.o.dance === 'always') { const go = () => { if (!this.music || this.o.dance !== 'always') return; if (this.on && this.awake && !this.home) this.dance(8000); this.always = setTimeout(go, 7900); }; go(); }
   }

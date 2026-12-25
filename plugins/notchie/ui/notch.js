@@ -15,6 +15,7 @@ const I = {
   file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>', folder: '<path d="M3 6h6l2 2h10v11H3z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>', low: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.500 11v3M6 11v3"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', call: '<path d="M6 3l3 5-2 2a13 13 0 0 0 6 6l2-2 5 3-1 4C11 21 3 13 3 5z"/>', check: '<path d="M5 12.500l4.500 4.500L19 7"/>', cup: '<path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2.500M12 3v2.500"/>', share: '<path d="M12 15V4M8.500 7L12 3.500 15.500 7M7 11H5v9.500h14V11h-2"/>', airdrop: '<path d="M8.200 15.800a5.200 5.200 0 1 1 7.600 0M5.500 18.500a9 9 0 1 1 13 0"/><path d="M12 12.500l4.500 8h-9z"/>', keep: '<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>', off: '<path d="M8 8l8 8M16 8l-8 8"/><circle cx="12" cy="12" r="9"/>',
 };
 const icon = (n) => { const t = document.createElement('template'); t.innerHTML = `<svg class="i${['play', 'pause', 'next', 'prev'].includes(n) ? ' f' : ''}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`; return t.content.firstChild; };
+I.notifs = I.bell; I.power = '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3M10 11v3"/>';
 const put = (e, n) => { if (e.dataset.i !== n) { e.dataset.i = n; e.replaceChildren(icon(n)); } };
 const btn = (label, cls, fn, i) => { const b = el('button', `btn ${cls || ''}`, i && icon(i), label); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
 const clock = (sec) => { const s = Math.max(0, Math.round(sec)); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -52,41 +53,64 @@ const real = () => L.notch; // a Mac's own: its middle can't be drawn on
 // a file on its way) sends Notchie to the left, next to the cover if there is one. The sound wave and Notchie take turns on the
 // right, so it stays short: the wave while a song plays, Notchie for a moment now and then, and when it is paused or danced to.
 let turn = false, turnBy = 0;
+// Paused for a while, the song leaves the closed shape; pointed at, it is still there.
+let stale = false, staleBy = 0;
+const song = () => (stale ? null : music);
+function aging() {
+  if (!music || music.playing) { clearTimeout(staleBy); staleBy = 0; stale = false; return; }
+  if (!stale && !staleBy) staleBy = setTimeout(() => { staleBy = 0; stale = true; if (mode === 'rest') go('rest'); }, 10000);
+}
 const tight = () => !!(L.notch || L.narrow); // no room in the middle
-const shares = () => !!(tight() && L.face !== 'none' && music && L.right === 'bars' && !going.length);
+const shares = () => !!(tight() && L.face !== 'none' && song() && L.right === 'bars' && !going.length);
 const faced = () => !shares() || !music.playing || turn;
 function turns() {
   clearTimeout(turnBy);
-  if (!shares() || !music.playing || mode !== 'rest' || saving() || !motion()[0] || document.hidden) { turn = false; return; }
-  turnBy = setTimeout(() => { turn = !turn; go('rest'); }, turn ? 6000 : 40000);
+  if (!shares() || !music.playing || mode !== 'rest' || saving() || L.calm || !motion()[0] || document.hidden) { turn = false; return; }
+  turnBy = setTimeout(() => {
+    turn = !turn; go('rest');
+    if (turn || !L.narrow || !L.titles || L.private || inside || mode !== 'rest' || L.style === 'spot') return;
+    $('rest-title').textContent = music.title; widen(true);
+    titling = setTimeout(() => widen(false), 5000);
+  }, turn ? 6000 : 40000);
 }
 function sides() {
-  const face = L.face !== 'none', mark = !!(going.length || (music && (L.right === 'pause' || !face))), left = !!(music || focus || going.length || clocked());
-  const says = !music && !focus && !going.length && clocked();
-  const by = !face ? '' : !mark ? 'right' : music ? 'cover' : 'left';
-  return { by, wing: by === 'cover' ? 62 : by === 'left' && left ? 72 : left && !music ? (says ? 56 : 50) : left || face ? 38 : 0 };
+  const face = L.face !== 'none', mark = !!(going.length || (song() && (L.right === 'pause' || !face))), left = !!(song() || focus || going.length || clocked());
+  const says = !song() && !focus && !going.length && clocked();
+  const by = !face ? '' : !mark ? 'right' : song() ? 'cover' : 'left';
+  return { by, wing: by === 'cover' ? 62 : by === 'left' && left ? 72 : left && !song() ? (says ? 56 : 50) : left || face ? 38 : 0 };
 }
 // The open tray: the date on the left, the time and Notchie on the right, beside a real notch as on any other screen, then the page, then the icons.
 const headroom = () => (real() ? real().height + 8 : L.topClock || L.face !== 'none' ? 46 : 14);
-const trayWide = () => (real() ? Math.max(440, real().width + (L.topClock ? 248 : 140)) : 440);
+const trayWide = () => (real() ? Math.max(464, real().width + (L.topClock ? 260 : 156)) : 464);
+// As it rests, as wide and as high as the person has it: a real notch and a spot keep their own.
 function size(m) {
+  const at = sizeOf(m);
+  if (m !== 'rest' || real() || L.style === 'spot') return at;
+  const least = rounded() ? 28 : (clocked() ? (dated() ? 200 : 118) : song() || focus || going.length ? 60 : 44) * L.q;
+  const w = Math.max(least, at[0] * (L.wider || 100) / 100), h = Math.max(24 * L.q, at[1] * (L.taller || 100) / 100);
+  return [w, h, Math.min(w / 2, h / 2, at[2] * h / at[1])];
+}
+function sizeOf(m) {
   const n = real();
   const pad = n && m !== 'rest' ? n.height : 0;
   const spot = L.style === 'spot';
   if (m === 'away') return [120, 24, 12];
+  if (m === 'bar' && n && L.face === 'none') return [n.width + 14, n.height + 8, 14];
+  if (m === 'bar' && n) return [Math.max(140, n.width + 4), pad + 114, 34];
   if (m === 'bar') return [Math.max(L.face === 'none' ? 84 : 92, n ? n.width + 16 : 0), (L.face === 'none' ? 22 : 48) + pad, L.face === 'none' ? 11 : 21];
   if (m === 'carry') return [Math.min(440, Math.max(190, carried.length * (62 * aspect() + 9) + 28)), 112 + pad, 28];
   if (m === 'rest') {
-    const busy = music || focus || going.length || clocked();
+    const busy = song() || focus || going.length || clocked();
+    if (rounded()) return [L.style === 'notch' ? 44 : 34, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
     if (clocked() && !tight()) return [dated() ? 240 : 142, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
     if (n) return [n.width + 2 * sides().wing, n.height, 10];
     if (spot) return [36 * L.q, 36 * L.q, 18 * L.q];
-    if (L.narrow) return [busy ? 14 + 2 * sides().wing : 60, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
-    return [music ? 196 : busy ? 136 : L.face === 'none' ? 76 : 104, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+    if (L.narrow) return [song() && body.classList.contains('titled') ? 196 : busy ? 14 + 2 * sides().wing : 60, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+    return [song() ? (body.classList.contains('titled') ? 196 : L.face === 'none' ? 84 : 126) : busy ? 128 : L.face === 'none' ? 64 : 78, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
   }
-  if (m === 'peek') return [n ? Math.max(270, n.width + 36) : 270, 118 + pad, 26];
+  if (m === 'peek') return [n ? Math.max(270, n.width + 36) : 270, (music ? 118 : glance && glance.length ? 116 : 72) + pad, 26];
   if (m === 'pop') return body.classList.contains('hush') ? [n ? n.width + 76 : 104, (n ? n.height : 0) + 40, 20] : [pop && pop.buttons ? 372 : n ? Math.max(312, n.width + 40) : 312, 64 + pad, pad ? 26 : 30];
-  if (m === 'drop') return [440, 156 + pad, 30];
+  if (m === 'drop') return [464, 156 + pad, 30];
   return [trayWide(), headroom() + 214 + (tab === 'music' && sings() ? 44 : tab === 'today' || tab === 'notchie' ? 44 : tab === 'ask' && (talk.talk.length || talk.busy) ? 54 : 0), 30];
 }
 // Where the cover and the face are in each: x, y, scale, seen.
@@ -96,13 +120,13 @@ function spots(m, w, h) {
   if (m === 'rest') {
     const q = n ? 1 : L.q;
     f = [0, h / 2 - 1.5 * q, 0.9 * q, f[3]];
-    if (music) { a = spot ? [5 * q, 5 * q, 26 * q / 84, 1] : [8 * q, (h - 22 * q) / 2, 22 * q / 84, 1]; if (spot) f[3] = 0; }
-    if (n || (L.narrow && !spot && (music || focus || going.length || clocked()))) { const { by, wing } = sides(); f = [by === 'right' ? w / 2 - wing * q / 2 : -w / 2 + (by === 'cover' ? 46 : wing - 19) * q, h / 2 - 1.5 * q, 0.85 * q, f[3]]; if (!faced()) { f[2] = 0.4; f[3] = 0; } }
+    if (song()) { a = spot ? [5 * q, 5 * q, 26 * q / 84, 1] : [8 * q, (h - 22 * q) / 2, 22 * q / 84, 1]; if (spot) f[3] = 0; }
+    if (n || (L.narrow && !spot && (song() || focus || going.length || clocked()))) { const { by, wing } = sides(); f = [by === 'right' ? w / 2 - wing * q / 2 : -w / 2 + (by === 'cover' ? 46 : wing - 19) * q, h / 2 - 1.5 * q, 0.85 * q, f[3]]; if (!faced()) { f[2] = 0.4; f[3] = 0; } }
   }
   if (m === 'rest' && clocked() && !tight()) f[0] = w / 2 - 21 * L.q;
-  if (m === 'bar') f = [0, 18 + pad, 0.95, f[3]];
+  if (m === 'bar') f = n ? [0, pad + 55, 2, f[3]] : [0, 18 + pad, 0.95, f[3]];
   if (m === 'carry') f = [0, 30 + pad, 0.6, 0];
-  if (m === 'peek') { a = [12, 12 + pad, 52 / 84, 1]; f = [0, 38 + pad, 1.5, f[3]]; }
+  if (m === 'peek') { a = [12, 12 + pad, 52 / 84, 1]; f = music ? [0, 38 + pad, 1.5, f[3]] : [w / 2 - 44, 36 + pad, 1.5, f[3]]; if (!music) a[3] = 0; }
   if (m === 'pop') {
     if (pop && pop.kind === 'song') a = [12, 10 + pad, 44 / 84, body.classList.contains('hush') ? 0 : 1];
     if (body.classList.contains('hush')) f = [0, pad + 19, 1.1, f[3]];
@@ -112,17 +136,19 @@ function spots(m, w, h) {
   }
   if (m === 'drop') f = [w / 2 - 38, pad + 22, 1, f[3]];
   if (m === 'tray') {
-    if (tab === 'music' && music) a = [14, 2 + headroom(), 64 / 84, 1];
-    f = tab === 'notchie' ? [dressing ? -w / 2 + 106 : 0, 90 + headroom(), 3.6, f[3]] : tab === 'music' && !music ? [0, 48 + headroom(), 2.7, f[3]] : tab === 'music' ? [w / 2 - 46, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 34, n.height / 2 - 1.5, 0.85, f[3]] : [w / 2 - 38, 21.2, 1.1, f[3]];
+    if (tab === 'music' && music) a = [22, 2 + headroom(), 64 / 84, 1];
+    f = tab === 'notchie' ? [dressing ? -w / 2 + 114 : 0, 90 + headroom(), 3.6, f[3]] : tab === 'music' && !music ? [0, 48 + headroom(), 2.7, f[3]] : tab === 'music' ? [w / 2 - 54, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 42, n.height / 2 - 1.5, 0.85, f[3]] : [w / 2 - 46, 21.2, 1.1, f[3]];
   }
   if (m === 'away') f[3] = 0;
   if (music && !music.art) a[3] = 0;
   return [a, f];
 }
 const gap = () => (L.style === 'notch' || real() ? 0 : 6 + L.under); // under: a Mac's notch it isn't round
+// Put away or hidden, only the middle of the edge brings it back, or the notch itself: no wider than what comes out there.
+const calls = () => (real() ? real().width : L.style === 'spot' ? 60 : 110);
 // What the pointer finds of it, from the edge: the gap too, so the very edge of the screen counts.
 function reach(m) {
-  if (m === 'away') return { w: 230, h: 3 };
+  if (m === 'away') return { w: calls(), h: real() ? real().height : 3 };
   const [w, h] = size(m), side = L.place.endsWith('left') || L.place.endsWith('right') ? gap() : 0, ear = L.style === 'notch' ? 12 : 0;
   return { w: w + (side ? side : ear * (side ? 1 : 2)), h: h + gap() };
 }
@@ -136,11 +162,13 @@ function go(m) {
   body.dataset.mode = m;
   body.classList.toggle('away', m === 'away');
   body.classList.toggle('loading', m === 'bar' && !tucking);
-  body.style.setProperty('--top', `${headroom()}px`); body.style.setProperty('--high', `${real() ? real().height : 46}px`); body.style.setProperty('--date', `${(trayWide() - (real() ? real().width : 0)) / 2 - 18}px`);
+  body.style.setProperty('--top', `${headroom()}px`); body.style.setProperty('--high', `${real() ? real().height : 46}px`); body.style.setProperty('--date', `${(trayWide() - (real() ? real().width : 0)) / 2 - 26}px`);
   body.style.setProperty('--pad', `${real() && m !== 'rest' ? real().height : 0}px`);
   art.style.opacity = a[3]; faceAt.style.opacity = f[3];
-  if (from === 'away' && m === 'bar') move.set({ w: 40, h: 6, r: 3, fx: 0, fy: -6, fs: 0.4 }, true); // out of the edge
-  const small = m === 'away' ? { w: 40, h: 6, r: 3, fy: -6 } : {};
+  const n = real(), edge = n ? { w: n.width, h: n.height, r: 10, fy: n.height * 0.4, fs: 0.3 } : { w: 40, h: 6, r: 3, fy: -6 }; // out of the edge, or of the notch
+  if (from === 'away' && m === 'bar') move.set({ fs: 0.4, ...edge, fx: 0 }, true);
+  const small = m === 'away' ? edge : {};
+  if (n && m === 'bar' && L.face === 'none') { const x = w - 3.5, y = h - 3.5, c = 11; for (const p of $('rim').children) p.setAttribute('d', `M3.5 1V${y - c}Q3.5 ${y} ${3.5 + c} ${y}H${x - c}Q${x} ${y} ${x} ${y - c}V1`); }
   move.set({ w, h, r, ax: a[0], ay: a[1], as: a[2], fx: f[0], fy: f[1], fs: f[2], ...small }, !from);
   spare();
   drawRight();
@@ -149,6 +177,7 @@ function go(m) {
   face.show(m !== 'away' && !document.hidden && f[3] > 0);
   if (m !== 'tray' && typing) { saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); }
   if (m !== 'tray' && tab) { wardrobe(false); tab = ''; send('tab', { id: '' }); }
+  $('peek').classList.toggle('free', !music);
   if (m !== 'peek') slideEnd(); else { slide(); if (music && from !== 'peek') send('look'); }
   if (L.lyrics) { askWords(); sing(); }
   tick();
@@ -156,7 +185,7 @@ function go(m) {
 // On battery nothing moves by itself: only what you do, and news. (The page is told when the plug goes in or out.)
 let plugged = true, asGiven = null, battery = null, hasBattery = false; // battery: the browser's, which makes one up where there is none
 const saving = () => !plugged && L.saver;
-const spare = () => face.where(['rest', 'away'].includes(mode), saving(), mode === 'tray' && tab === 'notchie', mode === 'tray' && tab === 'music');
+const spare = () => face.where(['rest', 'away'].includes(mode), saving() || (L.calm && ['rest', 'away'].includes(mode)), mode === 'tray' && tab === 'notchie', mode === 'tray' && tab === 'music');
 function power(on) { if (plugged === on) return; plugged = on; if (!L || !mode) return; if (L.away) HEAR.look({ look: asGiven }); spare(); drawTime(); waving(); }
 if (navigator.getBattery) navigator.getBattery().then((b) => { battery = b; power(b.charging); b.onchargingchange = () => { power(b.charging); if (mode === 'tray') drawNow(); }; b.onlevelchange = () => { if (mode === 'tray' && L.ring === 'battery') drawNow(); }; }).catch(() => {});
 const home = () => ((L.style === 'hidden' || tucked) && !inside ? 'away' : 'rest');
@@ -167,7 +196,12 @@ let hovering = 0, leaving = 0, holding = 0;
 const clear = () => { clearTimeout(hovering); clearTimeout(leaving); clearTimeout(holding); };
 // Put away with a right click: its eyes, a small hop, into the edge. The pointer held there brings it back.
 let tucked = false, tucking = 0, near = false; // near: the pointer was at the very edge as it went, so it has to leave first
-const HOLD = () => Math.max(L.bar, tucked ? 600 : 60);
+const HOLD = () => Math.max(L.bar, tucked ? 1000 : 60);
+let barFrom = 0;
+// The bar at the edge, till it is full: then it is back.
+function filling() {
+  hovering = setTimeout(() => { if (inside && mode === 'bar') { untuck(); go('rest'); face.feel('happy', 900); if (L.open === 'hover') point(); else hovering = setTimeout(() => { if (inside && mode === 'rest') { look(); go('peek'); } }, 420); } }, Math.max(0, HOLD() + 30 - (performance.now() - barFrom)));
+}
 function tuck(at) {
   if (!L || !L.tuck || tucking || grab || ['away', 'drop', 'carry'].includes(mode) || (pop && pop.kind === 'call')) return;
   clear(); clearTimeout(popTimer);
@@ -175,10 +209,12 @@ function tuck(at) {
   body.classList.remove('hush', 'titled');
   send('tuck', { on: true });
   face.watch(false);
+  const into = !!real(); // back into the notch, as it came
   tucking = setTimeout(() => {
+    if (into) { tucking = 0; go('away'); return; }
     $('wrap').classList.add('gone');
     tucking = setTimeout(() => { tucking = 0; go('away'); }, motion()[0] ? 420 : 20);
-  }, motion()[0] ? 480 : 0);
+  }, motion()[0] ? (into ? 820 : 480) : 0);
   go('bar');
   if (L.face !== 'none') face.wink();
 }
@@ -194,18 +230,23 @@ function enter() {
   clear();
   face.wake(true);
   if (mode === 'away') {
-    $('wrap').classList.remove('gone');
-    body.style.setProperty('--bar', `${HOLD()}ms`);
-    go('bar');
-    face.arrive(HOLD());
-    hovering = setTimeout(() => { if (inside && mode === 'bar') { untuck(); go('rest'); face.feel('happy', 900); if (L.open === 'hover') point(); else if (music) hovering = setTimeout(() => { if (inside && mode === 'rest') go('peek'); }, 420); } }, HOLD() + 30);
+    // Passing by isn't asking for it: it comes once the pointer rests there.
+    hovering = setTimeout(() => {
+      if (!inside || mode !== 'away') return;
+      $('wrap').classList.remove('gone');
+      body.style.setProperty('--bar', `${HOLD()}ms`);
+      barFrom = performance.now();
+      go('bar');
+      face.arrive(HOLD());
+      filling();
+    }, 160);
     return;
   }
+  if (mode === 'bar') { filling(); return; } // it slipped off for a moment
   if (mode === 'rest') { if (face.mood === face.base) { if (music) face.dance(2600); else face.feel('happy', 800); } point(); }
 }
 function point() {
-  if (music && mode === 'rest') hovering = setTimeout(() => { if (inside && mode === 'rest') go('peek'); if (L.open === 'hover') wait(); }, 90);
-  else if (L.open === 'hover') wait();
+  if (mode === 'rest') hovering = setTimeout(() => { if (inside && mode === 'rest') { look(); go('peek'); } if (L.open === 'hover') wait(); }, 90);
 }
 const wait = () => { hovering = setTimeout(() => { if (inside && (mode === 'rest' || mode === 'peek')) open(); }, L.wait); };
 function leave() {
@@ -217,15 +258,23 @@ function leave() {
   $('wrap').classList.remove('press');
   cancelAnimationFrame(looked); looked = 0;
   face.look(0, 0);
-  if (mode === 'bar') return go('away');
-  leaving = setTimeout(() => { if (!inside && mode !== 'drop' && mode !== 'carry') { if (pop) popNext(1500); else settle(); } }, mode === 'tray' ? 480 : 220);
+  if (mode === 'bar') { leaving = setTimeout(() => { if (!inside && mode === 'bar') go('away'); }, 280); return undefined; }
+  leaving = setTimeout(() => { if (!inside && mode !== 'drop' && mode !== 'carry') { if (pop) popNext(1500); else settle(); } }, mode === 'tray' ? 260 : 180);
   return undefined;
 }
-document.documentElement.addEventListener('mouseenter', enter);
+// On it: on the shape it has, or is on its way to. While it closes its window is still as large as it was open; a pointer
+// there isn't on it any more, and only the pill opens it again.
+function onIt(e) {
+  if (!L || !mode) return false;
+  const r = reach(mode), w = Math.max(r.w, mode === 'bar' ? calls() + 16 : 0) * L.k + 2, h = r.h * L.k + 2, x = e.clientX, W = innerWidth;
+  return (L.place.endsWith('left') ? x <= w : L.place.endsWith('right') ? x >= W - w : Math.abs(x - W / 2) <= w / 2) && (L.place.startsWith('bottom') ? innerHeight - e.clientY : e.clientY) <= h;
+}
+document.documentElement.addEventListener('mouseenter', (e) => { if (onIt(e)) enter(); });
 document.documentElement.addEventListener('mouseleave', () => { near = false; leave(); });
 let looked = 0, lookAt = 0;
 document.addEventListener('mousemove', (e) => {
   dragOut = false;
+  if (!onIt(e)) { near = false; if (inside) leave(); return; }
   if (!inside) enter();
   if (!L || !L.looks || L.face === 'none' || looked) return;
   looked = requestAnimationFrame(() => {
@@ -247,10 +296,11 @@ document.addEventListener('pointerup', () => { clearTimeout(holding); $('wrap').
 $('pill').addEventListener('click', (e) => {
   if (e.target.closest('button, input')) return;
   const r = faceAt.getBoundingClientRect();
+  if (mode === 'pop' && pop && pop.tab) return openPop();
+  if (mode === 'tray' && e.target.closest('#now.press')) return show(tab === 'power' ? (L.tabs.includes(last) ? last : L.tabs[0]) : 'power');
   // Notchie itself: to its own tab, and there it is poked.
   if (['tray', 'pop'].includes(mode) && faceAt.style.opacity !== '0' && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return face.home || !L.tabs.includes('notchie') ? face.poke() : open('notchie');
-  if (mode === 'pop' && pop && pop.tab) return open(pop.tab);
-  if (L.open !== 'hold' && (mode === 'rest' || mode === 'peek')) open();
+  if (L.open !== 'hold' && (mode === 'rest' || mode === 'peek')) { inside = true; open(); } // (clicked as it was still closing: the pointer is on it again)
   return undefined;
 });
 document.addEventListener('contextmenu', (e) => { e.preventDefault(); if (e.target.closest('input')) return; tuck(body.classList.contains('bottom') ? innerHeight - e.clientY : e.clientY); });
@@ -281,8 +331,9 @@ function setSound(level, muted) {
 }
 
 // ---- the tray ----
-const TABS = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', notchie: 'Notchie' };
+const TABS = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
 let last = '';
+function openPop() { const { tab: to, id } = pop; if (to === 'notifs') told = id || ''; open(to); }
 function open(id) {
   if (tucked) untuck();
   clear();
@@ -297,8 +348,9 @@ function open(id) {
 function show(id) {
   if (tab === id) return;
   if (typing) { saveNote(); type(false); document.activeElement.blur(); }
-  if (id !== 'rezume' && id !== 'notchie') last = id;
+  if (!['rezume', 'notchie', 'power'].includes(id)) last = id;
   tab = id;
+  if (tabsNow().join() !== [...$('tabs').children].map((b) => b.dataset.tab).join()) drawTabs();
   for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === id));
   for (const t of document.querySelectorAll('.tab')) t.classList.toggle('on', t.id === `t-${id}`);
   body.dataset.tab = id;
@@ -311,11 +363,12 @@ function show(id) {
   if (mode === 'tray') go('tray');
 }
 // ReZume only while there is something to go on with.
-const tabsNow = () => L.tabs.filter((id) => id !== 'rezume' || offer || tab === 'rezume');
+// The batteries come with their ring, and Notchie's own with a click on it.
+const tabsNow = () => L.tabs.filter((id) => tab === id || (id === 'rezume' ? !!offer : !['power', 'notchie'].includes(id)));
 // The strip of icons is short, and scrolls: the one that is open stands in its middle.
 function inView(now) { const b = $('tabs').querySelector('[aria-selected="true"]'); if (b) $('tabs').scrollTo({ left: b.offsetLeft - ($('tabs').clientWidth - b.offsetWidth) / 2, behavior: !now && mode === 'tray' && motion()[0] ? 'smooth' : 'instant' }); }
 function drawTabs() {
-  $('tabs').replaceChildren(...tabsNow().map((id) => { const b = el('button', id === 'rezume' && offer ? 'new' : '', icon(id)); b.dataset.tab = id; b.title = TABS[id]; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', TABS[id]); b.setAttribute('aria-selected', String(id === tab)); b.onclick = () => show(id); return b; }));
+  $('tabs').replaceChildren(...tabsNow().map((id) => { const b = el('button', id === 'rezume' && offer ? 'new' : '', icon(id), el('span', '', TABS[id])); b.dataset.tab = id; b.title = TABS[id]; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', TABS[id]); b.setAttribute('aria-selected', String(id === tab)); b.onclick = () => show(id); return b; }));
   inView(true);
 }
 // Scrolled over the open tray: the next tab or the one before. A list, or a text, that can still scroll that way does so first.
@@ -380,7 +433,8 @@ $('find').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b 
 // ---- music ----
 const at = () => (music && music.position !== null ? Math.min(music.duration || Infinity, music.position + (music.playing ? (performance.now() - music.heard) / 1000 : 0)) : null);
 const media = (a, o) => (e) => { e.stopPropagation(); if (music && a === 'toggle') { music.position = at(); music.heard = performance.now(); music.playing = !music.playing; drawMusic(); } send('media', { a, ...o }); };
-$('right').onclick = (e) => { if (L.right === 'dots' || !music) { e.stopPropagation(); if (L.open !== 'hold') open(); } else media('toggle')(e); };
+$('right').onclick = (e) => { if (L.right === 'dots' || !music || (tight() && L.right !== 'pause')) { // (short, the wave is half of it: only a pause button pauses)
+   e.stopPropagation(); if (L.open !== 'hold') open(); } else media('toggle')(e); };
 $('peek-play').onclick = media('toggle');
 for (const b of document.querySelectorAll('[data-media]')) { b.onclick = media(b.dataset.media); put(b, b.dataset.media === 'toggle' ? 'play' : b.dataset.media); }
 let seeking = false;
@@ -409,11 +463,11 @@ function drawTime() {
   drawWave();
 }
 function drawRight() {
-  const r = $('right'), kind = music ? L.right : 'none';
+  const now2 = mode === 'rest' ? song() : music, r = $('right'), kind = now2 ? L.right : 'none';
   const on = going[0] && L.style !== 'spot';
   $('circle').style.opacity = on ? 1 : 0;
   if (on) { $('circle').classList.toggle('in', !going[0].out); $('circle').querySelector('.on').style.strokeDashoffset = 1 - going[0].part; }
-  r.hidden = !music || L.style === 'spot' || on || !!(tight() && L.face !== 'none' && (kind === 'dots' || (shares() && faced()))); // there Notchie has that side
+  r.hidden = !now2 || L.style === 'spot' || on || !!(tight() && L.face !== 'none' && (kind === 'dots' || (shares() && faced()))); // there Notchie has that side
   r.classList.toggle('playing', !!(music && music.playing));
   if (kind === 'pause') put(r, music.playing ? 'pause' : 'play');
   else if (r.dataset.i !== kind) { r.dataset.i = kind; r.replaceChildren(...(kind === 'none' ? [] : [kind === 'bars' ? wavePictures() : el('span', kind, el('i'), el('i'), el('i'))])); }
@@ -429,7 +483,7 @@ function wavePictures() {
 }
 let wavingBy = 0;
 function waving() {
-  const s = $('right').querySelector('.bars'), on = !!(s && music && music.playing && mode === 'rest' && !document.hidden && !$('right').hidden && motion()[0] && !saving());
+  const s = $('right').querySelector('.bars'), on = !!(s && music && music.playing && mode === 'rest' && !document.hidden && !$('right').hidden && motion()[0] && !saving() && !L.calm);
   if (on === !!wavingBy) return;
   clearInterval(wavingBy); wavingBy = on ? setInterval(() => { const b = $('right').querySelector('.bars'); if (b) b.classList.toggle('two'); }, 1000) : 0;
 }
@@ -531,18 +585,33 @@ let sliding = null;
 function slideEnd() { if (sliding) { sliding.cancel(); sliding = null; } }
 function slide() {
   slideEnd();
+  if (!music) return;
   const t = $('peek-title'), over = t.scrollWidth - (270 - 28) + 24;
   if (over <= 24 || !motion()[0]) return;
   sliding = t.animate([{ transform: 'none' }, { transform: 'none', offset: 0.18 }, { transform: `translateX(${-over}px)`, offset: 0.82 }, { transform: `translateX(${-over}px)` }], { duration: 2200 + over * 26, iterations: 2, direction: 'alternate', easing: 'linear' });
 }
 
 // ---- the time: beside Notchie while nothing else is there, and in Today. Looked at once a minute, only while it is seen ----
-const clocked = () => !!(L.clock !== 'off' && L.style !== 'spot' && !music && !focus && !going.length);
+const rounded = () => L.clock === 'round' && L.style !== 'spot' && !L.notch && L.face !== 'none' && !song() && !focus && !going.length;
+const clocked = () => !!(['time', 'date'].includes(L.clock) && L.style !== 'spot' && !song() && !focus && !going.length);
 const dated = () => clocked() && L.clock === 'date' && !tight();
 const HOURS = { 24: { hourCycle: 'h23' }, 12: { hour12: true } };
 const hm = (t) => new Date(t).toLocaleTimeString([], { hour: L.hours === '12' ? 'numeric' : '2-digit', minute: '2-digit', ...HOURS[L.hours] });
 const dateOf = (t, year) => new Date(t).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
 const nextMinute = () => 60050 - (Date.now() % 60000);
+
+// ---- nothing plays: the small card is the time, the date and what comes next. Asked for as the pointer comes ----
+let glance = null;
+function look() { if (!music) { drawGlance(); send('glance'); } }
+function drawGlance() {
+  const now = Date.now(), n = glance && glance[0];
+  $('g-time').textContent = hm(now);
+  $('g-date').textContent = dateOf(now);
+  if (!n) { $('g-next').textContent = $('g-more').textContent = ''; return; }
+  const mins = Math.round((n.at - now) / 60000), more = glance.length - 1;
+  $('g-next').textContent = L.private ? (n.task ? 'A task' : 'An event') : n.title;
+  $('g-more').textContent = [!n.at ? 'To do' : mins > 0 ? (mins < 60 ? `In ${mins} min` : `At ${hm(n.at)}`) : n.end > now ? `Now, until ${hm(n.end)}` : `Since ${hm(n.at)}`, more > 0 && `${more} more today`].filter(Boolean).join(', ');
+}
 
 // ---- what counts seconds, and only while they are seen ----
 let ticker = 0;
@@ -553,7 +622,8 @@ function tick() {
   drawFocus();
   if (mode === 'tray') drawNow();
   if (mode === 'tray' && tab === 'music' && music && music.playing && music.duration) { drawTime(); ticker = setTimeout(tick, 1000); return; }
-  if (mode === 'rest' && clocked()) { ticker = setTimeout(tick, nextMinute()); return; }
+  if (mode === 'peek' && !music) drawGlance();
+  if ((mode === 'rest' && clocked()) || (mode === 'peek' && !music)) { ticker = setTimeout(tick, nextMinute()); return; }
   if (mode === 'tray' && !(tab === 'focus' && focus && focus.running)) { ticker = setTimeout(tick, nextMinute()); return; }
   if (!focus || !focus.running) return;
   const left = leftNow();
@@ -563,7 +633,7 @@ function tick() {
 const leftNow = () => (focus ? Math.max(0, focus.running ? focus.left - (performance.now() - focus.heard) : focus.left) : 0);
 function drawFocus() {
   const left = leftNow();
-  $('left-time').textContent = music || L.style === 'spot' ? '' : going[0] ? `${Math.round(going[0].part * 100)}%` : focus ? `${Math.ceil(left / 60000)}m` : clocked() ? [dated() && dateOf(Date.now()), hm(Date.now())].filter(Boolean).join('  ') : '';
+  $('left-time').textContent = song() || L.style === 'spot' ? '' : going[0] ? `${Math.round(going[0].part * 100)}%` : focus ? `${Math.ceil(left / 60000)}m` : clocked() ? [dated() && dateOf(Date.now()), hm(Date.now())].filter(Boolean).join('  ') : '';
   if (tab !== 'focus') return;
   $('f-time').textContent = clock(focus ? left / 1000 : L.minutes.focus * 60);
   $('ring-on').style.strokeDashoffset = focus ? 1 - left / focus.whole : 1;
@@ -673,15 +743,14 @@ function drawDevices() {
       const act = (what, i, label) => { const b = el('button', '', icon(i)); b.title = label; b.setAttribute('aria-label', `${label}: ${d.name}`); b.onclick = () => send('device', { id: d.id, what }); return b; };
       const pic = el('div', 'pic', icon(d.phone ? 'phone' : 'computer'));
       if (d.media && d.media.art) { pic.style.backgroundImage = `url(${d.media.art})`; pic.replaceChildren(); }
-      const power = d.battery === null ? '' : `${Math.round(d.battery)}%${d.charging ? ', charging' : ''}`;
-      const sub = !d.connected ? 'Nearby' : d.media ? [d.media.title, d.media.artist].filter(Boolean).join(', ') : power || (d.notchie ? 'Nothing is playing' : 'Install Notchie there for its music');
-      const kids = [pic, el('div', 'text', el('b', '', d.name), el('span', 'sub', sub))];
+      const sub = !d.connected ? 'Nearby' : d.media ? [d.media.title, d.media.artist].filter(Boolean).join(', ') : d.notchie ? 'Nothing is playing' : 'Connected';
+      const kids = [pic, el('div', 'text', el('span', 'name', el('b', '', d.name), d.battery !== null && cellOf(d.battery / 100, d.charging)), el('span', 'sub', sub))];
       if (!d.connected) kids.push(btn('Connect', 'go', () => send('device', { id: d.id, what: 'connect' })));
       else {
         if (d.media) kids.push(act('toggle', d.media.playing ? 'pause' : 'play', 'Play or pause'), act('next', 'next', 'Next'));
         if (d.level !== null) { const v = el('input'); v.type = 'range'; v.max = 100; v.setAttribute('aria-label', `Volume: ${d.name}`); v.oninput = () => { v.style.setProperty('--at', `${v.value}%`); clearTimeout(v.t); v.t = setTimeout(() => send('device', { id: d.id, what: 'volume', level: v.value / 100 }), 90); }; kids.push(v); }
         kids.push(act('screen', 'screen', 'See its screen'), act('clip', 'clip', 'Send what’s copied'));
-        if (d.phone) kids.push(act('ring', 'ring', 'Ring'));
+        if (d.ring) kids.push(act('ring', 'ring', 'Ring'));
       }
       const fresh = el('div', 'dev', ...kids);
       fresh.dataset.k = key;
@@ -747,7 +816,7 @@ function dragWindow(e) {
   if (!grab.on) {
     if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 6) return;
     grab.on = true;
-    const ds = board.displays.slice(0, 3), W = 440 - 28 - 10 * (ds.length - 1), H = size('tray')[1] - (board.can && board.can.move && ownDesks(board).length > 1 ? 98 : 48) - (real() ? real().height : 0), k = Math.min(H / Math.max(...ds.map((d) => d.height)), W / ds.reduce((n, d) => n + d.width, 0));
+    const ds = board.displays.slice(0, 3), W = 464 - 28 - 10 * (ds.length - 1), H = size('tray')[1] - (board.can && board.can.move && ownDesks(board).length > 1 ? 98 : 48) - (real() ? real().height : 0), k = Math.min(H / Math.max(...ds.map((d) => d.height)), W / ds.reduce((n, d) => n + d.width, 0));
     $('screens').replaceChildren(...ds.map((d) => {
       const s = el('div', 'screen', ...board.apps.flatMap((a) => a.windows.filter((w) => w.display === d.id && w.width && w.id !== grab.id).map((w) => { const u = el('u', '', a.icon && w.width * d.width * k > 26 && pictureOf(a)); Object.assign(u.style, { left: `${w.x * 100}%`, top: `${w.y * 100}%`, width: `${w.width * 100}%`, height: `${w.height * 100}%` }); return u; })), el('s'));
       s.dataset.id = d.id; s.style.width = `${d.width * k}px`; s.style.height = `${d.height * k}px`;
@@ -844,7 +913,17 @@ function gridDays() {
 function days() { const { days: l } = gridDays(), end = l[l.length - 1]; send('days', { from: +l[0], to: +new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1) }); }
 const tasksOn = (key) => { const today = dayKey(Date.now()); return ((day && day.tasks) || []).filter((x) => x.day === key || (key === today && !x.done && x.day < today)); };
 const eventsOn = (key) => { const a = dayAt(key), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1); return ((day && day.events) || []).filter((e) => e.start < +b && (e.end > +a || e.start >= +a)); };
+// ---- batteries: this computer's and those of the connected devices ----
+let cells = [];
+const cellOf = (level, charging) => { const c = el('span', `cell${!charging && level <= 0.2 ? ' low' : ''}`, el('i'), charging && icon('bolt'), `${Math.round(level * 100)}%`); c.style.setProperty('--at', `${Math.round(level * 100)}%`); c.title = `Battery ${Math.round(level * 100)}%${charging ? ', charging' : ''}`; return c; };
+function drawCells() {
+  if (tab !== 'power') return;
+  const l = [...(hasBattery && battery ? [{ name: 'This computer', level: battery.level, charging: plugged }] : []), ...cells];
+  $('t-power').classList.toggle('empty', !l.length);
+  $('cells').replaceChildren(...l.map((c) => el('div', 'dev', el('div', 'pic', icon(c.phone ? 'phone' : 'computer')), el('div', 'text', el('b', '', c.name), c.charging && el('span', 'sub', 'Charging')), cellOf(c.level, c.charging))));
+}
 function drawNow() {
+  drawCells();
   const now = new Date(), today = dayKey(now), l = tasksOn(today), done = l.filter((x) => x.done).length;
   if (tab === 'today' && newDay && newDay !== today) { if (dayOn === newDay) dayOn = today; newDay = today; days(); }
   if (tab === 'today') newDay = today;
@@ -852,10 +931,12 @@ function drawNow() {
   if ($('date').textContent !== d) $('date').textContent = d;
   if ($('time').textContent !== t) $('time').textContent = t;
   const cell = L.ring === 'battery', full = battery ? battery.level : 0;
-  $('gone').style.display = L.ring === 'off' || (cell && !(hasBattery && battery)) ? 'none' : '';
-  $('gone').classList.toggle('charging', cell && plugged); $('gone').classList.toggle('low', cell && !plugged && full <= 0.2);
-  $('now').title = cell && hasBattery && battery ? `Battery ${Math.round(full * 100)}%${plugged ? ', charging' : ''}` : '';
-  $('gone').querySelector('.on').style.strokeDashoffset = 1 - (cell ? full : L.ring === 'tasks' ? (l.length ? done / l.length : 0) : (now.getHours() * 60 + now.getMinutes()) / 1440);
+  const own = hasBattery && battery ? { level: full, charging: plugged } : null, any = own || cells[0]; // a computer without a battery: the phone's
+  $('gone').style.display = L.ring === 'off' || (cell && !any) ? 'none' : '';
+  $('now').classList.toggle('press', cell && !!any);
+  $('gone').classList.toggle('charging', cell && !!any && any.charging); $('gone').classList.toggle('low', cell && !!any && !any.charging && any.level <= 0.2);
+  $('now').title = cell && any ? `${own ? 'Battery' : any.name} ${Math.round(any.level * 100)}%${any.charging ? ', charging' : ''}` : '';
+  $('gone').querySelector('.on').style.strokeDashoffset = 1 - (cell ? (any ? any.level : 0) : L.ring === 'tasks' ? (l.length ? done / l.length : 0) : (now.getHours() * 60 + now.getMinutes()) / 1440);
   $('tally').textContent = l.length ? `${done}/${l.length}` : '';
 }
 function drawToday() {
@@ -927,6 +1008,37 @@ function drawTalk(was) {
   if (grew) { const last2 = [...$('talk').querySelectorAll('.me')].pop(); if (last2) $('talk').scrollTop = last2.offsetTop - $('talk').offsetTop; }
 }
 
+// ---- the phone's notifications: click one for all of it, a reply and what else it offers ----
+let alerts = null, told = '', draft = '';
+const ago = (at) => { const m = Math.max(0, Math.round((Date.now() - at) / 60000)); return m < 1 ? 'Now' : m < 60 ? `${m} min` : m < 1440 ? hm(at) : dateOf(at); };
+function drawAlerts() {
+  const l = (alerts && !L.private && alerts.list) || [], writing = document.activeElement && document.activeElement.id === 'reply';
+  $('t-notifs').classList.toggle('empty', !l.length);
+  $('n-none').replaceChildren(L.private ? 'Hidden in Privacy mode' : !alerts ? '' : !alerts.phones ? 'Connect a phone to see its notifications' : alerts.off ? 'Notifications is off in TwinDesk' : 'Nothing new on your phone', ...(alerts && alerts.off && !L.private ? [btn('Turn it on', 'go', () => send('alert', { a: 'on' }))] : []));
+  $('alerts').replaceChildren(...l.map((x) => {
+    const open2 = x.id === told, do2 = (a, m) => send('alert', { a, id: x.id, device: x.device, ...m });
+    const head = el('button', '', el('span', 'top', el('b', '', x.title || x.appName), el('span', 'sub', [x.title ? x.appName : '', x.from, ago(x.at)].filter(Boolean).join(', '))), x.text && el('span', 'said', x.text));
+    head.setAttribute('aria-expanded', String(open2)); head.onclick = () => { told = open2 ? '' : x.id; draft = ''; drawAlerts(); };
+    const row = el('div', `alert${open2 ? ' open' : ''}`, head);
+    if (open2) {
+      const more = el('div', 'more');
+      if (x.reply) {
+        const box = el('input'), go2 = () => { if (!box.value.trim()) return; do2('reply', { text: box.value.trim() }); draft = ''; told = ''; box.blur(); drawAlerts(); face.act('happy'); };
+        box.id = 'reply'; box.placeholder = 'Reply'; box.maxLength = 2000; box.spellcheck = false; box.setAttribute('aria-label', `Reply to ${x.title || x.appName}`); box.value = draft;
+        box.oninput = () => { draft = box.value; }; box.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) go2(); };
+        box.addEventListener('pointerdown', () => type(true)); box.addEventListener('focus', () => type(true));
+        more.append(box, btn('Send', 'go', go2));
+      }
+      for (const a of x.actions) if (!(x.reply && /^reply$/i.test(a.label))) more.append(btn(a.label, '', () => do2('act', { i: a.i })));
+      more.append(btn('Clear', '', () => { told = ''; do2('dismiss'); }));
+      row.append(more);
+    }
+    return row;
+  }), ...(l.length > 1 ? [el('div', 'bar', btn('Clear all', '', () => send('alert', { a: 'clear' })))] : []));
+  if (writing && $('reply')) { $('reply').focus(); $('reply').setSelectionRange(draft.length, draft.length); }
+  const now2 = $('alerts').querySelector('.open'); if (now2) now2.scrollIntoView({ block: 'nearest' });
+}
+
 // ---- the clipboard ----
 let copies = null;
 function drawClips() {
@@ -939,13 +1051,22 @@ function drawClips() {
 
 // ---- now and then while music plays: Notchie, the song's title, Notchie ----
 let titling = 0;
+// Short as it rests, it grows for the title and goes back.
+function widen(on) {
+  if (body.classList.contains('titled') === on) return;
+  body.classList.toggle('titled', on);
+  if (mode !== 'rest') return;
+  if (go.cut) { send('shape', { r: null }); go.cut = null; }
+  const [w, h] = size('rest'), f = spots('rest', w, h)[1];
+  move.set({ w, fx: f[0] });
+}
 function titles() {
   clearTimeout(titling);
-  body.classList.remove('titled');
-  if (!L || !L.titles || L.private || !music || !music.playing || mode !== 'rest' || inside || L.style === 'spot' || tight() || saving() || document.hidden) return;
+  widen(false);
+  if (!L || !L.titles || L.private || !music || !music.playing || mode !== 'rest' || inside || L.style === 'spot' || tight() || L.calm || saving() || document.hidden) return; // (narrow: after Notchie's turn)
   titling = setTimeout(() => {
     $('rest-title').textContent = music.title;
-    body.classList.add('titled');
+    widen(true);
     titling = setTimeout(titles, 5000);
   }, 40000);
 }
@@ -980,7 +1101,7 @@ const NEWS = {
   unplugged: (p) => ({ icon: 'low', title: 'On battery', text: `${p.level}%` }),
   low: (p) => ({ icon: 'low', title: 'Battery low', text: `${p.level}% left` }),
   files: (p) => ({ icon: 'file', title: p.title || files(p.n), text: p.name ? `From ${p.name}` : 'Received', buttons: [btn('Show', 'go', () => { send('received'); popNext(); })] }),
-  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app } : { icon: 'bell', title: p.title, text: p.text || p.app }),
+  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app, tab: 'notifs' } : { icon: 'bell', title: p.title, text: p.text || p.app, tab: 'notifs' }),
   rezume: (p) => ({ icon: 'rezume', title: p.title, text: p.app ? `Go on here, from ${p.app}` : 'Go on here', buttons: [btn('Open', 'go', () => { send('rezume', { a: 'take' }); popNext(); })] }),
   call: (p) => ({ icon: 'call', title: p.title, text: p.text, ms: 45000, buttons: [btn('Answer', 'yes', () => { send('call', { a: 'answer', id: p.id }); popNext(); }), btn('Decline', 'no', () => { send('call', { a: 'hangup', id: p.id }); popNext(); })] }),
   break: (p) => ({ icon: 'cup', title: 'Time for a break', text: `${p.minutes} minutes`, tab: 'focus' }),
@@ -1019,7 +1140,7 @@ function popShow() {
   clearTimeout(popTimer);
   const stay = () => { popTimer = setTimeout(popNext, n.ms || L.stay * 1000); };
   // A song: the face comes up first and winks, then what plays.
-  if (p.kind === 'song' && L.wink && L.face !== 'none' && motion()[0]) {
+  if (p.kind === 'song' && L.blink && L.face !== 'none' && motion()[0]) {
     body.classList.add('hush');
     go('pop');
     const mine = pop;
@@ -1075,6 +1196,15 @@ function drawWardrobe() {
   }));
   $('t-notchie').classList.toggle('bare', L.face === 'eyes');
 }
+// A kiss: a heart from its lips, at you. A tap at the glass: all of it gives a little.
+face.kissed = () => {
+  if (!motion()[0]) return;
+  const r = faceAt.getBoundingClientRect(), p = $('pill').getBoundingClientRect(), h = el('i', 'kiss', '♥');
+  h.style.left = `${(r.left + r.width / 2 - p.left) / L.k}px`; h.style.top = `${(r.top + r.height * 0.6 - p.top) / L.k}px`;
+  h.onanimationend = () => h.remove();
+  $('pill').append(h);
+};
+face.knock = () => { if (motion()[0]) $('pill').animate([{ scale: 1 }, { scale: 1.022 }, { scale: 1 }], { duration: 170, easing: 'ease-out' }); };
 face.petting = () => {
   if (!motion()[0]) return;
   const h = el('i', 'love', '♥');
@@ -1090,14 +1220,15 @@ const HEAR = {
     if (first) tucked = look.tucked;
     asGiven = look;
     L = !plugged && look.away ? { ...look, face: 'none', tabs: look.tabs.filter((x) => x !== 'notchie') } : look;
-    body.className = `s-${L.notch ? 'notch' : L.style} t-${L.theme} ${L.place.startsWith('bottom') ? 'bottom' : 'top'} ${L.place.endsWith('left') ? 'left' : L.place.endsWith('right') ? 'right' : 'mid'}${motion()[0] ? '' : ' still'}${L.face === 'none' ? '' : ' faced'}${L.tabColors ? ' many' : ''}${L.topClock ? ' timed' : ''}`;
+    body.className = `s-${L.notch ? 'notch' : L.style} t-${L.theme} ${L.place.startsWith('bottom') ? 'bottom' : 'top'} ${L.place.endsWith('left') ? 'left' : L.place.endsWith('right') ? 'right' : 'mid'}${motion()[0] ? '' : ' still'}${L.face === 'none' ? '' : ' faced'}${L.tabColors ? ' many' : ''}${L.topClock ? ' timed' : ''}${real() ? ' cut' : ''}`;
     body.style.zoom = L.k;
+    if (real()) $('now').after($('time')); else $('now').append($('time')); // the time beside the date, or across a real notch from it
     body.style.setProperty('--q', real() ? 1 : L.q);
     body.style.setProperty('--accent', L.accent);
     body.style.setProperty('--gap', `${gap()}px`);
     body.style.setProperty('--side', `${gap()}px`);
     body.style.setProperty('--bar', `${L.bar}ms`);
-    drawTabs(); drawMusic(); drawSound(); drawRezume(); drawToday(); drawTalk(talk); drawClips(); drawNotes(); if (board) drawWindows();
+    drawTabs(); drawMusic(); drawSound(); drawRezume(); drawToday(); drawTalk(talk); drawClips(); drawAlerts(); drawNotes(); if (board) drawWindows();
     faceAt.classList.toggle('bare', L.face === 'eyes');
     face.set({ ...L, still: !motion()[0] });
     if (tab === 'notchie') { if (L.tabs.includes(tab)) drawWardrobe(); else if (L.tabs.length) show(L.tabs[0]); }
@@ -1108,11 +1239,15 @@ const HEAR = {
     const was = music;
     music = m && { ...m, heard: performance.now() - m.ago };
     if (!L) return;
+    const old = stale; aging();
+    if (old !== stale && mode === 'rest') go('rest');
     drawMusic();
-    if (!was !== !music || (was && music && (was.art !== music.art || (shares() && was.playing !== music.playing)))) { if (mode === 'peek' && !music) go(home()); else if (mode) go(mode); } else tick();
+    if (!was !== !music || (was && music && (was.art !== music.art || (shares() && was.playing !== music.playing)))) { if (mode === 'peek' && !music) look(); if (mode) go(mode); } else tick();
     if (!was !== !music || (was && music && (was.title !== music.title || was.playing !== music.playing))) titles();
     if (!!(music && music.playing) !== face.music) { face.setMusic(!!(music && music.playing)); if (face.music) face.wake(); }
   },
+  notifs: (m) => { alerts = m; if (!m.list.some((x) => x.id === told)) told = ''; drawAlerts(); },
+  cells: (m) => { cells = m.cells; if (mode === 'tray') drawNow(); },
   battery: ({ has }) => { hasBattery = has; if (mode === 'tray') drawNow(); },
   song: () => { if (music && !inside) news({ kind: 'song' }); },
   sound: (m) => { sound = m.sound; face.setPhones(!!sound.phones); drawSound(); },
@@ -1120,6 +1255,7 @@ const HEAR = {
   windows: (m) => { board = m.board; drawWindows(); },
   bluetooth: (m) => { blue = m.devices; drawBlue(); },
   today: (m) => { day = m; drawToday(); },
+  glance: (m) => { const was = glance; glance = m.list; if (mode === 'peek' && !music) { drawGlance(); if (!was !== !glance || was.length !== glance.length) go('peek'); } },
   ask: (m) => { const was = talk; talk = m; drawTalk(was); },
   clips: (m) => { copies = m; drawClips(); },
   carry,

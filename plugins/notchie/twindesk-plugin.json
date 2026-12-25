@@ -111,18 +111,54 @@
     {
       "key": "width",
       "type": "choice",
-      "label": "Width",
-      "default": "wide",
+      "label": "While music plays",
+      "hint": "The cover, Notchie and the wave all at once, or a short shape where Notchie and the wave take turns",
+      "default": "narrow",
       "options": [
         {
           "value": "wide",
-          "label": "Wide"
+          "label": "All at once"
         },
         {
           "value": "narrow",
-          "label": "Narrow"
+          "label": "Short, in turns"
         }
       ]
+    },
+    {
+      "key": "alive",
+      "type": "choice",
+      "label": "Animations of the closed shape",
+      "hint": "Still, nothing in it moves by itself: no dance, no wave, no turns. It still opens and tells you things",
+      "default": "on",
+      "options": [
+        {
+          "value": "on",
+          "label": "On"
+        },
+        {
+          "value": "off",
+          "label": "Still"
+        }
+      ]
+    },
+    {
+      "key": "wider",
+      "type": "number",
+      "label": "Its width",
+      "hint": "Percent, as it rests. It is never too short for what is in it",
+      "default": 100,
+      "min": 70,
+      "max": 300
+    },
+    {
+      "key": "taller",
+      "type": "number",
+      "label": "Its height",
+      "hint": "Percent, as it rests",
+      "default": 100,
+      "min": 75,
+      "max": 170
     },
     {
       "key": "size",
@@ -278,7 +314,7 @@
       "type": "number",
       "label": "Loading bar of the hidden shape",
       "hint": "Milliseconds with the pointer at the edge",
-      "default": 900,
+      "default": 1400,
       "min": 100,
       "max": 2500
     },
@@ -338,13 +374,7 @@
     {
       "key": "blink",
       "type": "bool",
-      "label": "It blinks",
-      "default": true
-    },
-    {
-      "key": "wink",
-      "type": "bool",
-      "label": "It winks when a song starts",
+      "label": "It blinks, and winks when a song starts",
       "default": true
     },
     {
@@ -473,13 +503,17 @@
     {
       "key": "clock",
       "type": "choice",
-      "label": "Clock while it rests",
-      "hint": "While no music plays",
+      "label": "When nothing is going on",
+      "hint": "What shows while no music plays and nothing is on its way",
       "default": "off",
       "options": [
         {
           "value": "off",
-          "label": "Off"
+          "label": "Notchie"
+        },
+        {
+          "value": "round",
+          "label": "Only a small round"
         },
         {
           "value": "time",
@@ -606,8 +640,8 @@
     {
       "key": "popNotify",
       "type": "bool",
-      "label": "Notifications of your phone",
-      "default": false
+      "label": "Messages and notifications of your phone",
+      "default": true
     },
     {
       "key": "stay",
@@ -634,6 +668,13 @@
       "key": "tabDevices",
       "type": "bool",
       "label": "Devices",
+      "default": true
+    },
+    {
+      "key": "tabNotifs",
+      "type": "bool",
+      "label": "Notifications",
+      "hint": "Your phone’s messages and notifications, with a reply. Notifications has to be on in TwinDesk",
       "default": true
     },
     {

@@ -2,15 +2,19 @@
 // The pictures to pick from on Notchie's page: small drawings, made here.
 'use strict';
 
+const Face = require('../ui/face.js');
 const svg = (body, w = 160, h = 100) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`).toString('base64')}`;
 const COVER = '<linearGradient id="c" x2="1" y2="1"><stop stop-color="#ff9a8b"/><stop offset="1" stop-color="#8a6bf2"/></linearGradient>';
 const WALL = '<linearGradient id="w" x2="1" y2="1"><stop stop-color="#7fb7ff"/><stop offset="1" stop-color="#c7a5ff"/></linearGradient>';
 const screen = (body) => svg(`<defs>${WALL}${COVER}</defs><rect width="160" height="100" rx="10" fill="url(#w)"/><rect y="0" width="160" height="100" rx="10" fill="#fff" opacity=".12"/>${body}`);
 const eyes = (x, y, k = 1, c = '#fff') => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><rect x="-8" y="-6" width="5" height="12" rx="2.5"/><rect x="3" y="-6" width="5" height="12" rx="2.5"/></g>`;
 const dots = (x, y) => [0, 5, 10].map((d) => `<circle cx="${x + d}" cy="${y}" r="1.6" fill="#fff" opacity=".85"/>`).join('');
+const bars = (x, y) => [[0, 5], [4, 10], [8, 7], [12, 11]].map(([d, h]) => `<rect x="${x + d}" y="${y - h / 2}" width="2.500" height="${h}" rx="1.250" fill="#fff"/>`).join('');
+const says = (x, y, t) => `<text x="${x}" y="${y}" font-family="Segoe UI, system-ui, sans-serif" font-size="10" font-weight="600" fill="#fff">${t}</text>`;
+const bit = (x, k) => `<g transform="translate(${x - 30 * k} ${50 - 21.500 * k}) scale(${k})">${Face.picture('notchie', 'happy', { id: `b${Math.round(x)}` })}</g>`;
+const pill = (w, body) => screen(`<rect x="${80 - w / 2}" y="37" width="${w}" height="26" rx="13" fill="#000"/>${body}`);
 const cover = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * 0.24}" fill="url(#c)"/>`;
 
-const Face = require('../ui/face.js');
 const THEMES = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum: '#2b1738', ocean: '#0b2a3f' };
 
 const STYLES = {
@@ -20,8 +24,19 @@ const STYLES = {
   spot: screen(`<circle cx="80" cy="18" r="11" fill="#000"/>${eyes(80, 18, 0.72)}`),
 };
 const WIDTHS = {
-  wide: screen(`<rect x="30" y="38" width="100" height="24" rx="12" fill="#000"/>${cover(35, 43, 14)}${dots(111, 50)}${eyes(80, 50, 0.75)}`),
-  narrow: screen(`<rect x="52" y="38" width="56" height="24" rx="12" fill="#000"/>${cover(57, 43, 14)}${eyes(94, 50, 0.75)}`),
+  wide: pill(92, `${cover(40, 43, 14)}${bit(80, 0.72)}${bars(104, 50)}`),
+  narrow: screen(`<rect x="51" y="22" width="58" height="24" rx="12" fill="#000"/>${cover(56, 27, 14)}${bars(89, 34)}<rect x="51" y="56" width="58" height="24" rx="12" fill="#000"/>${cover(56, 61, 14)}<g transform="translate(0 18)">${bit(95, 0.66)}</g>`),
+};
+// What shows while nothing goes on.
+const CLOCKS = {
+  off: pill(60, bit(80, 0.72)),
+  round: screen(`<circle cx="80" cy="50" r="15" fill="#000"/>${bit(80, 0.74)}`),
+  time: pill(80, `${says(48, 53.500, '10:20')}${bit(104, 0.68)}`),
+  date: pill(124, `${says(26, 53.500, 'Fri, Dec 25  10:20')}${bit(126, 0.68)}`),
+};
+const ALIVE = {
+  on: pill(92, `${cover(40, 43, 14)}<g transform="rotate(-9 80 50)">${bit(80, 0.72)}</g>${bars(104, 50)}<path d="M64 31q-5 3-6 8M96 31q5 3 6 8M66 70q14 6 28 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`),
+  off: pill(92, `${cover(40, 43, 14)}${bit(80, 0.72)}<g opacity=".45">${bars(104, 50)}</g>`),
 };
 const place = (at) => {
   const w = 44, x = at.endsWith('left') ? 6 : at.endsWith('right') ? 160 - w - 6 : 80 - w / 2, y = at.startsWith('bottom') ? 82 : 6;
@@ -43,7 +58,7 @@ const OPEN = {
   hover: screen(`<rect x="50" y="8" width="60" height="16" rx="8" fill="#000"/><g transform="translate(82 26)">${HAND}</g>`),
   hold: screen(`<rect x="50" y="8" width="60" height="16" rx="8" fill="#000"/><g transform="translate(82 30)"><circle r="11" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><path d="M0-11a11 11 0 1 1-10.500 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${HAND}</g>`),
 };
-const MAKE = { style: (v) => STYLES[v], width: (v) => WIDTHS[v], place, size, face, theme, right, open: (v) => OPEN[v] };
+const MAKE = { style: (v) => STYLES[v], width: (v) => WIDTHS[v], clock: (v) => CLOCKS[v], alive: (v) => ALIVE[v], place, size, face, theme, right, open: (v) => OPEN[v] };
 const made = new Map();
 const of = (key, value) => { const k = `${key}/${value}`; if (!made.has(k)) made.set(k, MAKE[key](value)); return made.get(k); };
 
