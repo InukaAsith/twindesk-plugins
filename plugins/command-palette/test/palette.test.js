@@ -9,7 +9,7 @@ const os = require('os');
 const path = require('path');
 const S = require('../ui/search.js');
 const { sum } = require('../ui/calc.js');
-const { setup, T, tick } = require('./fake.js');
+const { setup, ran, T, tick } = require('./fake.js');
 
 const E = (t, o = {}) => S.prep({ i: o.i || t, t, kind: 'action', s: '', g: '', k: '', ...o });
 const names = (l) => l.map((e) => e.t);
@@ -110,7 +110,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   win.got.forEach(take);
   assert.ok(win.o.html === 'ui/palette.html' && win.o.center && win.o.onTop && win.o.frame === false);
   const kinds = new Set([...got.values()].map((e) => e.kind));
-  assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'device', 'layout', 'notif', 'page', 'person', 'program', 'setting']);
+  assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'clip', 'device', 'layout', 'notif', 'page', 'person', 'program', 'setting']);
   assert.deepStrictEqual(got.failed, []);
   assert.ok(![...got.values()].some((e) => e.t === 'Terminal' && e.kind === 'page'), 'a module that is off has no page');
   assert.ok(!/550 ?0100.*function|"run"/.test(JSON.stringify([...got.values()])), 'the window gets text only');
@@ -232,6 +232,65 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   await assert.rejects(next(find('Next track on Pixel')), /off in TwinDesk/);
   w.app.audio.phoneMedia = true;
   await w.call('hide');
+
+  // ---- power: always asked; the window in front; copies ----
+  await open();
+  const off = find('Shut down');
+  assert.ok((await next(off)).ask.danger);
+  assert.ok((await next(off, { token: 'made up' })).ask);
+  assert.deepStrictEqual(ran, [], 'nothing without a yes');
+  await yes(off);
+  assert.ok(ran.length === 1 && /System32.shutdown\.exe$/.test(ran[0][0]) && ran[0][1].join(' ') === '/s /t 0', 'and never forced');
+  {
+    const { of } = require('../lib/power.js');
+    assert.deepStrictEqual(['win', 'mac', 'linux'].map((s) => of(s).map((p) => p.id).join(' ')), ['restart shutdown signout hibernate', 'restart shutdown signout', 'restart shutdown hibernate']);
+  }
+  await open();
+  const top = (q) => S.find([...got.values()].map((e) => S.prep({ ...e })), q).slice(0, 3).map((e) => e.t);
+  assert.deepStrictEqual([top('reboot')[0], top('power off')[0], top('snap left')[0]], ['Restart', 'Shut down', 'Left half']);
+  assert.ok(find('Close window').ops.length && (await next(find('Close window'))).ask.danger);
+  const copy = find('copied words', 'clip');
+  assert.deepStrictEqual(copy.ops.map((o) => o.label), ['Copy again', 'Paste it in the app before']);
+  {
+    const { Deck } = require(path.join(process.env.TWINDESK_APP, 'shared/deck.js'));
+    const { _press } = Deck.prototype;
+    const pressed = [];
+    Deck.prototype._press = (codes) => { pressed.push(codes.at(-1)); };
+    try {
+      assert.ok((await next(copy, { op: 1 })).done);
+      await tick(500);
+    } finally { Deck.prototype._press = _press; }
+    assert.deepStrictEqual(w.did.pop(), ['copyHistory', 0]);
+    assert.deepStrictEqual(pressed, ['KeyV'], 'pasted once the palette is out of the way');
+  }
+  await w.call('hide');
+
+  // ---- screenshots, downloads: the newest first ----
+  assert.deepStrictEqual(['screenshots', 'screenshot', 'Downloads invoice', '?download', 'screenshare', 'my downloads'].map((q) => { const r1 = S.recent(q); return r1 && [r1.what, r1.rest, r1.many].join('|'); }),
+    ['screenshots||true', 'screenshots||false', 'downloads|invoice|true', 'downloads||false', null, null]);
+  {
+    const home = path.join(w.dir, 'home2');
+    const put = (f, days) => { fs.mkdirSync(path.dirname(path.join(home, f)), { recursive: true }); fs.writeFileSync(path.join(home, f), ''); fs.utimesSync(path.join(home, f), 1e9 - days * 86400, 1e9 - days * 86400); };
+    put('Downloads/old invoice.pdf', 9); put('Downloads/new.zip', 1); put('Downloads/half.crdownload', 0); put('Pictures/Screenshots/a.png', 3); put('Desktop/Screenshot 2.png', 2); put('Desktop/letter.txt', 0);
+    const { Files } = require('../lib/files.js');
+    const f = new Files({ home });
+    assert.deepStrictEqual((await f.recent('downloads')).map((x) => x.name), ['new.zip', 'old invoice.pdf']);
+    assert.deepStrictEqual((await f.recent('downloads', 'invoice')).map((x) => x.name), ['old invoice.pdf']);
+    assert.deepStrictEqual((await f.recent('screenshots')).map((x) => x.name), ['Screenshot 2.png', 'a.png']);
+    assert.strictEqual(f.settled, null, 'only those folders');
+    const homedir = os.homedir;
+    os.homedir = () => home;
+    try {
+      const x = await open();
+      const from = x.got.length;
+      await w.call('files', { n, q: '', what: 'downloads' });
+      await tick();
+      x.got.slice(from).forEach(take);
+      const e = find('new.zip', 'file');
+      assert.ok(e.g === 'Download' && e.what === 'downloads' && e.when > find('old invoice.pdf', 'file').when);
+      await w.call('hide');
+    } finally { os.homedir = homedir; }
+  }
 
   // ---- files: by name, only while it is open ----
   {

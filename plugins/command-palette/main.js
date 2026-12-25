@@ -96,7 +96,7 @@ exports.activate = (ctx) => {
   }
 
   // An entry as its window gets it: text, and the names of what can be done with it.
-  const shown = ([i, e]) => ({ i, kind: e.kind, t: e.t, s: e.s, g: e.g, k: e.k, v: e.v || '', ic: e.ic, off: e.off ? 1 : 0, level: e.off ? undefined : e.level, keep: e.key ? 1 : 0, ops: e.ops.map((o) => ({ label: o.label, danger: !!o.danger })), ...used.of(e.key) });
+  const shown = ([i, e]) => ({ i, kind: e.kind, t: e.t, s: e.s, g: e.g, k: e.k, v: e.v || '', ic: e.ic, off: e.off ? 1 : 0, level: e.off ? undefined : e.level, what: e.what, when: e.when, keep: e.key ? 1 : 0, ops: e.ops.map((o) => ({ label: o.label, danger: !!o.danger })), ...used.of(e.key) });
   function news(x) {
     const list = [...x.entries].filter(([i]) => i > x.sent).map(shown);
     x.sent = x.seq;
@@ -126,15 +126,17 @@ exports.activate = (ctx) => {
     x.files ||= new Files();
     x.paths ||= new Set();
     x.asked = a.q;
+    // "screenshots …", "downloads …": the newest there.
+    const what = ['screenshots', 'downloads'].includes(a.what) ? a.what : '';
     const look = async () => {
-      const list = await x.files.find(a.q);
+      const list = what ? await x.files.recent(what, a.q) : await x.files.find(a.q);
       if (cur !== x || x.asked !== a.q) return;
-      const fresh = list.filter((f) => !x.paths.has(f.path));
-      for (const f of fresh) { x.paths.add(f.path); x.entries.set(++x.seq, { ...fileEntry(ctx, f), key: '' }); }
+      const fresh = list.filter((f) => !x.paths.has(what + f.path));
+      for (const f of fresh) { x.paths.add(what + f.path); x.entries.set(++x.seq, { ...fileEntry(ctx, f, what), key: '' }); }
       if (fresh.length) say(x);
     };
     await look();
-    if (cur === x && x.asked === a.q) x.files.settled.then(look).catch(() => {});
+    if (!what && cur === x && x.asked === a.q) x.files.settled.then(look).catch(() => {});
   });
 
   ctx.handle('next', async (a) => {

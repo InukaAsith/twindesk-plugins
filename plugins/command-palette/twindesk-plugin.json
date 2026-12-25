@@ -1,8 +1,8 @@
 {
   "id": "command-palette",
   "name": "Command palette",
-  "version": "1.2.0",
-  "description": "Find and open apps and files, control media, and run actions for devices, contacts, notifications and settings with one keyboard shortcut. Sending and calling require your confirmation. Contacts, notifications and file names are read only while it is open.",
+  "version": "1.3.0",
+  "description": "Find and open apps, files, screenshots and downloads, control media, windows and power, and run actions for devices, contacts, notifications and settings with one keyboard shortcut. Sending, calling, restarting and shutting down require your confirmation. Contacts, notifications, copies and file names are read only while it is open.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/command-palette",
@@ -10,7 +10,7 @@
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",
   "needs": ["window", "shortcuts", "actions", "control", "phone"],
-  "wants": ["files", "notify"],
+  "wants": ["files", "notify", "exec"],
   "contributes": { "pages": [{ "id": "main", "title": "Command palette", "desc": "Find and run anything with one shortcut", "icon": {"line": "M18 13h28a7 7 0 0 1 0 14H18a7 7 0 0 1 0-14zM15 37h34M15 48h21"}, "color": "#5e5ce6" }] },
   "settings": [
     { "key": "actions", "type": "bool", "label": "Actions", "hint": "The Deck’s actions: sound, windows, apps, scripts, and what a phone can be told", "default": true },
@@ -21,7 +21,7 @@
     { "key": "people", "type": "bool", "label": "Contacts", "hint": "From your phone, with Calls on in TwinDesk", "default": true },
     { "key": "apps", "type": "bool", "label": "Phone apps", "default": true },
     { "key": "notifs", "type": "bool", "label": "Notifications", "default": true },
-    { "key": "clips", "type": "bool", "label": "Recent copies", "hint": "What is in Clipboard’s Recent", "default": false },
+    { "key": "clips", "type": "bool", "label": "Recent copies", "hint": "What is in Clipboard’s Recent", "default": true },
     { "key": "size", "type": "choice", "label": "Size", "default": "normal", "options": [{ "value": "small", "label": "Small" }, { "value": "normal", "label": "Normal" }, { "value": "large", "label": "Large" }] }
   ]
 }

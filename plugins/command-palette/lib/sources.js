@@ -9,6 +9,7 @@
 'use strict';
 
 const { otpOf } = require('./code.js');
+const Power = require('./power.js');
 
 const words = (...a) => a.filter(Boolean).join(' ');
 const short = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
@@ -42,8 +43,9 @@ const OPTIONAL = ['title'];
 const WORDS = {
   'media.playpause': 'pause resume music song video spotify', 'media.next': 'skip music song', 'media.prev': 'back music song', 'media.stop': 'music song',
   'volume.up': 'sound louder', 'volume.down': 'sound quieter lower', 'volume.set': 'sound level', 'volume.toggle': 'sound silence speaker', 'mic.toggle': 'mic voice call',
-  'bright.up': 'screen brighter', 'bright.down': 'screen dimmer', 'sys.lock': 'computer pc', 'sys.sleep': 'suspend computer pc', 'sys.darkmode': 'theme light appearance',
+  'bright.up': 'screen brighter', 'bright.down': 'screen dimmer', 'sys.lock': 'computer pc', 'sys.sleep': 'suspend power computer pc', 'sys.screenoff': 'screen monitor', 'sys.screenshot': 'capture screen', 'sys.shotarea': 'capture snip area region', 'sys.darkmode': 'theme light appearance',
 };
+const WINDOW = 'window snap tile move resize'; // every win.* action
 const STAY = ['media.next', 'media.prev', 'volume.up', 'volume.down', 'bright.up', 'bright.down'];
 const STEP = { 'volume.up': { step: 6 }, 'volume.down': { step: 6 } }; // as the Deck has them, so nothing is asked
 const LEVEL = { 'volume.set': 'volume', 'bright.set': 'brightness' }; // "volume 40"
@@ -51,7 +53,7 @@ const NEXT = ['output', 'input']; // without a device: the next one in the syste
 
 function actions({ ctx }) {
   return ctx.actions.catalog().filter((a) => a.id !== 'macro').map((a) => ({
-    id: `a:${a.id}`, kind: 'action', t: a.label, s: a.ok ? a.desc : a.why, g: a.group, k: WORDS[a.id], ic: 'action', level: LEVEL[a.id], ...(a.ok ? {} : { off: a.why }),
+    id: `a:${a.id}`, kind: 'action', t: a.label, s: a.ok ? a.desc : a.why, g: a.group, k: words(WORDS[a.id], a.id.startsWith('win.') && WINDOW), ic: 'action', level: LEVEL[a.id], ...(a.ok ? {} : { off: a.why }),
     ops: [{
       label: 'Run',
       fields: STEP[a.id] ? [] : a.fields.map((f) => ({ ...f, optional: OPTIONAL.includes(f.key) || NEXT.includes(a.id), min: f.min ?? 0, max: f.max ?? 1e6, ...(f.key === 'id' && f.type === 'text' ? { hint: NEXT.includes(a.id) ? 'Empty: the next one' : 'Its Bluetooth address' } : {}) })),
@@ -59,6 +61,16 @@ function actions({ ctx }) {
       after: !a.id.startsWith('phone.') && !STAY.includes(a.id), // it's for the app in front, not for the palette
       run: async (args) => { const r = await ctx.actions.run({ id: a.id, args: { ...STEP[a.id], ...args } }); if (!r.ok) throw new Error(r.why); return STAY.includes(a.id) ? { stay: true, note: a.label } : undefined; },
     }],
+  }));
+}
+
+// ---- power ----
+
+function power({ ctx }) {
+  if (!ctx.can('exec')) return [];
+  return Power.of(ctx.system.os).map((p) => ({
+    id: `w:${p.id}`, kind: 'action', t: p.t, s: '', g: 'Power', k: `${p.k} power computer pc`, ic: 'power',
+    ops: [{ label: p.t, danger: true, ask: () => ({ title: p.title, text: 'Save your work first.', yes: p.t, danger: true }), run: p.run }],
   }));
 }
 
@@ -74,12 +86,13 @@ async function programs({ ctx }) {
 
 // Opening one of these runs it.
 const RUNS = /\.(exe|com|scr|msi|bat|cmd|ps1|vbs|vbe|js|jse|wsf|hta|lnk|url|reg|jar|sh|run|command|tool|workflow|app|pkg|desktop|appimage|deb|rpm|py)$/i;
-function fileEntry(ctx, f) {
+// what: 'screenshots' or 'downloads', when it was found as one of the newest there.
+function fileEntry(ctx, f, what) {
   const ops = [{ label: 'Open', after: true, ask: RUNS.test(f.name) ? () => ({ title: `Run ${f.name}?`, text: f.path, yes: 'Run', danger: true }) : undefined, run: () => act(ctx, 'open', { path: f.path }) }];
   ops.push({ label: 'Open the folder it is in', after: true, run: () => act(ctx, 'open', { path: f.dir }) });
   if (!f.folder) for (const d of ctx.control.devices.list()) if (d.connected) ops.push({ label: `Send to ${d.name || 'the device'}`, ask: () => ({ title: `Send ${f.name} to ${d.name || 'the device'}?`, text: f.path, yes: 'Send' }), run: () => ctx.control.send([f.path], d.id) });
   ops.push({ label: 'Copy its path', run: () => ctx.control.clipboard.set(f.path) });
-  return { id: `i:${f.path}`, once: true, kind: 'file', t: f.name, s: f.dir, g: f.folder ? 'Folder' : 'File', k: '', ic: f.folder ? 'folder' : 'file', ops };
+  return { id: `i:${f.path}`, once: true, kind: 'file', t: f.name, s: f.dir, g: what ? { screenshots: 'Screenshot', downloads: 'Download' }[what] : f.folder ? 'Folder' : 'File', k: '', what, when: f.when, ic: f.folder ? 'folder' : 'file', ops };
 }
 
 // ---- what plays on a phone ----
@@ -222,13 +235,17 @@ function notifs({ ctx }) {
 
 function clips({ ctx }) {
   return ctx.control.clipboard.recent().slice(0, 50).map((c) => ({
-    id: `c:${c.at}`, once: true, kind: 'clip', t: c.image ? 'Picture' : short(c.text, 100) || 'Empty', s: c.dir === 'in' ? 'Came from another device' : 'Copied here', g: 'Copy', k: 'clipboard copied recent paste', ic: 'clip', ops: [{ label: 'Copy again', run: () => ctx.control.clipboard.copy(c.at) }],
+    id: `c:${c.at}`, once: true, kind: 'clip', t: c.image ? 'Picture' : short(c.text, 100) || 'Empty', s: c.dir === 'in' ? 'Came from another device' : 'Copied here', g: 'Copy', k: 'clipboard history copied recent paste', ic: 'clip', ops: [
+      { label: 'Copy again', run: () => ctx.control.clipboard.copy(c.at) },
+      { label: 'Paste it in the app before', after: true, run: async () => { await ctx.control.clipboard.copy(c.at); await act(ctx, 'clip.paste', {}); } },
+    ],
   }));
 }
 
 const SOURCES = [
   { id: 'devices', label: 'Devices', setting: 'devices', kinds: ['device'], load: devices },
   { id: 'actions', label: 'Actions', setting: 'actions', kinds: ['action'], load: actions },
+  { id: 'power', label: 'Power', setting: 'actions', kinds: ['action'], load: power },
   { id: 'playing', label: 'Media', setting: 'actions', kinds: ['action'], load: playing },
   { id: 'layouts', label: 'Layouts', setting: 'devices', kinds: ['layout'], load: layouts },
   { id: 'settings', label: 'Settings', setting: 'settings', kinds: ['setting', 'page'], load: settings },

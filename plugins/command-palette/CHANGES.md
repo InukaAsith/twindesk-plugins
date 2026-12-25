@@ -1,1 +1,1 @@
-Finds this computer’s apps and files, controls media here and on the phone, and takes “volume 40”.
+Restart, shut down, sign out and hibernate; window snapping is easier to find; clipboard history is on; “screenshots” and “downloads” list the newest.

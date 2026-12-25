@@ -15,6 +15,7 @@
     '#': ['setting', 'page'],
     '/': ['program', 'app'],
     '?': ['file'],
+    ';': ['clip'],
     '!': ['notif'],
   };
   // At the same match, what is more often meant comes first.
@@ -75,6 +76,13 @@
   // What was used often and lately: up to 14, half of it gone in two weeks.
   const usage = (e, now) => (e.n ? Math.min(14, 5 * Math.log2(1 + e.n)) * 0.5 ** (Math.max(0, now - e.at) / (14 * DAY)) : 0) + (e.fav ? 8 : 0);
 
+  // "screenshots", "downloads invoice" → {what, rest, many}: the newest files there. many: files are surely meant, where
+  // "screenshot" may as well be the action.
+  function recent(text) {
+    const m = /^\??\s*(screen ?shot|download)(s?)(?:\s+(.*))?$/i.exec(String(text || '').trim());
+    return m ? { what: /^d/i.test(m[1]) ? 'downloads' : 'screenshots', rest: fold(m[3]), many: !!(m[2] || m[3]) } : null;
+  }
+
   function split(text) {
     const s = String(text || '').trimStart();
     const kinds = Object.hasOwn(PREFIX, s.charAt(0)) ? PREFIX[s.charAt(0)] : null;
@@ -112,6 +120,6 @@
     return [{ title: 'Pinned', items: pinned }, { title: 'Recent', items: recent }, { title: 'Notifications', items: notifs }, { title: 'Devices', items: first }].filter((x) => x.items.length);
   }
 
-  const api = { PREFIX, fold, prep, split, find, home, usage };
+  const api = { PREFIX, fold, prep, split, recent, find, home, usage };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.PaletteSearch = api;
 })(typeof window === 'undefined' ? globalThis : window);

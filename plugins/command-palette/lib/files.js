@@ -3,6 +3,7 @@
 // is searched: the home folder is gone through then, what is near its top first, a little at a time. The names are kept
 // while the palette is open and dropped when it closes; nothing is written down, and nothing watches the disk.
 //   new Files({home}).find(text) → Promise<[{path, name, dir, folder}]>   what is there by now, at the latest after WAIT_MS
+//   .recent('screenshots' | 'downloads', text) → the newest there first, each with when (ms)
 //   .settled → Promise: the whole folder was gone through   .stop()
 'use strict';
 
@@ -16,6 +17,8 @@ const MAX_DEPTH = 7;
 const MAX_MS = 5000;
 const WAIT_MS = 350;
 const SHOW = 12;
+const RECENT = 3000; // looked at in one folder
+const SHOT = /^(screen ?shot|screen_?shot|screen recording|bildschirmfoto|captura|schermata|capture)/i;
 const PAUSE_EVERY = 25; // folders, then the app gets its turn
 // Other apps' own folders: many files, none of them the person's.
 const SKIP = new Set(['appdata', 'library', 'node_modules', 'application data', 'local settings', '__pycache__', 'venv', 'vendor', 'snap']);
@@ -51,6 +54,31 @@ class Files {
       }
       level = below;
     }
+  }
+
+  // Where this system puts them. OneDrive takes over Pictures and Desktop on many PCs.
+  _places(what) {
+    const { home } = this;
+    if (what === 'downloads') return [{ dir: path.join(home, 'Downloads') }];
+    const roots = [home, process.env.OneDrive && process.env.OneDrive.startsWith(home) ? process.env.OneDrive : path.join(home, 'OneDrive')];
+    return [...roots.map((r) => ({ dir: path.join(r, 'Pictures', 'Screenshots') })), ...roots.flatMap((r) => ['Desktop', 'Pictures'].map((d) => ({ dir: path.join(r, d), only: SHOT })))];
+  }
+
+  async recent(what, text = '') {
+    const toks = fold(text).split(' ').filter(Boolean).slice(0, 8);
+    const out = [];
+    for (const { dir, only } of this._places(what)) {
+      let list;
+      try { list = await fs.promises.readdir(dir, { withFileTypes: true }); } catch (_) { continue; } // not on this computer
+      const names = list.filter((d) => (d.isFile() || (d.isDirectory() && !only)) && !/^[.~$]|^desktop\.ini$|\.(crdownload|part|download|tmp)$/i.test(d.name) && (!only || only.test(d.name))
+        && toks.every((t) => ` ${fold(d.name)}`.includes(t))).slice(0, RECENT);
+      for (let i = 0; i < names.length && !this.stopped; i += 100) {
+        await Promise.all(names.slice(i, i + 100).map(async (d) => {
+          try { out.push({ path: path.join(dir, d.name), name: d.name, dir, folder: d.isDirectory(), when: (await fs.promises.stat(path.join(dir, d.name))).mtimeMs }); } catch (_) { /* gone meanwhile */ }
+        }));
+      }
+    }
+    return this.stopped ? [] : out.sort((a, b) => b.when - a.when).slice(0, SHOW);
   }
 
   async find(text) {

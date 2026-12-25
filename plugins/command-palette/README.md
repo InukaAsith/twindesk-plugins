@@ -8,6 +8,8 @@
 
 - **Type a few letters.** Find this computer’s apps and files, actions, devices, contacts, phone apps, notifications, settings and pages.
 - **Control what plays.** Play, pause, skip and change the volume, here or on the phone. `volume 40` sets it.
+- **Power and windows.** Lock, sleep, restart, shut down; snap, center, minimize or move the window you were in.
+- **Find the newest.** `screenshots` and `downloads` list the latest first, `;` your recent copies.
 - **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.
 - **It learns.** What you use often comes first, and you can pin the rest.
 - **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.
@@ -45,11 +47,14 @@ Linux, one-to-one and in Multi-device.
 | Contacts `@` | message or call |
 | Apps on this computer `/` | open one |
 | Files on this computer `?` | by name: open it, open its folder, send it to a device, copy its path |
+| Newest files | `screenshots` or `downloads`, with more words to narrow them: `downloads invoice` |
+| Power | lock, sleep and displays off, restart, shut down, sign out (not on Linux), hibernate (not on a Mac) |
+| Windows | the one you were in: halves, quarters, thirds, center, full screen, minimize, next display, close |
 | Media | play, pause and skip here and on a phone, volume and brightness up and down, `volume 40`, `brightness 70` |
 | Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |
 | Phone apps `/` | open in a window here |
 | Notifications `!` | copy the code, reply, the app's own buttons, dismiss |
-| Recent copies | put one back on the clipboard. Off at first |
+| Recent copies `;` | put one back on the clipboard, or paste it in the app you were in |
 | Sums | `2*(3+4)`: Enter copies the result |
 
 The sign in front keeps only that kind. Words can be in any order, without accents, shortened (`clpbrd`) or with one letter
@@ -59,7 +64,7 @@ wrong. What you use often and lately comes first; what you pinned is at the top 
 with 1 to 9 for the first nine. The mouse works too.
 
 **It asks first** before it sends or calls, before an app's own notification button, before running a script or a program found as a file, closing a window
-or sleeping, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.
+or sleeping, restarting, shutting down or signing out, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.
 
 ## Setup
 
@@ -98,7 +103,8 @@ Closed: one shortcut. No timer, no listener, no message, no list of files. The w
 
 ## Permissions
 
-Windows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, choosing files and a
+Windows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, running programs (only the system’s own to
+restart, shut down, sign out and hibernate, never forced), choosing files and a
 notification when something didn't work after the palette closed.
 
 ## Tests

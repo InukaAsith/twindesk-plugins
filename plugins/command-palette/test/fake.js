@@ -3,6 +3,7 @@
 // computer and settings.
 'use strict';
 
+const cp = require('child_process');
 const { EventEmitter } = require('events');
 const fs = require('fs');
 const os = require('os');
@@ -13,6 +14,11 @@ const APP = near.find((d) => fs.existsSync(path.join(d, 'shared/plugin-services.
 if (!APP) throw new Error('Set TWINDESK_APP to a TwinDesk checkout');
 const shared = (f) => require(path.join(APP, 'shared', f));
 const T = shared('protocol.js').T;
+
+// No test ever turns this computer off: what would is written down instead.
+const ran = [];
+const { execFile } = cp;
+cp.execFile = (file, args, o, done) => (/shutdown|osascript|systemctl/i.test(file) ? (ran.push([file, args]), setImmediate(done, null, '', '')) : execFile(file, args, o, done));
 
 const PEOPLE = [
   { name: 'Zoë Müller', numbers: [{ n: '+49 151 2345', label: 'Mobile' }, { n: '030 1234', label: 'Work' }] },
@@ -88,4 +94,4 @@ function setup({ system = 'win', people = PEOPLE, windows, electron = {}, mesh =
   return w;
 }
 
-module.exports = { setup, APP, T, PEOPLE, tick: (ms = 20) => new Promise((r) => { setTimeout(r, ms); }) };
+module.exports = { ran, setup, APP, T, PEOPLE, tick: (ms = 20) => new Promise((r) => { setTimeout(r, ms); }) };

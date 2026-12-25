@@ -9,7 +9,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { setup, APP, PEOPLE, T, tick } = require('./fake.js');
+const { ran, setup, APP, PEOPLE, T, tick } = require('./fake.js');
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'td-palette-profile-'));
 app.setPath('userData', temp);
@@ -120,6 +120,20 @@ async function run() {
   await key('Enter');
   await gone();
   await until(() => w.did.some((d) => d[0] === 'launch' && d[1] === 'editor'), 'opened');
+
+  // Restart asks, with Cancel first: a second Enter doesn't restart.
+  await open();
+  await type('restart');
+  assert.strictEqual(await on(), 'Restart');
+  await key('Enter');
+  assert.strictEqual(await text('#ask-title'), 'Restart this computer?');
+  assert.strictEqual(await js('document.activeElement.id'), 'no');
+  await shot('dark-glass-restart');
+  await tick(500);
+  await key('Enter');
+  assert.deepStrictEqual(ran, []);
+  await key('Escape');
+  await gone();
 
   // Simple, a source that is off, nothing found.
   w.app.ui.style = 'simple';
