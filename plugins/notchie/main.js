@@ -145,14 +145,17 @@ exports.activate = (ctx) => {
   async function open() {
     displays = await ctx.window.displays();
     const d = where();
-    if (win) win.close();
+    const old = win;
+    win = null;
+    if (old) old.close();
     up = false;
     const had = windows(), mine = win = ctx.window.open({ html: 'ui/notch.html', at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
     own(windows().find((w) => !had.includes(w)), mine);
     mine.on('message', (m) => { if (win === mine) Promise.resolve(got(m)).catch(tell); });
     mine.on('drop', dropped);
     mine.on('shown', () => { if (win !== mine) return; wayland.settle(at); blue.hook(); });
-    mine.on('closed', () => { if (win === mine) win = null; });
+    // Not closed by us: it comes back.
+    mine.on('closed', () => { if (win !== mine) return; win = null; ctx.after(2000, () => { if (!win) reopen(); }); });
     if (!mine.shape({ x: 0, y: 0, width: 1, height: 1 })) mine.place({ width: 1, height: 1 }); // nothing of it until its page says what shows
     if (covered) mine.hide();
   }
@@ -184,18 +187,9 @@ exports.activate = (ctx) => {
   let raising = null;
   function keepUp() {
     const want = os === 'win' && (G.widget(s) || s.taskbar === 'over');
+    back.onBar(want ? (G.displayOf(displays, s) || {}).id || 'main' : '');
     if (want === !!raising) return;
-    if (want) raising = ctx.every(1000, () => { back.up(); underStart().catch(() => {}); }); else { raising(); raising = null; }
-  }
-  // With Start open Windows keeps the taskbar over every app's window, and what is open in place would be half behind it: it goes
-  // over the bar then. Start is no window an app is told of: no window is in front any more, while the pointer never left. Looked
-  // at only while something is open in the bar.
-  let inBar = false, front = false;
-  async function underStart() {
-    if (!inBar) return;
-    const on = !!await ctx.events.now('app.front');
-    if (inBar && front && !on) say({ t: 'lift' });
-    front = on;
+    if (want) raising = ctx.every(1000, () => { back.up(); }); else { raising(); raising = null; }
   }
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
   const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
@@ -208,7 +202,7 @@ exports.activate = (ctx) => {
     if (!win.shape(c)) win.place({ at: spot(c), ...(c ? { width: c.width, height: c.height } : { width: at.width, height: at.height }) }); // a Mac: sized, kept at its edge
   };
   // To its place, without closing it.
-  const settle = () => { where(); if (!win) return; win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); wayland.put(at); if (cutTo) shape(hadShape); back.again(); say(look()); };
+  const settle = () => { where(); if (!win) return; win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); wayland.put(at); keepUp(); if (cutTo) shape(hadShape); back.again(); say(look()); };
   let hadShape = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
@@ -456,8 +450,7 @@ exports.activate = (ctx) => {
   }
   async function got(m) {
     switch (m && m.t) {
-      case 'ready': up = true; inBar = false; all(); return step();
-      case 'bar': inBar = m.on === true; front = false; return inBar ? underStart() : undefined;
+      case 'ready': up = true; all(); return step();
       case 'shape': return shape(m.r);
       case 'tuck': return away(m.on === true);
       case 'mat': back.put(m.r && [m.r.x, m.r.y, m.r.w, m.r.h].every(Number.isFinite) ? m.r : null); return undefined;

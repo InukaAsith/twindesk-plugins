@@ -1,2 +1,3 @@
-- Fixed: with Start open, a notification of the widget was half behind the taskbar. Notifications now show just above the bar, and what is open moves up there too.
-- Notifications that TwinDesk shows as a pill no longer show in Notchie as well. At the top middle Notchie makes way while the pill is there.
+- Fixed: the widget no longer disappears behind the taskbar when Start is open. It stays where it is, and so does what it opens.
+- Notifications open in place again, as Widget › Opens says.
+- 2.1.3: notifications that TwinDesk shows as a pill no longer show in Notchie as well. At the top middle Notchie makes way while the pill is there.

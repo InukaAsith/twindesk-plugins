@@ -4,12 +4,33 @@
 'use strict';
 
 const os = require('os');
+const { execFile } = require('child_process');
 
 const FAR = -20000; // not hidden: Windows would play its opening each time it came back
 const real = () => process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22621; // Windows 11 22H2
 
+// While Start is open Windows lifts the taskbar over every app's window, those that are always on top too; only a window that belongs
+// to the taskbar goes up with it. No part of Electron can say that of another program's window, so Windows is asked once, by a
+// PowerShell that ends right after. root, w: window handles; the taskbar is the one on w's display. on false: it belongs to none again.
+// It answers 'ok' and the number of the message Windows sends every window when there is a new taskbar (Explorer started again).
+const BELONG = (root, w, on) => `$ErrorActionPreference='Stop'
+Add-Type -Namespace TD -Name W -MemberDefinition '
+[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p,IntPtr a,string c,string t);
+[DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr h,uint f);
+[DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h,uint c);
+[DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern uint RegisterWindowMessage(string s);
+[DllImport("user32.dll")] public static extern IntPtr SetWindowLongPtr(IntPtr h,int i,IntPtr v);'
+$z=[IntPtr]::Zero; $root=[IntPtr]${root}; $w=[IntPtr]${w}; $bar=$z
+if(${on ? '$true' : '$false'}){ for($i=0;$i -lt 60 -and $bar -eq $z;$i++){ if($i){Start-Sleep -Milliseconds 500}
+$bar=[TD.W]::FindWindowEx($z,$z,'Shell_TrayWnd',[NullString]::Value); $m=[TD.W]::MonitorFromWindow($w,2); $x=$z
+while(($x=[TD.W]::FindWindowEx($z,$x,'Shell_SecondaryTrayWnd',[NullString]::Value)) -ne $z){ if([TD.W]::MonitorFromWindow($x,2) -eq $m){$bar=$x} } } }
+if([TD.W]::IsWindow($root)){ [void][TD.W]::SetWindowLongPtr($root,-8,$bar) }
+if([TD.W]::GetWindow($root,4) -eq $bar){"ok $([TD.W]::RegisterWindowMessage('TaskbarCreated'))"}else{'no'}`;
+const handle = (w) => { const b = w.getNativeWindowHandle(); return b.length === 8 ? b.readBigInt64LE() : b.readInt32LE(); };
+
 class Back {
-  constructor(log = () => {}) { this.log = log; this.kind = ''; this.root = this.pane = this.w = null; this.at = null; }
+  constructor(log = () => {}) { this.log = log; this.kind = ''; this.root = this.pane = this.w = null; this.at = null; this.bar = this.barNow = ''; this.belongs = Promise.resolve(''); }
 
   // w: Notchie's own window. It belongs to one that never shows, or Windows may give it a button on the taskbar.
   own(w) {
@@ -18,6 +39,27 @@ class Back {
     if (process.platform !== 'win32') return;
     try { this.root = this._make({ width: 1, height: 1 }); w.setParentWindow(this.root); } catch (e) { this.log(`owner: ${e.message}`); }
     if (this.kind) { const k = this.kind; this.kind = ''; this.use(k); }
+    this._belong();
+  }
+  // bar: the display whose taskbar it is on, '' for none.
+  onBar(bar) { if (bar !== this.bar) { this.bar = bar; this._belong(); } }
+  _belong() {
+    const { root, w, bar } = this;
+    if (process.platform !== 'win32' || !root || root.isDestroyed() || !w || w.isDestroyed() || bar === this.barNow) return;
+    this.barNow = bar;
+    this.belongs = this.belongs.then(() => new Promise((done) => {
+      if (this.root !== root || root.isDestroyed() || w.isDestroyed()) { done(''); return; }
+      execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', BELONG(handle(root), handle(w), !!bar)], { timeout: 45000, windowsHide: true }, (e, out) => {
+        const [said, msg] = e ? [''] : String(out).trim().split(' ');
+        if (said !== 'ok') this.log(`taskbar: ${e ? e.message.split('\n').pop() : said || 'nothing said'}`);
+        if (this.w === w) {
+          if (Number(msg) && !root.isWindowMessageHooked(Number(msg))) root.hookWindowMessage(Number(msg), () => { this.barNow = ''; this.held = false; this._belong(); });
+          this.held = said === 'ok' && !!bar;
+          this.up();
+        }
+        done(said);
+      });
+    }));
   }
   _make(o) { const { BaseWindow } = require('electron'); return new BaseWindow({ show: false, frame: false, skipTaskbar: true, focusable: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, ...o }); }
 
@@ -66,9 +108,9 @@ class Back {
     if (!r || !this.pane || this.pane.isDestroyed()) return;
     this.put({ ...r, h: r.h - 1 }); this.put(r);
   }
-  // On top again, what is behind it comes along.
-  up() { if (this.w && !this.w.isDestroyed() && !(this.pane && this.at)) this.w.moveTop(); }
-  drop() { clearInterval(this.fading); for (const x of [this.pane, this.root]) if (x && !x.isDestroyed()) x.destroy(); this.pane = this.root = this.w = null; }
+  // On top again, what is behind it comes along. Not once it belongs to the taskbar: it is always over that, and would take it along.
+  up() { if (!this.held && this.w && !this.w.isDestroyed() && !(this.pane && this.at)) this.w.moveTop(); }
+  drop() { clearInterval(this.fading); for (const x of [this.pane, this.root]) if (x && !x.isDestroyed()) x.destroy(); this.pane = this.root = this.w = null; this.barNow = ''; this.held = false; }
 }
 
 // May the screen be looked at without asking the person anything?

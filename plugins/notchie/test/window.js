@@ -141,13 +141,20 @@ async function run() {
   await pick('wIcon', 'none'); assert.ok((await at()).w < two2.w, 'no icon, narrower'); await pick('wIcon', 'notchie'); assert.strictEqual(await js("getComputedStyle(faceAt).opacity"), '1', 'Notchie on it'); await pick('wIcon', 'auto');
   await pick('wPlate', 'always'); await pick('wRound', 'round'); await pick('wFont', 14); assert.ok(parseFloat(await js("getComputedStyle($('back')).borderTopLeftRadius")) >= (await at()).h / 2 - 1); await shot('widget-round'); for (const [k, v] of [['wPlate', 'auto'], ['wRound', 'auto'], ['wFont', 12], ['wShow', 'auto']]) await pick(k, v);
   assert.ok((await w.call('settings')).find((x) => x.id === 'widget').cards[0].rows.length >= 5 && (await w.call('settings'))[0].id === 'type', 'its page, and the type first');
-  // News is beyond the bar, all of it: Windows keeps the taskbar over it while Start is open. What was open in place goes there then.
-  { const over = async (what) => { await settled(); const b = await at(), px = await js('L.bar.px'); assert.ok(b.b >= px, `${what}: over the bar ${JSON.stringify([b.b, px])}`); await inside(what); };
-    w.notice({ id: 'over1', app: 'a.b', appName: 'Mail', title: 'Hello', body: 'There' }); await mode('pop'); await over('a notification'); await shot('widget-pop'); await rest(); assert.ok((await at()).b < await js('L.bar.px'), 'and back in it');
-    if (process.platform === 'win32') {
-      const front = w.wins.front; await js("open('music')"); await settled(); assert.ok((await at()).b < await js('L.bar.px'), 'in place'); await tick(1300); assert.ok(!(await js('lifted')), 'an app in front: it stays');
-      w.wins.front = 0; await until(() => js('lifted'), 'Start is open'); await over('the menu'); assert.strictEqual(await js('mode'), 'tray', 'still open'); w.wins.front = front; await rest(); assert.ok(!(await js('lifted')) && (await at()).b < await js('L.bar.px'), 'the next one in place again');
-    } }
+  // It belongs to the taskbar, so it goes up with it as Start opens; elsewhere it doesn't.
+  if (process.platform === 'win32') {
+    const { Back } = require(path.join(w.dir, 'plugins/notchie/lib/back.js')), b = new Back((x) => w.logs.push(x)), made = new BrowserWindow({ show: false, width: 60, height: 40 });
+    assert.ok(!w.logs.some((x) => /taskbar:/.test(x)), w.logs.join('\n'));
+    b.own(made); b.onBar('main'); assert.strictEqual(await b.belongs, 'ok', w.logs.join('\n')); { let n = 0; made.moveTop = () => { n++; }; b.up(); assert.strictEqual(n, 0, 'the taskbar isn’t raised with it'); delete made.moveTop; } 
+    { // A new taskbar says so to every window: it belongs to that one then.
+      const { execFileSync } = require('child_process'), h = b.root.getNativeWindowHandle().readBigInt64LE(), was = b.belongs;
+      execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Add-Type -Namespace T -Name W -MemberDefinition '[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern uint RegisterWindowMessage(string s);[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);[DllImport("user32.dll")] public static extern IntPtr SetWindowLongPtr(IntPtr h,int i,IntPtr v);'; [void][T.W]::SetWindowLongPtr([IntPtr]${h},-8,[IntPtr]::Zero); [void][T.W]::PostMessage([IntPtr]${h},[T.W]::RegisterWindowMessage('TaskbarCreated'),[IntPtr]::Zero,[IntPtr]::Zero)`], { windowsHide: true });
+      await until(() => b.belongs !== was, 'the new taskbar'); assert.strictEqual(await b.belongs, 'ok', 'and to the new one');
+    }
+    b.onBar(''); assert.strictEqual(await b.belongs, 'ok', 'and to none again'); b.drop(); made.destroy();
+    // Closed by something else, it is back by itself.
+    const gone = win; win.destroy(); await until(() => BrowserWindow.getAllWindows().some((x) => x !== gone), 'back'); await take(); await rest();
+  }
   // Dragged along its bar, never off it; locked it stays.
   await w.call('set', { key: 'widgetAt', value: 'manual' }); await tick(150); await take(); await rest(); assert.ok(await js('L.moves && L.custom'), 'it can be dragged');
   const y0 = win.getPosition()[1], x0 = w.settings.widgetX; await js("send('move', { x: screenX + 400, y: screenY - 300, dx: 400, dy: -300 })"); await tick(150); assert.strictEqual(win.getPosition()[1], y0, 'along the bar only');
