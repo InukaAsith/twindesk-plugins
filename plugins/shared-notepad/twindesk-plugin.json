@@ -1,0 +1,40 @@
+{
+  "id": "shared-notepad",
+  "name": "Shared notepad",
+  "version": "2.2.0",
+  "description": "Notes shared by your computers. Type on one, read it on the others. Saves as you type, and works while they are away.",
+  "author": "icariantk",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/shared-notepad",
+  "engines": {
+    "api": 1,
+    "twindesk": ">=3.4.0"
+  },
+  "platforms": [
+    "mac",
+    "win",
+    "linux"
+  ],
+  "main": "main.js",
+  "needs": [
+    "peer"
+  ],
+  "wants": [
+    "clipboard",
+    "open"
+  ],
+  "contributes": {
+    "pages": [
+      {
+        "id": "main",
+        "title": "Shared notepad",
+        "desc": "Notes shared by your computers",
+        "icon": {
+          "line": "M20 9h24a5 5 0 0 1 5 5v36a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V14a5 5 0 0 1 5-5zM24 22h16M24 32h16M24 42h9"
+        },
+        "color": "#f5a623",
+        "html": "ui/index.html"
+      }
+    ]
+  }
+}
