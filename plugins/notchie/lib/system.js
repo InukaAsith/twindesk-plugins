@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { Icons, sources } = require('./toast-icons.js');
 
 const MAX = 40;
 const OURS = /twindesk|macshare/i; // a phone's, shown here by TwinDesk: those come from the phone itself
@@ -30,7 +31,10 @@ class Windows {
     this.q = this.db.prepare(`SELECT n.Id AS id, h.PrimaryId AS app, h.RecordId AS handler, CAST(n.ArrivalTime / 10000 - 11644473600000 AS INTEGER) AS at, n.Payload AS xml
       FROM Notification n JOIN NotificationHandler h ON h.RecordId = n.HandlerId WHERE n.Type = 'toast' ORDER BY n.Id DESC LIMIT ${MAX}`);
     this.name = this.db.prepare("SELECT AssetValue AS name FROM HandlerAssets WHERE HandlerId = ? AND AssetKey = 'DisplayName'");
+    this.logo = this.db.prepare("SELECT AssetValue AS uri FROM HandlerAssets WHERE HandlerId = ? AND AssetKey = 'IconUri'");
+    this.icons = new Icons();
     this.now = this.read();
+    this.pictures(this.now);
     this.last = this.now.reduce((n, x) => Math.max(n, x.n), 0);
     this.watch = fs.watch(path.dirname(this.file), (_e, f) => { if (!f || String(f).startsWith('wpndatabase.db')) this.soon(); });
     this.watch.on('error', () => {});
@@ -44,15 +48,34 @@ class Windows {
   }
 
   read() {
-    return this.q.all().filter((x) => !OURS.test(x.app)).map((x) => ({ n: Number(x.id), id: `sys:${x.id}`, app: String(x.app), appName: this.called(x), at: Number(x.at), ...toast(Buffer.from(x.xml || '').toString('utf8')) }))
-      .filter((x) => (x.title || x.text) && !this.gone.has(x.id));
+    const prior = new Map(this.list().map((x) => [x.id, x]));
+    return this.q.all().filter((x) => !OURS.test(x.app)).map((x) => {
+      const id = `sys:${x.id}`, xml = Buffer.from(x.xml || '').toString('utf8');
+      const old = prior.get(id);
+      if (old && old.xml === xml && old.app === x.app) return old;
+      return { n: Number(x.id), id, app: String(x.app), appName: this.called(x), at: Number(x.at), xml, handler: x.handler, ...toast(xml) };
+    }).filter((x) => (x.title || x.text) && !this.gone.has(x.id));
+  }
+
+  pictures(rows) {
+    return Promise.all(rows.map(async (x) => {
+      if (x.icon !== undefined) return;
+      let uri = '';
+      try { uri = this.logo.get(x.handler)?.uri || ''; } catch (_) { /* no registered logo */ }
+      x.icon = await this.icons.get(x.app, sources(x.xml, clean), uri);
+      if (x.icon && this.db && this.now.includes(x)) this.changed();
+    }));
   }
 
   look() {
     if (!this.db) return;
     const was = this.now, now = this.now = this.read();
     const fresh = now.filter((x) => x.n > this.last).reverse();
-    for (const x of fresh) { this.last = x.n; this.heard(x); }
+    const added = now.filter((x) => !was.includes(x));
+    if (fresh.length) this.last = fresh[fresh.length - 1].n;
+    this.pictures(added).then(() => {
+      if (this.db) for (const x of fresh) if (this.now.includes(x)) this.heard(x);
+    });
     if (fresh.length || was.length !== now.length) this.changed();
   }
 

@@ -1,3 +1,1 @@
-- Fixed: with Shared notepad, writing in the Note page, or a note changed on another computer while it was open, froze TwinDesk.
-- Fixed: a new shared note could show twice.
-- Fixed: a shared note that was only open didn’t take what another computer wrote in it, and could write the old text over it.
+- Windows notifications show their picture as the icon in pop-ups and the list. If the picture is unavailable, Notchie uses the app’s logo when it can.

@@ -223,6 +223,37 @@ test('this computer’s notifications: what a toast says', () => {
   assert.ok(JSON.stringify(t).includes('Ada & Bo') && JSON.stringify(t).includes('Lunch at'), JSON.stringify(t));
 });
 
+test('Windows toast pictures: logo first, then inline and hero pictures', () => {
+  const { sources, imagePath } = require('../lib/toast-icons.js');
+  const xml = '<toast><visual><binding><image placement="hero" src="hero.jpg"/><image src="inline.png"/><image src="a&amp;b.png" placement="appLogoOverride"/></binding></visual></toast>';
+  assert.deepStrictEqual(sources(xml, (s) => s.replace('&amp;', '&')), ['a&b.png', 'inline.png', 'hero.jpg']);
+  const app = 'Example_123456789abcd!App', entry = { root: path.resolve('example') };
+  for (const uri of ['https://example.org/logo.png', 'file://host/share.png', 'ms-appx:///../outside.png',
+    'ms-appdata:///local/%2e%2e/outside.png', 'ms-appx:///logo.svg']) {
+    assert.strictEqual(imagePath(uri, app, entry), '', uri);
+  }
+});
+
+test('Windows toast pictures stay with their own notification and are only announced once', async () => {
+  const { Windows } = require('../lib/system.js');
+  const heard = [], win = new Windows({ heard: (x) => heard.push(x.icon), changed() {} });
+  win.db = {};
+  win.name = win.logo = { get: () => ({}) };
+  win.icons = { get: async (_app, images) => images[0] || 'app logo' };
+  win.last = 0;
+  win.now = [];
+  const row = (id, image) => ({ id, app: 'Example', handler: 1, at: id, xml: '<toast><text>News</text>' + image + '</toast>' });
+  win.q = { all: () => [row(2, '<image src="second.png"/>'), row(1, '<image src="first.png"/>')] };
+  win.look();
+  win.look();
+  await new Promise((done) => setImmediate(done));
+  assert.deepStrictEqual(heard, ['first.png', 'second.png']);
+  assert.deepStrictEqual(win.list().map((x) => x.icon), ['second.png', 'first.png']);
+  win.drop(['sys:2']);
+  win.look();
+  assert.deepStrictEqual(win.list().map((x) => x.icon), ['first.png']);
+});
+
 test('Bluetooth: only what changed is told, and nothing at the start', async () => {
   const { Blue } = require('../lib/blue.js');
   const { EventEmitter } = require('events');
