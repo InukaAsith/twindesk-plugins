@@ -96,7 +96,7 @@ function imagePath(uri, app, entry) {
   return file;
 }
 
-async function picture(uri, app, entry, nativeImage) {
+async function picture(uri, app, entry) {
   try {
     const file = imagePath(uri, app, entry);
     if (!file) return '';
@@ -105,7 +105,7 @@ async function picture(uri, app, entry, nativeImage) {
     const stat = await fs.promises.stat(real);
     if (!stat.isFile() || stat.size > 4 << 20) return '';
     const bytes = await fs.promises.readFile(real);
-    const image = nativeImage.createFromBuffer(bytes);
+    const image = require('electron').nativeImage.createFromBuffer(bytes);
     if (image.isEmpty()) return '';
     const { width, height } = image.getSize();
     return image.resize(width >= height ? { width: 80 } : { height: 80 }).toDataURL();
@@ -113,7 +113,7 @@ async function picture(uri, app, entry, nativeImage) {
 }
 
 class Icons {
-  constructor() { this.cache = new Map(); this.apps = new Map(); this.pending = new Set(); }
+  constructor(readPicture = picture) { this.readPicture = readPicture; this.apps = new Map(); this.pending = new Set(); }
 
   async appEntry(app) {
     const id = app.toLowerCase();
@@ -132,33 +132,25 @@ class Icons {
     return this.apps.get(id);
   }
 
+  // Cache app metadata only. A later toast can reuse a path with different contents.
   get(app, images, registered) {
-    const key = JSON.stringify([app, images, registered]);
-    if (!this.cache.has(key)) {
-      if (this.cache.size >= 80) this.cache.delete(this.cache.keys().next().value);
-      this.cache.set(key, this.resolve(app, images, registered).catch(() => ''));
-    }
-    return this.cache.get(key);
+    return this.resolve(app, images, registered).catch(() => '');
   }
 
   async resolve(app, images, registered) {
-    const { nativeImage, app: electron } = require('electron');
-    const candidates = [...images, registered].filter(Boolean);
-    for (const uri of candidates) {
-      if (/^ms-appx:/i.test(uri)) break;
-      const icon = await picture(uri, app, null, nativeImage);
+    let entry;
+    for (const uri of [...images, registered]) {
+      if (!uri) continue;
+      if (entry === undefined && (/^ms-appx:/i.test(uri) || !/^[a-z]+:|^[\\/]/i.test(uri))) {
+        entry = await this.appEntry(app) || null;
+      }
+      const icon = await this.readPicture(uri, app, entry);
       if (icon) return icon;
     }
-    const entry = await this.appEntry(app);
-    if (!entry) return '';
-    if (entry.root) {
-      for (const uri of [...candidates, entry.logo]) {
-        if (!uri) continue;
-        const icon = await picture(uri, app, entry, nativeImage);
-        if (icon) return icon;
-      }
-    } else if (/^[a-z]:[\\/].+\.exe$/i.test(entry.exe)) {
-      const icon = await electron.getFileIcon(entry.exe, { size: 'large' });
+    if (entry === undefined) entry = await this.appEntry(app);
+    if (entry?.root && entry.logo) return this.readPicture(entry.logo, app, entry);
+    if (/^[a-z]:[\\/].+\.exe$/i.test(entry?.exe)) {
+      const icon = await require('electron').app.getFileIcon(entry.exe, { size: 'large' });
       if (!icon.isEmpty()) return icon.toDataURL();
     }
     return '';
