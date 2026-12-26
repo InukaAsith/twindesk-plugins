@@ -1,3 +1,12 @@
-- Fixed: after Windows restarted its taskbar, the widget went behind it again when Start opened. It now attaches to the new taskbar, and tries again if that one is still starting.
-- Fixed: notifications that came while Notchie was open, or while an app was in full screen, were never shown. They now show afterwards, the newest six.
-- The Notifications page says more clearly when your phone’s notifications don’t show on this computer, and its button looks right.
+- **Lyrics beside the song**, line by line, with a glow in the colour of the cover. Click a line to go there. Closed, Notchie shows the line that is sung.
+- **Reply in the pop-up.** A message comes with its app’s icon and a box to answer in.
+- **The Notifications page is new:** cards with app icons, a filter by app, and Reply and Clear on each.
+- **Your own pages** with the Deck’s widgets and actions. Every page can be moved, renamed or left out, and so can what is on it (Settings › Pages).
+- **Shared notepad:** with that plugin the Note page has the same notes on all your computers.
+- **Shortcuts** for much more: each connected device, Devices, Sound and Bluetooth, music, volume, lyrics, a new note or task, and the timer.
+- **New options:** no animations at all, there only while something is live, and one height for every page.
+- Scrolling over a slider moves the slider, and over the month it changes the month.
+- With an Intel graphics driver from before 2022, which can crash Windows, Notchie leaves out effects that work the graphics hard. Settings › Appearance says so.
+- Fixed: without a connected device the Devices page hid Sound and Bluetooth.
+- Fixed: a Bluetooth device often didn’t connect. Notchie now keeps at it, shows that it is connecting, and says so when it can’t.
+- Fixed: an empty gap in the small card while nothing plays.

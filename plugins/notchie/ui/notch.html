@@ -16,12 +16,13 @@
     <svg id="ears" aria-hidden="true"><path class="l"/><path class="r"/><path class="t"/><path class="b"/></svg>
     <div id="back"><canvas id="glass"></canvas><div id="bend"><canvas id="bent"></canvas></div><i id="tint"></i><i id="shine"></i></div>
     <main id="pill">
+      <i id="glow" aria-hidden="true"></i>
       <img id="art" alt="" draggable="false">
       <div id="face" aria-hidden="true"></div>
-      <section id="rest"><svg id="circle" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="on" cx="12" cy="12" r="9" pathLength="1"/><path d="M12 16V8.500M8.800 11.500L12 8.200l3.200 3.300"/></svg><button id="right" aria-label="Play or pause"></button><span id="left-time"></span><span id="left-note" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg></span><span id="rest-title"></span></section>
+      <section id="rest"><svg id="circle" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="on" cx="12" cy="12" r="9" pathLength="1"/><path d="M12 16V8.500M8.800 11.500L12 8.200l3.200 3.300"/></svg><button id="right" aria-label="Play or pause"></button><span id="left-time"></span><span id="left-note" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg></span><span id="rest-title"></span><span id="rest-line"><b></b></span></section>
       <section id="widget"><span id="w-icon"></span><div class="two"><b id="w-title"></b><span id="w-text"></span></div><div id="w-keys"><button data-media="prev" aria-label="Previous"></button><button data-media="toggle" id="w-play" aria-label="Play or pause"></button><button data-media="next" aria-label="Next"></button></div></section>
       <section id="peek"><button id="peek-x" aria-label="Remove from Notchie" title="Remove from Notchie"></button><button id="peek-play" aria-label="Play or pause"></button><div class="line"><b id="peek-title"></b></div><div class="sub" id="peek-artist"></div><div id="glance"><b id="g-time"></b><span class="sub" id="g-date"></span><i></i><b id="g-next"></b><span class="sub" id="g-more"></span></div></section>
-      <section id="pop"><span id="pop-icon"></span><div class="text"><b id="pop-title"></b><span class="sub" id="pop-text"></span><i id="pop-level"><i></i></i></div><div id="pop-buttons"></div></section>
+      <section id="pop"><span id="pop-icon"></span><div class="text"><b id="pop-title"></b><span class="sub" id="pop-text"></span><i id="pop-level"><i></i></i></div><div id="pop-buttons"></div><div id="pop-reply"></div></section>
       <section id="carry"><div id="carry-screens"></div><div id="carry-desks"></div><p>Let go where the window should be</p></section>
       <section id="drop"><p>Drop it on a device, or keep it here</p><div id="targets"></div></section>
       <section id="tray">
@@ -34,6 +35,7 @@
           <div id="places" role="radiogroup" aria-label="Whose music"></div>
           <div class="time"><span id="m-at"></span><span class="wave"><canvas></canvas><input id="m-seek" type="range" min="0" max="1000" step="1" aria-label="Place in the song"></span><span id="m-long"></span></div>
           <div id="sung" aria-live="off"><b></b><span></span></div>
+          <div id="lines" aria-live="off"><div></div></div>
           <button id="m-lyrics" aria-label="Live lyrics" title="Live lyrics, from lrclib.net"></button>
           <button id="m-x" aria-label="Remove from Notchie" title="Remove from Notchie"></button>
           <button id="m-devs" aria-label="Media from connected devices"></button>
@@ -47,7 +49,8 @@
         <div class="tab" id="t-today"><div id="events"></div><input id="add" maxlength="200" placeholder="Add a task, 14:00 if you like" spellcheck="false" aria-label="Add a task"><span id="tally"></span><div id="month"><div class="top"><b id="which"></b><button id="before" aria-label="The month before"></button><button id="after" aria-label="The month after"></button></div><div id="grid"></div></div></div>
         <div class="tab" id="t-clips"><input id="find" placeholder="Search what you copied" spellcheck="false" aria-label="Search"><div id="clips"></div><p class="none" id="clips-none"></p></div>
         <div class="tab" id="t-devices" data-part="list"><div id="parts" role="tablist" aria-label="Devices"></div><div class="part" id="devices"></div><div class="part" id="sound"></div><div class="part" id="blues"></div><div id="one"><div class="head"><button id="one-back" aria-label="Back to the devices" title="Back"></button><span id="one-name"></span><span id="one-said" role="status"></span></div><div id="one-body"></div></div><p class="none">No other device is connected</p></div>
-        <div class="tab" id="t-notifs"><div id="alerts"></div><div class="foot" id="n-foot"></div><p class="none" id="n-none"></p></div>
+        <div class="tab" id="t-notifs"><div id="n-head"></div><div id="alerts"></div><p class="none" id="n-none"></p></div>
+        <div class="tab" id="t-board"><div id="board"></div><p class="none">Add widgets and actions in Notchie’s settings, under Pages</p></div>
         <div class="tab" id="t-power"><div id="cells"></div><p class="none">No battery to show</p></div>
         <div class="tab" id="t-rezume"><div id="offer"><img id="o-icon" alt=""><div class="text"><b id="o-title"></b><span class="sub" id="o-app"></span></div></div><div class="foot" id="o-foot"></div><p class="none" id="o-none"></p></div>
         <div class="tab" id="t-note"><div id="notes"></div><textarea id="note" placeholder="Write or paste something" spellcheck="false" aria-label="Note"></textarea><p class="none">Hidden in Privacy mode</p></div>

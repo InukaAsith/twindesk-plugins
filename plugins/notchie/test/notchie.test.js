@@ -283,8 +283,8 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
     fs.writeFileSync(file, '{"wShow":5,"wTitle":"Hi"}'); assert.deepStrictEqual([new Widget.Options(file).now.wShow, new Widget.Options(file).now.wTitle], ['date', 'Hi']);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const l = Widget.load(); assert.ok(l.memory > 0 && l.memory <= 100);
-  const { pages } = require('../lib/pages.js'), base = { ...Object.fromEntries(manifest.settings.map((x) => [x.key, x.default])), ...new Widget.Options('').now };
-  const view = (o, style, kind = 'windows') => pages({ s: { ...base, ...o }, os: 'win', kind, picks: true, devices: [], style, displays: [], opening: 'click', whyKeys: {}, keys: {}, KEYS: {}, ACTIONS: {}, calendar: {}, key: '' });
+  const { Layout } = require('../lib/layout.js'), { pages } = require('../lib/pages.js'), base = { ...Object.fromEntries(manifest.settings.map((x) => [x.key, x.default])), ...new Widget.Options('').now };
+  const view = (o, style, kind = 'windows') => pages({ s: { ...base, ...o }, os: 'win', kind, picks: true, devices: [], style, displays: [], opening: 'click', whyKeys: {}, keys: {}, KEYS: {}, layout: new Layout('', ['music', 'devices', 'today', 'clips', 'note', 'power']), titleOf: (x) => x, PAGES: {}, catalog: () => [], calendar: {}, key: '' });
   const keys = (l2, id) => l2.find((p) => p.id === id).cards.flatMap((c) => c.rows.map((r) => r.key || r.label));
   assert.deepStrictEqual([view({}, 'widget')[0].id, keys(view({ style: 'widget' }, 'widget', 'mac'), 'type')], ['type', ['style', 'widget', 'tone', 'glassTint', 'glass', 'wPlate', 'wRound']]);
   assert.ok(!view({ style: 'widget' }, 'widget').some((p) => p.id === 'shape') && view({}, 'island').some((p) => p.id === 'shape'), 'no sizes of a shape the Widget has not');
@@ -309,4 +309,53 @@ test('a taskbar that doesn’t take it at first is asked again, and no more once
     assert.deepStrictEqual([asked, b.held], [2, true]);
     said.push('no'); b.barNow = ''; b._belong(); await b.belongs; b.drop(); await new Promise((r) => { setTimeout(r, 3300); }); assert.strictEqual(asked, 3);
   } finally { cp.execFile = real; delete require.cache[file]; }
+});
+
+test('the pages: their order, names and parts, and a page of one’s own, kept and checked', () => {
+  const { Layout } = require('../lib/layout.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-lay-')), file = path.join(dir, 'layout.json'), OWN = ['music', 'devices', 'today', 'note'];
+  try {
+    const l = new Layout(file, OWN);
+    assert.deepStrictEqual([l.sort(['today', 'music']), l.act({ a: 'move', id: 'today', by: -1 }), l.order], [['music', 'today'], true, ['music', 'today', 'devices', 'note']]);
+    assert.deepStrictEqual([l.act({ a: 'move', id: 'music', by: -1 }), l.act({ a: 'move', id: 'nobody', by: 1 }), l.act({ a: 'constructor' })], [false, false, false]);
+    assert.ok(l.act({ a: 'name', id: 'music', value: ' Songs\n ' }) && l.act({ a: 'part', id: 'music', part: 'loud', value: false }) && l.act({ a: 'partmove', id: 'music', part: 'keys', by: -1 }));
+    assert.ok(l.act({ a: 'part', id: 'today', part: 'events', value: false }) && !l.part('today').off.length, 'the events stay');
+    for (const p of ['list', 'sound', 'bluetooth']) l.act({ a: 'part', id: 'devices', part: p, value: false });
+    assert.strictEqual(l.part('devices').off.length, 2, 'one of its parts stays');
+    assert.ok(l.act({ a: 'add' }));
+    const id = l.made;
+    assert.ok(l.act({ a: 'put', id, value: { k: 'action', action: 'volume.set', args: { level: 30, evil: { a: 1 } }, label: 'Quiet', icon: '<b>' } }) && !l.act({ a: 'put', id, value: { k: 'widget', what: 'nope' } }));
+    const x = l.find(id).items.at(-1);
+    assert.deepStrictEqual([x.args, x.icon, x.w], [{ level: 30 }, '', 1]);
+    assert.ok(l.act({ a: 'item', id, item: x.id, value: { args: { level: 40 }, w: 9 } }) && l.act({ a: 'itemmove', id, item: x.id, by: -1 }));
+    const again = new Layout(file, OWN), y = again.find(id).items.at(-2);
+    assert.deepStrictEqual([again.order, again.names, again.part('music'), y.args, y.w], [['music', 'today', 'devices', 'note', id], { music: 'Songs' }, { order: ['time', 'keys', 'lyrics', 'loud'], off: ['loud'] }, { level: 40 }, 4]);
+    assert.deepStrictEqual(new Layout(file, [...OWN, 'ask']).order.includes('ask'), true, 'a page that is new finds its place');
+    assert.ok(again.act({ a: 'remove', id }) && !new Layout(file, OWN).pages.length);
+    fs.writeFileSync(file, '{"order":5,"pages":[{"id":"../x"},null],"parts":{"music":{"off":"x"},"__proto__":{}},"names":{"music":7}}');
+    assert.deepStrictEqual([new Layout(file, OWN).order, new Layout(file, OWN).pages], [OWN, []]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Bluetooth: seen to be there, off and on again when Windows did nothing, and it says when it can’t', async () => {
+  const { join } = require('../lib/blue.js'), wait = async () => {}, make = (rule) => { const w = { on: false, did: [] }; return { w, get: async () => ({ devices: [{ id: 'b', connected: w.on }] }), connect: async (_id, on) => { w.did.push(on); rule(w, on); } }; };
+  const good = make((w, on) => { w.on = on; }), stuck = make((w, on) => { if (on && w.did.length > 2) w.on = true; }), far = make((_w, on) => { if (on) throw new Error('Is it nearby?'); });
+  assert.deepStrictEqual([await join(good, 'b', true, wait), good.w.did, await join(stuck, 'b', true, wait), stuck.w.did], ['', [true], '', [true, false, true]]);
+  assert.strictEqual(await join(far, 'b', true, wait), 'Is it nearby?');
+});
+
+test('notes: its own, and those of Shared notepad, where only what was changed goes out', () => {
+  const { Notes, NAME } = require('../lib/notes.js'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-notes-')), file = path.join(dir, 'notes.json');
+  try {
+    const n = new Notes(file, { want: () => true, changed() {} });
+    fs.writeFileSync(file, '["one","two"]');
+    assert.deepStrictEqual(n.list().map((x) => x.text), ['one', 'two']);
+    n.keep([{ id: 'o1', text: 'two!' }]); assert.deepStrictEqual(JSON.parse(fs.readFileSync(file, 'utf8')), ['two!']);
+    const did = [], docs = [{ id: 'a', title: 'A', text: 'aa' }, { id: 'b', title: 'B', text: 'bb' }];
+    globalThis[NAME] = { v: 1, list: () => docs, create: (t, x) => { did.push(['new', t, x]); return 'c'; }, change: (id, x) => did.push(['change', id, x]), remove: (id) => did.push(['remove', id]), on: () => () => {} };
+    assert.deepStrictEqual(n.list().map((x) => x.id), ['a', 'b']);
+    docs.push({ id: 'z', title: 'Z', text: 'from another computer' });
+    assert.deepStrictEqual(n.keep([{ id: 'a', text: 'aa!' }, { id: 'n1', text: 'New\nmore' }]), { n1: 'c' });
+    assert.deepStrictEqual(did, [['change', 'a', 'aa!'], ['new', 'New', 'New\nmore'], ['remove', 'b']], 'the one that came meanwhile stays');
+  } finally { delete globalThis[NAME]; fs.rmSync(dir, { recursive: true, force: true }); }
 });

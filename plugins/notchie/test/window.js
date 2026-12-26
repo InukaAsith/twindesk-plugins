@@ -23,6 +23,7 @@ const PART = process.env.NOTCHIE_PART || ''; // 'dock', 'widget', 'made', 'music
 const shots = process.env.NOTCHIE_SHOTS;
 
 async function run() {
+  app.getGPUInfo = async () => ({ gpuDevice: [] }); // whatever graphics the computer has it is tested on
   let windows = null;
   if (process.env.NOTCHIE_SCALE) { // sharper pictures, on a display of the usual size
     const { screen } = require('electron'), d = { ...screen.getPrimaryDisplay(), bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1032 }, size: { width: 1920, height: 1080 } };
@@ -66,6 +67,7 @@ async function run() {
   assert.ok(win.isAlwaysOnTop() && !win.isFocused());
   await shot('rest-face');
 
+  if (PART === 'next') { await next22(); return end(); }
   if (!PART || ['dock', 'widget', 'made'].includes(PART)) {
   // ---- where it is, and what it is made of ----
   const rest = async () => { await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')"); await settled(); };
@@ -314,7 +316,7 @@ async function run() {
   assert.ok(!await js('L.lyrics'));
   await js('music.position = 107; music.heard = performance.now(); 0'); // the made-up player forgets a seek
   await click('#m-lyrics');
-  await until(() => js("document.querySelector('#sung b').textContent === 'Down the river, through the night'"), 'the line that is sung');
+  await until(() => js("(document.querySelector('#lines .on') || {}).textContent === 'Down the river, through the night'"), 'the line that is sung');
   assert.deepStrictEqual(words.map((u) => [new URL(u).host, new URL(u).searchParams.get('track_name')]), [['lrclib.net', 'Paper Lanterns']]);
   await settled();
   await shot('tray-lyrics');
@@ -482,7 +484,7 @@ async function run() {
   for (const id of ['type', 'widget', 'position']) { await sj(`document.querySelector('[data-tab="${id}"]').click()`); assert.ok(await sj("document.querySelectorAll('.row').length > 0"), id); if (shots) { await tick(120); fs.writeFileSync(path.join(shots, `settings-w-${id}.png`), (await sp.webContents.capturePage()).toPNG()); } }
   await set({ style: 'island' }); await until(async () => { await sj('load()'); return sj("!document.querySelector('[data-tab=\"widget\"]')"); }, 'and only then');
   await sj("document.querySelector('[data-tab=\"shape\"]').click()"); await sj("(() => { const i = document.querySelector('[data-key=\"wider\"] input'); i.value = 130; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()"); await until(() => w.settings.wider === 130, 'the slider');
-  await sj("document.querySelector('[data-tab=\"keys\"]').click()"); await sj("document.querySelector('[data-key=\"Devices\"] .keys').click(); dispatchEvent(new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true, altKey: true }))"); await until(() => sj("/Control \\+ Alt \\+ D/.test(document.querySelector('[data-key=\"Devices\"]').textContent)"), 'a shortcut');
+  await sj("document.querySelector('[data-tab=\"keys\"]').click()"); await sj("document.querySelector('[data-key=\"key:devices\"] .keys').click(); dispatchEvent(new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true, altKey: true }))"); await until(() => sj("/Control \\+ Alt \\+ D/.test(document.querySelector('[data-key=\"key:devices\"]').textContent)"), 'a shortcut');
   sp.destroy();
   if (PART) return end();
   }
@@ -740,12 +742,12 @@ async function run() {
   w.notice({ ...w.notifs.history.shift() });
   await until(() => js("document.querySelectorAll('.alert').length === 3"), 'three');
   assert.strictEqual(await js("document.querySelector('#tabs [aria-selected=true]').innerText.trim()"), 'Notifications', 'the open tab says its name');
-  await js("document.querySelector('.alert > button').click()");
+  await js("document.querySelector('.alert .head').click()");
   await js("$('reply').value = 'On my way'; $('reply').oninput(); drawAlerts()"); assert.strictEqual(await js("$('reply').value"), 'On my way', 'news leaves what is typed');
   await shot('tray-notifs');
   assert.strictEqual(await js("[...document.querySelectorAll('.alert, .alert .top')].every((a) => a.scrollWidth <= a.clientWidth + 1 && a.getBoundingClientRect().right <= $('t-notifs').getBoundingClientRect().right + 1)"), true, 'nothing past the edge');
   await js("$('reply').onkeydown({ key: 'Enter' })"); await until(() => w.did.some((x) => x[0] === 'nreply' && x[1].id === 'n1' && x[1].text === 'On my way'), 'answered');
-  await js("document.querySelector('.alert > button').click(); [...document.querySelectorAll('.alert .more button')].find((b) => b.textContent === 'Clear').click()");
+  await js("document.querySelector('.alert .head').click(); [...document.querySelectorAll('.alert .quick')].at(-1).click()");
   await until(() => js("document.querySelectorAll('.alert').length === 2"), 'cleared');
   await set({ private: true }); await until(() => js("!document.querySelector('.alert')"), 'hidden in privacy mode'); await set({ private: false });
   w.notifs.history = [];
@@ -898,7 +900,7 @@ async function run() {
   await until(() => kept() === 'Call Ada', 'deleted');
   await js("document.querySelector('#notes .bin').click()");
   await until(() => kept() === 'Buy film|Call Ada', 'and back');
-  await js("notes = null; $('note').value = ''; HEAR.note({ notes: ['Buy film', 'Call Ada'] })");
+  await js("notes = null; $('note').value = ''; HEAR.note({ notes: [{ id: 'x0', text: 'Buy film' }, { id: 'x1', text: 'Call Ada' }] })");
   assert.strictEqual(await js("$('note').value"), 'Buy film', 'read while the keyboard is already here');
   await js("$('note').focus()");
   page.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' });
@@ -910,7 +912,7 @@ async function run() {
   // ---- scrolled over the tray: the next tab, the one before ----
   await click('#pill'); await mode('tray');
   await js("show('music')"); await settled();
-  const p1 = await box('#tray'), roll = async (deltaY) => { page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p1.x), y: Math.round(p1.y), deltaX: 0, deltaY, canScroll: true }); await tick(330); return js('tab'); };
+  const p1 = { ...await box('#tray'), y: (await box('#now')).y }, roll = async (deltaY) => { page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p1.x), y: Math.round(p1.y), deltaX: 0, deltaY, canScroll: true }); await tick(330); return js('tab'); };
   assert.deepStrictEqual([await roll(-120), await roll(-120), await roll(120), await roll(120), await roll(120)], ['shelf', 'windows', 'shelf', 'music', 'music']);
   // Over the icons the wheel does the same.
   const p2 = await box('#tabs'); await tick(300); page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p2.x), y: Math.round(p2.y), deltaX: 0, deltaY: -120, canScroll: true });
@@ -1050,6 +1052,69 @@ async function run() {
   await js("go('rest')"); await settled(); await shot('mac-island');
   assert.ok(await js('wrap.getBoundingClientRect().top >= 38'), 'the island is under it');
   return end();
+
+  // ---- 2.2: lyrics beside the song and on the closed shape, answers in the pop-up, pages of one's own, and what the wheel does ----
+  async function next22() {
+    const T = (code) => js(`(() => { ${code} })()`), opt = async (key, value) => { await w.call('set', { key, value }); await tick(120); await take(); };
+    const wheel = async (sel, dy) => { const b = await box(sel); mouse('mouseMove', b.x, b.y); page.sendInputEvent({ type: 'mouseWheel', x: Math.round(b.x), y: Math.round(b.y), deltaX: 0, deltaY: -dy, canScroll: true }); await tick(80); };
+    globalThis.fetch = async () => new Response(JSON.stringify({ syncedLyrics: ['[00:10.00]We fold the summer light', '[00:30.00]into paper birds tonight', '[00:40.00]and send them through the sky', '[01:40.00]to find you by the sea', '[02:50.00]Home again, over the hills and the harbour and every light that is still on'].join('\n') }));
+    await set({ lyrics: true, popSong: false, motion: 'none', clock: 'time' });
+    w.play({ ...SONG, title: 'Paper Sky', position: 50 }); await until(() => js("!!music && music.title === 'Paper Sky' && !!music.art"), 'a song');
+    await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; music.position = 50; music.heard = performance.now(); go('rest')");
+    await until(() => js("body.classList.contains('lined') && $('rest-line').textContent === 'and send them through the sky'"), 'the line on the closed shape'); await settled();
+    assert.ok(await T("const p = wrap.getBoundingClientRect(), l = $('rest-line').getBoundingClientRect(), a = art.getBoundingClientRect(); return Math.round(p.width / L.k / L.q) === 280 && l.left > a.right && l.right <= p.right && faceAt.style.opacity === '0'"), 'from the cover to the end');
+    await shot('next-line');
+    await js('music.position = 171; music.heard = performance.now(); sing(); 0'); await until(() => js("$('rest-line').classList.contains('over')"), 'a long one goes past');
+    await js("music.position = 50; music.heard = performance.now(); open('music')"); await mode('tray'); await settled();
+    await until(() => js("body.classList.contains('beside') && document.querySelector('#lines .on').textContent === 'and send them through the sky'"), 'beside the song');
+    assert.ok(await T("const p = wrap.getBoundingClientRect(), l = $('lines').getBoundingClientRect(), on = document.querySelector('#lines .on').getBoundingClientRect(), k = $('m-volume').getBoundingClientRect(); return l.right < p.right && l.bottom <= p.bottom && Math.abs((on.top + on.bottom) / 2 - (l.top + l.bottom) / 2) < 3 && k.right < l.left && p.right <= innerWidth"), 'the one that is sung in the middle, all of it in the window');
+    await shot('next-lyrics');
+    w.did.length = 0;
+    const was = await js("$('m-volume').value"); await wheel('#m-volume', 100); assert.ok(Number(await js("$('m-volume').value")) < Number(was) && await js("tab === 'music'"), 'over a slider it is the slider'); await wheel('#m-seek', -100);
+    await until(() => w.did.some((x) => x[0] === 'media' && x[1] === 'seek'), 'and in the song');
+    await opt('lyricsLook', 'under'); await until(() => js("$('t-music').classList.contains('sings') && !body.classList.contains('beside')"), 'or under it'); await settled(); await shot('next-under'); await opt('lyricsLook', 'beside');
+
+    // the month
+    await js("show('today')"); await settled(); const month = await js("$('which').textContent"); await wheel('#grid', 120); assert.notStrictEqual(await js("$('which').textContent"), month, 'another month'); assert.strictEqual(await js('tab'), 'today'); await wheel('#grid', -120); assert.strictEqual(await js("$('which').textContent"), month);
+
+    // no device: Sound and Bluetooth are still there
+    await js("show('devices'); 0"); await settled();
+    assert.ok(await T("devs = []; drawDevices(); return $('t-devices').classList.contains('empty') && $('parts').getBoundingClientRect().height > 20 && [...$('parts').children].length === 3"), 'the parts stay'); await shot('next-no-device');
+    await js("toPart('bluetooth')"); await until(() => js("$('blues').querySelectorAll('.dev').length === 2"), 'Bluetooth'); w.did.length = 0; await js("[...$('blues').querySelectorAll('.btn')][0].click()"); await until(() => js("joining === 'b1' && /Connecting/.test($('blues').textContent)"), 'on its way'); await shot('next-joining'); w.buds = true; await until(() => js("!joining && /Disconnect/.test($('blues').textContent)"), 'there');
+    assert.deepStrictEqual(w.did.filter((x) => x[0] === 'bt'), [['bt', 'b1', true]]);
+
+    // notifications: their page, and an answer in the pop-up
+    const now = Date.now();
+    w.notice({ id: 'm1', app: 'chat', appName: 'Chat', title: 'Ada North', body: 'Are you coming on Saturday? We leave at nine, by the old bridge.', reply: true, at: now - 60000, actions: [{ i: 0, label: 'Mark as read' }] });
+    w.notice({ id: 'm2', app: 'mail', appName: 'Mail', title: 'Print shop', body: 'Your order is ready to collect.', reply: false, at: now - 900000, actions: [] });
+    w.notice({ id: 'm3', app: 'chat', appName: 'Chat', title: 'Sam', body: 'Running five minutes late', reply: true, at: now - 30000, actions: [] });
+    await js("waiting = []; show('notifs')"); await until(() => js("$('alerts').children.length === 3"), 'three'); await settled(); await shot('next-notifs');
+    assert.deepStrictEqual(await js("[...$('n-head').querySelectorAll('.chip')].map((b) => b.textContent.trim())"), ['All', 'CChat', 'MMail'].map((x) => x));
+    await js("$('n-head').querySelectorAll('.chip')[1].click()"); assert.strictEqual(await js("$('alerts').children.length"), 2); await js("$('n-head').querySelectorAll('.chip')[0].click(); $('alerts').querySelector('.quick').click()"); await until(() => js("!!$('reply')"), 'a box'); await settled(); await shot('next-notifs-open');
+    await js("type(false); document.activeElement.blur(); inside = false; waiting = []; pop = null; go('rest')"); await settled(); w.did.length = 0;
+    w.notice({ id: 'm4', app: 'chat', appName: 'Chat', title: 'Ada North', body: 'And bring the map', reply: true, at: Date.now(), actions: [{ i: 0, label: 'Mark as read' }] });
+    await mode('pop'); await until(() => js("!!$('pop-box')"), 'its box'); await settled(); await shot('next-reply');
+    assert.ok(await T("const p = wrap.getBoundingClientRect(), b = $('pop-box').getBoundingClientRect(); return b.bottom < p.bottom && b.left > p.left && b.width > 150 && !!document.querySelector('#pop-icon .app-sign, #pop-icon img')"), 'in the pop-up, with the app');
+    await js("$('pop-box').focus(); $('pop-box').value = 'Will do'; $('pop-reply').querySelector('.send').click()"); await until(() => w.did.some((x) => x[0] === 'nreply'), 'sent'); assert.ok(JSON.stringify(w.did).includes('Will do'));
+    await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')");
+
+    // a page of one's own, the order of the pages, their names and parts
+    const id = await w.call('layout', { a: 'add' }); assert.ok(/^p-/.test(id));
+    for (const v of [{ k: 'widget', what: 'media' }, { k: 'widget', what: 'mixer' }, { k: 'action', action: 'volume.set', args: { level: 30 }, label: 'Quiet', icon: 'dnd' }]) await w.call('layout', { a: 'put', id, value: v });
+    await w.call('layout', { a: 'name', id, value: 'Desk' }); await w.call('layout', { a: 'move', id: 'today', by: -1 }); await w.call('layout', { a: 'name', id: 'shelf', value: 'Files' });
+    await tick(80); assert.deepStrictEqual(await js("[nameOf('shelf'), L.tabs.indexOf('today') < L.tabs.indexOf('notifs'), nameOf(L.tabs.at(-1))]"), ['Files', true, 'Desk']);
+    await js(`open('${id}')`); await mode('tray'); await until(() => js("$('board').children.length === 7 && /%|\\d/.test(document.querySelector('.b-memory b').textContent)"), 'its widgets'); await settled(); await until(() => js("/Web/.test($('board').textContent)"), 'the mixer'); await settled(); await shot('next-board');
+    await js("document.querySelector('.b-action').click()"); await tick(150);
+    await w.call('layout', { a: 'part', id: 'music', part: 'loud', value: false }); await w.call('layout', { a: 'partmove', id: 'music', part: 'keys', by: -1 }); await w.call('layout', { a: 'partmove', id: 'music', part: 'keys', by: -1 });
+    await js("show('music')"); await settled(); assert.ok(await T("return document.querySelector('.loud').getBoundingClientRect().height === 0 && document.querySelector('.keys').getBoundingClientRect().top < document.querySelector('.time').getBoundingClientRect().top"), 'as the person has it'); await shot('next-parts');
+
+    // the same height everywhere, no animation at all, and there only while something is live
+    await opt('high', 'lock'); await opt('trayHigh', 300); const high = []; for (const t of ['music', 'today', 'shelf', 'notifs', id]) { await js(`show('${t}')`); await settled(); high.push(Math.round((await js('wrap.getBoundingClientRect().height / L.k')))); } assert.strictEqual(new Set(high).size, 1, `one height: ${high}`); await opt('high', 'page');
+    await opt('still', true); assert.deepStrictEqual(await js("[motion()[0], L.calm, L.waves, body.classList.contains('still')]"), [0, true, false, true]); await opt('still', false);
+    await js("inside = false; go('rest')"); await opt('show', 'live'); assert.strictEqual(await js('home()'), 'rest'); w.play({ ...SONG, title: 'Paper Sky', state: 'paused' }); await until(() => js("mode === 'away'"), 'gone while nothing goes on'); w.play({ ...SONG, title: 'Paper Sky' }); await until(() => js("mode === 'rest'"), 'and back'); await opt('show', 'always');
+    await js("HEAR.music({ music: null, places: [], on: 'here' }); glance = []; inside = true; go('peek')"); await settled(); assert.ok(await js("wrap.getBoundingClientRect().width / L.k") <= 210, 'no wider than the time'); assert.ok(await js("$('g-time').getBoundingClientRect().top > 0"), 'and nothing of it scrolled away'); await shot('next-card');
+    const s2 = await w.call('settings', {}); assert.ok(s2.find((p) => p.id === 'pages').cards[0].rows.some((r) => r.own && r.own.items.length === 7 && r.adding.actions.some((a) => a.value === 'volume.set') && r.adding.actions.length > 30) && s2.find((p) => p.id === 'keys').cards.length === 5);
+  }
 
   // ---- its page, and off ----
   async function end() {

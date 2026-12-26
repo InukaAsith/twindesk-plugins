@@ -1,1 +1,2 @@
-First version in the store.
+- **In TwinDesk’s own look.** The page has TwinDesk’s style, theme and colours, light or dark, and changes with them.
+- **In Notchie too.** With Notchie 2.2 its Note page shows these notes and writes in them.
