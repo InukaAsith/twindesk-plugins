@@ -270,6 +270,13 @@ function link(a, b) { nodes.get(a).r.links.add(b); nodes.get(b).r.links.add(a); 
   assert.deepStrictEqual(notes.list().filter((x) => x.id === made).map((x) => [x.title, x.text]), [['From Notchie', 'one and two']]);
   notes.remove(made); assert.ok(!notes.list().some((x) => x.id === made)); assert.strictEqual(heard, 3);
   off(); notes.create('', 'x'); assert.strictEqual(heard, 3);
+  // One that listens anew each time it is told is told once a change, not for ever.
+  let again = 0, stop = null;
+  const anew = () => { if (++again > 50) process.exit(1); stop(); stop = notes.on(anew); };
+  stop = notes.on(anew); const named = notes.create('Buy f', 'Buy f'); assert.strictEqual(again, 1); stop();
+  const title = () => notes.list().find((x) => x.id === named).title;
+  notes.change(named, 'Buy film\nand bread'); assert.strictEqual(title(), 'Buy film', 'named by its first line');
+  await F.r.call('save', { id: named, title: 'Shop' }); notes.change(named, 'Milk'); assert.strictEqual(title(), 'Shop', 'a name of its own stays');
   F.r.stop();
   assert.strictEqual(globalThis[NAME], undefined);
 

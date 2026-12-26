@@ -1,3 +1,2 @@
-- **Looks like TwinDesk's own tabs:** the same cards, buttons and fields, in line with the heading.
-- Fixed: the list to sort by was white on white.
-- Fixed: “Starting…” showed through the page.
+- Fixed: a note changed while Notchie’s Note page was open froze TwinDesk.
+- A note made in Notchie is named by its whole first line, not by the first letters typed.

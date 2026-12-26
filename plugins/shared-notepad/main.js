@@ -234,12 +234,19 @@ exports.activate = (ctx) => {
 
   // ---- other plugins on this computer: Notchie's Note page shows these notes and writes in them ----
   const NAME = Symbol.for('twindesk.shared-notepad'), heard = new Set();
-  const tellPlugins = () => { for (const fn of heard) { try { fn(); } catch (e) { ctx.log(`A plugin that uses the notes: ${e.message}`); } } };
+  // (a copy: one that stops listening and starts again while it is told would be told for ever)
+  const tellPlugins = () => { for (const fn of [...heard]) { try { fn(); } catch (e) { ctx.log(`A plugin that uses the notes: ${e.message}`); } } };
+  // A note named by its first line goes on being named by it.
+  const lineOf = (t) => t.trim().split('\n')[0].slice(0, 60);
+  const write = (id, text) => {
+    const cur = liveDoc(id), was = lineOf(cur.text), now = lineOf(String(text));
+    change(id, was && now && cur.title === cleanTitle(was) ? { text, title: now } : { text });
+  };
   const bridge = {
     v: 1,
     list: () => live().map((d) => ({ id: d.id, title: d.title, text: d.text, updatedAt: d.updatedAt })),
     create: (title, text) => create(title, text).id,
-    change: (id, text) => { change(id, { text }); },
+    change: write,
     remove: (id) => { remove(id); },
     on: (fn) => { heard.add(fn); return () => heard.delete(fn); },
   };
