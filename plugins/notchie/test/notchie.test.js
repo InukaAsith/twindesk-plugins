@@ -316,8 +316,17 @@ test('the pages: their order, names and parts, and a page of one’s own, kept a
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-lay-')), file = path.join(dir, 'layout.json'), OWN = ['music', 'devices', 'today', 'note'];
   try {
     const l = new Layout(file, OWN);
-    assert.deepStrictEqual([l.pages.length, new Layout(file, OWN, true).pages.map((p) => [p.name, p.items.length]), new Layout(file, OWN, true).order.at(-1)], [0, [['Widgets', 7]], 'p-widgets'], 'the widgets are there from the start');
+    assert.deepStrictEqual([l.pages.length, new Layout(file, OWN, true).pages.map((p) => [p.name, p.items.length]), new Layout(file, OWN, true).order.at(-1)], [0, [['Widgets', 6]], 'p-widgets'], 'the widgets are there from the start');
     assert.deepStrictEqual([l.sort(['today', 'music']), l.act({ a: 'move', id: 'today', by: -1 }), l.order], [['music', 'today'], true, ['music', 'today', 'devices', 'note']]);
+    { // dragged; an icon of one's own; and the widgets of 2.2.0 go along, unless somebody changed them
+      const f2 = path.join(dir, 'drag.json'), d = new Layout(f2, OWN, true), its = () => d.find('p-widgets').items, first = its()[0].id;
+      assert.deepStrictEqual([d.act({ a: 'place', id: 'note', before: 'music' }), d.act({ a: 'place', id: 'music', before: '' }), d.act({ a: 'place', id: 'note', before: 'nobody' }), d.act({ a: 'place', id: 'note', before: 'note' }), d.order], [true, true, false, false, ['note', 'devices', 'today', 'p-widgets', 'music']]);
+      assert.ok(d.act({ a: 'itemplace', id: 'p-widgets', item: first, before: its()[2].id }) && its()[1].id === first && d.act({ a: 'partplace', id: 'music', part: 'loud', before: 'time' }) && !d.act({ a: 'partplace', id: 'note', part: 'names', before: '' }));
+      assert.ok(d.act({ a: 'icon', id: 'note', value: 'star' }) && !d.act({ a: 'icon', id: 'note', value: '<b>' }) && !d.act({ a: 'icon', id: 'nobody', value: 'star' }));
+      const r = new Layout(f2, OWN, true); assert.deepStrictEqual([r.order[0], r.part('music').order[0], r.look().icons], ['note', 'loud', { note: 'star' }]); assert.ok(r.act({ a: 'icon', id: 'note', value: '' }) && !Object.keys(r.icons).length);
+      const old = (n) => ['clock', 'cpu', 'memory', 'volume', 'brightness', 'media', 'mixer'].slice(0, n).map((what) => ({ k: 'widget', what })), read = (n) => { fs.writeFileSync(f2, JSON.stringify({ pages: [{ id: 'p-widgets', name: 'Widgets', items: old(n) }] })); return new Layout(f2, OWN, true).find('p-widgets').items.map((x) => x.what); };
+      assert.deepStrictEqual([read(7).some((x) => ['clock', 'media'].includes(x)), read(6).includes('clock')], [false, true]);
+    }
     assert.deepStrictEqual([l.act({ a: 'move', id: 'music', by: -1 }), l.act({ a: 'move', id: 'nobody', by: 1 }), l.act({ a: 'constructor' })], [false, false, false]);
     assert.ok(l.act({ a: 'name', id: 'music', value: ' Songs\n ' }) && l.act({ a: 'part', id: 'music', part: 'loud', value: false }) && l.act({ a: 'partmove', id: 'music', part: 'keys', by: -1 }));
     assert.ok(l.act({ a: 'part', id: 'today', part: 'events', value: false }) && !l.part('today').off.length, 'the events stay');

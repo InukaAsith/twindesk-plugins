@@ -50,7 +50,13 @@ class Music {
     const x = { device, app: m.app, title: m.title, artist: m.artist, album: m.album, playing: m.playing, position: null, duration: null, art: same ? was.art : '', at: Date.now(), gone: !!(same && was.gone && !(m.playing && !was.playing)) };
     const put = () => { if (device) this.phones.set(device, x); else this.here = x; };
     put();
-    if (same && was.art) { x.position = null; return this._pick(); }
+    if (same && was.art) { // paused, or on again: it is where it was, and the player is asked once as it plays on
+      x.duration = was.duration;
+      x.position = was.position === null ? null : Math.min(was.duration || Infinity, was.position + (was.playing ? (x.at - was.at) / 1000 : 0));
+      this._pick();
+      if (x.playing) { await this._read(x); if (this.now === x) this.changed(false); }
+      return undefined;
+    }
     await this._read(x);
     this._pick();
     this._cover(x, was);

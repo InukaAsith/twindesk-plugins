@@ -36,15 +36,17 @@ function pages(o) {
   // ---- the pages: each a line with its place, its name, whether it shows, and what is on it ----
   const { layout } = o, order = layout.order.filter((id) => id !== 'windows' || o.windows), catalog = layout.pages.length ? o.catalog() : [];
   const itemOf = (x) => {
-    if (x.k === 'widget') return { id: x.id, label: WIDGETS[x.what][0], sub: 'Widget', w: x.w };
+    if (x.k === 'widget') return { id: x.id, label: WIDGETS[x.what][0], sub: 'Widget', w: x.w, icon: SIGN[x.what] };
     const a = catalog.find((y) => y.id === x.action);
     return { id: x.id, label: x.label || (a ? a.label : x.action), sub: a ? a.group : 'Not available', w: x.w, action: true, name: x.label, icon: x.icon || 'bolt', fields: ((a && a.fields) || []).map((f) => ({ ...f, value: x.args[f.key] === undefined ? '' : x.args[f.key], options: f.type === 'device' ? [{ value: '', label: 'The last one connected' }, ...o.devices] : undefined })) };
   };
+  const SIGN = { clock: 'focus', media: 'music', cpu: 'chip', memory: 'chip', battery: 'power', volume: 'loud', brightness: 'sun', mixer: 'loud', event: 'today', focus: 'focus', devices: 'devices', note: 'note' };
   const pageRow = (id, i) => {
     const own = layout.find(id), key2 = id === 'clips' ? 'clips' : `tab${id[0].toUpperCase()}${id.slice(1)}`, has = DEF.has(key2), P = PARTS[id], part = P && layout.part(id);
     return {
       key: `page:${id}`, label: o.titleOf(id), hint: own ? 'Widgets and actions' : id === 'power' ? 'Opens from the battery ring' : id === 'notchie' ? 'Opens with a click on Notchie' : has && DEF.get(key2).hint ? DEF.get(key2).hint : '', kind: 'page', id, first: i === 0, last: i === order.length - 1, name: own ? own.name : layout.names[id] || '', original: o.PAGES[id] || '',
       toggle: own ? { op: 'layout', args: { a: 'on', id }, value: own.on } : has ? { op: 'set', args: { key: key2 }, value: s[key2] } : null,
+      icon: own ? own.icon : layout.icons[id] || id, bar: !['power', 'notchie'].includes(id),
       moves: !!(P && P.moves), parts: P ? part.order.map((x) => ({ id: x, label: P.of[x], on: !part.off.includes(x), stays: (P.stays || []).includes(x) })) : [],
       own: own ? { icon: own.icon, items: own.items.map(itemOf) } : null,
     };
@@ -68,7 +70,7 @@ function pages(o) {
       { title: 'Hiding', rows: rows('show', 'edge', 'tuck', o.full ? { label: DEF.get('full').label, hint: o.full, kind: 'info', value: '' } : 'full') },
       { title: 'Input', rows: rows('wheel') },
     ] },
-    { id: 'pages', title: 'Pages', cards: [{ note: 'The arrows change the order. Edit has the name of a page and what is on it.', rows: [...order.map((id, i) => ({ ...pageRow(id, i), adding: layout.find(id) ? adding : null })), { label: 'Another page of widgets', hint: 'The Deck’s widgets and actions: sliders, CPU, app volumes, apps, shortcuts and more', kind: 'button', button: 'Add', op: 'layout', args: { a: 'add' }, opens: true }] }, ...(s.tabNote ? [{ title: 'Notes', rows: rows(row('sharedNotes', o.shared ? {} : { kind: 'info', value: 'Not installed', hint: 'With the Shared notepad plugin the Note page has the same notes on all your computers' })) }] : []), ...(o.windows && s.tabWindows ? [{ title: 'Windows', rows: rows('desks', o.carry && 'carry') }] : [])] },
+    { id: 'pages', title: 'Pages', cards: [{ note: 'Drag the icons and what is on a page to where you want them. The list below does the same with buttons.', rows: [{ key: 'editor', label: '', hint: '', kind: 'editor', pages: order.map((id, i) => pageRow(id, i)), adding, icons: ICONS }, ...order.map((id, i) => ({ ...pageRow(id, i), adding: layout.find(id) ? adding : null })), { label: 'Another page of widgets', hint: 'The Deck’s widgets and actions: sliders, CPU, app volumes, apps, shortcuts and more', kind: 'button', button: 'Add', op: 'layout', args: { a: 'add' }, opens: true }] }, ...(s.tabNote ? [{ title: 'Notes', rows: rows(row('sharedNotes', o.shared ? {} : { kind: 'info', value: 'Not installed', hint: 'With the Shared notepad plugin the Note page has the same notes on all your computers' })) }] : []), ...(o.windows && s.tabWindows ? [{ title: 'Windows', rows: rows('desks', o.carry && 'carry') }] : [])] },
     { id: 'media', title: 'Media', cards: [{ rows: rows('devicesMedia', !widget && 'titles', 'glow') }, { title: 'Lyrics', rows: rows('lyrics', ...(s.lyrics ? ['lyricsLook', !widget && 'restLyrics', !widget && s.restLyrics && (round ? 'notchLine' : 'lineWide')] : [])) }] },
     { id: 'alerts', title: 'Notifications', cards: [
       { rows: rows('popNotify', s.popNotify && 'popReply', s.popNotify && 'pending', o.system && row('sysNotify', o.systemWhy ? { hint: o.systemWhy, bad: true } : {}), 'popCall', 'popFile', 'popSend', 'popSong', 'popDevice', 'popBlue', 'popCharge', 'popRezume') },

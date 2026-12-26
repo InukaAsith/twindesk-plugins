@@ -484,6 +484,18 @@ async function run() {
   for (const id of ['type', 'widget', 'position']) { await sj(`document.querySelector('[data-tab="${id}"]').click()`); assert.ok(await sj("document.querySelectorAll('.row').length > 0"), id); if (shots) { await tick(120); fs.writeFileSync(path.join(shots, `settings-w-${id}.png`), (await sp.webContents.capturePage()).toPNG()); } }
   await set({ style: 'island' }); await until(async () => { await sj('load()'); return sj("!document.querySelector('[data-tab=\"widget\"]')"); }, 'and only then');
   await sj("document.querySelector('[data-tab=\"shape\"]').click()"); await sj("(() => { const i = document.querySelector('[data-key=\"wider\"] input'); i.value = 130; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()"); await until(() => w.settings.wider === 130, 'the slider');
+  // The pages by dragging: a widget to another place, wider, a page along the bar, a part hidden with a click.
+  { const drag = (from, dx, dy) => sj(`(() => { const e = document.querySelector('${from}'), r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, go = (k, a, b, on) => on.dispatchEvent(new PointerEvent(k, { bubbles: true, button: 0, clientX: a, clientY: b })); go('pointerdown', x, y, e); for (let i = 1; i <= 8; i++) go('pointermove', x + ${dx} * i / 8, y + ${dy} * i / 8, e); go('pointerup', x + ${dx}, y + ${dy}, e); })()`);
+    const has = () => sj("[...document.querySelectorAll('.stage .tile')].map((x) => x.title)"), pagesNow = () => sj("[...document.querySelectorAll('.dock > div')].map((x) => x.dataset.id)");
+    const mine = await w.call('layout', { a: 'add' }); await sj('load()'); await sj(`chosen = '${mine}'; document.querySelector('[data-tab="pages"]').click(); drawn = ''; draw()`); await until(async () => (await has())[0] === 'CPU', 'its widgets'); assert.deepStrictEqual((await has()).slice(0, 3), ['CPU', 'Memory', 'Batteries']);
+    if (shots) { await tick(150); fs.writeFileSync(path.join(shots, 'editor.png'), (await sp.webContents.capturePage()).toPNG()); }
+    const wide = await sj("document.querySelector('.stage .tile').offsetWidth"); await drag('.stage .tile', wide + 6, 0); await until(async () => (await has())[0] === 'Memory', 'dragged behind the next');
+    await drag('.stage .tile .grip', wide + 6, 0); await until(() => sj("all.find((x) => x.id === 'pages').cards[0].rows[0].pages.find((x) => x.own).own.items[0].w === 2"), 'wider'); await until(() => js('L.layout.pages[0].items[0].w === 2'), 'on Notchie too'); await tick(80);
+    const at = await pagesNow(); await sj(`document.querySelector('.dock [data-id="${at[1]}"]').focus(); document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))`); await until(async () => (await pagesNow())[0] === at[1], 'by the keyboard');
+    await sj("(() => { for (const k of ['pointerdown', 'pointerup']) document.querySelector('.dock [data-id=\"music\"]').dispatchEvent(new PointerEvent(k, { bubbles: true, button: 0 })); })()"); await until(async () => (await has()).includes('Volume: shown'), 'another page');
+    await sj("(() => { for (const k of ['pointerdown', 'pointerup']) document.querySelector('.stage [data-id=\"loud\"]').dispatchEvent(new PointerEvent(k, { bubbles: true, button: 0 })); })()"); await until(async () => (await has()).includes('Volume: hidden'), 'a part hidden');
+    if (shots) { await tick(150); fs.writeFileSync(path.join(shots, 'editor-music.png'), (await sp.webContents.capturePage()).toPNG()); }
+    await w.call('layout', { a: 'part', id: 'music', part: 'loud', value: true }); await w.call('layout', { a: 'move', id: at[1], by: 1 }); await w.call('layout', { a: 'remove', id: mine }); }
   await sj("document.querySelector('[data-tab=\"keys\"]').click()"); await sj("document.querySelector('[data-key=\"key:devices\"] .keys').click(); dispatchEvent(new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', ctrlKey: true, altKey: true }))"); await until(() => sj("/Control \\+ Alt \\+ D/.test(document.querySelector('[data-key=\"key:devices\"]').textContent)"), 'a shortcut');
   sp.destroy();
   if (PART) return end();
@@ -1064,6 +1076,14 @@ async function run() {
     await until(() => js("body.classList.contains('lined') && $('rest-line').textContent === 'and send them through the sky'"), 'the line on the closed shape'); await settled();
     assert.ok(await T("const p = wrap.getBoundingClientRect(), l = $('rest-line').getBoundingClientRect(), a = art.getBoundingClientRect(); return Math.round(p.width / L.k / L.q) === 280 && l.left > a.right && l.right <= p.right && faceAt.style.opacity === '0'"), 'from the cover to the end');
     await shot('next-line');
+    // paused the line goes and the shape is small again; on again it comes back by itself, nobody pointing at it
+    { const wide = await js('wrap.getBoundingClientRect().width'); w.play({ ...SONG, title: 'Paper Sky', state: 'paused', position: 50 }); await until(() => js("!music.playing && !body.classList.contains('lined')"), 'no line while paused'); await settled(); assert.ok(await js('wrap.getBoundingClientRect().width') < wide - 40, 'small again');
+      await tick(300); w.play({ ...SONG, title: 'Paper Sky', position: 50 }); await until(() => js("music.playing && body.classList.contains('lined') && $('rest-line').textContent === 'and send them through the sky'"), 'the line again'); await settled(); assert.strictEqual(await js('inside'), false); assert.ok(Math.abs(await js('wrap.getBoundingClientRect().width') - wide) < 2, 'as wide as before'); }
+    // louder only on the shape itself: not beside it, where its window still is, nor on a pop-up that came in the way
+    { const level = () => js('sound.level'), roll = (x, y) => js(`dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: ${x}, clientY: ${y} })); 0`); await js("sound = { ...(sound || {}), level: 0.4, muted: false }; 0"); const r = await js('(() => { const r = wrap.getBoundingClientRect(); return [r.left, r.right, r.top + r.height / 2, r.bottom]; })()');
+      await roll(r[0] - 8, r[2]); await roll(r[1] + 8, r[2]); await roll((r[0] + r[1]) / 2, r[3] + 8); assert.strictEqual(await level(), 0.4, 'beside it nothing');
+      await js("HEAR.pop({ pop: { kind: 'charge', level: 76 } })"); await mode('pop'); await settled(); await roll((r[0] + r[1]) / 2, r[2]); assert.strictEqual(await level(), 0.4, 'nor on other news'); await js('popNext(0)'); await mode('rest'); await settled();
+      await roll((r[0] + r[1]) / 2, r[2]); assert.ok(Math.abs(await level() - 0.44) < 0.001, 'on it, louder'); await mode('pop'); await js("clearTimeout(popTimer); pop = null; waiting = []; go('rest')"); await settled(); }
     await js('music.position = 171; music.heard = performance.now(); sing(); 0'); await until(() => js("$('rest-line').classList.contains('over')"), 'a long one goes past');
     await js("music.position = 50; music.heard = performance.now(); open('music')"); await mode('tray'); await settled();
     await until(() => js("body.classList.contains('beside') && document.querySelector('#lines .on').textContent === 'and send them through the sky'"), 'beside the song');
@@ -1146,6 +1166,9 @@ async function run() {
     // round a real notch the line is in a strip under it
     await js("music.position = 50; music.heard = performance.now(); saw(); clearTimeout(popTimer); pop = null; waiting = []; inside = false; HEAR.look({ look: { ...L, notch: { width: 190, height: 38 }, style: 'notch', k: 1, q: 1, flat: { top: true } } }); go('rest')"); await until(() => js("body.classList.contains('lined')"), 'there too'); await settled(); await shot('next-notch-line');
     assert.ok(await T("const l = $('rest-line').getBoundingClientRect(), p = wrap.getBoundingClientRect(); return l.top >= 38 && l.bottom <= p.bottom && art.getBoundingClientRect().bottom <= 38"), 'below the notch, the cover beside it');
+    await js("open('music')"); await mode('tray'); await settled(); await shot('next-notch-lyrics');
+    assert.deepStrictEqual(await T("const r = (q) => document.querySelector(q).getBoundingClientRect(), p = wrap.getBoundingClientRect(), b = r('#m-devs'), t = r('#time'), f = r('#face [data-p=\"skin\"]'); return [body.classList.contains('beside'), b.left >= p.left + p.width / 2 + 95, b.right <= t.left, t.right <= f.left]"), [true, true, true, true], 'right of the notch: its button, the time, Notchie');
+    await js("inside = false; go('rest')"); await settled();
     await js("HEAR.look({ look: { ...L, notchLine: false } }); go('rest')"); assert.ok(!await js("body.classList.contains('lined')"), 'or not'); await opt('popReply', true); await opt('popReply', false); await opt('popReply', true); await settled();
 
     // a page of one's own, the order of the pages, their names and parts
@@ -1154,17 +1177,26 @@ async function run() {
     const more2 = await w.call('layout', { a: 'add' }); assert.ok(/^p-/.test(more2)); await w.call('layout', { a: 'remove', id: more2 });
     await w.call('layout', { a: 'move', id: 'today', by: -1 }); await w.call('layout', { a: 'name', id: 'shelf', value: 'Files' });
     await tick(80); assert.deepStrictEqual(await js("[nameOf('shelf'), L.tabs.indexOf('today') < L.tabs.indexOf('notifs'), nameOf(L.tabs.at(-1))]"), ['Files', true, 'Widgets']);
-    await js(`open('${id}')`); await mode('tray'); await until(() => js("$('board').children.length === 8 && /%|\\d/.test(document.querySelector('.b-memory b').textContent)"), 'its widgets'); await settled(); await until(() => js("/Web/.test($('board').textContent)"), 'the mixer'); await settled(); await shot('next-board');
+    await js(`open('${id}')`); await mode('tray'); await until(() => js("$('board').children.length === 7 && /%|\\d/.test(document.querySelector('.b-memory b').textContent)"), 'its widgets'); await settled(); await until(() => js("/Web/.test($('board').textContent)"), 'the mixer'); await settled(); await shot('next-board');
     await js("document.querySelector('.b-action').click()"); await tick(150);
     await w.call('layout', { a: 'part', id: 'music', part: 'loud', value: false }); await w.call('layout', { a: 'partmove', id: 'music', part: 'keys', by: -1 }); await w.call('layout', { a: 'partmove', id: 'music', part: 'keys', by: -1 });
     await js("show('music')"); await settled(); assert.ok(await T("return document.querySelector('.loud').getBoundingClientRect().height === 0 && document.querySelector('.keys').getBoundingClientRect().top < document.querySelector('.time').getBoundingClientRect().top"), 'as the person has it'); await shot('next-parts');
 
+    // what came stands clear of Notchie on the closed shape, however narrow that is
+    await js("window.keptM = music; HEAR.music({ music: null, places: [], on: 'here' }); window.keptL = L; saw(); unseen.set('n9', { id: 'n9', title: 'Ada North', app: 'Chat' }); 0");
+    for (const [name, l] of Object.entries({ narrow: "{ narrow: true, clock: 'off' }", wide: "{ narrow: false, clock: 'off' }", clock: "{ narrow: false, clock: 'time' }" })) for (const style of ['notch', 'island']) {
+      await js(`inside = false; HEAR.look({ look: { ...keptL, notch: null, style: '${style}', pending: true, ...${l} } }); newsLeft(); go('rest')`); await settled(); await shot(`next-news-${style}-${name}`);
+      const g = await js("(() => { const p = wrap.getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(), n = document.querySelector('#rest-news .app-sign').getBoundingClientRect(), t = $('left-time').textContent && $('left-time').getBoundingClientRect(); return [n.left - f.right, f.left - (t ? t.right : p.left), p.right - n.right].map((x) => Math.round(x * 10) / 10); })()");
+      assert.ok(g.every((x) => x >= 4), `${style} ${name}: room between them, ${g}`);
+    }
+    await js("unseen.clear(); HEAR.look({ look: keptL }); newsLeft(); HEAR.music({ music: { ...keptM, ago: 0 } }); 0"); await settled();
+
     // the same height everywhere, no animation at all, and there only while something is live
     await opt('high', 'lock'); await opt('trayHigh', 300); const high = []; for (const t of ['music', 'today', 'shelf', 'notifs', id]) { await js(`show('${t}')`); await settled(); high.push(Math.round((await js('wrap.getBoundingClientRect().height / L.k')))); } assert.strictEqual(new Set(high).size, 1, `one height: ${high}`); await opt('high', 'page');
     await opt('still', true); assert.deepStrictEqual(await js("[motion()[0], L.calm, L.waves, body.classList.contains('still')]"), [0, true, false, true]); await opt('still', false);
-    await js("inside = false; go('rest')"); await opt('show', 'live'); assert.strictEqual(await js('home()'), 'rest'); w.play({ ...SONG, title: 'Paper Sky', state: 'paused' }); await until(() => js("mode === 'away'"), 'gone while nothing goes on'); w.play({ ...SONG, title: 'Paper Sky' }); await until(() => js("mode === 'rest'"), 'and back'); await opt('show', 'always');
+    await js("inside = false; go('rest')"); await opt('show', 'live'); assert.strictEqual(await js('home()'), 'rest'); await opt('motion', 'smooth'); w.play({ ...SONG, title: 'Paper Sky', state: 'paused' }); await until(() => js('!music.playing'), 'paused'); await tick(600); assert.deepStrictEqual(await js("[mode, wrap.classList.contains('gone')]"), ['rest', false], 'it stays a moment'); await until(() => js("wrap.classList.contains('gone')"), 'then it hops off'); await until(() => js("mode === 'away'"), 'gone while nothing goes on'); await opt('motion', 'none'); w.play({ ...SONG, title: 'Paper Sky' }); await until(() => js("mode === 'rest'"), 'and back'); await opt('show', 'always');
     await js("HEAR.music({ music: null, places: [], on: 'here' }); glance = []; inside = true; go('peek')"); await until(() => js("!body.classList.contains('hello')"), 'the greeting goes'); await settled(); assert.ok(await js("wrap.getBoundingClientRect().width / L.k") <= 210, 'no wider than the time'); assert.ok(await js("$('g-time').getBoundingClientRect().top > 0"), 'and nothing of it scrolled away'); await shot('next-card');
-    const s2 = await w.call('settings', {}); assert.ok(s2.find((p) => p.id === 'pages').cards[0].rows.some((r) => r.own && r.own.items.length === 8 && r.adding.actions.some((a) => a.value === 'volume.set') && r.adding.actions.length > 30) && s2.find((p) => p.id === 'keys').cards.length === 5);
+    const s2 = await w.call('settings', {}); assert.ok(s2.find((p) => p.id === 'pages').cards[0].rows.some((r) => r.own && r.own.items.length === 7 && r.adding.actions.some((a) => a.value === 'volume.set') && r.adding.actions.length > 30) && s2.find((p) => p.id === 'keys').cards.length === 5);
   }
 
   // ---- its page, and off ----
