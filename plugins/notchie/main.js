@@ -27,8 +27,8 @@ const { Layout } = require('./lib/layout.js');
 const { Board } = require('./lib/board.js');
 const { Notes } = require('./lib/notes.js');
 
-const TABS = ['music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
-const PAGES = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
+const TABS = ['home', 'music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
+const PAGES = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
 // What a shortcut can do, by group.
 const nth = (n, id, label) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${id}${i + 1}`, `${label} ${i + 1}`]));
 const ACTIONS = {
@@ -46,11 +46,11 @@ exports.activate = (ctx) => {
   const os = ctx.system.os;
   const extra = new Widget.Options(path.join(ctx.dataDir(), 'widget.json'));
   let s = { ...ctx.settings(), ...extra.now }; // and, for the Widget, where the taskbar or the Dock has room for it: s.bar, s.facts
-  const layout = new Layout(path.join(ctx.dataDir(), 'layout.json'), TABS); // the pages' order and names, and pages of the person's own
+  const layout = new Layout(path.join(ctx.dataDir(), 'layout.json'), TABS, true); // the pages' order and names, and pages of the person's own
   let careful = false; // a graphics driver too old to be trusted with effects
   let tucked = false; // put away with a right click, till the pointer is held at the edge
   let win = null, notch = null, at = null, displays = [], covered = false, shown = '', sound = null, stopTimer = null;
-  let focus = null; // {kind: 'focus' | 'rest', ends, left (paused), whole}
+  let focus = null; // {kind: 'focus' | 'rest', ends, left (paused), whole}, or the stopwatch: {kind: 'watch', since, left (so far, paused)}
   let quiet = Date.now() + 4000; // what TwinDesk says as it starts isn't news
   const shelf = new Shelf(path.join(ctx.dataDir(), 'shelf.json'));
   let up = false; // its page is there: as it starts it is told everything, so nothing before that but news
@@ -79,12 +79,12 @@ exports.activate = (ctx) => {
   // What opens the tray. With the small card first, the pointer on it only brings that.
   const opening = () => (s.peek !== 'tray' && s.open === 'hover' ? 'click' : s.open);
   const look = () => {
-    const { theme, accent, motion, wait, edge, waves, devicesMedia, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive, show, high, trayHigh, lyricsLook, restLyrics, lineWide, glow, popReply } = calmed();
+    const { theme, accent, motion, wait, edge, waves, devicesMedia, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive, show, high, trayHigh, lyricsLook, restLyrics, lineWide, glow, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello } = calmed();
     const k = G.scale(s), own = style() === 'notch', d = G.displayOf(displays, s), widget = G.widget(s) && s.bar, px = (v) => v / k;
     // The page is drawn k times as big, a Mac's notch is not.
     return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
      aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
-      q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, layout: layout.look() } };
+      q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello, layout: layout.look() } };
   };
   // Without animations each of them is off, whatever is picked; with an old graphics driver only what is drawn again and again.
   const calmed = () => ({ ...s, ...(careful ? { waves: false, frames: 'saver' } : {}), ...(s.still ? { motion: 'none', alive: 'off', waves: false, blink: false, acts: false, shift: false, dance: 'off', look: false, titles: false, frames: 'saver' } : {}) });
@@ -323,7 +323,7 @@ exports.activate = (ctx) => {
 
   // ---- the phones' notifications: TwinDesk keeps them, and they are read while their tab shows ----
   function alerts() {
-    if (shown !== 'notifs') return;
+    if (shown !== 'notifs' && shown !== 'home') return;
     let off = 0;
     const list = [], phones = ctx.phone.devices();
     if (!s.private) for (const p of phones) { try { for (const x of ctx.phone.notifications.list(p.id)) list.push({ ...x, device: p.id, from: phones.length > 1 ? p.name : '', text: String(x.text || '').slice(0, 1000), actions: (x.actions || []).filter((a) => a.label).slice(0, 3) }); } catch (_) { off++; } }
@@ -341,6 +341,17 @@ exports.activate = (ctx) => {
     else if (m.a === 'act') await N.act(id, Number(m.i), dev);
     else if (m.a === 'dismiss') await N.dismiss(id, dev);
     ctx.after(250, alerts);
+  }
+
+  // Those nobody has looked at: is each still on its phone? Asked only while there are any.
+  let waits = [], stopWait = null;
+  function watch(l) {
+    waits = l.map((x) => ({ id: String(x.id), device: String(x.device || '') }));
+    if (!waits.length) { if (stopWait) { stopWait(); stopWait = null; } return; }
+    stopWait ||= ctx.every(15000, () => {
+      const gone = waits.filter((x) => { if (!x.device) return !system.list().some((y) => y.id === x.id); try { return !ctx.phone.notifications.list(x.device).some((y) => y.id === x.id); } catch (_) { return true; } }).map((x) => x.id); // (a phone that has gone took them along)
+      if (gone.length) say({ t: 'unseen', gone });
+    });
   }
 
   // ---- what was copied, the note, the shortcuts ----
@@ -369,7 +380,7 @@ exports.activate = (ctx) => {
     open: () => say({ t: 'toggle' }), card: () => say({ t: 'card' }), tuck: () => say({ t: 'tuckit' }), private: () => ctx.save({ private: !s.private }),
     play: () => music.act('toggle', { pos: 0 }), next: () => music.act('next', { pos: 0 }), prev: () => music.act('prev', { pos: 0 }), louder: () => turnUp(0.05), quieter: () => turnUp(-0.05), mute: async () => { const a = await ctx.computer.sound.get(); await ctx.computer.sound.set({ muted: !a.muted }); await readSound(); say({ t: 'loud' }); }, lyrics: () => ctx.save({ lyrics: !s.lyrics }),
     list: () => say({ t: 'toggle', tab: 'devices', part: 'list' }), sound: () => say({ t: 'toggle', tab: 'devices', part: 'sound' }), bluetooth: () => say({ t: 'toggle', tab: 'devices', part: 'bluetooth' }),
-    newnote: () => say({ t: 'toggle', tab: 'note', part: 'new' }), newtask: () => say({ t: 'toggle', tab: 'today', part: 'new' }), timer: () => timer(!focus ? 'start' : focus.ends ? 'pause' : 'go'), stoptimer: () => timer('stop'), clearalerts: () => alert({ a: 'clear', id: '', device: '' }),
+    newnote: () => say({ t: 'toggle', tab: 'note', part: 'new' }), newtask: () => say({ t: 'toggle', tab: 'today', part: 'new' }), timer: () => timer(!focus ? 'start' : focusView().running ? 'pause' : 'go'), stoptimer: () => timer('stop'), clearalerts: () => alert({ a: 'clear', id: '', device: '' }),
   };
   for (let i = 0; i < 4; i++) DO[`device${i + 1}`] = () => { const d = linked()[i]; if (d) say({ t: 'toggle', tab: 'devices', part: 'one', id: d.id }); else throw new Error(`Connected device ${i + 1}: there is none`); };
   for (let i = 0; i < 3; i++) DO[`mirror${i + 1}`] = async () => { const d = linked()[i]; if (!d) throw new Error(`Connected device ${i + 1}: there is none`); await devices.act(d.id, 'screen'); };
@@ -412,6 +423,8 @@ exports.activate = (ctx) => {
   const tasks = new Tasks(path.join(ctx.dataDir(), 'tasks.json'));
   let seen = null; // the days its page shows: [from, to]
   const today = () => { if (seen) say({ t: 'today', linked: !!calendar.link, why: calendarSays, events: calendar.range(...seen), tasks: tasks.view() }); };
+  const came = new Map(); // the devices that connected, and when
+  ctx.events.on('device.connected', (x) => { if (Date.now() >= quiet) came.set(x.device, Date.now()); });
   // What is left of this day, the next first: for the small card while nothing plays.
   function glance() {
     if (!s.tabToday) return say({ t: 'glance', list: [] });
@@ -479,7 +492,8 @@ exports.activate = (ctx) => {
     if (id === 'rezume') say({ t: 'rezume', offer: rezume(), on: rezumeOn() });
     if (id === 'windows') listWindows().catch(tell);
     if (id === 'clips') sayClips();
-    if (id === 'notifs') alerts();
+    if (id === 'notifs' || id === 'home') alerts();
+    if (id === 'home') { glance(); say({ t: 'devices', devices: devices.list() }); say({ t: 'rezume', offer: rezume(), on: rezumeOn() }); }
     if (id) sayCells();
     if (id === 'note') sayNote();
     if (layout.find(id)) { board.open(); if (board.has('media', 'volume')) readSound().catch(() => {}); if (board.has('event')) glance(); if (board.has('devices')) say({ t: 'devices', devices: devices.list() }); } else board.close();
@@ -528,7 +542,7 @@ exports.activate = (ctx) => {
       case 'look': return music.look();
       case 'unplay': return music.dismiss();
       case 'place': return music.choose(String(m.id));
-      case 'glance': glance(); if (s.tabToday && calendar.link) { await readCalendar(1800000); glance(); } return undefined;
+      case 'glance': for (const [id, at2] of came) if (Date.now() - at2 > 300000) came.delete(id); say({ t: 'devices', devices: devices.list(), came: [...came.keys()] }); if (shelf.size) say({ t: 'shelf', count: shelf.size, items: shelf.view() }); glance(); if (s.tabToday && calendar.link) { await readCalendar(1800000); glance(); } return undefined;
       case 'lyrics': return words(m);
       case 'media': return music.act(m.a, { pos: Number(m.pos) || 0 });
       case 'sound': return m.level === undefined ? readSound() : volume({ level: Math.min(1, Math.max(0, Number(m.level) || 0)), ...(m.muted === undefined ? {} : { muted: m.muted === true }) });
@@ -555,6 +569,7 @@ exports.activate = (ctx) => {
       case 'focus': return timer(m.a, Number(m.minutes));
       case 'output': await ctx.computer.sound.output(String(m.id)); return readSound();
       case 'bluetooth': return connectBlue(String(m.id), m.on === true, String(m.name || ''));
+      case 'pending': return watch(Array.isArray(m.list) ? m.list.slice(0, 40) : []);
       case 'press': { const why = await board.run(String(m.page), String(m.item)); if (why) tell(new Error(why)); return undefined; }
       case 'bright': return board.bright(m.level, m.id);
       case 'window': return window(m);
@@ -575,8 +590,8 @@ exports.activate = (ctx) => {
   ctx.handle('picture', ({ id }) => shelf.picture(id));
 
   // ---- the focus timer: one timer, for its end; the page counts while someone looks ----
-  const focusView = () => (focus ? { ...focus, left: focus.ends ? Math.max(0, focus.ends - Date.now()) : focus.left, running: !!focus.ends } : null);
-  function begin(kind, minutes) { const whole = (minutes >= 1 && minutes <= 600 ? minutes : s[kind]) * 60000; focus = { kind, whole, ends: Date.now() + whole, left: whole }; }
+  const focusView = () => (focus && focus.kind === 'watch' ? { ...focus, left: focus.since ? Date.now() - focus.since : focus.left, running: !!focus.since } : focus ? { ...focus, left: focus.ends ? Math.max(0, focus.ends - Date.now()) : focus.left, running: !!focus.ends } : null);
+  function begin(kind, minutes) { const whole = (minutes >= 1 / 60 && minutes <= 1440 ? minutes : s[kind]) * 60000; focus = { kind, whole, ends: Date.now() + whole, left: whole }; }
   function arm() {
     if (stopTimer) stopTimer();
     stopTimer = null;
@@ -592,11 +607,16 @@ exports.activate = (ctx) => {
   }
   function timer(a, minutes) {
     if (a === 'start') begin('focus', minutes);
+    if (a === 'watch') focus = { kind: 'watch', since: Date.now(), left: 0, whole: 60000 };
+    if (focus && focus.kind === 'watch') {
+      if (a === 'pause' && focus.since) { focus.left = Date.now() - focus.since; focus.since = 0; } else if (a === 'go' && !focus.since) focus.since = Date.now() - focus.left; else if (a === 'stop') focus = null;
+      return arm();
+    }
     if (a === 'more' && focus) { const by = 300000; focus.whole += by; if (focus.ends) focus.ends += by; else focus.left += by; }
     if (a === 'pause' && focus && focus.ends) { focus.left = focus.ends - Date.now(); focus.ends = 0; }
     if (a === 'go' && focus && !focus.ends) focus.ends = Date.now() + focus.left;
     if (a === 'stop') focus = null;
-    arm();
+    return arm();
   }
 
   // ---- files on their way: TwinDesk says when one starts and ends; how far it is is asked only in between ----
@@ -729,7 +749,7 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { notes.close(); board.close(); capsules.stop(); ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
+  ctx.onStop(() => { watch([]); notes.close(); board.close(); capsules.stop(); ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
   for (const g of Object.values(KEYS())) for (const id of Object.keys(g)) if (keys[id]) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));

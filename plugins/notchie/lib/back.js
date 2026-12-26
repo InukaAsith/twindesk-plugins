@@ -53,7 +53,7 @@ class Back {
       if (this.root !== root || root.isDestroyed() || w.isDestroyed()) { done(''); return; }
       execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', BELONG(handle(root), handle(w), !!bar)], { timeout: 45000, windowsHide: true }, (e, out) => {
         const [said, msg] = e ? [''] : String(out).trim().split(' ');
-        if (said !== 'ok') this.log(`taskbar: ${e ? e.message.split('\n').pop() : said || 'nothing said'}`);
+        if (said !== 'ok' && this.root === root && !root.isDestroyed()) this.log(`taskbar: ${e ? e.message.split('\n').pop() : said || 'nothing said'}`);
         if (this.w === w) {
           if (Number(msg) && !root.isWindowMessageHooked(Number(msg))) root.hookWindowMessage(Number(msg), () => { this.barNow = ''; this.held = false; this._afresh(); });
           this.held = said === 'ok' && !!bar;

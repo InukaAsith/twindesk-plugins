@@ -8,6 +8,7 @@ const crypto = require('crypto');
 
 // The parts of a page that can go, and where two or more can change places.
 const PARTS = {
+  home: { moves: true, of: { clock: 'Time and what comes next', notif: 'Newest notification', rezume: 'ReZume', media: 'What is playing', focus: 'Focus timer', devices: 'Connected devices' } },
   music: { moves: true, of: { time: 'Place in the song', lyrics: 'Lyrics', keys: 'Previous, play, next', loud: 'Volume' } },
   windows: { moves: true, of: { apps: 'Windows', desks: 'Desktops' }, stays: ['apps'] },
   devices: { moves: true, of: { list: 'Devices', sound: 'Sound', bluetooth: 'Bluetooth' } },
@@ -22,6 +23,7 @@ const PARTS = {
 // What can stand on a page of one's own: [name, how wide at first (of 4)]
 const WIDGETS = { clock: ['Clock', 2], media: ['What is playing', 4], cpu: ['CPU', 1], memory: ['Memory', 1], battery: ['Batteries', 2], volume: ['Volume slider', 2], brightness: ['Brightness slider', 2], mixer: ['App volumes', 4], event: ['Next event or task', 2], focus: ['Focus timer', 2], devices: ['Connected devices', 4], note: ['Latest note', 4] };
 const ICONS = ['board', 'star', 'music', 'windows', 'devices', 'today', 'note', 'focus', 'web', 'keys', 'grid', 'folder', 'bolt', 'chip', 'dnd', 'notchie'];
+const START = ['clock', 'cpu', 'memory', 'volume', 'brightness', 'media', 'mixer'].map((what) => ({ k: 'widget', what }));
 const MAX_PAGES = 8, MAX_ITEMS = 24;
 const text = (v, n) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 const plain = (v) => typeof v === 'string' ? v.slice(0, 2000) : typeof v === 'boolean' || Number.isFinite(v) ? v : undefined;
@@ -37,15 +39,17 @@ function item(x) {
 }
 function page(x) {
   if (!x || !/^p-[a-z0-9]{1,16}$/.test(x.id)) return null;
-  return { id: x.id, name: text(x.name, 24) || 'My page', icon: ICONS.includes(x.icon) ? x.icon : 'board', on: x.on !== false, items: (Array.isArray(x.items) ? x.items : []).map(item).filter(Boolean).slice(0, MAX_ITEMS) };
+  return { id: x.id, name: text(x.name, 24) || 'Widgets', icon: ICONS.includes(x.icon) ? x.icon : 'board', on: x.on !== false, items: (Array.isArray(x.items) ? x.items : []).map(item).filter(Boolean).slice(0, MAX_ITEMS) };
 }
 const by = (list, id, n) => { const i = list.findIndex((x) => (x.id || x) === id), to = i + Math.sign(n); if (i < 0 || to < 0 || to >= list.length) return false; [list[i], list[to]] = [list[to], list[i]]; return true; };
 
 class Layout {
-  constructor(file, tabs) {
+  // ready: a page of widgets is there from the start; deleted, it stays away
+  constructor(file, tabs, ready = false) {
     this.file = file; this.own = tabs;
-    let had = {};
-    try { had = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (_) { /* as it comes */ }
+    let had = null;
+    try { had = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* as it comes */ }
+    if (!had || typeof had !== 'object') had = ready ? { pages: [{ id: 'p-widgets', name: 'Widgets', items: START }] } : {};
     this.pages = (Array.isArray(had.pages) ? had.pages : []).map(page).filter((x, i, l) => x && l.findIndex((y) => y && y.id === x.id) === i).slice(0, MAX_PAGES);
     this.names = {};
     for (const [k, v] of Object.entries(had.names || {})) if (tabs.includes(k) && text(v, 24)) this.names[k] = text(v, 24);
@@ -74,12 +78,12 @@ class Layout {
     const done = (() => {
       switch (m.a) {
         case 'move': return by(this.order, m.id, m.by);
-        case 'name': if (p) { p.name = text(m.value, 24) || 'My page'; return true; } if (!this.own.includes(m.id)) return false; if (text(m.value, 24)) this.names[m.id] = text(m.value, 24); else delete this.names[m.id]; return true;
+        case 'name': if (p) { p.name = text(m.value, 24) || 'Widgets'; return true; } if (!this.own.includes(m.id)) return false; if (text(m.value, 24)) this.names[m.id] = text(m.value, 24); else delete this.names[m.id]; return true;
         case 'icon': if (!p || !ICONS.includes(m.value)) return false; p.icon = m.value; return true;
         case 'on': if (!p) return false; p.on = m.value === true; return true;
         case 'part': { if (!Object.hasOwn(PARTS, m.id) || !Object.hasOwn(PARTS[m.id].of, m.part)) return false; const x = this.parts[m.id] = structuredClone(this.part(m.id)); x.off = x.off.filter((y) => y !== m.part); if (m.value === false && !(PARTS[m.id].stays || []).includes(m.part)) x.off.push(m.part); if (m.id === 'devices' && x.off.length === 3) x.off.pop(); return true; }
         case 'partmove': { if (!Object.hasOwn(PARTS, m.id) || !PARTS[m.id].moves) return false; const x = this.parts[m.id] = structuredClone(this.part(m.id)); return by(x.order, m.part, m.by); }
-        case 'add': { if (this.pages.length >= MAX_PAGES) return false; const x = page({ id: `p-${crypto.randomBytes(4).toString('hex')}`, name: m.value || 'My page', items: [{ k: 'widget', what: 'clock' }, { k: 'widget', what: 'cpu' }, { k: 'widget', what: 'memory' }, { k: 'widget', what: 'volume' }] }); this.pages.push(x); this.order.push(x.id); this.made = x.id; return true; }
+        case 'add': { if (this.pages.length >= MAX_PAGES) return false; const x = page({ id: `p-${crypto.randomBytes(4).toString('hex')}`, name: m.value || `Widgets${this.pages.length ? ` ${this.pages.length + 1}` : ''}`, items: START.slice(0, 5) }); this.pages.push(x); this.order.push(x.id); this.made = x.id; return true; }
         case 'remove': if (!p) return false; this.pages = this.pages.filter((x) => x !== p); this.order = this.order.filter((x) => x !== p.id); return true;
         case 'put': { const x = item(m.value); if (!p || !x || p.items.length >= MAX_ITEMS) return false; p.items.push(x); return true; }
         case 'take': if (!it) return false; p.items = p.items.filter((x) => x !== it); return true;

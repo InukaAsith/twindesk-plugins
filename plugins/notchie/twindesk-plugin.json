@@ -565,8 +565,8 @@
     {
       "key": "tuck",
       "type": "bool",
-      "label": "Right-click to hide",
-      "hint": "Point at the same edge to show it again",
+      "label": "Hold right-click to hide",
+      "hint": "A right click puts away the notification or the song that shows",
       "default": true
     },
     {

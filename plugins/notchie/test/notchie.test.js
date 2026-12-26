@@ -316,6 +316,7 @@ test('the pages: their order, names and parts, and a page of one’s own, kept a
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-lay-')), file = path.join(dir, 'layout.json'), OWN = ['music', 'devices', 'today', 'note'];
   try {
     const l = new Layout(file, OWN);
+    assert.deepStrictEqual([l.pages.length, new Layout(file, OWN, true).pages.map((p) => [p.name, p.items.length]), new Layout(file, OWN, true).order.at(-1)], [0, [['Widgets', 7]], 'p-widgets'], 'the widgets are there from the start');
     assert.deepStrictEqual([l.sort(['today', 'music']), l.act({ a: 'move', id: 'today', by: -1 }), l.order], [['music', 'today'], true, ['music', 'today', 'devices', 'note']]);
     assert.deepStrictEqual([l.act({ a: 'move', id: 'music', by: -1 }), l.act({ a: 'move', id: 'nobody', by: 1 }), l.act({ a: 'constructor' })], [false, false, false]);
     assert.ok(l.act({ a: 'name', id: 'music', value: ' Songs\n ' }) && l.act({ a: 'part', id: 'music', part: 'loud', value: false }) && l.act({ a: 'partmove', id: 'music', part: 'keys', by: -1 }));
@@ -331,7 +332,7 @@ test('the pages: their order, names and parts, and a page of one’s own, kept a
     const again = new Layout(file, OWN), y = again.find(id).items.at(-2);
     assert.deepStrictEqual([again.order, again.names, again.part('music'), y.args, y.w], [['music', 'today', 'devices', 'note', id], { music: 'Songs' }, { order: ['time', 'keys', 'lyrics', 'loud'], off: ['loud'] }, { level: 40 }, 4]);
     assert.deepStrictEqual(new Layout(file, [...OWN, 'ask']).order.includes('ask'), true, 'a page that is new finds its place');
-    assert.ok(again.act({ a: 'remove', id }) && !new Layout(file, OWN).pages.length);
+    assert.ok(again.act({ a: 'remove', id }) && !new Layout(file, OWN, true).pages.length, 'deleted, it stays away');
     fs.writeFileSync(file, '{"order":5,"pages":[{"id":"../x"},null],"parts":{"music":{"off":"x"},"__proto__":{}},"names":{"music":7}}');
     assert.deepStrictEqual([new Layout(file, OWN).order, new Layout(file, OWN).pages], [OWN, []]);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
