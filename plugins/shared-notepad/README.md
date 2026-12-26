@@ -11,6 +11,8 @@
 - **Search** in all your notes, and **find** in the open one.
 - **Copy**, **duplicate** or **export** a note as a `.txt` file.
 - **Undo** after clearing or deleting a note.
+- **In TwinDesk's own look**, light or dark, whatever its style or theme.
+- **In [Notchie](https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie) too**: its Note page has the same notes.
 - Font, text size, line wrap and the list's order, kept for each computer.
 
 ## Install

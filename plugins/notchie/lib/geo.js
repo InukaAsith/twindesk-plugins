@@ -6,20 +6,22 @@
 // [all of it, the resting shape once more]: the small ones shrink most where they always show, and stay readable open.
 const SIZES = { micro: [0.68, 0.66], mini: [0.76, 0.82], small: [0.86, 1], normal: [1, 1], large: [1.18, 1] };
 const FULL = { width: 588, height: 436 }; // the tray (560 × 410 for one device), the gap to the edge and a little for a bounce
+// Wider for a song's words beside it, higher for a menu that is locked to be: only while that is wanted, so the window is no larger than it has to be.
+const room4 = (s) => ({ width: s.lyrics && s.lyricsLook === 'beside' ? 668 : FULL.width, height: s.high === 'lock' ? Math.max(FULL.height, s.trayHigh + 76) : FULL.height });
 const PANE = { width: 452, height: 592 }; // at the middle of a side: a pane, less wide and higher
 const PLACES = ['top-left', 'top', 'top-right', 'left', 'right', 'bottom-left', 'bottom', 'bottom-right'];
 
 const scale = (s) => (SIZES[s.size] || SIZES.small)[0];
 const rest = (s) => (SIZES[s.size] || SIZES.small)[1];
 // A Mac's notch is as big as it is, whatever the size: the window has room for both sides of it (the date, the time and Notchie), and for the tray below.
-const full = (s, notch) => { const k = scale(s); if (aside(s)) return { width: Math.round(PANE.width * k), height: Math.round(PANE.height * k) }; const n = notch || { width: 0, height: 0 }; return { width: Math.round(Math.max(FULL.width * k, n.width + 288 * k)), height: Math.round(Math.max(FULL.height * k, n.height + 390 * k)) }; };
+const full = (s, notch) => { const k = scale(s); if (aside(s)) return { width: Math.round(PANE.width * k), height: Math.round(PANE.height * k) }; const n = notch || { width: 0, height: 0 }; return { width: Math.round(Math.max(room4(s).width * k, n.width + 288 * k)), height: Math.round(Math.max(room4(s).height * k, n.height + 390 * k)) }; };
 // In the taskbar or beside the Dock, as one of its own. Where that is, bar() says, and main.js keeps it as s.bar.
 const widget = (s) => s.style === 'widget';
 const BESIDE = 12; // what its panel keeps from the bar and the display's edge
 function bar(d, s, os) {
   const w = d.work || d, under = d.y + d.height - w.y - w.height, over = w.y - d.y, facts = s.facts || {};
   const edge = under < 20 && os === 'linux' && over >= 20 ? 'top' : 'bottom', size = Math.min(120, edge === 'top' ? over : under >= 20 ? under : os === 'mac' ? 72 : 48);
-  const W = Math.min(d.width, Math.round(FULL.width * scale(s))), half = d.width / 2;
+  const W = Math.min(d.width, Math.round(room4(s).width * scale(s))), half = d.width / 2;
   // from: the side of it that stays where it is, `at` from the display's left
   let from, at;
   if (s.widgetAt === 'manual') { at = d.width * s.widgetX / 100; from = at > half ? 'right' : 'left'; } else {
@@ -52,7 +54,7 @@ function area(d, s, os) {
 // the display's own edge, where TwinDesk keeps it by itself as displays change.
 function spot(d, s, notch, os) {
   if (widget(s)) {
-    const b = s.bar || bar(d, s, os), height = Math.min(d.height, b.size + BESIDE + Math.round(FULL.height * scale(s)));
+    const b = s.bar || bar(d, s, os), height = Math.min(d.height, b.size + BESIDE + Math.round(room4(s).height * scale(s)));
     return { x: d.x + b.x, y: b.edge === 'top' ? d.y : d.y + d.height - height, width: b.width, height, place: b.place, plain: false, mid: null, flat: {}, back: '' };
   }
   const f = full(s, notch), a = area(d, s, os), at = place(s), left = at.endsWith('left'), right = at.endsWith('right'), top = at.startsWith('top');

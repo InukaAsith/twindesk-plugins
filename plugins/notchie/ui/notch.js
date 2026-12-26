@@ -24,6 +24,7 @@ const clock = (sec) => { const s = Math.max(0, Math.round(sec)); return s >= 360
 I.bin = '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>'; I.windows = '<rect x="3" y="4" width="12" height="10" rx="2"/><path d="M18 9h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2"/>'; I.today = '<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>'; I.clips = I.clip; I.note = '<path d="M5 4h14v10l-6 6H5zM13 20v-6h6"/>'; I.eye = '<path d="M3 12c5-8 13-8 18 0-5 8-13 8-18 0z"/><circle cx="12" cy="12" r="2.500"/>'; I.hide = '<path d="M4 9c4 6 12 6 16 0M7 13l-2 3M12 14v3.500M17 13l2 3"/>'; I.out = '<path d="M7 17H4V6h16v11h-3M12 14l4.500 6h-9z"/>'; I.min = '<path d="M6 17h12"/>'; I.find = '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/>';
 I.ask = '<path d="M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16v4M17 18h4"/>'; I.translate = '<path d="M4 6h9M8.500 4v2M11 6c-.8 4-3.500 6.500-7 8M6 9c1.200 2.200 3 3.800 5 4.800M12.500 20l4-10 4 10M14 17h5"/>'; I.web = '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17c-5-5-5-12 0-17"/>'; I.back = '<path d="M14.500 6L8.500 12l6 6"/>'; I.on = '<path d="M9.500 6l6 6-6 6"/>';
 I.words = '<path d="M4 5h16v11H11l-4.500 4v-4H4zM8 9h8M8 12h5"/>';
+I.board = '<rect x="3.500" y="4" width="7.500" height="7.500" rx="2"/><rect x="13" y="4" width="7.500" height="4.500" rx="1.800"/><rect x="13" y="11" width="7.500" height="9" rx="2"/><rect x="3.500" y="14" width="7.500" height="6" rx="2"/>'; I.star = '<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500L12 16.300 7 19l1.100-5.500L4 9.700 9.600 9z"/>'; I.keys = '<rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M7 10h.1M11 10h.1M15 10h.1M8 14h8"/>'; I.grid = '<circle cx="6.500" cy="6.500" r="1.800"/><circle cx="17.500" cy="6.500" r="1.800"/><circle cx="6.500" cy="17.500" r="1.800"/><circle cx="17.500" cy="17.500" r="1.800"/><circle cx="12" cy="12" r="1.800"/>'; I.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/>'; I.reply = '<path d="M10 7L4.500 12.500 10 18M5 12.500h8a6 6 0 0 1 6 6"/>'; I.send = '<path d="M5 12h13M12.500 6l6 6-6 6"/>';
 const files = (n) => (n === 1 ? '1 file' : `${n} files`);
 
 let L = null; // the look: main.js look()
@@ -36,6 +37,12 @@ let full = false; // an app fills the screen, and Notchie is hidden: notificatio
 const BUSY = ['tray', 'drop', 'carry']; // in use: news doesn't show over it
 const keepNotices = () => { waiting = waiting.filter((x) => x.kind === 'notify'); };
 const face = new Face($('face'));
+// The pages as the person has them (lib/layout.js).
+const ownPage = (id) => (L ? L.layout.pages.find((p) => p.id === id) : null);
+const nameOf = (id) => (L && L.layout.names[id]) || TABS[id] || (ownPage(id) || {}).name || '';
+const signOf = (id) => (ownPage(id) || {}).icon || id;
+const partOf = (id) => L.layout.parts[id] || { order: [], off: [] };
+const offs = (id, part) => partOf(id).off.includes(part);
 const body = document.body;
 
 // ---- how it moves: springs (face.js), so a move that is interrupted goes on from where and how fast it was ----
@@ -98,7 +105,7 @@ function content() {
   const m = holds(), g = going[0], show2 = W().wShow;
   if (m) return { title: L.private ? (m.playing ? 'Playing' : 'Paused') : m.title, text: L.private ? '' : m.artist || m.app || '', icon: 'music', tab: 'music', symbol: true };
   if (g) return { title: `${Math.round(g.part * 100)}%`, text: g.out ? 'Sending' : 'Receiving', icon: g.out ? 'share' : 'keep', tab: 'shelf', symbol: true };
-  if (focus) return { title: `${Math.ceil(leftNow() / 60000)} min`, text: focus.kind === 'focus' ? 'Focus' : 'Break', icon: 'focus', tab: 'focus', symbol: true, timed: true };
+  if (focus) return { title: `${minutesOf(leftNow())} min`, text: { focus: 'Focus', watch: 'Stopwatch' }[focus.kind] || 'Break', icon: 'focus', tab: 'focus', symbol: true, timed: true };
   if (show2 === 'auto') { const n = told2('next'), d = told2('device'); return n || (d && d.on ? d : longDay()); }
   if (show2 === 'turns') { const all = ['next', 'device', 'notif', 'shelf'].map(told2).filter((x) => x && x.on).concat(longDay()); return all[turnAt2 % all.length]; }
   return told2(show2) || (show2 === 'next' ? { title: 'Nothing planned', text: dateOf(Date.now()), icon: 'today', tab: 'today', symbol: true } : longDay());
@@ -168,12 +175,14 @@ function sides() {
 }
 // The open tray: the date on the left, the time and Notchie on the right, beside a real notch as on any other screen, then the page, then the icons.
 const headroom = () => (real() ? real().height + 8 : L.topClock || L.face !== 'none' ? 46 : 14);
-const trayWide = () => (L.aside ? 436 : 0) || Math.max(tab === 'notifs' || (tab === 'devices' && sect === 'one') ? WIDE : 464, real() ? real().width + (L.topClock ? 260 : 156) : 0);
+const trayWide = () => (L.aside ? 436 : 0) || Math.max(tab === 'music' && beside() ? 640 : tab === 'notifs' || (tab === 'devices' && sect === 'one') ? WIDE : 464, real() ? real().width + (L.topClock ? 260 : 156) : 0);
 const WIDE = 560; // for notifications
 // As it rests, as wide and as high as the person has it: a real notch and a spot keep their own.
 function size(m) { return widget() && m === 'rest' ? size2(m) : eight(size2(m)); }
 function size2(m) {
   if (widget()) { const s = shapeOf(); if (m === 'rest') return [s.w / L.k, s.h / L.k, s.r / L.k]; if (m === 'away') return [s.w / L.k, 6, 3]; const p = sizeOf(m); return [p[0], p[1], Math.min(p[1] / 2, KIND[L.kind].panel)]; }
+  if (m === 'rest' && lined() && L.notch) { const at = sizeOf(m); return [at[0], at[1] + STRIP, 13]; }
+  if (m === 'rest' && lined()) return [L.lineWide * L.q, (L.style === 'notch' ? 32 : 34) * L.q * Math.max(1, (L.taller || 100) / 100), (L.style === 'notch' ? 13 : 17) * L.q];
   const at = sizeOf(m);
   if (L.aside) return m === 'rest' ? upright(at) : m === 'away' ? [24, 120, 12] : [Math.min(436, at[0]), m === 'tray' ? innerHeight / L.k - 2 * RIM() : Math.min(at[1], innerHeight / L.k - 2 * RIM()), at[2]];
   if (m !== 'rest' || real() || L.style === 'spot') return at;
@@ -206,16 +215,22 @@ function sizeOf(m) {
     if (L.narrow) return [song() && body.classList.contains('titled') ? 196 : busy ? 14 + 2 * sides().wing : 60, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
     return [song() ? (body.classList.contains('titled') ? 196 : L.face === 'none' ? 84 : 126) : busy ? 128 : L.face === 'none' ? 64 : 78, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
   }
-  if (m === 'peek') return [n ? Math.max(270, n.width + 36) : 270, (music ? 118 : glance && glance.length ? 116 : 72) + pad, 26];
-  if (m === 'pop' && pop && pop.kind === 'notify') return [Math.max(400, n ? n.width + 40 : 0), (long(pop) ? 82 : 64) + pad, pad ? 26 : 30];
+  if (m === 'peek') return cardSize();
+  if (m === 'pop' && pop && pop.kind === 'notify') return [Math.max(400, n ? n.width + 40 : 0), (long(pop) ? 82 : 64) + (answers(pop) ? 42 : 0) + pad, pad ? 26 : 30];
   if (m === 'pop') return body.classList.contains('hush') ? [n ? n.width + 76 : 104, (n ? n.height : 0) + 40, 20] : [pop && pop.buttons ? 372 : n ? Math.max(312, n.width + 40) : 312, 64 + pad, pad ? 26 : 30];
   if (m === 'drop') return [464, 156 + pad, 30];
+  if (L.high && !L.aside) return [trayWide(), headroom() + Math.max(L.high, tab === 'music' ? tall() : 0), 30];
+  if (tab === 'music') return [trayWide(), headroom() + tall(), 30];
+  if (tab === 'home') return [trayWide(), headroom() + 46 + Math.min(4, Math.max(2, homeRows())) * 58 + 4, 30];
+  if (ownPage(tab)) return [trayWide(), headroom() + 46 + Math.min(4, Math.max(2, boardRows())) * 58 + 4, 30];
   return [trayWide(), headroom() + 214 + (tab === 'music' && picks() ? 34 : 0) + (tab === 'music' && sings() ? 44 : tab === 'notifs' ? 44 : tab === 'devices' ? (sect === 'one' ? 150 : 44) : tab === 'today' || tab === 'notchie' ? 44 : tab === 'ask' && (talk.talk.length || talk.busy) ? 54 : 0), 30];
 }
+const answers = (p) => !!(p && p.kind === 'notify' && L.popReply && !L.private && (p.reply || (p.actions || []).length));
 const long = (p) => String(p.text || '').length > 42 || /\n/.test(p.text || '');
 // Where the cover and the face are in each: x, y, scale, seen.
 function spots(m, w, h) {
   const n = real(), pad = n && m !== 'rest' ? n.height : 0, spot = L.style === 'spot';
+  if (n && m === 'rest' && lined()) h -= STRIP; // beside the notch as ever
   let a = [w / 2 - 20, 4, 0.2, 0], f = [0, h / 2 - 1.5, 0.9, L.face === 'none' ? 0 : 1];
   if (m === 'rest') {
     const q = n ? 1 : L.q;
@@ -223,9 +238,13 @@ function spots(m, w, h) {
     if (song()) { a = spot ? [5 * q, 5 * q, 26 * q / 84, 1] : [8 * q, (h - 22 * q) / 2, 22 * q / 84, 1]; if (spot) f[3] = 0; }
     if (n || (L.narrow && !spot && (song() || focus || going.length || clocked()))) { const { by, wing } = sides(); f = [by === 'right' ? w / 2 - wing * q / 2 : -w / 2 + (by === 'cover' ? 46 : wing - 19) * q, h / 2 - 1.5 * q, 0.85 * q, f[3]]; if (!faced()) { f[2] = 0.4; f[3] = 0; } }
   }
+  if (m === 'rest' && lined() && !n) { f[3] = 0; a = [8 * L.q, (h - 22 * L.q) / 2, 22 * L.q / 84, 1]; }
   if (m === 'rest' && clocked() && !real()) f[0] = w / 2 - 21 * L.q;
+  if (m === 'rest' && pend() && (!lined() || n) && !widget() && !L.aside) {
+    if (spot || (L.notch && !song())) { f[3] = 0; a[3] = 0; } else if (!song()) f[0] -= clocked() ? 24 * L.q : 12 * L.q; else if (tight()) f[3] = 0;
+  }
   if (m === 'rest' && L.aside && !spot) { // one under the other
-    f = [0, (clocked() ? h - 23 * L.q : h / 2) - 1.5 * L.q, 0.9 * L.q, f[3]];
+    f = [0, (clocked() ? h - 23 * L.q : pend() && !song() ? h / 2 - 12 * L.q : h / 2) - 1.5 * L.q, 0.9 * L.q, pend() && (clocked() || song()) ? 0 : f[3]];
     if (song()) a = [(w - 22 * L.q) / 2, 8 * L.q, 22 * L.q / 84, 1];
   }
   if (m === 'rest' && widget()) {
@@ -234,7 +253,11 @@ function spots(m, w, h) {
   }
   if (m === 'bar') f = n ? [0, pad + 55, 2, f[3]] : [0, 18 + pad, 0.95, f[3]];
   if (m === 'carry') f = [0, 30 + pad, 0.6, 0];
-  if (m === 'peek') { a = [12, 12 + pad, 52 / 84, 1]; f = music ? [0, 38 + pad, 1.5, f[3]] : [(w / 2 - 44) * (lefty() ? -1 : 1), 36 + pad, 1.5, f[3]]; if (!music) a[3] = 0; }
+  if (m === 'peek') { // the cover goes out with its page, and Notchie to where that page has it
+    const big2 = gp === 'home' && !unread().length;
+    a = gp === 'music' ? [12, 12 + pad, 52 / 84, 1] : [gp === 'home' ? w + 12 : -64, 12 + pad, 52 / 84, 0];
+    f = gp === 'music' ? [0, 38 + pad, 1.5, f[3]] : big2 ? [(w / 2 - 44) * (lefty() ? -1 : 1), 36 + pad, greeting && !lefty() ? 0.8 : 1.5, greeting && !lefty() ? 0 : f[3]] : [w / 2 - 31, 25 + pad, 1.1, f[3]];
+  }
   if (m === 'pop') {
     if (pop && pop.kind === 'song') a = [12, 10 + pad, 44 / 84, body.classList.contains('hush') ? 0 : 1];
     if (body.classList.contains('hush')) f = [0, pad + 19, 1.1, f[3]];
@@ -245,7 +268,7 @@ function spots(m, w, h) {
   if (m === 'drop') f = [w / 2 - 38, pad + 22, 1, f[3]];
   if (m === 'tray') {
     if (tab === 'music' && music) a = L.aside ? [(w - big()) / 2, 4 + headroom(), big() / 84, 1] : [22, 2 + headroom(), 64 / 84, 1];
-    f = tab === 'notchie' ? [dressing ? -w / 2 + 114 : 0, (L.aside ? 150 : 90) + headroom(), 3.6, f[3]] : tab === 'music' && !music ? (picks() ? [0, 28 + headroom(), 1.9, f[3]] : [0, 48 + headroom(), 2.7, f[3]]) : tab === 'music' ? [w / 2 - 54, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 42, n.height / 2 - 1.5, 0.85, f[3]] : [(w / 2 - 46) * (lefty() ? -1 : 1), 21.2, 1.1, f[3]];
+    f = tab === 'notchie' ? [dressing ? -w / 2 + 114 : 0, (L.aside ? 150 : 90) + headroom(), 3.6, f[3]] : tab === 'music' && !music ? (picks() ? [0, 28 + headroom(), 1.9, f[3]] : [0, 48 + headroom(), 2.7, f[3]]) : tab === 'music' && !beside() ? [w / 2 - 54, 28 + headroom(), 1.9, f[3]] : n ? [w / 2 - 42, n.height / 2 - 1.5, 0.85, f[3]] : [(w / 2 - 46) * (lefty() ? -1 : 1), 21.2, 1.1, f[3]];
   }
   if (m === 'away') f[3] = 0;
   if (music && !music.art) a[3] = 0;
@@ -276,11 +299,14 @@ function go(m) {
   const from = mode;
   if (m !== 'tray') roomy = null;
   mode = m;
+  if (m === 'peek') { if (from !== 'peek') { gp = firstPage(); drawGlance(); sayHello(); } drawGlance(); go.card = cardKey(); } else hush2();
   fillWidget();
   turns();
   const [w, h, r] = size(m), [a, f] = spots(m, w, h);
   if (go.cut) { send('shape', { r: null }); go.cut = null; } // room first; cut closer once it is still (move.still)
   body.dataset.mode = m;
+  body.classList.toggle('pend', pend());
+  body.classList.toggle('lined', m === 'rest' && lined()); body.classList.toggle('beside', tab === 'music' && beside());
   body.classList.toggle('away', m === 'away');
   body.classList.toggle('loading', m === 'bar' && !tucking);
   body.style.setProperty('--top', `${headroom()}px`); body.style.setProperty('--high', `${real() ? real().height : 46}px`); body.style.setProperty('--date', `${(trayWide() - (real() ? real().width : 0)) / 2 - 26}px`);
@@ -294,6 +320,10 @@ function go(m) {
   const [sx, sy] = shift(m);
   if (widget()) Object.assign($('edge').style, { [L.place.endsWith('left') ? 'left' : 'right']: `${L.bar.side}px`, width: `${size('rest')[0]}px`, height: `${L.bar.size + (m === 'rest' ? 0 : L.bar.gap + 2)}px` });
   behind(m, w, h, sx, sy);
+  // The light of the cover: round it where it is going to be, in the menu and on the small card. The closed shape has none.
+  const lit = L.glow && !!music && !!music.art && ((m === 'tray' && tab === 'music') || (m === 'peek' && gp === 'music'));
+  body.classList.toggle('glow', lit);
+  if (lit) for (const [k, v] of [['--gx', a[0] + 42 * a[2]], ['--gy', a[1] + 42 * a[2]]]) $('glow').style.setProperty(k, `${v}px`);
   move.set({ sx, sy, w, h, r, ax: a[0], ay: a[1], as: a[2], fx: f[0], fy: f[1], fs: f[2], ...small }, !from);
   spare();
   drawRight();
@@ -303,8 +333,8 @@ function go(m) {
   face.show(m !== 'away' && !document.hidden && f[3] > 0);
   if (m !== 'tray' && typing) { saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); }
   if (m !== 'tray' && tab) { wardrobe(false); tab = ''; send('tab', { id: '' }); }
-  $('peek').classList.toggle('free', !music);
-  if (m !== 'peek') slideEnd(); else { slide(); if (music && from !== 'peek') send('look'); }
+  if (m !== 'peek') slideEnd(); else { slide(); if (from !== 'peek') { if (music) send('look'); } }
+  arrange();
   if (L.lyrics) { askWords(); sing(); }
   tick();
 }
@@ -315,7 +345,10 @@ const spare = () => face.where(['rest', 'away'].includes(mode), saving() || (L.c
 function power(on) { if (plugged === on) return; plugged = on; if (!L || !mode) return; if (L.away) HEAR.look({ look: asGiven }); spare(); drawTime(); waving(); }
 if (navigator.getBattery) navigator.getBattery().then((b) => { battery = b; power(b.charging); b.onchargingchange = () => { power(b.charging); if (mode === 'tray') drawNow(); }; b.onlevelchange = () => { if (mode === 'tray' && L.ring === 'battery') drawNow(); }; }).catch(() => {});
 let stepped = false; // TwinDesk's own pill is where it is: away till that has gone
-const home = () => ((L.style === 'hidden' || tucked || stepped) && !inside ? 'away' : 'rest');
+// Live: something goes on that is worth a look. A pop-up brings it out by itself.
+const lively = () => !!((music && music.playing) || focus || going.length);
+const home = () => ((tucked || stepped || L.style === 'hidden' || (L.live && !lively() && !pend())) && !inside ? 'away' : 'rest');
+const rehome = () => { if (L && L.live && ['rest', 'away'].includes(mode) && !tucking && mode !== home()) { $('wrap').classList.remove('gone'); go(home()); } };
 const settle = () => { if (pop || (waiting.length && !BUSY.includes(mode)) || mode === 'carry') return; if (mode !== home()) go(home()); };
 
 $('lock').onclick = () => send('lock', { on: !L.locked });
@@ -456,6 +489,7 @@ function untuck() {
 function enter() {
   if (inside || !L || tucking || near) return;
   inside = true;
+  if (mode === 'pop' && pop && pop.kind === 'notify') saw(pop.id);
   wantShot(2500);
   face.watch(true);
   clear();
@@ -532,7 +566,7 @@ document.addEventListener('mousemove', (e) => {
 // Position › Custom: held and dragged, the closed shape and the small card go along with the pointer.
 let moving = null;
 $('pill').addEventListener('pointerdown', (e) => {
-  if (e.button || !L.moves || !['rest', 'peek'].includes(mode) || e.target.closest('button, input')) return;
+  if (e.button || !L.moves || !['rest', 'peek'].includes(mode) || e.target.closest('button, input, .gfile')) return;
   moving = { x: e.screenX, y: e.screenY, wx: e.screenX - e.clientX, wy: e.screenY - e.clientY, on: false, id: e.pointerId, frame: 0 };
   clearTimeout(hovering);
 });
@@ -566,6 +600,7 @@ $('pill').addEventListener('click', (e) => {
   if (held) { held = false; return; }
   if (e.target.closest('button, input')) return;
   const r = faceAt.getBoundingClientRect();
+  if (mode === 'pop' && e.target.closest('#pop-reply')) return undefined;
   if (mode === 'pop' && pop && pop.tab) return openPop();
   if (mode === 'tray' && e.target.closest('#now.press')) return show(tab === 'power' ? (L.tabs.includes(last) ? last : L.tabs[0]) : 'power');
   // Notchie itself: to its own tab, and there it is poked.
@@ -579,20 +614,61 @@ $('pill').addEventListener('click', (e) => {
   by('click'); // (clicked as it was still closing: the pointer is on it again)
   return undefined;
 });
-document.addEventListener('contextmenu', (e) => { e.preventDefault(); if (e.target.closest('input')) return; const out = L.aside ? L.place : L.back; tuck(out === 'left' ? e.clientX : out === 'right' ? innerWidth - e.clientX : body.classList.contains('bottom') ? innerHeight - e.clientY : e.clientY); });
+// The right button puts away what is there: a notification, or only the song. Held, a bar fills fast and all of Notchie goes; with
+// nothing to put away on the closed shape or the small card a click does that at once.
+const RIGHT_MS = 420;
+let righting = 0, rightAt = null;
+const edgeOf = (e) => { const out = L.aside ? L.place : L.back; return out === 'left' ? e.clientX : out === 'right' ? innerWidth - e.clientX : body.classList.contains('bottom') ? innerHeight - e.clientY : e.clientY; };
+function unright() { clearTimeout(righting); righting = 0; body.classList.remove('holding'); }
+function putAway(e) {
+  const on = (q) => e.target.closest && e.target.closest(q), one2 = on('.alert'), line2 = on('.brief[data-news]');
+  if (one2) { one2.dismiss(); return; } // on its page: for good
+  // Elsewhere it only counts as read: it stays on its page, and on the phone.
+  if (mode === 'pop' && pop && pop.kind !== 'call') { if (pop.kind === 'notify') saw(pop.id); clearTimeout(popTimer); pop = null; body.classList.remove('hush'); if (waiting.length) popShow(); else { inside = false; go(home()); } return; }
+  if (line2) { saw(line2.dataset.news); return; }
+  const card = mode === 'peek', rest = mode === 'rest', p = card ? gp === 'home' && unread()[0] : rest && pend() && (!song() || on('#rest-news')) && newest();
+  if (p) { saw(p.id); return; }
+  if (music && (rest ? song() : card ? gp === 'music' : mode === 'tray' && tab === 'music')) { send('unplay'); return; }
+  if (rest || card) tuck(edgeOf(e));
+}
+document.addEventListener('pointerdown', (e) => {
+  if (e.button !== 2 || !L || (e.target.closest && e.target.closest('input, textarea'))) return;
+  unright(); rightAt = e;
+  if (!L.tuck || ['away', 'bar', 'drop', 'carry'].includes(mode)) return;
+  body.style.setProperty('--bar', `${RIGHT_MS}ms`);
+  void $('bar').offsetWidth; // (the bar from its start)
+  righting = setTimeout(() => { righting = 0; rightAt = null; body.classList.remove('holding'); tuck(edgeOf(e)); }, RIGHT_MS + 110);
+  requestAnimationFrame(() => { if (righting) body.classList.add('holding'); });
+});
+document.addEventListener('pointerup', (e) => { if (e.button !== 2) return; const at2 = rightAt; rightAt = null; unright(); if (at2 && Math.hypot(e.clientX - at2.clientX, e.clientY - at2.clientY) < 12) putAway(at2); });
+document.addEventListener('pointercancel', () => { rightAt = null; unright(); });
+document.addEventListener('contextmenu', (e) => { e.preventDefault(); });
 
 // Scrolled on it: louder or quieter; swiped to the side with two fingers: the next song, or the one before.
 let loudAt = 0, swiped = 0, swipeAt = 0;
 addEventListener('wheel', (e) => {
-  if (!L || !L.wheel || !music || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !['rest', 'peek'].includes(mode)) return;
+  if (!L || !L.wheel || !music || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !['rest', 'peek'].includes(mode) || (mode === 'peek' && gp !== 'music')) return;
   if (e.timeStamp - swipeAt > 250) swiped = 0;
   swipeAt = e.timeStamp;
   if (swiped === null) return; // this swipe has done its part
   swiped += e.deltaX;
   if (Math.abs(swiped) > 90) { send('media', { a: swiped > 0 ? 'next' : 'prev' }); swiped = null; }
 }, { passive: true });
+// On the small card it goes from page to page, as the menu does. With only one there it is the volume.
+let cardAt = 0, cardBy = 0, carded = 0;
 addEventListener('wheel', (e) => {
-  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  if (L && mode === 'peek' && gpages().length > 1 && !(side && gp === 'music')) {
+    const pause = e.timeStamp - cardAt;
+    cardAt = e.timeStamp;
+    if (pause > 200) cardBy = 0; else if (e.timeStamp - carded < 260) return;
+    cardBy += side ? e.deltaX : e.deltaY;
+    if (Math.abs(cardBy) < 50) return;
+    const by2 = Math.sign(cardBy); cardBy = 0; carded = e.timeStamp;
+    turnCard(by2);
+    return;
+  }
+  if (side) return;
   if (!L || !L.wheel || !['rest', 'peek', 'pop'].includes(mode) || (pop && pop.buttons)) return;
   if (!sound || sound.level === null) { if (Date.now() - loudAt > 1000) { loudAt = Date.now(); send('sound'); } return; }
   setSound(Math.min(1, Math.max(0, sound.level - Math.sign(e.deltaY) * 0.04)));
@@ -607,11 +683,13 @@ function setSound(level, muted) {
 }
 
 // ---- the tray ----
-const TABS = { music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
+const TABS = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
 let last = '';
-function openPop() { const { tab: to, id } = pop; if (to === 'notifs') told = id || ''; open(to); }
+function openPop() { const { tab: to, id } = pop; if (to === 'notifs') told = id || ''; open(to); if (to === 'notifs') saw(); }
 function open(id) {
   if (tucked) untuck();
+  if (!id && mode === 'peek') id = cardTab();
+  if (!id && newest() && L.tabs.includes('notifs')) { told = newest().id; id = 'notifs'; }
   clear();
   pop = null; keepNotices(); clearTimeout(popTimer);
   body.classList.remove('hush');
@@ -622,21 +700,23 @@ function open(id) {
   face.wake();
 }
 function show(id) {
-  if (id === 'notifs') waiting = waiting.filter((x) => x.kind !== 'notify'); // they are all in there
+  if (id === 'notifs') { waiting = waiting.filter((x) => x.kind !== 'notify'); unseen.clear(); newsLeft(); } // they are all in there
   if (tab === id) return;
   if (typing) { saveNote(); type(false); document.activeElement.blur(); }
   if (!['rezume', 'notchie', 'power'].includes(id)) last = id;
   tab = id;
   if (tabsNow().join() !== [...$('tabs').children].map((b) => b.dataset.tab).join()) drawTabs();
+  if (ownPage(id)) { boardNow = {}; drawBoard(); }
+  if (id === 'home') drawHome();
   for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === id));
-  for (const t of document.querySelectorAll('.tab')) t.classList.toggle('on', t.id === `t-${id}`);
+  for (const t of document.querySelectorAll('.tab')) t.classList.toggle('on', t.id === (ownPage(id) ? 't-board' : `t-${id}`));
   body.dataset.tab = id;
   inView();
   send('tab', { id });
   if (id !== 'today' && L.topClock && L.ring === 'tasks' && !day) days();
   wardrobe(false);
   if (id === 'shelf' || id === 'devices') send('targets');
-  if (id === 'devices') toPart(PARTS[want] ? want : 'list'); want = '';
+  if (id === 'devices') { if (want === 'one' && wantId) toPart('one', wantId); else toPart(PARTS[want] ? want : partsNow()[0] || 'list'); } want = '';
   if (id === 'today') { dayOn = dayKey(Date.now()); monthAt = 0; days(); }
   if (mode === 'tray') go('tray');
 }
@@ -646,10 +726,31 @@ const tabsNow = () => L.tabs.filter((id) => tab === id || (id === 'rezume' ? !!o
 // The strip of icons is short, and scrolls: the one that is open stands in its middle.
 function inView(now) { const b = $('tabs').querySelector('[aria-selected="true"]'); if (b) $('tabs').scrollTo({ left: b.offsetLeft - ($('tabs').clientWidth - b.offsetWidth) / 2, behavior: !now && mode === 'tray' && motion()[0] ? 'smooth' : 'instant' }); }
 function drawTabs() {
-  $('tabs').replaceChildren(...tabsNow().map((id) => { const b = el('button', id === 'rezume' && offer ? 'new' : '', icon(id), el('span', '', TABS[id])); b.dataset.tab = id; b.title = TABS[id]; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', TABS[id]); b.setAttribute('aria-selected', String(id === tab)); b.onclick = () => keep(() => show(id)); return b; }));
+  $('tabs').replaceChildren(...tabsNow().map((id) => { const name = nameOf(id), b = el('button', id === 'rezume' && offer ? 'new' : '', icon(signOf(id)), el('span', '', name)); b.dataset.tab = id; b.title = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', name); b.setAttribute('aria-selected', String(id === tab)); b.onclick = () => keep(() => show(id)); return b; }));
   inView(true);
 }
 // Scrolled over the open tray: the next tab or the one before. A list, or a text, that can still scroll that way does so first.
+// Over a slider it is that slider, over the month the months: before the pages get to it.
+let monthBy = 0, monthAt2 = 0;
+document.addEventListener('wheel', (e) => {
+  if (mode !== 'tray' || grab || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const row = e.target.closest('.wave, .loud, .mix, .line2, .bright, input[type="range"]'), i = row && (row.matches('input') ? row : row.querySelector('input[type="range"]'));
+  if (i && !i.disabled) {
+    e.preventDefault(); e.stopPropagation();
+    const whole = i.max - i.min, by = i.id === 'm-seek' ? (music && music.duration ? 5 / music.duration : 0) * whole : whole * Math.min(0.05, Math.max(0.01, Math.abs(e.deltaY) / 2000)), was = Number(i.value);
+    i.value = was - Math.sign(e.deltaY) * by;
+    if (Number(i.value) === was) return;
+    i.dispatchEvent(new Event('input', { bubbles: true }));
+    clearTimeout(i.rolled); i.rolled = setTimeout(() => i.dispatchEvent(new Event('change', { bubbles: true })), 180);
+    return;
+  }
+  if (!e.target.closest('#month')) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.timeStamp - monthAt2 > 250) monthBy = 0;
+  monthAt2 = e.timeStamp; monthBy += e.deltaY;
+  if (Math.abs(monthBy) < 50) return;
+  monthAt += Math.sign(monthBy); monthBy = 0; drawToday(); days();
+}, { capture: true, passive: false });
 let turned = 0, turning = 0, turnAt = 0;
 $('tray').addEventListener('wheel', (e) => {
   if (mode !== 'tray' || grab || e.target.closest('#one')) return; // a device's page is only read
@@ -664,7 +765,7 @@ $('tray').addEventListener('wheel', (e) => {
   if (pause > 200) turning = 0; else if (e.timeStamp - turned < 260) return; // one flick of a touchpad is one tab
   turning += by;
   if (Math.abs(turning) < 50) return;
-  const parts = e.target.closest('#parts'), l = parts ? Object.keys(PARTS) : tabsNow(), to = l[l.indexOf(parts ? sect : tab) + Math.sign(turning)]; // over Devices, Sound and Bluetooth: those
+  const parts = e.target.closest('#parts'), l = parts ? partsNow() : tabsNow(), to = l[l.indexOf(parts ? sect : tab) + Math.sign(turning)]; // over Devices, Sound and Bluetooth: those
   turning = 0; turned = e.timeStamp;
   if (to) keep(() => (parts ? toPart(to) : show(to)));
 }, { passive: true });
@@ -672,36 +773,40 @@ $('tray').addEventListener('wheel', (e) => {
 // ---- the keyboard, only while something is typed here: a click elsewhere, or Escape, gives it back ----
 let typing = false;
 function type(on) { if (typing === on) return; typing = on; send('keyboard', { on }); }
-for (const id of ['note', 'find', 'add', 'ask']) {
+for (const id of ['note', 'find', 'add', 'ask', 'f-min']) {
   $(id).addEventListener('pointerdown', () => type(true));
   $(id).addEventListener('focus', () => type(true));
   $(id).addEventListener('keydown', (e) => { if (e.key === 'Escape') { $(id).blur(); inside = false; go(home()); } e.stopPropagation(); });
 }
-addEventListener('blur', () => { if (!typing) return; saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); if (!document.documentElement.matches(':hover')) { inside = false; if (mode === 'tray') go(home()); } });
+addEventListener('blur', () => { if (!typing) return; if (mode === 'pop') { type(false); popNext(2500); return; } saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); if (!document.documentElement.matches(':hover')) { inside = false; if (mode === 'tray') go(home()); } });
 let noteLater = 0;
 // The notes, each named by its first line. null until they are read: nothing is written over what isn't here yet.
-let notes = null, noteAt = 0, binned = null;
-const noteName = (x) => x.trim().split('\n')[0].slice(0, 40) || 'New note';
-function saveNote() { if (!noteLater) return; clearTimeout(noteLater); noteLater = 0; send('note', { notes: notes.filter((x) => x.trim()) }); }
+let shared = false, notes = null, noteAt = 0, binned = null;
+const noteName = (x) => (x.title && !/^Note \d+$|^Untitled$/.test(x.title) ? x.title : x.text.trim().split('\n')[0]).slice(0, 40) || 'New note';
+function saveNote() { if (!noteLater) return; clearTimeout(noteLater); noteLater = 0; send('note', { notes: notes.filter((x) => x.text.trim()) }); }
+const newNote = (text = '') => ({ id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text });
 function noteSoon() { clearTimeout(noteLater); noteLater = setTimeout(saveNote, 600); }
 function pickNote(i, write) { noteAt = Math.max(0, Math.min(i, notes.length - 1)); drawNotes(); if (write || typing) { type(true); $('note').focus(); } }
+function freshNote() { if (!notes) return; const i = notes.findIndex((x) => !x.text.trim()); if (i < 0) notes.push(newNote()); binned = null; pickNote(i < 0 ? notes.length - 1 : i, true); }
 function drawNotes() {
   $('t-note').classList.toggle('empty', L.private);
   if (!notes) return;
-  if (!notes.length) notes.push('');
-  if ($('note').value !== notes[noteAt]) $('note').value = notes[noteAt];
+  $('t-note').classList.toggle('bare', offs('note', 'names'));
+  if (!notes.length) notes.push(newNote());
+  noteAt = Math.min(noteAt, notes.length - 1);
+  if ($('note').value !== notes[noteAt].text) $('note').value = notes[noteAt].text;
   const one = (text, label, fn) => { const b = el('button', '', text); b.title = label; b.setAttribute('aria-label', label); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
   const list = el('div', '', ...notes.map((x, i) => { const b = one(noteName(x), noteName(x), () => pickNote(i)); b.setAttribute('aria-pressed', String(i === noteAt)); return b; }));
-  const bin = binned ? one('Undo', 'Bring the note back', () => { const x = binned; binned = null; if (notes.length === 1 && !notes[0].trim()) notes = []; notes.splice(x.i, 0, x.text); noteSoon(); pickNote(x.i); saveNote(); })
-    : one(icon('bin'), 'Delete this note', () => { const text = notes[noteAt]; if (text.trim()) binned = { i: noteAt, text }; notes.splice(noteAt, 1); if (!notes.length) notes.push(''); noteSoon(); pickNote(noteAt); saveNote(); });
+  const bin = binned ? one('Undo', 'Bring the note back', () => { const x = binned; binned = null; if (notes.length === 1 && !notes[0].text.trim()) notes = []; notes.splice(x.i, 0, shared ? newNote(x.note.text) : x.note); noteSoon(); pickNote(x.i); saveNote(); })
+    : one(icon('bin'), 'Delete this note', () => { const note = notes[noteAt]; if (note.text.trim()) binned = { i: noteAt, note }; notes.splice(noteAt, 1); if (!notes.length) notes.push(newNote()); noteSoon(); pickNote(noteAt); saveNote(); });
   bin.classList.add('bin'); bin.classList.toggle('back', !!binned);
-  $('notes').replaceChildren(list, one('+', 'New note', () => { const i = notes.findIndex((x) => !x.trim()); if (i < 0) notes.push(''); binned = null; pickNote(i < 0 ? notes.length - 1 : i, true); }), bin);
+  $('notes').replaceChildren(list, one('+', 'New note', freshNote), bin);
   const on = list.children[noteAt];
   list.scrollLeft = on.offsetLeft - list.offsetLeft - 40;
 }
 $('note').oninput = () => {
   if (!notes) return;
-  notes[noteAt] = $('note').value;
+  notes[noteAt].text = $('note').value;
   if (binned) { binned = null; drawNotes(); } else { const b = $('notes').firstChild.children[noteAt]; b.textContent = b.title = noteName(notes[noteAt]); b.setAttribute('aria-label', b.title); }
   noteSoon();
 };
@@ -764,7 +869,7 @@ function drawRight() {
   const on = going[0] && L.style !== 'spot';
   $('circle').style.opacity = on ? 1 : 0;
   if (on) { $('circle').classList.toggle('in', !going[0].out); $('circle').querySelector('.on').style.strokeDashoffset = 1 - going[0].part; }
-  r.hidden = !now2 || L.style === 'spot' || on || !!(tight() && L.face !== 'none' && (kind === 'dots' || (shares() && faced()))); // there Notchie has that side
+  r.hidden = !now2 || L.style === 'spot' || on || (mode === 'rest' && pend()) || !!(tight() && L.face !== 'none' && (kind === 'dots' || (shares() && faced()))); // there Notchie has that side
   r.classList.toggle('playing', !!(music && music.playing));
   if (kind === 'pause') put(r, music.playing ? 'pause' : 'play');
   else if (r.dataset.i !== kind) { r.dataset.i = kind; r.replaceChildren(...(kind === 'none' ? [] : [kind === 'bars' ? wavePictures() : el('span', kind, el('i'), el('i'), el('i'))])); }
@@ -858,24 +963,76 @@ function drawWave() {
 let words = null, asked = '', sung = 0; // words: {song, lines}
 const songOf = () => (music ? `${music.title}/${music.artist}` : '');
 const sings = () => !!(L.lyrics && words && words.song === songOf() && words.lines && words.lines.length && music.position !== null);
-const lookedAt = () => (mode === 'tray' && tab === 'music') || mode === 'peek';
+const beside = () => !!(sings() && !L.aside && !offs('music', 'lyrics') && (L.beside || L.high));
+const under = () => sings() && !beside() && !offs('music', 'lyrics');
+const lookedAt = () => (mode === 'tray' && tab === 'music') || (mode === 'peek' && gp === 'music') || (mode === 'rest' && !!L.restLyrics && !!(music && music.playing));
 function askWords() { if (L.lyrics && music && lookedAt() && asked !== songOf()) { asked = songOf(); send('lyrics'); } }
 $('m-lyrics').onclick = () => { asked = songOf(); send('lyrics', { on: !L.lyrics }); };
 put($('m-lyrics'), 'words');
 put($('m-out'), 'out');
 $('m-out').onclick = () => $('t-music').classList.toggle('outs');
+// All its lines, the one that is sung in the middle and large. Made once for a song; only moved after that.
+let linesOf = null, lineOn = -2;
+function drawLines(i) {
+  const box = $('lines').firstElementChild;
+  if (linesOf !== words) {
+    linesOf = words; lineOn = -2;
+    box.replaceChildren(...words.lines.map((x) => { const p = el('p', '', x.text || '♪'); p.onclick = () => { music.position = x.at; music.heard = performance.now(); send('media', { a: 'seek', pos: x.at }); drawTime(); sing(); }; return p; }));
+  }
+  if (lineOn === i) return;
+  const was = box.children[lineOn], now2 = box.children[Math.max(0, i)], first = lineOn === -2;
+  lineOn = i;
+  if (was) was.classList.remove('on');
+  if (i >= 0) now2.classList.add('on');
+  box.classList.toggle('at-once', first || !motion()[0]);
+  box.style.transform = `translateY(${-(now2.offsetTop + now2.offsetHeight / 2)}px)`;
+}
+// The line on the closed shape; one that is too long for it goes past while it is sung.
+let lineIs = '', linePast = null;
+function drawLine(text, secs) {
+  if (lineIs === text) return;
+  lineIs = text;
+  const b = $('rest-line').firstElementChild;
+  if (linePast) { linePast.cancel(); linePast = null; }
+  b.textContent = text || '♪';
+  const over = b.offsetWidth - lineRoom(); // (its own width while it is still growing isn't it)
+  $('rest-line').classList.toggle('over', over > 0);
+  if (!motion()[0] || saving()) return;
+  b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+  if (over > 0) linePast = b.animate([{ transform: 'none' }, { transform: 'none', offset: 0.15 }, { transform: `translateX(${-over}px)`, offset: 0.9 }, { transform: `translateX(${-over}px)` }], { duration: Math.max(900, Math.min(12, secs) * 1000), fill: 'forwards' });
+}
 function sing() {
   clearTimeout(sung);
-  const on = L.lyrics && music && sings();
-  $('t-music').classList.toggle('sings', !!on);
+  const on = !!(L.lyrics && music && sings());
+  $('t-music').classList.toggle('sings', on && under()); $('t-music').classList.toggle('beside', beside());
   $('m-lyrics').classList.toggle('on', L.lyrics);
+  if (mode === 'rest' && body.classList.contains('lined') !== lined()) { go('rest'); return; } // (go sings again)
   if (!on || !lookedAt() || document.hidden) return;
-  const now = at() + 0.15, all = words.lines, i = all.findLastIndex((x) => x.at <= now);
+  const now = at() + 0.15, all = words.lines, i = all.findLastIndex((x) => x.at <= now), next = all[i + 1];
   const line = i < 0 ? '' : all[i].text, [b, s] = $('sung').children;
-  if (b.textContent !== line) { b.textContent = line || '♪'; if (motion()[0]) b.animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1)' }); }
-  s.textContent = all[i + 1] ? all[i + 1].text : '';
-  if (mode === 'peek' && line) $('peek-artist').textContent = line;
-  if (music.playing && all[i + 1]) sung = setTimeout(sing, Math.max(60, (all[i + 1].at - now) * 1000));
+  if (mode === 'rest') { if (lined()) drawLine(line, (next ? next.at : now + 4) - now); } else if (beside() && mode === 'tray') drawLines(i); else {
+    if (b.textContent !== line) { b.textContent = line || '♪'; if (motion()[0]) b.animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1)' }); }
+    s.textContent = next ? next.text : '';
+    if (mode === 'peek' && line) $('peek-artist').textContent = line;
+  }
+  if (music.playing && next) sung = setTimeout(sing, Math.max(60, (next.at - now) * 1000));
+}
+
+// ---- the parts of a page as the person has them: their order, and what is off (lib/layout.js) ----
+const HIGHS = { time: 32, lyrics: 44, keys: 44, loud: 24 };
+function musicParts() { return partOf('music').order.filter((k) => !offs('music', k) && (k !== 'lyrics' || under())); }
+function tall() { return 70 + 46 + (picks() ? 34 : 0) + (musicParts().reduce((n, k) => n + HIGHS[k], 0) || 0) - (musicParts().includes('loud') ? 2 : 0); }
+function arrange() {
+  let y = 72;
+  const t = $('t-music');
+  for (const k of partOf('music').order) { t.style.setProperty(`--y-${k}`, `${y}px`); if (musicParts().includes(k)) y += HIGHS[k]; }
+  for (const k of ['time', 'keys', 'loud']) t.classList.toggle(`no-${k}`, offs('music', k));
+  const w = $('t-windows'), day2 = $('t-today');
+  w.classList.toggle('swap', partOf('windows').order[0] === 'desks'); w.classList.toggle('no-desks', offs('windows', 'desks'));
+  day2.classList.toggle('swap', partOf('today').order[0] === 'month'); day2.classList.toggle('no-month', offs('today', 'month'));
+  $('t-clips').classList.toggle('bare', offs('clips', 'find')); $('t-shelf').classList.toggle('no-foot', offs('shelf', 'foot'));
+  $('a-translate').hidden = offs('ask', 'translate'); $('a-search').hidden = offs('ask', 'search');
+  if (tab === 'devices' && PARTS[sect] && [...$('parts').children].map((b) => b.textContent).join() !== partsNow().map((k) => PARTS[k]).join()) toPart(sect);
 }
 
 // A title too long for it goes past, twice, and stays.
@@ -891,26 +1048,124 @@ function slide() {
 
 // ---- the time: beside Notchie while nothing else is there, and in Today. Looked at once a minute, only while it is seen ----
 const rounded = () => L.clock === 'round' && !widget() && L.style !== 'spot' && !L.notch && L.face !== 'none' && !song() && !focus && !going.length;
+// The line that is sung beside the cover, from one end to the other. A real notch has no room in it: there it is in a strip right under it.
+const lined = () => !!(L.restLyrics && L.lyrics && !L.private && !widget() && !L.aside && L.style !== 'spot' && (!L.notch || L.notchLine) && music && music.playing && !going.length && sings());
+const STRIP = 21; // how high that strip is
+const lineRoom = () => (L.notch ? size('rest')[0] - 30 : L.lineWide - 48);
 const clocked = () => !!(timed() && !widget() && L.style !== 'spot' && !song() && !focus && !going.length);
 const dated = () => !L.aside && clocked() && L.clock === 'date' && !real();
 const HOURS = { 24: { hourCycle: 'h23' }, 12: { hour12: true } };
 const hm = (t) => new Date(t).toLocaleTimeString([], { hour: L.hours === '12' ? 'numeric' : '2-digit', minute: '2-digit', ...HOURS[L.hours] });
+// The time in e, its AM or PM small beside it.
+const timeIn = (e, t) => { const s = hm(t); if (e.textContent !== s) { const p = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit', ...HOURS[L.hours] }).formatToParts(t).find((x) => x.type === 'dayPeriod'), at = p ? s.indexOf(p.value) : -1; if (at < 0) e.replaceChildren(s); else { const a = s.slice(0, at), z = s.slice(at + p.value.length), l = a.trimEnd(), r = z.trimStart(); e.replaceChildren(l, el('small', 'ap', a.slice(l.length) + p.value + z.slice(0, z.length - r.length)), r); } } return e; };
 const short = (t) => (L.aside ? t.replace(/[^\d:.]+/g, '') : t); // upright there is no room for AM and PM
 const dateOf = (t, year) => new Date(t).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
 const nextMinute = () => 60050 - (Date.now() % 60000);
 
 // ---- nothing plays: the small card is the time, the date and what comes next. Asked for as the pointer comes ----
 let glance = null;
-function look() { if (!music) { drawGlance(); send('glance'); } }
-function drawGlance() {
-  const now = Date.now(), n = glance && glance[0];
-  $('g-time').textContent = hm(now);
-  $('g-date').textContent = dateOf(now);
-  if (!n) { $('g-next').textContent = $('g-more').textContent = ''; return; }
-  const more = glance.length - 1;
-  $('g-next').textContent = L.private ? (n.task ? 'A task' : 'An event') : n.title;
-  $('g-more').textContent = [nextIn(n), more > 0 && `${more} more today`].filter(Boolean).join(', ');
+function look() { send('glance'); }
+// The small card has pages, as the menu has: what isn't read beside the time, the song, the timer, what goes on and the shelf. Only
+// those with something in them are there. gp: the one that shows.
+const GP = ['home', 'music', 'focus', 'live', 'shelf'];
+let gp = 'home', came = [];
+const row = (id, x) => ({ id, ...x });
+const newsRow = (p) => row('notif', { news: p.id, part: 'notif', app: p, title: p.title, text: `${p.text || p.app || ''}`.replace(/\s+/g, ' '), go: () => openNews(p) });
+const offerRow = () => row('rezume', { part: 'rezume', icon: 'rezume', title: L.private ? 'Go on here' : offer.title, text: offer.app ? `Go on here, from ${offer.app}` : 'Go on here', go: () => open('rezume') });
+const deviceRow = (d) => row(`d-${d.id}`, { part: 'devices', icon: d.phone ? 'phone' : 'computer', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'charging' : 'connected'].filter(Boolean).join(', ').replace(/^c/, 'C'), go: () => { want = 'one'; wantId = d.id; open('devices'); } });
+function nextRow() { const n = glance && glance[0], more = glance ? glance.length - 1 : 0; return n && row('next', { part: 'clock', icon: 'today', title: L.private ? (n.task ? 'A task' : 'An event') : n.title, text: [nextIn(n), more > 0 && `${more} more today`].filter(Boolean).join(', '), go: () => open('today') }); }
+const goingRow = (g) => row(`g-${g.id}`, { part: 'going', icon: g.out ? 'share' : 'keep', title: `${L.private ? (g.out ? 'Sending' : 'Receiving') : g.files > 1 ? files(g.files) : g.name}, ${Math.round(g.part * 100)}%`, text: [g.to && `${g.out ? 'To' : 'From'} ${g.to}`, g.left && (g.left < 60 ? `${g.left} s left` : `${Math.round(g.left / 60)} min left`)].filter(Boolean).join(', ') || (g.out ? 'Sending' : 'Receiving'), go: () => open('shelf') });
+const unread = () => (L.cardNews && !L.private ? [...unseen.values()].reverse() : []);
+const homeRows2 = () => { const l = unread().slice(0, 2).map(newsRow), n = nextRow(); return l.length ? l : n ? [n] : []; };
+const liveRows = () => (L.cardLive ? [...going.map(goingRow), ...(offer ? [offerRow()] : []), ...devs.filter((d) => d.connected && came.includes(d.id)).map(deviceRow)].slice(0, 3) : []);
+const gpages = () => GP.filter((k) => ({ home: !music || unread().length, music, focus: focus && L.cardLive, live: liveRows().length, shelf: L.cardShelf && count && L.tabs.includes('shelf') })[k]);
+// What it opens at, the most pressing first.
+function firstPage() { const l = gpages(); return focus && focus.running && l.includes('focus') ? 'focus' : l.includes('live') && going.some((g) => g.left > 0 && g.left <= 30) ? 'live' : unread().length ? 'home' : music ? 'music' : 'home'; }
+const briefRow = (x) => { const b = el('button', 'brief', x.app ? appSign(x.app.app, x.app.icon2, x.app.pkg) : el('span', 'brief-sign', icon(x.icon)), el('span', 'text', el('b', '', x.title), el('span', 'sub', x.text))); b.title = x.title; if (!x.app) b.children[0].style.setProperty('--hue', { going: 44, rezume: 250, clock: 12, devices: 152 }[x.part]); b.dataset.id = x.id; if (x.news) b.dataset.news = x.news; b.onclick = (e) => { e.stopPropagation(); inside = true; keep(x.go); }; return b; };
+// The same lines keep their place, so one that counts isn't taken from under a click.
+function fill(box, l) {
+  const key = JSON.stringify(l.map((x) => [x.id, x.news, x.icon]));
+  if (box.dataset.k !== key) { box.dataset.k = key; box.replaceChildren(...l.map(briefRow)); return; }
+  l.forEach((x, i) => { const b = box.children[i], [t, u] = b.querySelector('.text').children; if (t.textContent !== x.title) t.textContent = b.title = x.title; if (u.textContent !== x.text) u.textContent = x.text; });
 }
+// Everything read and nothing on: a greeting for a moment where Notchie comes after it.
+let greeting = 0;
+const greet = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : h >= 17 && h < 22 ? 'Good evening' : 'Sweet dreams'; };
+function hush2() { clearTimeout(greeting); greeting = 0; body.classList.remove('hello'); }
+function sayHello() {
+  hush2();
+  if (!L.hello || gp !== 'home' || homeRows2().length) return;
+  $('g-hello').textContent = greet();
+  body.classList.add('hello');
+  greeting = setTimeout(() => { hush2(); if (mode !== 'peek') return; go('peek'); face.feel(greet() === 'Sweet dreams' ? 'sleepy' : 'happy', 1600); }, 1700);
+}
+const wide3 = (t, font) => { ruler.font = `${font} "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif`; return ruler.measureText(t).width; };
+function cardSize() {
+  const n = real(), least = n ? n.width + 36 : 0, d = gpages().length > 1 ? 11 : 0, l = homeRows2();
+  const [w, h] = gp === 'music' ? [270, 118] : gp === 'focus' ? [286, 88] : gp === 'live' ? [316, 16 + liveRows().length * 42] : gp === 'shelf' ? [Math.max(206, 12 + Math.min(4, count) * 66 + (L.face === 'none' ? 6 : 46)), 90]
+    : l.length && l[0].news ? [372, l.length > 1 ? 104 : 72] : l.length ? [270, 122] : greeting ? [Math.max(206, 16 + Math.max(wide3(hm(Date.now()), '600 27px'), wide3(dateOf(Date.now()), '400 12px')) + 20 + wide3(greet(), '600 16px') + 24), 72] : [L.face === 'none' ? 142 : 206, 72];
+  return [Math.max(w, least), h + d + (n ? n.height : 0), 26];
+}
+const cardKey = () => JSON.stringify([gp, gpages(), cardSize()]);
+function drawGlance() {
+  const now = Date.now(), l = gpages();
+  if (!l.includes(gp)) { gp = firstPage(); hush2(); }
+  const rows2 = homeRows2(); if (greeting && rows2.length) hush2();
+  timeIn($('g-time'), now); $('g-date').textContent = dateOf(now);
+  $('peek').classList.toggle('news', !!(rows2.length && rows2[0].news)); $('peek').classList.toggle('dots', l.length > 1);
+  for (const k of GP) $(`gp-${k}`).classList.toggle('on', k === gp);
+  if ($('g-dots').children.length !== l.length) $('g-dots').replaceChildren(...l.map(() => el('i')));
+  l.forEach((k, i) => $('g-dots').children[i].classList.toggle('on', k === gp));
+  fill($('g-rows'), rows2);
+  if (gp === 'live') fill($('g-live'), liveRows());
+  if (gp === 'focus') {
+    const left = leftNow(), w = focus.kind === 'watch';
+    $('g-what').textContent = w ? 'Stopwatch' : focus.kind === 'focus' ? 'Focus timer' : 'Break'; $('g-left').textContent = clock(left / 1000);
+    $('g-ends').textContent = !focus.running ? 'Paused' : w ? `Since ${hm(now - left)}` : `Ends at ${hm(now + left)}`;
+    $('gp-focus').querySelector('.on').style.strokeDashoffset = 1 - focusPart(left);
+  }
+  if (gp === 'shelf') drawCardFiles();
+}
+function drawCardFiles() {
+  const box = $('g-files'), key = JSON.stringify([items.map((f) => f.id), count]);
+  if (box.dataset.k === key) return;
+  box.dataset.k = key;
+  const shown = items.slice(0, items.length > 4 ? 3 : 4), one = (pic, name) => { const d = el('div', 'gfile', pic, el('span', '', name)); d.title = name; d.onclick = (e) => { e.stopPropagation(); inside = true; open('shelf'); }; return d; };
+  box.replaceChildren(...shown.map((f) => { const pic = el('div', 'pic', f.folder ? icon('folder') : f.ext || icon('file')), d = one(pic, f.name); if (f.picture) thumb(f, pic); d.draggable = true; d.ondragstart = (e) => { e.preventDefault(); dragOut = true; send('drag', { ids: [f.id] }); }; return d; }), ...(items.length > 4 ? [one(el('div', 'pic', `+${items.length - 3}`), 'More')] : []));
+}
+// Something in it changed: drawn again, and another size only when it needs one.
+function reglance() { if (mode !== 'peek') return; drawGlance(); if (cardKey() !== go.card) go('peek'); else tick(); }
+// The next page or the one before: one slides out, the other in, and the shape goes along.
+function turnCard(by2) {
+  const l = gpages(), to = l[l.indexOf(gp) + by2];
+  if (!to) return;
+  const was = $(`gp-${gp}`), now2 = $(`gp-${to}`);
+  hush2(); gp = to; go('peek');
+  for (const x of [was, now2]) for (const a of x.getAnimations()) a.cancel();
+  if (!motion()[0]) return;
+  was.classList.add('out');
+  const how = { duration: 260, easing: 'cubic-bezier(.3, .8, .3, 1)' }, done = () => was.classList.remove('out');
+  const a = was.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-by2 * 70}px)` }], how); a.onfinish = done; a.oncancel = done;
+  now2.animate([{ opacity: 0, transform: `translateX(${by2 * 90}px)` }, { opacity: 1, transform: 'none' }], how);
+}
+// What a click on it opens.
+const cardTab = () => ({ music: 'music', focus: 'focus', shelf: 'shelf', live: going.length ? 'shelf' : offer ? 'rezume' : 'devices' })[gp] || (!unread().length && L.tabs.includes('home') ? 'home' : '');
+// The Home page: the same and more, each a part that can move or go.
+function drawHome() {
+  if (tab !== 'home' || inUse($('home'))) return;
+  const p2 = newest(), l = [p2 && newsRow(p2), offer && offerRow()].filter(Boolean), bit = (e, w, name) => { e.classList.add('bit', `h-${name}`); e.style.gridColumn = `span ${w}`; return e; }, line3 = (x) => bit(briefRow(x), 4, x.part), top2 = $('home').scrollTop;
+  const last2 = alerts && !L.private && alerts.list && alerts.list[0], notif = l.find((x) => x.part === 'notif') || (last2 && { part: 'notif', app: { app: last2.appName, icon2: (alerts.icons || {})[last2.app], pkg: last2.app }, title: last2.title || last2.appName, text: `${last2.text || last2.appName}`.replace(/\s+/g, ' '), go: () => { told = last2.id; show('notifs'); } }), rez = l.find((x) => x.part === 'rezume');
+  const has = {
+    clock: () => { const e = bit(BOARD.event(), 2, 'event'); e.onclick = () => keep(() => show('today')); return [bit(BOARD.clock(), 2, 'clock'), e]; },
+    rezume: () => (rez ? [line3(rez)] : []), notif: () => (notif ? [line3(notif)] : []), media: () => (music ? [bit(BOARD.media(), 4, 'media')] : []), focus: () => (focus ? [bit(BOARD.focus(), 4, 'focus')] : []),
+    devices: () => (devs.some((d) => d.connected) ? [bit(BOARD.devices(), 4, 'devices')] : []),
+  };
+  $('home').replaceChildren(...partOf('home').order.filter((k) => !offs('home', k)).flatMap((k) => has[k]()));
+  $('home').scrollTop = top2;
+  const n = homeRows();
+  if (drawHome.rows !== n && mode === 'tray') { drawHome.rows = n; go('tray'); } drawHome.rows = n;
+}
+const homeRows = () => { let n = 0, at2 = 4; for (const e of $('home').children) { const w = Number(e.style.gridColumn.replace(/\D/g, '')) || 4; if (at2 + w > 4) { n++; at2 = 0; } at2 += w; } return n; };
 
 // ---- what counts seconds, and only while they are seen ----
 let ticker = 0, asked3 = 0;
@@ -922,29 +1177,54 @@ function tick() {
   if (widget() && mode === 'rest') { drawWidget(); if (!holds()) ticker = setTimeout(() => { if (!focus && (['auto', 'next', 'turns'].includes(W().wShow) || (W().wShow === 'lines' && /event/.test(W().wLine1 + W().wLine2))) && Date.now() - asked3 > 290000) { asked3 = Date.now(); send('glance'); } turnAt2++; tick(); }, W().wShow === 'turns' && !focus && !going.length ? W().wTurn * 1000 : says2 && says2.timed ? nextMinute() : 300000); return; }
   if (mode === 'tray') drawNow();
   if (mode === 'tray' && tab === 'music' && music && music.playing && music.duration) { drawTime(); ticker = setTimeout(tick, 1000); return; }
-  if (mode === 'peek' && !music) drawGlance();
-  if ((mode === 'rest' && (clocked() || (bare() && timed()))) || (mode === 'peek' && !music)) { ticker = setTimeout(tick, nextMinute()); return; }
+  if (mode === 'peek') { drawGlance(); if (gp === 'focus' && focus.running) ticker = setTimeout(tick, 1000); else if (gp !== 'music') ticker = setTimeout(tick, nextMinute()); return; }
+  drawHome();
+  if ((mode === 'rest' && (clocked() || (bare() && timed())))) { ticker = setTimeout(tick, nextMinute()); return; }
   if (mode === 'tray' && !(tab === 'focus' && focus && focus.running)) { ticker = setTimeout(tick, nextMinute()); return; }
   if (!focus || !focus.running) return;
   const left = leftNow();
   if (mode === 'tray' && tab === 'focus') ticker = setTimeout(tick, 1000);
-  else if (mode === 'rest' && left > 0) ticker = setTimeout(tick, (left % 60000) + 50); // its minutes
+  else if (mode === 'rest' && (left > 0 || focus.kind === 'watch')) ticker = setTimeout(tick, (focus.kind === 'watch' ? 60000 - (left % 60000) : left % 60000) + 50); // its minutes
 }
-const leftNow = () => (focus ? Math.max(0, focus.running ? focus.left - (performance.now() - focus.heard) : focus.left) : 0);
+const leftNow = () => (focus ? Math.max(0, focus.running ? focus.left - (performance.now() - focus.heard) * (focus.kind === 'watch' ? -1 : 1) : focus.left) : 0); // (the stopwatch: how long so far)
+const focusPart = (left) => (focus.kind === 'watch' ? (left % 60000) / 60000 : left / focus.whole);
+const minutesOf = (left) => (focus.kind === 'watch' ? Math.floor(left / 60000) : Math.ceil(left / 60000));
 function drawFocus() {
   const left = leftNow();
   $('left-note').hidden = !(L.style !== 'spot' && bare() && !timed());
-  $('left-time').textContent = L.style === 'spot' ? '' : song() ? (bare() && timed() ? short(hm(Date.now())) : '') : going[0] ? `${Math.round(going[0].part * 100)}%` : focus ? `${Math.ceil(left / 60000)}m` : clocked() ? [dated() && dateOf(Date.now()), short(hm(Date.now()))].filter(Boolean).join('  ') : '';
+  $('left-time').textContent = L.style === 'spot' ? '' : song() ? (bare() && timed() ? short(hm(Date.now())) : '') : going[0] ? `${Math.round(going[0].part * 100)}%` : focus ? `${minutesOf(left)}m` : clocked() ? [dated() && dateOf(Date.now()), short(hm(Date.now()))].filter(Boolean).join('  ') : '';
   if (tab !== 'focus') return;
-  $('f-time').textContent = clock(focus ? left / 1000 : L.minutes.focus * 60);
-  $('ring-on').style.strokeDashoffset = focus ? 1 - left / focus.whole : 1;
-  $('f-what').textContent = !focus ? 'Focus' : focus.kind === 'focus' ? 'Focusing' : 'Break';
-  $('f-sub').textContent = !focus ? `${L.minutes.focus} minutes, then a ${L.minutes.rest} minute break` : focus.running ? 'Notchie tells you when it’s over' : 'Paused';
-  const key = focus ? `on${focus.running}` : 'off';
+  const watch = focus ? focus.kind === 'watch' : counts;
+  $('t-focus').classList.toggle('idle', !focus); $('t-focus').classList.toggle('watch', watch);
+  $('f-time').textContent = clock(focus ? left / 1000 : watch ? 0 : L.minutes.focus * 60);
+  $('ring-on').style.strokeDashoffset = focus ? 1 - focusPart(left) : 1;
+  $('f-what').textContent = watch ? 'Stopwatch' : !focus || focus.kind === 'focus' ? 'Focusing' : 'Break';
+  $('f-sub').textContent = !focus ? (watch ? 'Counts up until you stop it' : `${L.minutes.focus} minutes, then a ${L.minutes.rest} minute break`) : !focus.running ? 'Paused' : watch ? `Since ${hm(Date.now() - left)}` : 'Notchie tells you when it’s over';
+  const key = `${focus ? `on${focus.running}` : 'off'}${watch}`;
   if ($('f-foot').dataset.k === key) return;
   $('f-foot').dataset.k = key;
-  $('f-foot').replaceChildren(...(focus ? [btn(focus.running ? 'Pause' : 'Go on', 'go', () => send('focus', { a: focus.running ? 'pause' : 'go' })), btn('+5', '', () => send('focus', { a: 'more' })), btn('Stop', '', () => send('focus', { a: 'stop' }))] : [15, 25, 50].concat([15, 25, 50].includes(L.minutes.focus) ? [] : [L.minutes.focus]).map((n) => btn(`${n} min`, n === L.minutes.focus ? 'go' : '', () => send('focus', { a: 'start', minutes: n })))));
+  const act = (a) => () => send('focus', { a });
+  $('f-kind').replaceChildren(...[['Timer', false], ['Stopwatch', true]].map(([name, v]) => { const b = el('button', v === watch ? 'on' : '', name); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(v === watch)); b.onclick = () => { counts = v; drawFocus(); }; return b; }));
+  $('f-foot').replaceChildren(...(focus ? [btn(focus.running ? 'Pause' : 'Go on', 'go', act(focus.running ? 'pause' : 'go')), !watch && btn('+5', '', act('more')), btn(watch ? 'Reset' : 'Stop', '', act('stop'))].filter(Boolean) : watch ? [btn('Start', 'go', act('watch'))] : [15, 25, 50].concat([15, 25, 50].includes(L.minutes.focus) ? [] : [L.minutes.focus]).map((n) => btn(`${n} min`, n === L.minutes.focus ? 'go' : '', () => send('focus', { a: 'start', minutes: n })))));
 }
+let counts = false; // the stopwatch is picked
+// A time of one's own → minutes: 40, 1h 20m, 90s, 1:30 (hours and minutes); NaN when it is none.
+function minutesIn(text) {
+  const t = text.trim().toLowerCase().replace(',', '.');
+  if (/^\d+(\.\d+)?$/.test(t)) return Number(t);
+  if (/^\d{1,2}:\d{2}$/.test(t)) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+  const m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h[a-z]*)?\s*(?:(\d+(?:\.\d+)?)\s*m[a-z]*)?\s*(?:(\d+)\s*s[a-z]*)?$/);
+  return m && t ? Number(m[1] || 0) * 60 + Number(m[2] || 0) + Number(m[3] || 0) / 60 : NaN;
+}
+function ownTime() {
+  const minutes = minutesIn($('f-min').value), ok = minutes >= 1 / 60 && minutes <= 1440;
+  $('f-min').classList.toggle('bad', !ok);
+  if (!ok) { type(true); $('f-min').focus(); return; }
+  $('f-min').blur(); type(false); send('focus', { a: 'start', minutes });
+}
+$('f-min').oninput = () => $('f-min').classList.remove('bad');
+$('f-min').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) ownTime(); });
+$('f-go').onclick = (e) => { e.stopPropagation(); ownTime(); };
 
 // ---- the shelf ----
 const picked = new Set(), thumbs = new Map();
@@ -1036,11 +1316,13 @@ I.wifi = '<path d="M3 9.500a13 13 0 0 1 18 0M6 13a8.500 8.500 0 0 1 12 0M9 16.30
 I.phones = '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.500" width="4.500" height="7" rx="2"/><rect x="16.500" y="13.500" width="4.500" height="7" rx="2"/>'; I.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'; I.sleep = I.dnd; I.extend = '<rect x="2.500" y="6" width="11" height="9" rx="1.500"/><path d="M16.500 6h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M6 19h4"/>'; I.pointer = '<path d="M6 4l12 7-5.500 1.500L10 18z"/>'; I.unlink = '<path d="M9 15l6-6M10.500 7l1.500-1.500a4 4 0 0 1 6 6L16.500 13M13.500 17L12 18.500a4 4 0 0 1-6-6L7.500 11"/>'; I.vibrate = '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 9v6M19.500 9v6"/>';
 const PARTS = { list: 'Devices', sound: 'Sound', bluetooth: 'Bluetooth' };
 const QUICK = { wifi: 'Wi-Fi', bluetooth: 'Bluetooth', data: 'Mobile data', hotspot: 'Hotspot', torch: 'Torch', dnd: 'Do Not Disturb', rotate: 'Auto-rotate', saver: 'Battery saver' };
-let sect = 'list', want = '', oneId = '', one = null, mixer = null, blue = null;
+let sect = 'list', want = '', wantId = '', joining = '', oneId = '', one = null, mixer = null, blue = null;
+const partsNow = () => partOf('devices').order.filter((k) => !offs('devices', k));
 function toPart(p, id = '') {
+  if (PARTS[p] && !partsNow().includes(p)) p = partsNow()[0] || 'list';
   sect = p; oneId = id; one = null;
   $('t-devices').dataset.part = p;
-  $('parts').replaceChildren(...Object.entries(PARTS).map(([k, label]) => { const b = el('button', k === p ? 'on' : '', label); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === p)); b.onclick = () => { if (sect !== k) keep(() => toPart(k)); }; return b; }));
+  $('parts').replaceChildren(...partsNow().map((k) => [k, PARTS[k]]).map(([k, label]) => { const b = el('button', k === p ? 'on' : '', label); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === p)); b.onclick = () => { if (sect !== k) keep(() => toPart(k)); }; return b; }));
   if (p === 'one') $('one-body').replaceChildren(); else send('detail', { id: '' });
   if (p === 'one') send('detail', { id }); else if (p !== 'list') send('part', { id: p });
   drawDevices(); drawSoundPart(); drawBlue();
@@ -1131,7 +1413,7 @@ function drawBlue() {
   if (sect !== 'bluetooth') return;
   $('blues').replaceChildren(...(!blue ? [] : !blue.can ? [el('p', 'sub mid', 'Bluetooth isn’t available on this computer')] : [
     (() => { const b = el('button', `sw${blue.on ? ' on' : ''}`, el('span', '', 'Bluetooth'), el('i')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(blue.on)); b.onclick = () => { b.classList.toggle('on'); send('radio', { on: !blue.on }); }; return b; })(),
-    ...(blue.on ? blue.devices : []).map((d) => { const b = btn(d.connected ? 'Disconnect' : 'Connect', d.connected ? '' : 'go', () => { b.textContent = '…'; send('bluetooth', { id: d.id, on: !d.connected }); }); return el('div', 'dev blue', el('div', 'pic', icon(d.audio ? 'loud' : 'bluetooth')), el('div', 'text', el('b', '', d.name), el('span', 'sub', d.connected ? 'Connected' : 'Paired')), d.audio && b); }),
+    ...(blue.on ? blue.devices : []).map((d) => { const b = btn(d.connected ? 'Disconnect' : 'Connect', d.connected ? '' : 'go', () => { send('bluetooth', { id: d.id, name: d.name, on: !d.connected }); }); if (joining === d.id) { b.textContent = d.connected ? 'Disconnecting…' : 'Connecting…'; b.classList.remove('go'); } b.disabled = !!joining; return el('div', 'dev blue', el('div', 'pic', icon(d.audio ? 'loud' : 'bluetooth')), el('div', 'text', el('b', '', d.name), el('span', 'sub', d.connected ? 'Connected' : 'Paired')), d.audio && b); }),
   ]));
 }
 
@@ -1242,7 +1524,7 @@ function deskCards(b, tag, onClick) {
   });
 }
 function drawDesks() {
-  const has = L.desks && board && board.can && ownDesks(board).length > 0;
+  const has = L.desks && !offs('windows', 'desks') && board && board.can && ownDesks(board).length > 0;
   $('t-windows').classList.toggle('desks', !!has);
   if (!has) { $('desks').replaceChildren(); return; }
   const left = $('desks').scrollLeft, add = board.can.add && el('button', 'desk add', '+');
@@ -1301,7 +1583,7 @@ let cells = [];
 const cellOf = (level, charging) => { const c = el('span', `cell${!charging && level <= 0.2 ? ' low' : ''}`, el('i'), charging && icon('bolt'), `${Math.round(level * 100)}%`); c.style.setProperty('--at', `${Math.round(level * 100)}%`); c.title = `Battery ${Math.round(level * 100)}%${charging ? ', charging' : ''}`; return c; };
 function drawCells() {
   if (tab !== 'power') return;
-  const l = [...(hasBattery && battery ? [{ name: 'This computer', level: battery.level, charging: plugged }] : []), ...cells];
+  const l = [...(hasBattery && battery && !offs('power', 'computer') ? [{ name: 'This computer', level: battery.level, charging: plugged }] : []), ...(offs('power', 'devices') ? [] : cells)];
   $('t-power').classList.toggle('empty', !l.length);
   $('cells').replaceChildren(...l.map((c) => el('div', 'dev', el('div', 'pic', icon(c.phone ? 'phone' : 'computer')), el('div', 'text', el('b', '', c.name), c.charging && el('span', 'sub', 'Charging')), cellOf(c.level, c.charging))));
 }
@@ -1310,9 +1592,9 @@ function drawNow() {
   const now = new Date(), today = dayKey(now), l = tasksOn(today), done = l.filter((x) => x.done).length;
   if (tab === 'today' && newDay && newDay !== today) { if (dayOn === newDay) dayOn = today; newDay = today; days(); }
   if (tab === 'today') newDay = today;
-  const d = dateOf(now, false), t = hm(now);
+  const d = dateOf(now, false);
   if ($('date').textContent !== d) $('date').textContent = d;
-  if ($('time').textContent !== t) $('time').textContent = t;
+  timeIn($('time'), now);
   const cell = L.ring === 'battery', full = battery ? battery.level : 0;
   const own = hasBattery && battery ? { level: full, charging: plugged } : null, any = own || cells[0]; // a computer without a battery: the phone's
   $('gone').style.display = L.ring === 'off' || (cell && !any) ? 'none' : '';
@@ -1395,32 +1677,83 @@ function drawTalk(was) {
 // ---- the phone's notifications: click one for all of it, a reply and what else it offers ----
 let alerts = null, told = '', draft = '';
 const ago = (at) => { const m = Math.max(0, Math.round((Date.now() - at) / 60000)); return m < 1 ? 'Now' : m < 60 ? `${m} min` : m < 1440 ? hm(at) : dateOf(at); };
+let onlyApp = '';
+I.home = '<path d="M4 11l8-6.500 8 6.500"/><path d="M6 9.800V19h12V9.800M10 19v-5h4v5"/>'; I.mail = '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M4 7.500l8 6 8-6"/>'; I.photo = '<rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.700"/><path d="M4.500 17.500l5-4.500 3.500 3 3-2.500 4 3.500"/>'; I.card = '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 15h4"/>'; I.bag = '<path d="M5.500 8.500h13l1 11.500h-15zM9 8.500V7a3 3 0 0 1 6 0v1.500"/>'; I.chat = '<path d="M12 4.500c5 0 8.500 3 8.500 7s-3.500 7-8.500 7c-1 0-2-.1-2.900-.4L5 20l.900-3.400C4.300 15.300 3.500 13.500 3.500 11.500c0-4 3.500-7 8.500-7z"/><path d="M8.500 11.500h.1M12 11.500h.1M15.500 11.500h.1"/>';
+// What kind of app it is, by its name: [its sign, a light colour]. The app's own picture comes first, where there is one.
+const APPS = [[/mail|outlook|proton|thunderbird/i, 'mail', 212], [/whats|telegram|signal|messag|chat|sms|discord|slack|teams|messenger|viber|line$|wechat|skype|imo\b/i, 'chat', 152], [/calend|agenda/i, 'today', 12], [/phone|dialer|call/i, 'call', 140], [/photo|insta|gallery|camera|snap|pinterest/i, 'photo', 330], [/music|spotify|youtube|deezer|podcast|radio/i, 'music', 350], [/bank|pay|wallet|card|money/i, 'card', 186], [/shop|store|amazon|ebay|post|parcel|deliver|market/i, 'bag', 30], [/weather/i, 'sun', 44], [/chrome|firefox|browser|edge|safari|news/i, 'web', 212], [/file|drive|cloud|download/i, 'folder', 44], [/system|settings|android|windows|update/i, 'chip', 240]];
+const appSign = (name, url, pkg = '') => { const p = el('div', 'app-sign'); if (url) { const i = el('img'); i.src = url; i.alt = ''; p.append(i); return p; } const [, sign, hue] = APPS.find(([re]) => re.test(name || '') || re.test(pkg || '')) || [null, 'bell', 262]; p.style.setProperty('--hue', hue); p.append(icon(sign)); return p; };
+// A box to answer in. sent(text): it went.
+function replyBox(x, sent, id) {
+  const box = el('input'), go2 = () => { if (!box.value.trim()) return; const text = box.value.trim(); box.value = ''; draft = ''; box.blur(); sent(text); face.act('happy'); }, b = el('button', 'send', icon('send'));
+  box.id = id; box.placeholder = `Reply to ${x.title || x.appName || x.app}`; box.maxLength = 2000; box.spellcheck = false; box.setAttribute('aria-label', box.placeholder);
+  box.oninput = () => { draft = box.value; }; box.onkeydown = (e) => { if (e.stopPropagation) e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) go2(); if (e.key === 'Escape') { box.blur(); type(false); if (mode === 'pop') popNext(300); } };
+  box.addEventListener('pointerdown', () => type(true)); box.addEventListener('focus', () => type(true));
+  b.title = 'Send'; b.setAttribute('aria-label', 'Send'); b.onclick = (e) => { e.stopPropagation(); go2(); };
+  return el('div', 'answer', box, b);
+}
 function drawAlerts() {
-  const l = (alerts && !L.private && alerts.list) || [], writing = document.activeElement && document.activeElement.id === 'reply';
-  $('t-notifs').classList.toggle('empty', !l.length);
+  const every = (alerts && !L.private && alerts.list) || [], writing = document.activeElement && document.activeElement.id === 'reply', apps = [...new Map(every.map((x) => [x.appName, x])).values()];
+  if (onlyApp && !apps.some((x) => x.appName === onlyApp)) onlyApp = '';
+  const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every, iconFor = (x) => (alerts.icons || {})[x.app] || '';
+  $('t-notifs').classList.toggle('empty', !every.length);
   $('n-none').replaceChildren(L.private ? 'Hidden in Privacy mode' : !alerts ? '' : alerts.system ? alerts.why || 'No notifications' : !alerts.phones ? 'Connect a phone to see its notifications' : alerts.off ? 'Your phone’s notifications don’t show on this computer' : 'Nothing new on your phone', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Open in TwinDesk', 'go', () => send('alert', { a: 'on' }))] : []));
+  // At the top: which app, and all of them away at once.
+  const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'All'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, iconFor(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
+  const wipe = every.length > 1 && !offs('notifs', 'clear') && btn('Clear all', '', () => send('alert', { a: 'clear' }));
+  $('n-head').replaceChildren(el('div', 'chips', ...chips), ...(wipe ? [wipe] : []));
+  $('t-notifs').classList.toggle('headed', !!(chips.length || wipe));
   $('alerts').replaceChildren(...l.map((x) => {
-    const open2 = x.id === told, do2 = (a, m) => send('alert', { a, id: x.id, device: x.device, ...m });
-    const head = el('button', '', el('span', 'top', el('b', '', x.title || x.appName), el('span', 'sub', [x.title ? x.appName : '', x.from, ago(x.at)].filter(Boolean).join(', '))), x.text && el('span', 'said', x.text));
+    const open2 = x.id === told, do2 = (a, m) => send('alert', { a, id: x.id, device: x.device, ...m }), more = [];
+    const head = el('button', 'head', el('span', 'top', el('b', '', x.title || x.appName), el('span', 'sub', ago(x.at))), x.text && el('span', 'said', x.text), el('span', 'sub from', [x.title ? x.appName : '', x.from].filter(Boolean).join(' · ')));
     head.setAttribute('aria-expanded', String(open2)); head.onclick = () => { told = open2 ? '' : x.id; draft = ''; drawAlerts(); };
-    const row = el('div', `alert${open2 ? ' open' : ''}`, head);
+    const quick = (i, label, fn) => { const b = el('button', 'quick', icon(i)); b.title = label; b.setAttribute('aria-label', `${label}: ${x.title || x.appName}`); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
+    const side = el('div', 'quicks', x.reply && !open2 && quick('reply', 'Reply', () => { told = x.id; draft = ''; drawAlerts(); type(true); if ($('reply')) $('reply').focus(); }), quick('x', 'Clear', () => { if (told === x.id) told = ''; do2('dismiss'); }));
     if (open2) {
-      const more = el('div', 'more');
-      if (x.reply) {
-        const box = el('input'), go2 = () => { if (!box.value.trim()) return; do2('reply', { text: box.value.trim() }); draft = ''; told = ''; box.blur(); drawAlerts(); face.act('happy'); };
-        box.id = 'reply'; box.placeholder = 'Reply'; box.maxLength = 2000; box.spellcheck = false; box.setAttribute('aria-label', `Reply to ${x.title || x.appName}`); box.value = draft;
-        box.oninput = () => { draft = box.value; }; box.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) go2(); };
-        box.addEventListener('pointerdown', () => type(true)); box.addEventListener('focus', () => type(true));
-        more.append(box, btn('Send', 'go', go2));
-      }
-      for (const a of x.actions) if (!(x.reply && /^reply$/i.test(a.label))) more.append(btn(a.label, '', () => do2('act', { i: a.i })));
-      more.append(btn('Clear', '', () => { told = ''; do2('dismiss'); }));
-      row.append(more);
+      if (x.reply) { const box = replyBox(x, (text) => { do2('reply', { text }); told = ''; drawAlerts(); }, 'reply'); box.firstChild.value = draft; more.push(box); }
+      const acts = x.actions.filter((a) => !(x.reply && /^reply$/i.test(a.label))).map((a) => btn(a.label, '', () => do2('act', { i: a.i })));
+      if (acts.length) more.push(el('div', 'acts', ...acts));
     }
+    const row = el('div', `alert${open2 ? ' open' : ''}`, appSign(x.appName, iconFor(x), x.app), el('div', 'body', head, ...more), side);
+    row.dismiss = () => { if (told === x.id) told = ''; do2('dismiss'); };
     return row;
-  }), ...(l.length > 1 ? [el('div', 'bar', btn('Clear all', '', () => send('alert', { a: 'clear' })))] : []));
+  }));
   if (writing && $('reply')) { $('reply').focus(); $('reply').setSelectionRange(draft.length, draft.length); }
   const now2 = $('alerts').querySelector('.open'); if (now2) now2.scrollIntoView({ block: 'nearest' });
+}
+
+// ---- pages of one's own: the Deck's widgets and actions, on four columns ----
+let boardNow = {};
+const boardRows = () => { const p = ownPage(tab); if (!p) return 0; let rows2 = 0, at2 = 4; for (const x of p.items) { const w = Math.min(4, x.w); if (at2 + w > 4) { rows2++; at2 = 0; } at2 += w; if (x.what === 'mixer') { rows2 += Math.max(0, Math.ceil(((boardNow.mixer || []).length || 1) / 2) - 1); at2 = 4; } } return rows2; };
+const gauge = (v, label) => { const c = el('div', 'gauge'); c.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="1"/></svg>'; c.querySelector('.on').style.strokeDashoffset = 1 - Math.min(1, (v || 0) / 100); c.append(el('b', '', v === null || v === undefined ? '–' : `${v}`), el('span', 'sub', label)); return c; };
+const slideRow = (i, name, level, fn, cls = '') => el('div', `line2 ${cls}`, icon(i), name && el('span', 'what', name), range(level, name || 'Level', fn));
+const BOARD = {
+  clock: () => el('div', 'plain', timeIn(el('b', 'large'), Date.now()), el('span', 'sub', dateOf(Date.now()))),
+  media: () => { if (!music) return el('div', 'plain', el('span', 'sub', 'Nothing is playing')); const pic = el('div', 'pic'); if (music.art && !L.private) pic.style.backgroundImage = `url("${music.art}")`; else pic.append(icon('music')); const k = (a, i, label) => { const b = el('button', 'round', icon(i)); b.title = label; b.setAttribute('aria-label', label); b.onclick = media(a); return b; }; return el('div', 'plays', pic, el('div', 'text', el('b', '', L.private ? 'Music' : music.title), el('span', 'sub', L.private ? '' : music.artist || music.app || '')), k('prev', 'prev', 'Previous'), k('toggle', music.playing ? 'pause' : 'play', 'Play or pause'), k('next', 'next', 'Next')); },
+  cpu: () => gauge(boardNow.load && boardNow.load.cpu, 'CPU'), memory: () => gauge(boardNow.load && boardNow.load.memory, 'Memory'),
+  battery: () => { const l = [...(hasBattery && battery ? [{ name: 'This computer', level: battery.level, charging: plugged }] : []), ...cells].slice(0, 2); return el('div', 'plain', ...(l.length ? l.map((c) => el('div', 'two2', el('span', '', c.name), cellOf(c.level, c.charging))) : [el('span', 'sub', 'No battery to show')])); },
+  volume: () => (sound && sound.level !== null ? slideRow('loud', '', sound.level, (v) => setSound(v)) : el('div', 'plain', el('span', 'sub', 'No volume here'))),
+  brightness: () => { const l = boardNow.bright || []; return l.length ? slideRow('sun', '', l[0].level, (level) => { for (const d of l) { d.level = level; send('bright', { id: d.id, level }); } }) : el('div', 'plain', el('span', 'sub', boardNow.bright ? 'No screen to dim' : 'Brightness')); },
+  mixer: () => { const l = boardNow.mixer || []; return el('div', 'apps2', ...(l.length ? l.map((a) => slideRow('loud', a.name, a.level, (level) => { a.level = level; send('mix', { name: a.name, level }); })) : [el('span', 'sub', 'No app is playing sound')])); },
+  event: () => { const n = glance && glance[0]; return el('div', 'plain', el('b', '', n ? (L.private ? 'An event' : n.title) : 'Nothing planned'), el('span', 'sub', n ? nextIn(n) : dateOf(Date.now()))); },
+  focus: () => { const b = el('button', 'plain press', el('b', '', focus ? clock(leftNow() / 1000) : 'Focus'), el('span', 'sub', !focus ? `${L.minutes.focus} minutes` : focus.running ? 'Pause' : 'Go on')); b.onclick = () => send('focus', { a: !focus ? 'start' : focus.running ? 'pause' : 'go' }); return b; },
+  devices: () => { const l = devs.filter((d) => d.connected); return el('div', 'chips2', ...(l.length ? l.map((d) => { const b = btn(d.name, '', () => keep(() => { want = 'one'; wantId = d.id; show('devices'); }), d.phone ? 'phone' : 'computer'); if (d.battery !== null) b.append(el('span', 'sub', `${d.battery}%`)); return b; }) : [el('span', 'sub', 'No device is connected')])); },
+  note: () => { const b = el('button', 'plain press', el('span', 'said', L.private ? 'Hidden in Privacy mode' : boardNow.note || 'No note yet')); b.onclick = () => keep(() => show('note')); return b; },
+};
+function drawBoard(only) {
+  const p = ownPage(tab), box = $('board');
+  if (!p || inUse(box)) return;
+  const y = box.scrollTop, before = boardRows.last;
+  $('t-board').classList.toggle('empty', !p.items.length);
+  box.replaceChildren(...p.items.map((x) => {
+    let e;
+    if (x.k === 'widget') e = BOARD[x.what](); else { e = el('button', 'do', icon(x.icon || 'bolt'), el('span', '', x.label || x.action)); e.title = x.label || x.action; e.onclick = () => { send('press', { page: p.id, item: x.id }); if (motion()[0]) e.animate([{ scale: 1 }, { scale: 0.94 }, { scale: 1 }], { duration: 180 }); }; }
+    e.classList.add('bit', `b-${x.k === 'widget' ? x.what : 'action'}`); e.style.gridColumn = `span ${Math.min(4, x.w)}`;
+    if (x.what === 'mixer') e.style.gridRow = `span ${Math.max(1, Math.ceil(((boardNow.mixer || []).length || 1) / 2))}`;
+    return e;
+  }));
+  box.scrollTop = y;
+  boardRows.last = boardRows();
+  if (only && before !== boardRows.last && mode === 'tray') go('tray');
 }
 
 // ---- the clipboard ----
@@ -1486,12 +1819,28 @@ const NEWS = {
   unplugged: (p) => ({ icon: 'low', title: 'On battery', text: `${p.level}%`, meter: p.level }),
   low: (p) => ({ icon: 'low', title: 'Battery low', text: `${p.level}% left`, meter: p.level, tone: 'red' }),
   files: (p) => ({ icon: 'file', title: p.title || files(p.n), text: p.name ? `From ${p.name}` : 'Received', buttons: [p.one && btn('Open', 'go', () => { send('received', { open: true }); popNext(); }), btn(p.one ? 'Folder' : 'Show', p.one ? '' : 'go', () => { send('received'); popNext(); })].filter(Boolean) }),
-  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app, tab: 'notifs' } : { icon: 'bell', title: p.title, text: p.text || p.app, tab: 'notifs', picture: p.icon2 }),
+  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app, tab: 'notifs' } : { icon: 'bell', title: p.title, text: p.text || p.app, tab: 'notifs', picture: p.icon2, sign: p.app }),
   rezume: (p) => ({ icon: 'rezume', title: p.title, text: p.app ? `Go on here, from ${p.app}` : 'Go on here', buttons: [btn('Open', 'go', () => { send('rezume', { a: 'take' }); popNext(); })] }),
   call: (p) => ({ icon: 'call', title: p.title, text: p.text, ms: 45000, buttons: [btn('Answer', 'yes', () => { send('call', { a: 'answer', id: p.id }); popNext(); }), btn('Decline', 'no', () => { send('call', { a: 'hangup', id: p.id }); popNext(); })] }),
   break: (p) => ({ icon: 'cup', title: 'Time for a break', text: `${p.minutes} minutes`, tab: 'focus' }),
   back: () => ({ icon: 'focus', title: 'The break is over', text: 'Ready for another round?', tab: 'focus' }),
 };
+// Notifications nobody has looked at yet, the newest last. An icon stays for them on the closed shape, and opening
+// Notchie opens the newest. Seen: pointed at, clicked, or its page opened. TwinDesk says when one is gone from the phone.
+const unseen = new Map();
+const newest = () => (L && (L.pending || L.cardNews) && !L.private && unseen.size ? [...unseen.values()].at(-1) : null);
+const pend = () => L.pending && !!newest() && !widget();
+let toldOf = '';
+function newsLeft() {
+  const now2 = JSON.stringify([...unseen.keys()]);
+  if (now2 !== toldOf) { toldOf = now2; send('pending', { list: [...unseen.values()].map((p) => ({ id: p.id, device: p.device || '' })) }); }
+  const p = newest();
+  { const b = $('rest-news'); b.hidden = !p || !L.pending; if (p) { b.replaceChildren(appSign(p.app, p.icon2, p.pkg), ...(unseen.size > 1 ? [el('em', '', unseen.size > 9 ? '9+' : `${unseen.size}`)] : [])); b.title = `${p.title}${unseen.size > 1 ? `, and ${unseen.size - 1} more` : ''}`; b.setAttribute('aria-label', `Open: ${b.title}`); } }
+  if (['rest', 'away'].includes(mode) && !tucking && !pop) go(home()); else reglance();
+}
+const saw = (id) => { if (id === undefined ? unseen.size : unseen.has(id)) { if (id === undefined) unseen.clear(); else unseen.delete(id); newsLeft(); } };
+const openNews = (p) => { if (!p) return; told = p.id; open('notifs'); saw(); };
+$('rest-news').onclick = (e) => { e.stopPropagation(); inside = true; openNews(newest()); };
 const SOON = 2200; // a notification shows this long when more are waiting
 // In line for its turn: the same one again takes its own place, and of many the newest stay.
 function line(p) {
@@ -1500,6 +1849,7 @@ function line(p) {
   waiting.push(p);
 }
 function news(p) {
+  if (p.kind === 'notify' && L && !(mode === 'tray' && tab === 'notifs')) { unseen.delete(p.id); unseen.set(p.id, p); if (unseen.size > 30) unseen.delete(unseen.keys().next().value); newsLeft(); }
   if (tucked && p.kind !== 'call') return; // put away: only a call brings it out
   if (L && p.kind === 'notify' && (full || (BUSY.includes(mode) && !(mode === 'tray' && tab === 'notifs')))) return void line(p);
   if (!L || !NEWS[p.kind] || BUSY.includes(mode)) { if (p.kind === 'call' && L && mode === 'tray') { go(home()); popNow(p); } return; }
@@ -1534,11 +1884,17 @@ function popShow() {
   const box = $('pop');
   box.className = `${p.kind}${n.level ? ' level' : ''}${n.buttons ? ' asks' : ''}${n.tone ? ` ${n.tone}` : ''}`;
   if (n.icon) put($('pop-icon'), n.icon);
+  if (n.sign && !n.picture) $('pop-icon').replaceChildren(appSign(n.sign, '', p.pkg));
   if (n.picture) { const i = el('img'); i.src = n.picture; i.alt = ''; $('pop-icon').replaceChildren(i); }
   if (n.meter) { $('pop-icon').insertAdjacentHTML('beforeend', '<svg class="meter" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle class="on" cx="18" cy="18" r="16" pathLength="1"/></svg>'); const c = $('pop-icon').querySelector('.on'); c.getBoundingClientRect(); requestAnimationFrame(() => { c.style.strokeDashoffset = 1 - Math.min(1, n.meter / 100); }); }
   $('pop-title').textContent = n.title || '';
   $('pop-text').textContent = n.text || '';
   $('pop-buttons').replaceChildren(...(n.buttons || []));
+  // A message takes its answer right here.
+  draft = '';
+  const asks2 = answers(pop), mine2 = pop;
+  box.classList.toggle('answers', asks2);
+  $('pop-reply').replaceChildren(...(asks2 ? [p.reply && replyBox(p, (text) => { send('alert', { a: 'reply', id: p.id, device: p.device, text }); type(false); if (pop === mine2) { $('pop-reply').replaceChildren(el('span', 'sub', 'Sent')); popNext(900); } }, 'pop-box'), ...(p.reply ? [] : (p.actions || []).slice(0, 2)).map((a) => btn(a.label, '', () => { send('alert', { a: 'act', id: p.id, device: p.device, i: a.i }); popNext(300); }))].filter(Boolean) : []));
   clearTimeout(popTimer);
   const stay = () => { popTimer = setTimeout(popNext, n.ms || (p.kind === 'notify' && waiting.some((x) => x.kind === 'notify') ? SOON : L.stay * 1000)); };
   // A song: the face comes up first and winks, then what plays.
@@ -1559,6 +1915,7 @@ function popShow() {
 }
 function popNext(ms) {
   clearTimeout(popTimer);
+  if (typing && pop && document.activeElement && document.activeElement.id === 'pop-box') { popTimer = setTimeout(popNext, 1500); return; } // an answer is being written
   if (inside && pop && !pop.level && !ms && mode === 'pop' && !pop.done) { pop.done = true; popTimer = setTimeout(popNext, 1200); return; } // read a little longer
   if (ms > 0) { popTimer = setTimeout(popNext, ms); return; }
   pop = null;
@@ -1636,7 +1993,8 @@ const HEAR = {
     body.style.setProperty('--gap', `${gap()}px`);
     body.style.setProperty('--side', `${widget() ? 0 : besides()}px`);
     if (first && widget()) { asked3 = Date.now(); send('glance'); }
-    drawTabs(); drawMusic(); drawSound(); drawRezume(); drawToday(); drawTalk(talk); drawClips(); drawAlerts(); drawNotes(); if (board) drawWindows();
+    drawTabs(); drawMusic(); drawSound(); drawRezume(); drawToday(); drawTalk(talk); drawClips(); drawAlerts(); drawNotes(); if (board) drawWindows(); drawBoard();
+    arrange();
     faceAt.classList.toggle('bare', L.face === 'eyes');
     face.set({ ...L, still: !motion()[0] });
     if (tab === 'notchie') { if (L.tabs.includes(tab)) drawWardrobe(); else if (L.tabs.length) show(L.tabs[0]); }
@@ -1653,14 +2011,15 @@ const HEAR = {
     drawMusic();
     if (!was !== !music || (was && music && (was.art !== music.art || (shares() && was.playing !== music.playing))) || had !== picks()) { if (mode === 'peek' && !music) look(); if (mode) go(mode); } else tick();
     if (!was !== !music || (was && music && (was.title !== music.title || was.playing !== music.playing))) titles();
+    rehome(); if (ownPage(tab)) drawBoard(true); drawHome();
     if (!!(music && music.playing) !== face.music) { face.setMusic(!!(music && music.playing)); if (face.music) face.wake(); }
   },
-  notifs: (m) => { alerts = m; if (!m.list.some((x) => x.id === told)) told = ''; drawAlerts(); },
+  notifs: (m) => { alerts = m; if (!m.list.some((x) => x.id === told)) told = ''; drawAlerts(); drawHome(); },
   cells: (m) => { cells = m.cells; if (mode === 'tray') drawNow(); },
   battery: ({ has }) => { hasBattery = has; if (mode === 'tray') drawNow(); },
   song: () => { if (music && !inside) news({ kind: 'song' }); },
-  sound: (m) => { sound = m.sound; face.setPhones(!!sound.phones); drawSound(); drawSoundPart(); },
-  shelf: (m) => { count = m.count; if (m.items) { items = m.items; drawShelf(); } },
+  sound: (m) => { sound = m.sound; face.setPhones(!!sound.phones); drawSound(); drawSoundPart(); if (ownPage(tab)) drawBoard(true); drawHome(); },
+  shelf: (m) => { count = m.count; if (m.items) { items = m.items; drawShelf(); } if (L) reglance(); },
   windows: (m) => { board = m.board; drawWindows(); },
   bluetooth: (m) => { blue = m; drawBlue(); },
   mixer: (m) => { mixer = m; drawSoundPart(); },
@@ -1669,14 +2028,30 @@ const HEAR = {
   card: () => { untuck(); if (mode === 'peek') { inside = false; go(home()); return; } if (mode === 'tray') return; look(); go('peek'); clearTimeout(leaving); leaving = setTimeout(() => { if (!inside && mode === 'peek') settle(); }, 6000); },
   tuckit: () => { if (tucked) { untuck(); go(home()); } else tuck(99, true); },
   today: (m) => { day = m; drawToday(); },
-  glance: (m) => { const was = glance; glance = m.list; drawWidget(); if (mode === 'peek' && !music) { drawGlance(); if (!was !== !glance || was.length !== glance.length) go('peek'); } },
+  glance: (m) => { glance = m.list; drawWidget(); reglance(); drawHome(); },
   ask: (m) => { const was = talk; talk = m; drawTalk(was); },
   clips: (m) => { copies = m; drawClips(); },
   carry,
-  note: (m) => { notes ||= m.notes; drawNotes(); },
+  // Read again as the page opens and, of the shared ones, when another computer changed one: what is being typed here stays.
+  note: (m) => {
+    const was = notes && notes[noteAt], mine = noteLater || typing, other = shared !== !!m.shared;
+    shared = !!m.shared;
+    if (!notes || other) { notes = m.notes; noteAt = 0; } else if (!mine || shared) {
+      const at2 = m.notes.findIndex((x) => was && x.id === was.id);
+      notes = m.notes;
+      if (at2 >= 0) { noteAt = at2; if (mine) notes[at2] = { ...notes[at2], text: was.text }; } else if (was && (mine || !was.text.trim())) { notes.push(was); noteAt = notes.length - 1; }
+    }
+    drawNotes();
+  },
+  noted: (m) => { for (const x of notes || []) if (m.made[x.id]) x.id = m.made[x.id]; },
+  joining: (m) => { joining = m.id; drawBlue(); },
+  loud: () => { if (mode !== 'tray' && sound && sound.level !== null) popNow({ kind: 'volume' }); },
+  board: (m) => { if (m.id !== tab) return; boardNow = m.now; drawBoard(true); },
   // From a shortcut; at a tab to type in, with the keyboard.
-  toggle: ({ tab: id, part: p }) => {
+  toggle: ({ tab: id, part: p, id: which }) => {
     untuck();
+    if (p === 'one') { wantId = which; if (mode === 'tray' && tab === id) { if (sect === 'one' && oneId === which) { inside = false; go(home()); } else toPart('one', which); return; } }
+    if (p === 'new') { if (mode !== 'tray' || tab !== id) { want = ''; open(id); } if (tab !== id) return; if (id === 'note') setTimeout(freshNote, notes ? 0 : 160); else { type(true); $('add').focus(); } return; }
     if (p && mode === 'tray' && tab === id && sect !== p) { toPart(p); return; }
     want = p || '';
     if (mode === 'tray' && (!id || tab === id)) { inside = false; go(home()); return; }
@@ -1688,12 +2063,12 @@ const HEAR = {
   front: () => { if (mode === 'rest') wantShot(1000); },
   mat: () => { lastMat = ''; if (L && seen2 && mode) follow(move.v); },
   info: (m) => { info = m.info; drawWidget(); },
-  going: (m) => { const was = going.length; going = m.going; if (!L) return; drawGoing(); drawRight(); drawFocus(); drawWidget(); if (!was !== !going.length && mode === 'rest') go('rest'); },
-  lyrics: (m) => { words = m; if (m.lines === null) asked = ''; sing(); if (mode === 'tray') go('tray'); },
+  going: (m) => { const was = going.length; going = m.going; if (!L) return; drawGoing(); drawRight(); drawFocus(); drawWidget(); reglance(); if (!was !== !going.length && mode === 'rest') go('rest'); rehome(); },
+  lyrics: (m) => { words = m; if (m.lines === null) asked = ''; sing(); if (mode === 'tray' || mode === 'rest') go(mode); },
   targets: (m) => { targets = m.devices; share = m.share; drawTargets(); drawFoot(); },
-  devices: (m) => { devs = m.devices; drawDevices(); },
-  rezume: (m) => { offer = m.offer; if (m.on !== undefined) rezumeOn = m.on; if (L) drawRezume(); },
-  focus: ({ focus: f }) => { const was = !!focus; focus = f && { ...f, heard: performance.now() }; if (!L) return; face.settle(focus && focus.running && focus.kind === 'focus' ? 'focus' : 'calm'); delete $('f-foot').dataset.k; if (was !== !!focus && mode === 'rest') go('rest'); else tick(); },
+  devices: (m) => { devs = m.devices; if (m.came) came = m.came; drawDevices(); reglance(); if (ownPage(tab)) drawBoard(true); drawHome(); },
+  rezume: (m) => { offer = m.offer; if (m.on !== undefined) rezumeOn = m.on; if (L) drawRezume(); reglance(); drawHome(); },
+  focus: ({ focus: f }) => { const was = !!focus; focus = f && { ...f, heard: performance.now() }; if (!L) return; face.settle(focus && focus.running && focus.kind === 'focus' ? 'focus' : 'calm'); delete $('f-foot').dataset.k; if (was !== !!focus && mode === 'rest') go('rest'); else if (mode === 'peek') reglance(); else tick(); rehome(); if (ownPage(tab)) drawBoard(true); drawHome(); },
   pop: (m) => news(m.pop),
   step: (m) => {
     if (stepped === m.on) return;
@@ -1708,6 +2083,7 @@ const HEAR = {
     if (!full) { popShow(); return; }
     if (pop && pop.kind === 'notify') { clearTimeout(popTimer); waiting.unshift(pop); pop = null; body.classList.remove('hush'); if (mode === 'pop') go(home()); }
   },
+  unseen: (m) => { for (const id of m.gone) unseen.delete(id); newsLeft(); },
   unpop: (m) => { waiting = waiting.filter((x) => x.kind !== m.kind); if (pop && pop.kind === m.kind) popNext(); },
 };
 TwinDesk.onMessage((m) => { if (m && Object.hasOwn(HEAR, m.t)) HEAR[m.t](m); });

@@ -55,4 +55,17 @@ class Blue {
   }
 }
 
-module.exports = { Blue, WM_DEVICECHANGE };
+// Connect or disconnect one, and see that it happened. Windows takes "connect" for a device whose sound it has switched on already
+// and does nothing: then it is switched off and on again, which does bring it.
+//   → '' or a sentence. wait(ms) → a promise.
+async function join(api, id, on, wait) {
+  const is = async () => { const d = (await api.get()).devices.find((x) => x.id === id); return !!d && d.connected === on; };
+  const seen = async (times) => { for (let i = 0; i < times; i++) { await wait(900); try { if (await is()) return true; } catch (_) { /* not told now */ } } return false; };
+  const ask = async (v) => { try { await api.connect(id, v); return ''; } catch (e) { return e.message || 'It didn’t work'; } };
+  let why = await ask(on);
+  if (await seen(why ? 2 : 6)) return '';
+  if (on) { await ask(false); await wait(1200); why = await ask(true); if (await seen(why ? 3 : 9)) return ''; }
+  return why || (on ? 'It didn’t connect. Is it on and nearby?' : 'It didn’t disconnect');
+}
+
+module.exports = { Blue, WM_DEVICECHANGE, join };

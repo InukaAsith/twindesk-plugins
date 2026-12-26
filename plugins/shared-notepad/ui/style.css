@@ -130,3 +130,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* on TwinDesk's own background, in its colours (app.js, theme) */
+.dressed,.dressed body{background:transparent}
+.dressed select option{background:var(--card);color:var(--fg)}

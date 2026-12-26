@@ -261,7 +261,17 @@ function link(a, b) { nodes.get(a).r.links.add(b); nodes.get(b).r.links.add(a); 
   const used = [...app.matchAll(/call\('([\w.-]+)'/g)].map((m) => m[1]);
   for (const op of ['get', 'save', 'new', 'delete', 'copy', 'export', 'search', 'duplicate', 'prefs']) assert.ok(used.includes(op), `page uses "${op}"`);
   for (const op of used) assert.ok(F.r.handlers.has(op), `op "${op}" has a ctx.handle`);
+  // Other plugins here: Notchie reads the notes, writes in them, and hears when one changes. Off, it isn't there.
+  const NAME = Symbol.for('twindesk.shared-notepad'), notes = globalThis[NAME];
+  assert.strictEqual(notes.v, 1);
+  let heard = 0;
+  const off = notes.on(() => { heard++; }), made = notes.create('From Notchie', 'one');
+  notes.change(made, 'one and two');
+  assert.deepStrictEqual(notes.list().filter((x) => x.id === made).map((x) => [x.title, x.text]), [['From Notchie', 'one and two']]);
+  notes.remove(made); assert.ok(!notes.list().some((x) => x.id === made)); assert.strictEqual(heard, 3);
+  off(); notes.create('', 'x'); assert.strictEqual(heard, 3);
   F.r.stop();
+  assert.strictEqual(globalThis[NAME], undefined);
 
   fs.rmSync(tmpRoot, { recursive: true, force: true });
   console.log(manifest.id + ': ok');

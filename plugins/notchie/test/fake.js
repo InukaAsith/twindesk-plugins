@@ -24,10 +24,11 @@ const WINS = () => ({ front: 11, windows: [
 minimized: [{ wid: 41, exe: 'C:\\draw.exe', app: 'Draw', title: 'Poster' }] });
 const tick = (ms = 20) => new Promise((r) => { setTimeout(r, ms); });
 
-function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {} } = {}) {
+function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}, fresh = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-'));
   fs.mkdirSync(path.join(dir, 'plugins'));
   fs.cpSync(path.join(__dirname, '..'), path.join(dir, 'plugins/notchie'), { recursive: true });
+  if (!fresh) { fs.mkdirSync(path.join(dir, 'data/notchie'), { recursive: true }); fs.writeFileSync(path.join(dir, 'data/notchie/widget.json'), '{"tabHome":false,"cardNews":false,"cardLive":false,"cardShelf":false,"hello":false}'); fs.writeFileSync(path.join(dir, 'data/notchie/layout.json'), '{"pages":[]}'); }
   const w = { did: [], sent: [], windows: [], settings: { ...mine }, logs: [], opened: [], dir, playing: null, phonePlays: null, outputs: [{ id: 'spk', name: 'Speakers', on: true }, { id: 'mon', name: 'Monitor', on: false }], wins: WINS(), desks: ['d1', 'd2', 'd3'].map((id) => ({ id, name: '', on: id === 'd1' })), screens: [{ id: '1', name: 'Left', main: true, x: 0, y: 0, w: 1920, h: 1040 }, { id: '2', name: 'Right', x: 1920, y: 0, w: 1920, h: 1040 }], sound: { volume: 0.5, muted: false }, offer: null };
   const peers = { phone1: { name: 'Pixel', os: 'android' }, pc2: { name: 'Studio', os: 'mac' } };
   const bus = new EventEmitter();

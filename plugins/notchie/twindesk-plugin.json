@@ -1,7 +1,7 @@
 {
   "id": "notchie",
   "name": "Notchie",
-  "version": "2.1.5",
+  "version": "2.2.0",
   "description": "A dynamic island, a notch, or a widget in your taskbar or by your Dock. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -565,8 +565,8 @@
     {
       "key": "tuck",
       "type": "bool",
-      "label": "Right-click to hide",
-      "hint": "Point at the same edge to show it again",
+      "label": "Hold right-click to hide",
+      "hint": "A right click puts away the notification or the song that shows",
       "default": true
     },
     {

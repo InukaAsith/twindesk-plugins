@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const Theme = require('./theme.js');
 
 const MAX_JSON = 240 * 1024; // one note must fit in one peer message (256 KB)
 const TITLE_MAX = 80;
@@ -141,6 +142,7 @@ exports.activate = (ctx) => {
     persist();
     broadcast(v);
     ctx.refresh();
+    tellPlugins();
     return v;
   }
   function stamp(cur) { return { updatedAt: Math.max(Date.now(), cur ? cur.updatedAt + 1 : 0), ...me() }; }
@@ -174,6 +176,7 @@ exports.activate = (ctx) => {
     docs[v.id] = v;
     persist();
     ctx.refresh();
+    tellPlugins();
     return true;
   }
 
@@ -229,6 +232,20 @@ exports.activate = (ctx) => {
   ctx.after(1000, syncAll);
   ctx.every(600000, () => { if (sharing().length) { synced.clear(); syncAll(); } }); // whatever a lost message missed
 
+  // ---- other plugins on this computer: Notchie's Note page shows these notes and writes in them ----
+  const NAME = Symbol.for('twindesk.shared-notepad'), heard = new Set();
+  const tellPlugins = () => { for (const fn of heard) { try { fn(); } catch (e) { ctx.log(`A plugin that uses the notes: ${e.message}`); } } };
+  const bridge = {
+    v: 1,
+    list: () => live().map((d) => ({ id: d.id, title: d.title, text: d.text, updatedAt: d.updatedAt })),
+    create: (title, text) => create(title, text).id,
+    change: (id, text) => { change(id, { text }); },
+    remove: (id) => { remove(id); },
+    on: (fn) => { heard.add(fn); return () => heard.delete(fn); },
+  };
+  globalThis[NAME] = bridge;
+  ctx.onStop(() => { if (globalThis[NAME] === bridge) delete globalThis[NAME]; tellPlugins(); heard.clear(); });
+
   // ---- the page: its state and its ops ----
   ctx.state(() => {
     const devs = ctx.peer.devices();
@@ -245,6 +262,7 @@ exports.activate = (ctx) => {
   });
   const arg = (a) => (a && typeof a === 'object' ? a : {});
 
+  ctx.handle('theme', () => Theme.of(ctx.log));
   ctx.handle('list', () => live().map(meta));
   ctx.handle('get', (a) => { const d = liveDoc(arg(a).id); return { id: d.id, title: d.title, text: d.text, createdAt: d.createdAt, updatedAt: d.updatedAt, byName: d.byName }; });
   ctx.handle('new', (a) => meta(create(arg(a).title, arg(a).text)));

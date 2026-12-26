@@ -1,7 +1,7 @@
 {
   "id": "shared-notepad",
   "name": "Shared notepad",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Notes shared by your computers. Type on one, read it on the others. Saves as you type, and works while they are away.",
   "author": "icariantk",
   "license": "GPL-3.0",

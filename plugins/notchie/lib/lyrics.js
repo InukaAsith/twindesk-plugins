@@ -1,6 +1,6 @@
 // TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
 // The words of the song that plays, with when each line is sung: from LRCLIB (lrclib.net), an open library. It is told the
-// song's title, artist, album and length, nothing else, and only while Live lyrics is on and someone looks.
+// song's title, artist, album and length, nothing else, and only while lyrics are on and they show, in the menu, on the small card or on the closed shape.
 'use strict';
 
 const AT = 'https://lrclib.net/api/';
@@ -24,7 +24,8 @@ class Lyrics {
   async _ask(path, q) {
     const u = new URL(path, AT);
     for (const [k, v] of Object.entries(q)) if (v) u.searchParams.set(k, v);
-    const r = await this.get(u.href, { signal: AbortSignal.timeout(WAIT_MS), credentials: 'omit', headers: { 'user-agent': 'TwinDesk Notchie' } });
+    const once = () => this.get(u.href, { signal: AbortSignal.timeout(WAIT_MS), credentials: 'omit', headers: { 'user-agent': 'TwinDesk Notchie' } });
+    const r = await once().catch(once); // it is slow now and then: once more
     if (r.status === 404) return null;
     if (!r.ok) throw new Error(`lrclib ${r.status}`);
     const text = await r.text();

@@ -1,5 +1,5 @@
 // TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
-// What the Widget says and how it looks, as the person wants it. Kept in a file of its own (widget.json).
+// What the Widget says and how it looks, as the person wants it, and some more of Notchie's settings. Kept in a file of its own (widget.json).
 'use strict';
 
 const fs = require('fs');
@@ -33,6 +33,24 @@ const OPTIONS = [
   { key: 'wKeys', type: 'choice', label: 'Media buttons', hint: 'Previous, play or pause, and next beside the song', default: 'auto', options: o(['auto', 'As the system'], ['on', 'Show'], ['off', 'Hide']) },
   { key: 'wTap', type: 'choice', label: 'Click opens', hint: 'Automatic: the page of what it shows', default: 'auto', options: o(['auto', 'Automatic'], ['card', 'Small card'], ['menu', 'Menu'], ['music', 'Music'], ['devices', 'Devices'], ['today', 'Today'], ['notifs', 'Notifications'], ['shelf', 'File shelf']) },
   { key: 'glass', type: 'number', label: 'Liquid Glass', hint: 'From clear to tinted', default: 40, min: 0, max: 100 },
+  // Not of the Widget: more than the 80 TwinDesk keeps for a plugin
+  { key: 'still', type: 'bool', label: 'No animations at all', hint: 'Nothing moves: not the shape, not the face, not the visualizer', default: false },
+  { key: 'high', type: 'choice', label: 'Height of the menu', hint: 'Locked: the same for every page', default: 'page', options: o(['page', 'As each page needs'], ['lock', 'Locked']) },
+  { key: 'trayHigh', type: 'number', label: 'Locked height', default: 258, min: 214, max: 460 },
+  { key: 'show', type: 'choice', label: 'Show Notchie', hint: 'Live: music, a timer, a transfer, a call or news. Otherwise it waits at the edge', default: 'always', options: o(['always', 'Always'], ['live', 'Only while something is live']) },
+  { key: 'lyricsLook', type: 'choice', label: 'Lyrics in the menu', default: 'beside', options: o(['beside', 'Beside the song'], ['under', 'Under the song']) },
+  { key: 'restLyrics', type: 'bool', label: 'Lyrics on the closed shape', hint: 'The line that is sung, beside the cover', default: true },
+  { key: 'notchLine', type: 'bool', label: 'Lyrics under the built-in notch', hint: 'A strip right below it, as wide as Notchie is there', default: true },
+  { key: 'lineWide', type: 'number', label: 'Width with lyrics', default: 280, min: 160, max: 520 },
+  { key: 'glow', type: 'bool', label: 'Glow', hint: 'Round the cover and behind the lyrics, in the colour of the cover', default: true },
+  { key: 'tabHome', type: 'bool', label: 'Home', hint: 'What comes next, ReZume, the newest notification, what plays and the connected devices, as a page of its own', default: false },
+  { key: 'cardNews', type: 'bool', label: 'Notifications on the small card', hint: 'It opens at those you haven’t read, beside the time', default: true },
+  { key: 'cardLive', type: 'bool', label: 'Live activities on the small card', hint: 'The timer, transfers, ReZume and devices that just connected. Scroll to go from page to page', default: true },
+  { key: 'cardShelf', type: 'bool', label: 'File shelf on the small card', hint: 'While there are files on it', default: true },
+  { key: 'hello', type: 'bool', label: 'Greeting', hint: 'Good morning, Sweet dreams and so on for a moment, when nothing is going on', default: true },
+  { key: 'pending', type: 'bool', label: 'Icon for unviewed notifications', hint: 'Stays on the closed shape until you looked. Opening Notchie opens the notification', default: true },
+  { key: 'popReply', type: 'bool', label: 'Reply in the pop-up', hint: 'A text box for messages that take a reply', default: true },
+  { key: 'sharedNotes', type: 'bool', label: 'Use Shared notepad', hint: 'The Note page has the notes of that plugin, the same on all your computers', default: true },
 ];
 const DEF = new Map(OPTIONS.map((x) => [x.key, x]));
 // The value as it may be, or undefined.
