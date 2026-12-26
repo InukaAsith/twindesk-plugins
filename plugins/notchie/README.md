@@ -116,7 +116,7 @@ It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar
 - On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.
 - With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.
 - It opens with a click, a hold or by pointing. Pick its colour and animation too.
-- **Widgets.** A page with the Deck’s widgets and actions, and as many more as you like: sliders for volume and brightness, CPU and memory, app volumes, batteries, apps, websites, shortcuts and more.
+- **Widgets.** A page with the Deck’s widgets and actions, and as many more as you like: sliders for volume and brightness, CPU and memory, app volumes, batteries, apps, websites, shortcuts and more. In Settings › Pages you drag the pages and widgets to where you want them, on a picture of the menu.
 - Every page can be moved, renamed or left out, and so can what is on it.
 - Your own keyboard shortcuts for every page, for Devices, Sound and Bluetooth, for each connected device, and for music, notes and the timer.
 - One height for every page, no animations at all, or only there while something is live: music, a timer, a transfer, a call or news.

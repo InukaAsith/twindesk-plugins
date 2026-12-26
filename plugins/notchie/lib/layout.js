@@ -23,7 +23,9 @@ const PARTS = {
 // What can stand on a page of one's own: [name, how wide at first (of 4)]
 const WIDGETS = { clock: ['Clock', 2], media: ['What is playing', 4], cpu: ['CPU', 1], memory: ['Memory', 1], battery: ['Batteries', 2], volume: ['Volume slider', 2], brightness: ['Brightness slider', 2], mixer: ['App volumes', 4], event: ['Next event or task', 2], focus: ['Focus timer', 2], devices: ['Connected devices', 4], note: ['Latest note', 4] };
 const ICONS = ['board', 'star', 'music', 'windows', 'devices', 'today', 'note', 'focus', 'web', 'keys', 'grid', 'folder', 'bolt', 'chip', 'dnd', 'notchie'];
-const START = ['clock', 'cpu', 'memory', 'volume', 'brightness', 'media', 'mixer'].map((what) => ({ k: 'widget', what }));
+// At first: what no other place in Notchie shows. The time is over every page, and the song has one of its own.
+const START = ['cpu', 'memory', 'battery', 'volume', 'brightness', 'mixer'].map((what) => ({ k: 'widget', what }));
+const WAS = 'clock2,cpu1,memory1,volume2,brightness2,media4,mixer4'; // up to 2.2.0; nobody changed it, so it goes along
 const MAX_PAGES = 8, MAX_ITEMS = 24;
 const text = (v, n) => String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 const plain = (v) => typeof v === 'string' ? v.slice(0, 2000) : typeof v === 'boolean' || Number.isFinite(v) ? v : undefined;
@@ -42,6 +44,7 @@ function page(x) {
   return { id: x.id, name: text(x.name, 24) || 'Widgets', icon: ICONS.includes(x.icon) ? x.icon : 'board', on: x.on !== false, items: (Array.isArray(x.items) ? x.items : []).map(item).filter(Boolean).slice(0, MAX_ITEMS) };
 }
 const by = (list, id, n) => { const i = list.findIndex((x) => (x.id || x) === id), to = i + Math.sign(n); if (i < 0 || to < 0 || to >= list.length) return false; [list[i], list[to]] = [list[to], list[i]]; return true; };
+const before = (list, id, to) => { const at = (x) => list.findIndex((y) => (y.id || y) === x), i = at(id); if (i < 0 || to === id || (to && at(to) < 0)) return false; const [x] = list.splice(i, 1); list.splice(to ? at(to) : list.length, 0, x); return true; };
 
 class Layout {
   // ready: a page of widgets is there from the start; deleted, it stays away
@@ -51,6 +54,9 @@ class Layout {
     try { had = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* as it comes */ }
     if (!had || typeof had !== 'object') had = ready ? { pages: [{ id: 'p-widgets', name: 'Widgets', items: START }] } : {};
     this.pages = (Array.isArray(had.pages) ? had.pages : []).map(page).filter((x, i, l) => x && l.findIndex((y) => y && y.id === x.id) === i).slice(0, MAX_PAGES);
+    { const p = this.find('p-widgets'); if (p && p.items.map((x) => `${x.what}${x.w}`).join() === WAS) p.items = START.map(item); }
+    this.icons = {};
+    for (const [k, v] of Object.entries(had.icons || {})) if (tabs.includes(k) && ICONS.includes(v)) this.icons[k] = v;
     this.names = {};
     for (const [k, v] of Object.entries(had.names || {})) if (tabs.includes(k) && text(v, 24)) this.names[k] = text(v, 24);
     this.parts = {};
@@ -69,7 +75,7 @@ class Layout {
   sort(tabs) { return [...tabs].sort((a, b) => this.order.indexOf(a) - this.order.indexOf(b)); }
   part(k) { return this.parts[k] || { order: Object.keys(PARTS[k].of), off: [] }; }
   // For its page: only what isn't as it comes.
-  look() { return { names: this.names, parts: Object.fromEntries(Object.keys(PARTS).map((k) => [k, this.part(k)])), pages: this.pages.map((p) => ({ id: p.id, name: p.name, icon: p.icon, items: p.items })) }; }
+  look() { return { names: this.names, icons: this.icons, parts: Object.fromEntries(Object.keys(PARTS).map((k) => [k, this.part(k)])), pages: this.pages.map((p) => ({ id: p.id, name: p.name, icon: p.icon, items: p.items })) }; }
   find(id) { return this.pages.find((p) => p.id === id); }
 
   // One change from the settings → true when it took.
@@ -79,7 +85,11 @@ class Layout {
       switch (m.a) {
         case 'move': return by(this.order, m.id, m.by);
         case 'name': if (p) { p.name = text(m.value, 24) || 'Widgets'; return true; } if (!this.own.includes(m.id)) return false; if (text(m.value, 24)) this.names[m.id] = text(m.value, 24); else delete this.names[m.id]; return true;
-        case 'icon': if (!p || !ICONS.includes(m.value)) return false; p.icon = m.value; return true;
+        case 'icon': if (!p && this.own.includes(m.id) && !m.value) { delete this.icons[m.id]; return true; } if (!ICONS.includes(m.value)) return false; if (p) p.icon = m.value; else if (this.own.includes(m.id)) this.icons[m.id] = m.value; else return false; return true;
+        // dragged: before another one, or last
+        case 'place': return before(this.order, m.id, m.before);
+        case 'itemplace': return !!p && before(p.items, m.item, m.before);
+        case 'partplace': { if (!Object.hasOwn(PARTS, m.id) || !PARTS[m.id].moves) return false; const x = this.parts[m.id] = structuredClone(this.part(m.id)); return before(x.order, m.part, m.before); }
         case 'on': if (!p) return false; p.on = m.value === true; return true;
         case 'part': { if (!Object.hasOwn(PARTS, m.id) || !Object.hasOwn(PARTS[m.id].of, m.part)) return false; const x = this.parts[m.id] = structuredClone(this.part(m.id)); x.off = x.off.filter((y) => y !== m.part); if (m.value === false && !(PARTS[m.id].stays || []).includes(m.part)) x.off.push(m.part); if (m.id === 'devices' && x.off.length === 3) x.off.pop(); return true; }
         case 'partmove': { if (!Object.hasOwn(PARTS, m.id) || !PARTS[m.id].moves) return false; const x = this.parts[m.id] = structuredClone(this.part(m.id)); return by(x.order, m.part, m.by); }
@@ -89,11 +99,11 @@ class Layout {
         case 'take': if (!it) return false; p.items = p.items.filter((x) => x !== it); return true;
         case 'itemmove': return !!p && by(p.items, m.item, m.by);
         case 'item': { if (!it) return false; const x = item({ ...it, ...(m.value || {}), id: it.id, args: { ...it.args, ...((m.value || {}).args || {}) } }); if (!x) return false; p.items[p.items.indexOf(it)] = x; return true; }
-        case 'reset': this.pages = this.pages.filter(() => true); this.names = {}; this.parts = {}; this.order = this._all([]); return true;
+        case 'reset': this.pages = this.pages.filter(() => true); this.names = {}; this.icons = {}; this.parts = {}; this.order = this._all([]); return true;
         default: return false;
       }
     })();
-    if (done) fs.writeFileSync(this.file, JSON.stringify({ order: this.order, names: this.names, parts: this.parts, pages: this.pages }));
+    if (done) fs.writeFileSync(this.file, JSON.stringify({ order: this.order, names: this.names, icons: this.icons, parts: this.parts, pages: this.pages }));
     return done;
   }
 }

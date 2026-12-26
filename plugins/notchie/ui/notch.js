@@ -3,28 +3,15 @@
 // The window always has room for the open tray: main.js cuts it to what shows ({t: 'shape'}), wider before a move, closer after.
 'use strict';
 
-/* global TwinDesk, Face */
+/* global TwinDesk, Face, Icons */
 const $ = (id) => document.getElementById(id);
 const send = (t, o) => TwinDesk.send({ t, ...o });
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k !== null && k !== undefined && k !== false)); return e; };
-const I = {
-  play: '<path d="M7 4.500l12 7.500-12 7.500z"/>', pause: '<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>', next: '<path d="M5 5l9 7-9 7zM17 5h2v14h-2z"/>', prev: '<path d="M19 5l-9 7 9 7zM5 5h2v14H5z"/>',
-  music: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>', shelf: '<path d="M4 13h4l1.500 3h5L16 13h4M4 13l3-8h10l3 8v6H4z"/>', devices: '<rect x="3" y="5" width="13" height="10" rx="1.500"/><path d="M6 19h6"/><rect x="17" y="9" width="5" height="10" rx="1.200"/>',
-  rezume: '<path d="M4 12a8 8 0 1 0 3-6.200M4 4v4h4"/><path d="M10 9l5 3-5 3z"/>', dress: '<path d="M12 9V8a2 2 0 1 0-2-2M12 9l8.500 6.500c1 .8.500 2.500-1 2.500h-15c-1.500 0-2-1.700-1-2.500z"/>', notchie: '<path d="M4.500 13.500V5.500l4 2.500h7l4-2.500v8a7.500 6.500 0 0 1-15 0z"/><path d="M9.300 12.500v1.500M14.700 12.500v1.500"/>', focus: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 2M9 2h6"/>', phone: '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>', computer: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-  screen: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10 8l4.500 2.500L10 13zM8 21h8"/>', clip: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5a3 3 0 0 1 6 0M9 12h6M9 16h4"/>', ring: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', loud: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', mute: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',
-  lock: '<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', unlock: '<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V7.500a4 4 0 0 1 7.700-1.500"/>',
-  chip: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.500V7M14 3.500V7M10 17v3.500M14 17v3.500M3.500 10H7M3.500 14H7M17 10h3.500M17 14h3.500"/>',
-  file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>', folder: '<path d="M3 6h6l2 2h10v11H3z"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>', low: '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.500 11v3M6 11v3"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>', call: '<path d="M6 3l3 5-2 2a13 13 0 0 0 6 6l2-2 5 3-1 4C11 21 3 13 3 5z"/>', check: '<path d="M5 12.500l4.500 4.500L19 7"/>', cup: '<path d="M5 9h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2.500M12 3v2.500"/>', share: '<path d="M12 15V4M8.500 7L12 3.500 15.500 7M7 11H5v9.500h14V11h-2"/>', airdrop: '<path d="M8.200 15.800a5.200 5.200 0 1 1 7.600 0M5.500 18.500a9 9 0 1 1 13 0"/><path d="M12 12.500l4.500 8h-9z"/>', keep: '<path d="M12 4v10M8 10l4 4 4-4M5 19h14"/>', off: '<path d="M8 8l8 8M16 8l-8 8"/><circle cx="12" cy="12" r="9"/>',
-};
+const I = Icons; // icons.js
 const icon = (n) => { const t = document.createElement('template'); t.innerHTML = `<svg class="i${['play', 'pause', 'next', 'prev'].includes(n) ? ' f' : ''}" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`; return t.content.firstChild; };
-I.notifs = I.bell; I.power = '<rect x="3" y="8" width="15" height="9" rx="2.500"/><path d="M21 11v3M6.500 11v3M10 11v3"/>';
 const put = (e, n) => { if (e.dataset.i !== n) { e.dataset.i = n; e.replaceChildren(icon(n)); } };
 const btn = (label, cls, fn, i) => { const b = el('button', `btn ${cls || ''}`, i && icon(i), label); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
 const clock = (sec) => { const s = Math.max(0, Math.round(sec)); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-I.bin = '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/>'; I.windows = '<rect x="3" y="4" width="12" height="10" rx="2"/><path d="M18 9h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2"/>'; I.today = '<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>'; I.clips = I.clip; I.note = '<path d="M5 4h14v10l-6 6H5zM13 20v-6h6"/>'; I.eye = '<path d="M3 12c5-8 13-8 18 0-5 8-13 8-18 0z"/><circle cx="12" cy="12" r="2.500"/>'; I.hide = '<path d="M4 9c4 6 12 6 16 0M7 13l-2 3M12 14v3.500M17 13l2 3"/>'; I.out = '<path d="M7 17H4V6h16v11h-3M12 14l4.500 6h-9z"/>'; I.min = '<path d="M6 17h12"/>'; I.find = '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500"/>';
-I.ask = '<path d="M12 3l1.900 5.600L19.500 10.500l-5.600 1.900L12 18l-1.900-5.600L4.500 10.500l5.600-1.900zM19 16v4M17 18h4"/>'; I.translate = '<path d="M4 6h9M8.500 4v2M11 6c-.8 4-3.500 6.500-7 8M6 9c1.200 2.200 3 3.800 5 4.800M12.500 20l4-10 4 10M14 17h5"/>'; I.web = '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17c-5-5-5-12 0-17"/>'; I.back = '<path d="M14.500 6L8.500 12l6 6"/>'; I.on = '<path d="M9.500 6l6 6-6 6"/>';
-I.words = '<path d="M4 5h16v11H11l-4.500 4v-4H4zM8 9h8M8 12h5"/>';
-I.board = '<rect x="3.500" y="4" width="7.500" height="7.500" rx="2"/><rect x="13" y="4" width="7.500" height="4.500" rx="1.800"/><rect x="13" y="11" width="7.500" height="9" rx="2"/><rect x="3.500" y="14" width="7.500" height="6" rx="2"/>'; I.star = '<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500L12 16.300 7 19l1.100-5.500L4 9.700 9.600 9z"/>'; I.keys = '<rect x="3" y="6" width="18" height="12" rx="2.500"/><path d="M7 10h.1M11 10h.1M15 10h.1M8 14h8"/>'; I.grid = '<circle cx="6.500" cy="6.500" r="1.800"/><circle cx="17.500" cy="6.500" r="1.800"/><circle cx="6.500" cy="17.500" r="1.800"/><circle cx="17.500" cy="17.500" r="1.800"/><circle cx="12" cy="12" r="1.800"/>'; I.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/>'; I.reply = '<path d="M10 7L4.500 12.500 10 18M5 12.500h8a6 6 0 0 1 6 6"/>'; I.send = '<path d="M5 12h13M12.500 6l6 6-6 6"/>';
 const files = (n) => (n === 1 ? '1 file' : `${n} files`);
 
 let L = null; // the look: main.js look()
@@ -40,7 +27,7 @@ const face = new Face($('face'));
 // The pages as the person has them (lib/layout.js).
 const ownPage = (id) => (L ? L.layout.pages.find((p) => p.id === id) : null);
 const nameOf = (id) => (L && L.layout.names[id]) || TABS[id] || (ownPage(id) || {}).name || '';
-const signOf = (id) => (ownPage(id) || {}).icon || id;
+const signOf = (id) => (ownPage(id) || {}).icon || L.layout.icons[id] || id;
 const partOf = (id) => L.layout.parts[id] || { order: [], off: [] };
 const offs = (id, part) => partOf(id).off.includes(part);
 const body = document.body;
@@ -209,11 +196,12 @@ function sizeOf(m) {
   if (m === 'rest') {
     const busy = song() || focus || going.length || clocked();
     if (rounded()) return [L.style === 'notch' ? 44 : 34, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
-    if (clocked() && !n) return [L.aside ? 78 : dated() ? 240 : 142, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+    const news = pend() && !L.aside && !song(); // its icon beside Notchie, clear of it
+    if (clocked() && !n) return [L.aside ? 78 : (dated() ? 240 : 142) + (news ? 10 : 0), L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
     if (n) return [n.width + 2 * sides().wing, n.height, 10];
     if (spot) return [36 * L.q, 36 * L.q, 18 * L.q];
-    if (L.narrow) return [song() && body.classList.contains('titled') ? 196 : busy ? 14 + 2 * sides().wing : 60, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
-    return [song() ? (body.classList.contains('titled') ? 196 : L.face === 'none' ? 84 : 126) : busy ? 128 : L.face === 'none' ? 64 : 78, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+    if (L.narrow) return [song() && body.classList.contains('titled') ? 196 : busy ? 14 + 2 * sides().wing : news ? 80 : 60, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
+    return [song() ? (body.classList.contains('titled') ? 196 : L.face === 'none' ? 84 : 126) : busy ? 128 : L.face === 'none' ? 64 : news ? 84 : 78, L.style === 'notch' ? 32 : 34, L.style === 'notch' ? 13 : 17].map((x) => x * L.q);
   }
   if (m === 'peek') return cardSize();
   if (m === 'pop' && pop && pop.kind === 'notify') return [Math.max(400, n ? n.width + 40 : 0), (long(pop) ? 82 : 64) + (answers(pop) ? 42 : 0) + pad, pad ? 26 : 30];
@@ -241,7 +229,7 @@ function spots(m, w, h) {
   if (m === 'rest' && lined() && !n) { f[3] = 0; a = [8 * L.q, (h - 22 * L.q) / 2, 22 * L.q / 84, 1]; }
   if (m === 'rest' && clocked() && !real()) f[0] = w / 2 - 21 * L.q;
   if (m === 'rest' && pend() && (!lined() || n) && !widget() && !L.aside) {
-    if (spot || (L.notch && !song())) { f[3] = 0; a[3] = 0; } else if (!song()) f[0] -= clocked() ? 24 * L.q : 12 * L.q; else if (tight()) f[3] = 0;
+    if (spot || (L.notch && !song())) { f[3] = 0; a[3] = 0; } else if (!song()) { if (clocked()) f[0] -= 30 * L.q; else if (!(focus || going.length)) f[0] = -w / 2 + 25 * L.q; else if (!L.narrow) f[0] -= 12 * L.q; } else if (tight()) f[3] = 0;
   }
   if (m === 'rest' && L.aside && !spot) { // one under the other
     f = [0, (clocked() ? h - 23 * L.q : pend() && !song() ? h / 2 - 12 * L.q : h / 2) - 1.5 * L.q, 0.9 * L.q, pend() && (clocked() || song()) ? 0 : f[3]];
@@ -337,6 +325,7 @@ function go(m) {
   arrange();
   if (L.lyrics) { askWords(); sing(); }
   tick();
+  slipping();
 }
 // On battery nothing moves by itself: only what you do, and news. (The page is told when the plug goes in or out.)
 let plugged = true, asGiven = null, battery = null, hasBattery = false; // battery: the browser's, which makes one up where there is none
@@ -347,9 +336,28 @@ if (navigator.getBattery) navigator.getBattery().then((b) => { battery = b; powe
 let stepped = false; // TwinDesk's own pill is where it is: away till that has gone
 // Live: something goes on that is worth a look. A pop-up brings it out by itself.
 const lively = () => !!((music && music.playing) || focus || going.length);
-const home = () => ((tucked || stepped || L.style === 'hidden' || (L.live && !lively() && !pend())) && !inside ? 'away' : 'rest');
-const rehome = () => { if (L && L.live && ['rest', 'away'].includes(mode) && !tucking && mode !== home()) { $('wrap').classList.remove('gone'); go(home()); } };
-const settle = () => { if (pop || (waiting.length && !BUSY.includes(mode)) || mode === 'carry') return; if (mode !== home()) go(home()); };
+const idle = () => !!(L.live && !lively() && !pend());
+const home = () => ((tucked || stepped || L.style === 'hidden' || (idle() && ['', 'away', 'bar'].includes(mode || ''))) && !inside ? 'away' : 'rest');
+const rehome = () => { if (L && L.live && ['rest', 'away'].includes(mode) && !tucking && mode !== home()) { $('wrap').classList.remove('gone'); go(home()); } slipping(); };
+const settle = () => { if (pop || (waiting.length && !BUSY.includes(mode)) || mode === 'carry') return; if (mode !== home()) go(home()); else slipping(); };
+// Nothing goes on any more: it stays a second, then hops into the edge as when it is put away. Back into a real notch it just shrinks.
+const SLIP_MS = 1000;
+let slipBy = 0;
+const slips = () => !!(L && mode === 'rest' && idle() && !inside && !tucking && !pop);
+function slipping() {
+  if (!slips()) { clearTimeout(slipBy); slipBy = 0; return; }
+  slipBy ||= setTimeout(() => {
+    slipBy = 0;
+    if (!slips()) return;
+    if (real() || !motion()[0]) { go('away'); return; }
+    gone(() => { if (idle() && !inside) go('away'); else { $('wrap').classList.remove('gone'); body.classList.remove('going'); go('rest'); } });
+  }, SLIP_MS);
+}
+// The hop into the edge, then what comes after it.
+function gone(then) {
+  $('wrap').classList.add('gone'); if (L.real) { body.classList.add('going'); setTimeout(() => mat(null), 60); }
+  tucking = setTimeout(() => { tucking = 0; then(); }, motion()[0] ? 420 : 20);
+}
 
 $('lock').onclick = () => send('lock', { on: !L.locked });
 
@@ -475,8 +483,7 @@ function tuck(at, asked2) {
   const into = !!real(); // back into the notch, as it came
   tucking = setTimeout(() => {
     if (into) { tucking = 0; go('away'); return; }
-    $('wrap').classList.add('gone'); if (L.real) { body.classList.add('going'); setTimeout(() => mat(null), 60); }
-    tucking = setTimeout(() => { tucking = 0; go('away'); }, motion()[0] ? 420 : 20);
+    gone(() => go('away'));
   }, motion()[0] ? (into ? 820 : 480) : 0);
   go('bar');
   if (L.face !== 'none') face.wink();
@@ -645,9 +652,12 @@ document.addEventListener('pointercancel', () => { rightAt = null; unright(); })
 document.addEventListener('contextmenu', (e) => { e.preventDefault(); });
 
 // Scrolled on it: louder or quieter; swiped to the side with two fingers: the next song, or the one before.
+// Only on the shape that is seen, up to the edge of the screen: its window is larger while it moves and beside a notch, and there the
+// pointer is on the app behind it. Of the pop-ups only the volume's own takes it: another one just came in the pointer's way.
+const onShape = (e) => { const r = wrap.getBoundingClientRect(), { clientX: x, clientY: y } = e; return L.aside ? y >= r.top && y <= r.bottom && (L.place === 'left' ? x <= r.right : x >= r.left) : x >= r.left && x <= r.right && (body.classList.contains('bottom') ? y >= r.top : y <= r.bottom); };
 let loudAt = 0, swiped = 0, swipeAt = 0;
 addEventListener('wheel', (e) => {
-  if (!L || !L.wheel || !music || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !['rest', 'peek'].includes(mode) || (mode === 'peek' && gp !== 'music')) return;
+  if (!L || !L.wheel || !music || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !['rest', 'peek'].includes(mode) || (mode === 'peek' && gp !== 'music') || !onShape(e)) return;
   if (e.timeStamp - swipeAt > 250) swiped = 0;
   swipeAt = e.timeStamp;
   if (swiped === null) return; // this swipe has done its part
@@ -658,7 +668,8 @@ addEventListener('wheel', (e) => {
 let cardAt = 0, cardBy = 0, carded = 0;
 addEventListener('wheel', (e) => {
   const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-  if (L && mode === 'peek' && gpages().length > 1 && !(side && gp === 'music')) {
+  if (!L || !onShape(e)) return;
+  if (mode === 'peek' && gpages().length > 1 && !(side && gp === 'music')) {
     const pause = e.timeStamp - cardAt;
     cardAt = e.timeStamp;
     if (pause > 200) cardBy = 0; else if (e.timeStamp - carded < 260) return;
@@ -669,7 +680,7 @@ addEventListener('wheel', (e) => {
     return;
   }
   if (side) return;
-  if (!L || !L.wheel || !['rest', 'peek', 'pop'].includes(mode) || (pop && pop.buttons)) return;
+  if (!L.wheel || !(['rest', 'peek'].includes(mode) || (mode === 'pop' && pop && pop.kind === 'volume'))) return;
   if (!sound || sound.level === null) { if (Date.now() - loudAt > 1000) { loudAt = Date.now(); send('sound'); } return; }
   setSound(Math.min(1, Math.max(0, sound.level - Math.sign(e.deltaY) * 0.04)));
   popNow({ kind: 'volume' });
@@ -1312,8 +1323,6 @@ document.addEventListener('drop', (e) => {
 });
 
 // ---- devices: the list, this computer's sound, its Bluetooth, and one device with all that can be done with it ----
-I.wifi = '<path d="M3 9.500a13 13 0 0 1 18 0M6 13a8.500 8.500 0 0 1 12 0M9 16.300a4.300 4.300 0 0 1 6 0"/><circle cx="12" cy="19.300" r=".6"/>'; I.bluetooth = '<path d="M7 7.500l10 9-5 4.500V3l5 4.500-10 9"/>'; I.data = '<path d="M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500"/>'; I.hotspot = '<circle cx="12" cy="13" r="2"/><path d="M8 17a5.700 5.700 0 1 1 8 0M5 20a10 10 0 1 1 14 0"/>'; I.torch = '<path d="M8 3h8v4l-2 3.500V21h-4V10.500L8 7zM8 7h8"/>'; I.dnd = '<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>'; I.rotate = '<path d="M4 12a8 8 0 0 1 13.700-5.700L20 8.500M20 4v4.500h-4.500M20 12a8 8 0 0 1-13.700 5.700L4 15.500M4 20v-4.500h4.500"/>'; I.saver = '<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21.500 11v3M11 10v5M8.500 12.500h5"/>';
-I.phones = '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.500" width="4.500" height="7" rx="2"/><rect x="16.500" y="13.500" width="4.500" height="7" rx="2"/>'; I.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'; I.sleep = I.dnd; I.extend = '<rect x="2.500" y="6" width="11" height="9" rx="1.500"/><path d="M16.500 6h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M6 19h4"/>'; I.pointer = '<path d="M6 4l12 7-5.500 1.500L10 18z"/>'; I.unlink = '<path d="M9 15l6-6M10.500 7l1.500-1.500a4 4 0 0 1 6 6L16.500 13M13.500 17L12 18.500a4 4 0 0 1-6-6L7.500 11"/>'; I.vibrate = '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.500 9v6M19.500 9v6"/>';
 const PARTS = { list: 'Devices', sound: 'Sound', bluetooth: 'Bluetooth' };
 const QUICK = { wifi: 'Wi-Fi', bluetooth: 'Bluetooth', data: 'Mobile data', hotspot: 'Hotspot', torch: 'Torch', dnd: 'Do Not Disturb', rotate: 'Auto-rotate', saver: 'Battery saver' };
 let sect = 'list', want = '', wantId = '', joining = '', oneId = '', one = null, mixer = null, blue = null;
@@ -1678,7 +1687,6 @@ function drawTalk(was) {
 let alerts = null, told = '', draft = '';
 const ago = (at) => { const m = Math.max(0, Math.round((Date.now() - at) / 60000)); return m < 1 ? 'Now' : m < 60 ? `${m} min` : m < 1440 ? hm(at) : dateOf(at); };
 let onlyApp = '';
-I.home = '<path d="M4 11l8-6.500 8 6.500"/><path d="M6 9.800V19h12V9.800M10 19v-5h4v5"/>'; I.mail = '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M4 7.500l8 6 8-6"/>'; I.photo = '<rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.700"/><path d="M4.500 17.500l5-4.500 3.500 3 3-2.500 4 3.500"/>'; I.card = '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 15h4"/>'; I.bag = '<path d="M5.500 8.500h13l1 11.500h-15zM9 8.500V7a3 3 0 0 1 6 0v1.500"/>'; I.chat = '<path d="M12 4.500c5 0 8.500 3 8.500 7s-3.500 7-8.500 7c-1 0-2-.1-2.900-.4L5 20l.900-3.400C4.300 15.300 3.500 13.500 3.500 11.500c0-4 3.500-7 8.500-7z"/><path d="M8.500 11.500h.1M12 11.500h.1M15.500 11.500h.1"/>';
 // What kind of app it is, by its name: [its sign, a light colour]. The app's own picture comes first, where there is one.
 const APPS = [[/mail|outlook|proton|thunderbird/i, 'mail', 212], [/whats|telegram|signal|messag|chat|sms|discord|slack|teams|messenger|viber|line$|wechat|skype|imo\b/i, 'chat', 152], [/calend|agenda/i, 'today', 12], [/phone|dialer|call/i, 'call', 140], [/photo|insta|gallery|camera|snap|pinterest/i, 'photo', 330], [/music|spotify|youtube|deezer|podcast|radio/i, 'music', 350], [/bank|pay|wallet|card|money/i, 'card', 186], [/shop|store|amazon|ebay|post|parcel|deliver|market/i, 'bag', 30], [/weather/i, 'sun', 44], [/chrome|firefox|browser|edge|safari|news/i, 'web', 212], [/file|drive|cloud|download/i, 'folder', 44], [/system|settings|android|windows|update/i, 'chip', 240]];
 const appSign = (name, url, pkg = '') => { const p = el('div', 'app-sign'); if (url) { const i = el('img'); i.src = url; i.alt = ''; p.append(i); return p; } const [, sign, hue] = APPS.find(([re]) => re.test(name || '') || re.test(pkg || '')) || [null, 'bell', 262]; p.style.setProperty('--hue', hue); p.append(icon(sign)); return p; };

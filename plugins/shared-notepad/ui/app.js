@@ -563,6 +563,7 @@
     const to = { '--fg': v['--text'], '--mut': v['--muted'], '--line': v['--line'], '--card': d.card, '--ctl': v['--control'], '--acc': v['--accent'], '--bad': v['--bad'], '--good': v['--good'], '--warn': v['--warn'] };
     for (const [k, x] of Object.entries(to)) if (x) r.style.setProperty(k, x);
     r.style.colorScheme = d.dark ? 'dark' : 'light';
+    for (const [k, x] of Object.entries(d.as || {})) for (const [p, y] of Object.entries(x)) if (y) r.style.setProperty('--' + k + '-' + p, y); // a card, a button and a field as they come out there
     if (d.font) document.body.style.fontFamily = d.font;
     r.classList.add('dressed');
   }

@@ -3,7 +3,7 @@
 // under a control that is in use.
 'use strict';
 
-/* global TwinDesk */
+/* global TwinDesk, Icons */
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k || k === 0)); return e; };
 const accent = new URLSearchParams(location.search).get('accent');
@@ -103,6 +103,88 @@ function details(r) {
   box.append(line('', gone));
   return box;
 }
+// Notchie's menu as a picture to arrange: the bar with its pages, and the page that is chosen with what is on it. Dragged, a thing
+// moves to its new place; by the keyboard the arrow keys do it. Everything takes at once, so Notchie shows it too.
+let chosen = '', again = '';
+const sign = (n) => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${Icons[n] || Icons.board}</svg>`; return t.content.firstChild; };
+function sortable(box, drop, tap) {
+  const all = () => [...box.children].filter((x) => x.dataset.id);
+  box.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest('[data-id]');
+    if (!t || t.parentNode !== box || e.button || e.target.closest('.grip, .gone')) return;
+    const b = t.getBoundingClientRect(), gx = e.clientX - b.left, gy = e.clientY - b.top;
+    let on = false, last = null;
+    const move = (ev) => {
+      if (!on) { if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 5 || !box.classList.contains('moves')) return; on = true; busy++; t.classList.add('dragged'); }
+      const over = all().find((x) => { if (x === t) return false; const r = x.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
+      if (over && over !== last) { if (all().indexOf(t) < all().indexOf(over)) over.after(t); else over.before(t); }
+      last = over || null;
+      t.style.translate = 'none'; const r = t.getBoundingClientRect(); t.style.translate = `${ev.clientX - gx - r.left}px ${ev.clientY - gy - r.top}px`;
+    };
+    const up = (ev) => {
+      for (const [k, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) removeEventListener(k, f);
+      if (!on) { if (ev.type === 'pointerup') tap(t.dataset.id); return; }
+      busy--; t.classList.remove('dragged'); t.style.translate = '';
+      const next = all()[all().indexOf(t) + 1];
+      drawn = ''; if (ev.type === 'pointerup') drop(t.dataset.id, next ? next.dataset.id : ''); else draw();
+    };
+    for (const [k, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) addEventListener(k, f);
+  });
+  box.addEventListener('keydown', (e) => {
+    const t = e.target, l = all(), i = l.indexOf(t), by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (i < 0) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); again = t.dataset.id; tap(t.dataset.id); return; }
+    if (!by || !l[i + by] || !box.classList.contains('moves')) return;
+    e.preventDefault(); again = t.dataset.id;
+    drop(t.dataset.id, by < 0 ? l[i - 1].dataset.id : l[i + 2] ? l[i + 2].dataset.id : '');
+  });
+}
+DRAW.editor = (r) => {
+  const p = r.pages.find((x) => x.id === chosen) || r.pages.find((x) => x.own) || r.pages.find((x) => x.bar && (!x.toggle || x.toggle.value)) || r.pages[0]; chosen = p.id;
+  const act = (args, value) => run({ key: r.key, op: 'layout', args: { id: p.id, ...args } }, value), shown = (x) => !x.toggle || x.toggle.value === true;
+  const tile = (id, label, kids, cls) => { const t = el('div', cls, ...kids); t.dataset.id = id; t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-label', label); t.title = label; return t; };
+  // the page
+  const stage = el('div', 'stage'), items = p.own ? p.own.items : p.parts;
+  stage.classList.toggle('moves', !!(p.own || p.moves));
+  for (const x of items) {
+    const t = tile(x.id, p.own ? x.label : `${x.label}: ${x.on ? 'shown' : 'hidden'}`, [p.own && sign(x.icon), el('span', '', x.label)], `tile${p.own || x.on ? '' : ' off'}${p.own ? '' : ' whole'}`);
+    if (p.own) {
+      t.style.gridColumn = `span ${x.w}`;
+      const gone = el('button', 'gone'), grip = el('i', 'grip');
+      gone.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGNS.x}"/></svg>`; gone.title = `Remove ${x.label}`; gone.setAttribute('aria-label', gone.title); gone.onclick = () => act({ a: 'take', item: x.id });
+      grip.title = 'Drag for its width';
+      grip.onpointerdown = (e) => {
+        e.preventDefault(); busy++;
+        const one = (stage.clientWidth - 16 + 6) / 4, left = t.getBoundingClientRect().left; let w = x.w;
+        const move = (ev) => { w = Math.min(4, Math.max(1, Math.round((ev.clientX - left) / one))); t.style.gridColumn = `span ${w}`; };
+        const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); busy--; if (w !== x.w) act({ a: 'item', item: x.id }, { w }); else if (late) load(); };
+        addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      };
+      t.append(gone, grip);
+    } else if (!x.stays) t.append(el('span', 'state', x.on ? 'Shown' : 'Hidden'));
+    stage.append(t);
+  }
+  if (!items.length) stage.append(el('p', 'hint', p.own ? 'Nothing here yet. Add a widget below.' : 'This page has no parts to arrange.'));
+  sortable(stage, (id, to) => act(p.own ? { a: 'itemplace', item: id, before: to } : { a: 'partplace', part: id, before: to }), (id) => { const x = p.parts.find((y) => y.id === id); if (x && !x.stays) act({ a: 'part', part: id }, !x.on); });
+  // the bar
+  const dock = el('div', 'dock moves', ...r.pages.filter((x) => x.bar).map((x) => { const t = tile(x.id, x.label, [sign(x.icon), x === p && el('span', '', x.label)], `${x === p ? 'on' : ''}${shown(x) ? '' : ' off'}`); t.setAttribute('aria-pressed', String(x === p)); return t; }));
+  sortable(dock, (id, to) => { chosen = id; run({ key: r.key, op: 'layout', args: { a: 'place', id, before: to } }); }, (id) => { chosen = id; drawn = ''; draw(); });
+  // what else it has
+  const line = (label, ...kids) => el('div', 'sub-row', el('span', 'grow', label), ...kids), tools = el('div', 'tools');
+  tools.append(line('Name', field(p.name, `${p.label}: name`, (v) => act({ a: 'name' }, v), { placeholder: p.original, maxLength: 24 })));
+  if (p.toggle) tools.append(line('Show this page', flip(p.toggle.value === true, `Show ${p.label}`, (v) => run({ key: r.key, ...p.toggle }, v))));
+  if (p.bar) {
+    const signs = el('div', 'signs', ...[...(p.own || r.icons.includes(p.id) ? [] : [p.id]), ...r.icons].map((n) => { const b = el('button', '', sign(n)); b.title = n[0].toUpperCase() + n.slice(1); b.setAttribute('role', 'radio'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-checked', String(n === p.icon)); b.onclick = () => act({ a: 'icon' }, !p.own && n === p.id ? '' : n); return b; }));
+    signs.setAttribute('role', 'radiogroup'); signs.setAttribute('aria-label', 'Icon'); tools.append(line('Icon', signs));
+  }
+  if (p.own && r.adding) {
+    const put = (value) => act({ a: 'put' }, value), none = (label) => ({ value: '', label });
+    tools.append(line('Add', choice([none('Widget…'), ...r.adding.widgets], '', (v) => v && put({ k: 'widget', what: v }), 'Add a widget'), r.adding.actions.length > 0 && choice([none('Deck action…'), ...r.adding.actions], '', (v) => v && put({ k: 'action', action: v, label: (r.adding.actions.find((y) => y.value === v) || {}).label }), 'Add a Deck action')));
+  }
+  const box = el('div', 'editor', el('div', 'menu', el('div', 'top', p.label), stage, dock), tools);
+  box.setAttribute('role', 'group');
+  return box;
+};
 // A shortcut, as TwinDesk's own recorder writes it.
 const KEY = { ' ': 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Enter: 'Return' };
 addEventListener('keydown', (e) => {
@@ -117,10 +199,10 @@ addEventListener('keydown', (e) => {
 }, true);
 
 function rowOf(r) {
-  const c = DRAW[r.kind](r), wide = r.kind === 'pick', why = failed[name(r)];
+  const c = DRAW[r.kind](r), wide = ['pick', 'editor'].includes(r.kind), why = failed[name(r)];
   const label = el('div', '', r.label), hint = el('div', `hint${r.bad || why ? ' bad' : ''}`, why || r.hint);
-  const target = r.kind === 'page' ? c : c.matches('input, select, button') ? c : c.querySelector('input, .keys') || c;
-  target.setAttribute('aria-label', r.kind === 'button' ? `${r.label}: ${r.button}` : r.kind === 'keys' ? `${r.label}: ${r.value || 'None'}` : r.label);
+  const target = ['page', 'editor'].includes(r.kind) ? c : c.matches('input, select, button') ? c : c.querySelector('input, .keys') || c;
+  target.setAttribute('aria-label', r.kind === 'editor' ? 'Arrange the pages' : r.kind === 'button' ? `${r.label}: ${r.button}` : r.kind === 'keys' ? `${r.label}: ${r.value || 'None'}` : r.label);
   if (r.kind === 'color') c.setAttribute('aria-label', r.label);
   const e = el('div', wide ? 'row wide' : 'row', el('div', 'text', label, hint), c);
   e.dataset.key = name(r);
@@ -143,6 +225,7 @@ function draw() {
   $('page').replaceChildren(...p.cards.map((c, i) => el('section', 'group', el('h2', '', c.title || (i ? '' : p.title)), c.note && el('p', 'note', c.note), el('div', 'card', ...c.rows.map(rowOf)))));
   for (const h of document.querySelectorAll('h2')) if (!h.textContent) h.remove();
   $('page').scrollTop = at;
+  if (again) { const t = document.querySelector(`.editor [data-id="${CSS.escape(again)}"]`); again = ''; if (t) { t.focus({ preventScroll: true }); return; } }
   if (tab) $('tabs').querySelector('[aria-selected="true"]').focus();
   else if (nth >= 0) { const r = [...document.querySelectorAll('.row')].find((x) => x.dataset.key === was.dataset.key), t = r && r.querySelectorAll('button, input, select')[nth]; if (t) t.focus({ preventScroll: true }); }
 }

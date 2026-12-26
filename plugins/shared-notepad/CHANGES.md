@@ -1,2 +1,3 @@
-- **In TwinDesk’s own look.** The page has TwinDesk’s style, theme and colours, light or dark, and changes with them.
-- **In Notchie too.** With Notchie 2.2 its Note page shows these notes and writes in them.
+- **Looks like TwinDesk's own tabs:** the same cards, buttons and fields, in line with the heading.
+- Fixed: the list to sort by was white on white.
+- Fixed: “Starting…” showed through the page.

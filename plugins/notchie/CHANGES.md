@@ -1,19 +1,8 @@
-- **The small card has pages.** Point at Notchie and scroll: what you haven’t read beside the time, the song, the timer, transfers, ReZume and devices that just connected, and the file shelf. It opens at the most pressing one, and pages with nothing in them aren’t there. With only the song there, scrolling is the volume, as before.
-- **A greeting** when all is read and nothing is on: Good morning, Good afternoon, Good evening or Sweet dreams, then Notchie comes.
-- **Unread notifications** keep their app’s icon on the closed shape, and opening Notchie opens the newest.
-- **Right click puts away only what is there:** a notification counts as read, or the song goes. With nothing there, or held for a moment, Notchie tucks away.
-- **A stopwatch and your own times** on the Focus timer page: type 40, 1h 20m or 90s.
-- **Home**, a page with all of it at once. Add it in Settings › Pages.
-- **Lyrics beside the song**, line by line. Click a line to go there. Closed, Notchie shows the line that is sung, on a Mac with a notch in a strip under it.
-- **Reply in the pop-up.** A message comes with its app’s icon, or a drawn one, and a box to answer in.
-- **The Notifications page is new:** cards with app icons, a filter by app, and Reply and Clear on each.
-- **Widgets.** A page with the Deck’s widgets: clock, CPU, memory, volume, brightness, what plays and each app’s volume. Add the Deck’s actions to it, or make more such pages. Every page can be moved, renamed or left out, and so can what is on it (Settings › Pages).
-- **Shared notepad:** with that plugin the Note page has the same notes on all your computers.
-- **Shortcuts** for much more: each connected device, Devices, Sound and Bluetooth, music, volume, lyrics, a new note or task, and the timer.
-- **A soft glow** over the menu, in the colour of the cover. Settings › Media turns it off.
-- **New options:** each of these can be turned off. Also no animations at all, there only while something is live, and one height for every page.
-- Scrolling over a slider moves the slider, and over the month it changes the month.
-- With an Intel graphics driver from before 2022, which can crash Windows, Notchie leaves out effects that work the graphics hard. Settings › Appearance says so.
-- Fixed: without a connected device the Devices page hid Sound and Bluetooth.
-- Fixed: a Bluetooth device often didn’t connect. Notchie now keeps at it, shows that it is connecting, and says so when it can’t.
-- Fixed: an empty gap in the small card while nothing plays.
+- **Arrange the pages by dragging:** Settings › Pages shows Notchie’s menu as a picture. Drag the icons and widgets, pull a widget wider, click a part to hide it, and give every page an icon of its own.
+- **The Widgets page** starts with what isn’t shown elsewhere: no second clock or player.
+- **Lyrics on the closed shape:** they go while the song is paused and Notchie is small again. Played on, they are back at once.
+- **A softer glow** in the menu. With a notch it begins below the black edge.
+- Fixed: with lyrics beside the song and a notch in the screen, a button and Notchie lay over the time.
+- **Only while something is live:** Notchie stays a second when all is over, then hops into the edge.
+- Fixed: scrolling beside Notchie, or on a pop-up that lay over another app, changed the volume.
+- Fixed: the icon of an unread notification touched Notchie.

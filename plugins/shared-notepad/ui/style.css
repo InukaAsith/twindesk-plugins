@@ -5,7 +5,7 @@
   --soft:color-mix(in srgb,var(--fg) 6%,transparent);
   --softer:color-mix(in srgb,var(--fg) 3.5%,transparent);
   --accSoft:color-mix(in srgb,var(--acc) 14%,transparent);
-  --r:10px;
+  --r:6px;
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){:root{
@@ -13,7 +13,7 @@
   --good:#5fd37a;--warn:#ffb340;--bad:#ff6961;
 }}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
 .muted{color:var(--mut)}
 .small{font-size:12px}
 [hidden]{display:none!important}
@@ -50,9 +50,11 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.
 #keys{font-size:12px;color:var(--mut);margin-top:4px}
 #keys summary{cursor:pointer;padding:4px 2px;border-radius:6px}
 #keys summary:hover{color:var(--fg)}
-#keys dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 2px}
-#keys dt{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:11px;color:var(--fg);background:var(--soft);padding:1px 5px;border-radius:4px;justify-self:start}
-#keys dd{margin:0}
+#keys dl{margin:4px 2px 0}
+#keys dl>div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+#keys dl>div:first-child{border-top:0}
+#keys dt{color:var(--fg);white-space:nowrap}
+#keys dd{margin:0;order:-1}
 
 /* ---- main: title bar, tools ---- */
 #main{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
@@ -109,7 +111,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.
 #hl mark{color:transparent;background:color-mix(in srgb,var(--warn) 32%,transparent);border-radius:2px}
 #hl mark.cur{background:color-mix(in srgb,var(--acc) 45%,transparent);box-shadow:0 0 0 1px var(--acc)}
 
-#empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 16px;border:1px dashed var(--line);border-radius:12px}
+#empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 #empty .big{width:44px;height:44px;fill:none;stroke:var(--mut);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 #empty h2{font-size:16px;margin:10px 0 4px}
 #empty p{margin:0 0 14px;max-width:340px}
@@ -133,4 +135,14 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.
 
 /* on TwinDesk's own background, in its colours (app.js, theme) */
 .dressed,.dressed body{background:transparent}
-.dressed select option{background:var(--card);color:var(--fg)}
+/* as TwinDesk's own tabs: in line with the heading over it, and its cards, buttons, fields and lists */
+.dressed #app{padding:0 2px 12px 0;gap:20px}
+.dressed :is(#edwrap,#empty,.tools,#toast,#find){background:var(--card-bg);border:var(--card-border);border-radius:var(--card-r);box-shadow:var(--card-sh)}
+.dressed #edwrap:focus-within{border-color:var(--acc)}
+.dressed .btn:not(.primary):not(.danger-fill){background:var(--btn-bg);border:var(--btn-border);border-radius:var(--btn-r);box-shadow:var(--btn-sh);color:var(--btn-fg)}
+.dressed :is(.btn.primary,.icon-btn.accent){background:var(--main-bg);border:var(--main-border);border-radius:var(--main-r);box-shadow:var(--main-sh);color:var(--main-fg)}
+.dressed #search{background:var(--field-bg);border:var(--field-border);border-radius:var(--field-r);box-shadow:var(--field-sh);color:var(--field-fg)}
+.dressed #search:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
+.dressed #sort{background:var(--sel-bg);border:var(--sel-border);border-radius:var(--sel-r);box-shadow:var(--sel-sh);color:var(--sel-fg)}
+/* the list the system draws takes solid colours only */
+.dressed #sort option{background-color:var(--opt-bg);color:var(--opt-fg)}
