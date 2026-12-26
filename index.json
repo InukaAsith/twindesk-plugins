@@ -1,10 +1,52 @@
 {
   "format": 1,
-  "serial": 24,
+  "serial": 25,
   "plugins": [
     {
       "id": "notchie",
       "versions": [
+        {
+          "version": "2.2.0",
+          "src": "409fc2c1fc8aad67b3dc5d018a4b84f31d87771b185e8acf95561046e7ac684e",
+          "twindesk": ">=3.4.2",
+          "api": 1,
+          "must": [
+            "window",
+            "events",
+            "computer",
+            "phone",
+            "control",
+            "files",
+            "open",
+            "peer"
+          ],
+          "needs": [
+            "window",
+            "events",
+            "computer",
+            "phone",
+            "control",
+            "files",
+            "open",
+            "peer",
+            "net",
+            "shortcuts",
+            "clipboard",
+            "exec",
+            "actions"
+          ],
+          "notes": "- **The small card has pages.** Point at Notchie and scroll: what you haven’t read beside the time, the song, the timer, transfers, ReZume and devices that just connected, and the file shelf. It opens at the most pressing one, and pages with nothing in them aren’t there. With only the song there, scrolling is the volume, as before.\n- **A greeting** when all is read and nothing is on: Good morning, Good afternoon, Good evening or Sweet dreams, then Notchie comes.\n- **Unread notifications** keep their app’s icon on the closed shape, and opening Notchie opens the newest.\n- **Right click puts away only what is there:** a notification counts as read, or the song goes. With nothing there, or held for a moment, Notchie tucks away.\n- **A stopwatch and your own times** on the Focus timer page: type 40, 1h 20m or 90s.\n- **Home**, a page with all of it at once. Add it in Settings › Pages.\n- **Lyrics beside the song**, line by line. Click a line to go there. Closed, Notchie shows the line that is sung, on a Mac with a notch in a strip under it.\n- **Reply in the pop-up.** A message comes with its app’s icon, or a drawn one, and a box to answer in.\n- **The Notifications page is new:** cards with app icons, a filter by app, and Reply and Clear on each.\n- **Widgets.** A page with the Deck’s widgets: clock, CPU, memory, volume, brightness, what plays and each app’s volume. Add the Deck’s actions to it, or make more such pages. Every page can be moved, renamed or left out, and so can what is on it (Settings › Pages).\n- **Shared notepad:** with that plugin the Note page has the same notes on all your computers.\n- **Shortcuts** for much more: each connected device, Devices, Sound and Bluetooth, music, volume, lyrics, a new note or task, and the timer.\n- **A soft glow** over the menu, in the colour of the cover. Settings › Media turns it off.\n- **New options:** each of these can be turned off. Also no animations at all, there only while something is live, and one height for every page.\n",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/notchie-2.2.0/notchie-2.2.0.tdplugin",
+              "sha256": "c94939dabaf82379999cc32636edfc824eb6dba2cea99132854ebaa9b2acaa9d",
+              "size": 187921
+            }
+          ],
+          "date": "2026-12-26"
+        },
         {
           "version": "2.1.5",
           "src": "a6323530a72877466b7203fb40eed7b14559480a52dd0c68eb749577950a8482",
@@ -555,6 +597,11 @@
           "sha256": "56d19b4b0209671d80dffe57731fbb0d04a9f122660db84464e730787d9d7af7"
         },
         {
+          "file": "media/notchie/glance.png",
+          "text": "Point at it and scroll",
+          "sha256": "f95e6faf3f51cae65f60c2f28ea7dbe54836667fd8b03ebe39728a91e769dd68"
+        },
+        {
           "file": "media/notchie/widget.png",
           "text": "In your taskbar, by your Dock",
           "sha256": "93d89a1323191309f0bed96ad95bb28aea15baf0e7e804612e9f9966d694530d"
@@ -582,7 +629,7 @@
         {
           "file": "media/notchie/notifications.png",
           "text": "Messages, and your replies",
-          "sha256": "94f6a8d7afb2780c230d007f028f03e8ebe2b5887b580228c79f1fa7a6209345"
+          "sha256": "2f01eb77a55344119e18aa0a1123d07de13a326e697a35a21a14ad1e07d03534"
         },
         {
           "file": "media/notchie/shelf.png",
@@ -593,15 +640,10 @@
           "file": "media/notchie/music.png",
           "text": "Point at it for the song",
           "sha256": "ff34637807ad1c21ba8e04260fb0282b3de5ca370c9b46b6521c45a8280c8ba7"
-        },
-        {
-          "file": "media/notchie/today.png",
-          "text": "Your day",
-          "sha256": "b7e7890693e6626f05da005d31fc2a93d714391f00b00c3ee41f1542663cc1ed"
         }
       ],
-      "about": "It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar or beside your Dock. Click it, and scroll to go from page to page.\n\n## In your taskbar, or by your Dock\n\n- **Widget** is one of the types to pick. It looks like what your system has itself: part of the Windows taskbar, a glass tile beside\n  the macOS Dock, or an item of a GNOME or KDE Plasma panel. Every style can be used on every system.\n- **It says what you want.** The song that plays, and otherwise a connected device with its battery, your next event, the date or time,\n  the battery, CPU and memory, the latest notification, the file shelf, your own text, or several in turn.\n- Or choose each line yourself. One or two lines or only its icon, text size and width, corners, media buttons, light or dark, and what a click opens.\n- Point at it and it grows where it is, in your taskbar’s own colour, or in Acrylic or Mica.\n- Left, right, or dragged anywhere along the bar.\n\n## Or at the side\n\n- At the left or right side of the screen it stands upright, and opens as a side pane.\n\n## Windows and desktops\n\n- **Your apps in a row**, as when you switch apps, each with its windows. Click one to go there, minimize or close it.\n- **Snapping.** Drag a window onto the small picture of your screens and it goes there: halves, quarters, thirds or all of it.\n- **Your desktops** as small pictures. Click one to go there, or drop a window on it. On Windows you can also hold any window by its\n  title bar, bring it to Notchie and let go on a desktop, once you turn that on.\n\n## Your phone and other computers\n\n- **Device control.** Click a device for its own page: mirror its screen, use it with your keyboard and mouse, ring or lock it, send it what\n  you copied, switch its Wi-Fi, torch or Do Not Disturb, and show this screen on it.\n\n- **Sound and Bluetooth.** Beside Devices: the output device, the volume of each app, and your Bluetooth devices.\n- **Messages and notifications.** They show as they come, and stay on their own page, where you can reply, use their buttons or clear them.\n- **Calls and news.** Answer or decline a call. See the charger, Bluetooth and other devices connect. See files that arrive and devices that come and go.\n- **ReZume.** Go on with what you had open on the other device.\n- **This computer’s notifications** too, once you turn that on (Windows and Linux).\n\n- **Batteries.** Click the ring beside the date for those of your phones and computers. On a computer without a battery it is your phone’s.\n\n## Files\n\n- **A file shelf.** Drop files onto it to keep them at hand, then drag them out, send them to a device, or use AirDrop on a Mac and\n  Share on Windows. It shows how far a transfer is, with Cancel, and opens what arrived.\n\n## Music\n\n- Cover, controls, the place in the song, volume, sound output and live lyrics, for this computer and your phone.\n- Closed, it shows the cover, Notchie and a small sound wave, all at once or in turns. Paused for a while, they go. Scroll on it to\n  change the volume.\n- Only this computer’s music: the button at the top right of the page leaves out the connected devices.\n\n## Your day\n\n- **Today.** A to-do list, the month, and the events of a calendar link you add, with a reminder and a button to join. Type 14:00\n  with a task and it has a time.\n- **Focus timer** with breaks. The date, the time and a laptop’s battery stand at the top.\n\n## Notes, copies and Gemini\n\n- **Notes.** As many small ones as you like. **Clipboard:** search the last texts you copied, once you turn that on.\n\n- **Ask.** Google’s Gemini with your own API key: ask, look something up on the web or translate. What you type there goes to Google,\n  only when you press Enter. Without a key it isn’t there.\n\n## And Notchie\n\n- A face that dances to your music with spins and flips, gets bored, sleeps in a nightcap and is shocked by the charger. Click it for\n  its own page, where you can pet it and dress it up. Click it again for a kiss or a tap back. Not too often: it gets cross.\n- You can switch any of that off, or all of Notchie: everything else stays.\n\n## Make it yours\n\n- A dynamic island, a notch, a widget, a small spot, or nothing at all until your pointer waits at the edge.\n- At the top or bottom: left, middle or right; at the left or right side; moved from there with sliders, or dragged to any place, which can be locked. Beside the taskbar or over it.\n- Its background: a colour, as see-through as you like, Acrylic, Mica, Liquid glass in the system’s colours, or the colour of your taskbar or of what is beside it, with one click.\n- Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.\n- On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.\n- With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.\n- It opens with a click, a hold or by pointing. Pick its colour and animation too.\n- Your own keyboard shortcuts for every page and action.\n- Privacy mode hides titles, messages, events and copies while others see your screen.\n- Point at it for a small card: the song, or with nothing playing the time, the date and what is next today. A click opens the full menu, on the tab you had open last. What opens each (a click, the pointer or a hold) is in its settings, and the small card can be off.\n- Right click and it slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the\n  middle of that edge and the small card or the full menu opens. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.\n\n## Good to know\n\n- **Light on your computer.** Resting takes next to no processor time, and it dances in ready-made pictures. Its window takes some\n  memory, about 30 to 75 MB.\n- **Kind to your battery.** Off the charger it only moves when you use it or something happens. You can hide it then too.\n- **Private.** No account and no server of ours. Only what you turn on goes out: Ask sends your questions to Google. Live lyrics, off until you turn it on, asks [LRCLIB](https://lrclib.net) for the words, with\n  the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.\n- **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.\n- **Headphones** appear when music starts or its tab opens, from the name of the sound device.\n- **Mica and Acrylic** are Windows 11’s own, and Windows draws them. Elsewhere, Mica is a tiny picture of your wallpaper, made once.\n- **Liquid glass** is made from one small look at the screen where Notchie is: as it rests, as your pointer comes, and as another app\n  comes to the front. That picture stays in memory, is never saved or sent, and is only taken with this background or the macOS style. On a\n  Mac it needs Screen Recording for TwinDesk, and on Wayland it is a plain tint.\n- Beside the Dock its place is worked out from what the Dock has in it. If it isn’t quite right, drag it.\n- Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.\n- On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.\n\nThe songs, files, people and devices in the pictures are made up.",
-      "downloads": 151,
+      "about": "It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar or beside your Dock. Click it, and scroll to go from page to page.\n\n## Point at it\n\n- **What matters now.** Unread notifications beside the time, the song, a timer, transfers and ReZume, or the files on your shelf. Scroll to go\n  from one to the next. What is empty isn’t there.\n- **Nothing on?** A greeting, then the time and Notchie.\n- Unread notifications leave a small icon on the closed shape until you look.\n\n## In your taskbar, or by your Dock\n\n- **Widget** is one of the types to pick. It looks like what your system has itself: part of the Windows taskbar, a glass tile beside\n  the macOS Dock, or an item of a GNOME or KDE Plasma panel. Every style can be used on every system.\n- **It says what you want.** The song that plays, and otherwise a connected device with its battery, your next event, the date or time,\n  the battery, CPU and memory, the latest notification, the file shelf, your own text, or several in turn.\n- Or choose each line yourself. One or two lines or only its icon, text size and width, corners, media buttons, light or dark, and what a click opens.\n- Point at it and it grows where it is, in your taskbar’s own colour, or in Acrylic or Mica.\n- Left, right, or dragged anywhere along the bar.\n\n## Or at the side\n\n- At the left or right side of the screen it stands upright, and opens as a side pane.\n\n## Windows and desktops\n\n- **Your apps in a row**, as when you switch apps, each with its windows. Click one to go there, minimize or close it.\n- **Snapping.** Drag a window onto the small picture of your screens and it goes there: halves, quarters, thirds or all of it.\n- **Your desktops** as small pictures. Click one to go there, or drop a window on it. On Windows you can also hold any window by its\n  title bar, bring it to Notchie and let go on a desktop, once you turn that on.\n\n## Your phone and other computers\n\n- **Device control.** Click a device for its own page: mirror its screen, use it with your keyboard and mouse, ring or lock it, send it what\n  you copied, switch its Wi-Fi, torch or Do Not Disturb, and show this screen on it.\n\n- **Sound and Bluetooth.** Beside Devices: the output device, the volume of each app, and your Bluetooth devices.\n- **Messages and notifications.** They show as they come, with the app’s icon and a box to reply in. They stay on their own page, where you can reply, use their buttons, see one app only or clear them.\n- **Calls and news.** Answer or decline a call. See the charger, Bluetooth and other devices connect. See files that arrive and devices that come and go.\n- **ReZume.** Go on with what you had open on the other device.\n- **This computer’s notifications** too, once you turn that on (Windows and Linux).\n\n- **Batteries.** Click the ring beside the date for those of your phones and computers. On a computer without a battery it is your phone’s.\n\n## Files\n\n- **A file shelf.** Drop files onto it to keep them at hand, then drag them out, send them to a device, or use AirDrop on a Mac and\n  Share on Windows. It shows how far a transfer is, with Cancel, and opens what arrived.\n\n## Music\n\n- Cover, controls, the place in the song, volume and sound output, for this computer and your phone.\n- **Lyrics.** Beside the song, line by line. Click a line to go there. Closed, Notchie shows the line that is sung.\n- Closed, it shows the cover, Notchie and a small sound wave, all at once or in turns. Paused for a while, they go. Scroll on it to\n  change the volume.\n- Only this computer’s music: the button at the top right of the page leaves out the connected devices.\n\n## Your day\n\n- **Today.** A to-do list, the month, and the events of a calendar link you add, with a reminder and a button to join. Type 14:00\n  with a task and it has a time.\n- **Focus timer** with breaks and your own times, and a stopwatch. The date, the time and a laptop’s battery stand at the top.\n\n## Notes, copies and Gemini\n\n- **Notes.** As many small ones as you like. With the [Shared notepad](https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/shared-notepad) plugin they are the same on all your computers. **Clipboard:** search the last texts you copied, once you turn that on.\n\n- **Ask.** Google’s Gemini with your own API key: ask, look something up on the web or translate. What you type there goes to Google,\n  only when you press Enter. Without a key it isn’t there.\n\n## And Notchie\n\n- A face that dances to your music with spins and flips, gets bored, sleeps in a nightcap and is shocked by the charger. Click it for\n  its own page, where you can pet it and dress it up. Click it again for a kiss or a tap back. Not too often: it gets cross.\n- You can switch any of that off, or all of Notchie: everything else stays.\n\n## Make it yours\n\n- A dynamic island, a notch, a widget, a small spot, or nothing at all until your pointer waits at the edge.\n- At the top or bottom: left, middle or right; at the left or right side; moved from there with sliders, or dragged to any place, which can be locked. Beside the taskbar or over it.\n- Its background: a colour, as see-through as you like, Acrylic, Mica, Liquid glass in the system’s colours, or the colour of your taskbar or of what is beside it, with one click.\n- Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.\n- On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.\n- With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.\n- It opens with a click, a hold or by pointing. Pick its colour and animation too.\n- **Widgets.** A page with the Deck’s widgets and actions, and as many more as you like: sliders for volume and brightness, CPU and memory, app volumes, batteries, apps, websites, shortcuts and more.\n- Every page can be moved, renamed or left out, and so can what is on it.\n- Your own keyboard shortcuts for every page, for Devices, Sound and Bluetooth, for each connected device, and for music, notes and the timer.\n- One height for every page, no animations at all, or only there while something is live: music, a timer, a transfer, a call or news.\n- Privacy mode hides titles, messages, events and copies while others see your screen.\n- Point at it for the small card. A click opens the full menu at what it shows. What opens each (a click, the pointer or a hold) is in its settings, and the small card can be off.\n- Right click puts away what is there: a notification counts as read, or the song goes. With nothing there, or held for a moment, Notchie slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the\n  middle of that edge and the small card or the full menu opens. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.\n\n## Good to know\n\n- **Light on your computer.** Resting takes next to no processor time, and it dances in ready-made pictures. Its window takes some\n  memory, about 30 to 75 MB.\n- **Kind to your battery.** Off the charger it only moves when you use it or something happens. You can hide it then too.\n- **Private.** No account and no server of ours. Only what you turn on goes out: Ask sends your questions to Google. Live lyrics, off until you turn it on, asks [LRCLIB](https://lrclib.net) for the words, with\n  the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.\n- **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.\n- **Headphones** appear when music starts or its tab opens, from the name of the sound device.\n- **Mica and Acrylic** are Windows 11’s own, and Windows draws them. Elsewhere, Mica is a tiny picture of your wallpaper, made once.\n- **Liquid glass** is made from one small look at the screen where Notchie is: as it rests, as your pointer comes, and as another app\n  comes to the front. That picture stays in memory, is never saved or sent, and is only taken with this background or the macOS style. On a\n  Mac it needs Screen Recording for TwinDesk, and on Wayland it is a plain tint.\n- Beside the Dock its place is worked out from what the Dock has in it. If it isn’t quite right, drag it.\n- Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.\n- On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.\n\nThe songs, files, people and devices in the pictures are made up.",
+      "downloads": 177,
       "featured": true
     },
     {
@@ -654,7 +696,7 @@
       ],
       "about": "## What you get\n\n- **Drag, press, play.** Put a control on the picture and press the key for it.\n- **Start from a layout** for shooters, MOBAs, racing or platformers.\n- **More than taps.** Movement stick, mouse aim, free look, swipes, zoom, skill pads and small scripts.\n- **Each game keeps its own keys**, for the phone held sideways and upright.\n- **Share them.** A layout is one readable file.\n\n## In detail\n\nPlay phone games with this computer's keyboard, mouse or controller: they become touches in TwinDesk's windows of your phone's screen and apps.\n\n**Some online games don't allow key mapping and may ban accounts for it. Check the game's rules first.** This plugin does nothing to hide itself from games.\n\n## Setup\n\n1. Open the phone's screen or an app here. Press the controller button at the top of that window.\n2. Start with an empty scheme or a general one (shooter, MOBA, racing, platformer). Drag controls onto the picture and press a key for each. Right click for more.\n3. Save and close. The scheme now belongs to that app and plays whenever it opens. Apps without one are untouched.\n\n`` ` `` (left of 1) switches between playing and typing. Settings are in Camera & Controller › Controller.\n\n## Controls\n\nTap spot, repeated tap, D-pad, aim/pan/shoot, free look, swipe, zoom, rotate, MOBA movement and skill pad, edge scroll, scroll, and script (touch, wait and key steps only). Keys, up to three together, mouse buttons, the wheel, and a controller's buttons and sticks can be used.\n\n## Files\n\nA scheme is one readable JSON file (`\"format\": \"twindesk-keymap\", \"version\": 1`) with its own controls for a sideways and an upright picture. Places are 0 to 1 of the picture, lengths parts of its shorter side. Files are checked in full before they are used. NectarLink's profiles can be imported too. Export saves to Downloads.\n\n## Limits\n\n- Several fingers at once need wireless debugging or the USB cable to an Android phone. Any other connection, and an iPhone, holds one.\n- No tilt: it is a sensor, and touches can't imitate it.\n- TwinDesk can't tell when a text field opens on the phone, so switching to typing is your key press.\n- Text is in English.",
       "featured": true,
-      "downloads": 177
+      "downloads": 182
     },
     {
       "id": "crossing-animations",
@@ -731,7 +773,7 @@
         }
       ],
       "about": "## What you get\n\n- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.\n- **Your colour, size and speed.** Multicolour at first, or the system's accent colour, one of six, or any colour you like, and a second one with it.\n- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.\n- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.\n\n## Use it\n\nMouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.\nThe last swatch under Colour and Second colour takes any colour.\n*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.\n- With animations turned off in Windows or macOS, none is shown.",
-      "downloads": 197
+      "downloads": 207
     },
     {
       "id": "localsend",
@@ -809,7 +851,7 @@
         }
       ],
       "about": "## What you get\n\n- **Reach devices without TwinDesk.** Phones, tablets and computers that have the free LocalSend app.\n- **Files, folders and text**, to one device or several at once.\n- **You are asked first.** See who sends what, and leave out the files you don’t want.\n- **Favourites and a PIN** for the devices you trust and the ones you don’t.\n- **No app on the other side?** Share a link that opens in a browser.\n- **Stays on your network.** Nothing goes over the internet.\n\n## In detail\n\nSends files, folders and text to devices on your network that run [LocalSend](https://localsend.org), and receives\nthem, without the LocalSend app on this computer. Works on Windows, Mac and Linux, one-to-one and in Multi-device.\nIt isn't made by LocalSend's authors: it speaks their [protocol](https://github.com/localsend/protocol), v2.2 and v1,\nwritten from the specification.\n\n## Use\n\nThe LocalSend page is in the sidebar.\n\n- **Send**: choose files, a folder or a text, switch on one or more devices, Send. A device that isn't listed: Search,\n  or add its address under Favourites.\n- **Receive**: off at first. Switch on *Receive files and text*. A window asks before files are saved and lets you leave\n  some out. They go where TwinDesk puts received files, or in a folder you choose. A text is just shown.\n- **PIN**: others have to write it first. Five wrong ones from a device, or 20 in all, and it has to wait five minutes.\n- **Favourites**: a device's key is remembered. If it changes, nothing is sent until you say it's right. *Save its files\n  without asking* is for favourites only, and its key is checked at its address each time.\n- **Share with a browser**: a link and a PIN for a device without LocalSend. Not encrypted, and it ends after 30 minutes.\n\n## If a device isn't found\n\n- A firewall: this computer needs TCP port 53317 (or the one the page shows) and UDP port 53317 open for private networks.\n  The plugin says so and never changes the firewall.\n- Guest and some public networks keep devices apart.\n- With the LocalSend app open on the same computer its port is taken: the next free one is used, and the page says so.\n\n## What it does on the network\n\nNothing until the page is open, receiving is on, or a link is shared. Then one HTTPS port and one UDP socket, both closed\nabout 15 seconds after the page is left with receiving off. It announces this computer three times within two seconds\nwhen it starts and at Search, not again unless the network changes. Only Search asks every address (at most 254 for each network).\nNever the internet.\n\n## Limits\n\n- Someone's name proves nothing on this protocol: accept what you expect. Devices with encryption switched off are\n  marked, and can't be saved from without asking.\n- At most 5000 files at once. Links in folders are left out. Another device's *Share via link* isn't opened here: use a browser.\n- Hashes are checked when the sender gives them; this plugin doesn't send them.\n- Texts received are kept until TwinDesk closes. The history has the last 50 transfers.\n\n## Files\n\n`lib/proto.js` what others say, checked, and safe names. `lib/server.js` receiving. `lib/save.js` files on the disk. `lib/send.js`\nsending. `lib/discovery.js` finding devices. `lib/client.js` connections checked by key. `lib/cert.js` this computer's\ncertificate. `lib/share.js` the browser link. `lib/app.js` the page and what is on when. `ui/request.html` the question.\n\nTests, on 127.0.0.1 only: `TWINDESK_APP=<TwinDesk source> node test/receive.js` and `test/send.js`.",
-      "downloads": 196
+      "downloads": 206
     },
     {
       "id": "pastels",
@@ -869,7 +911,7 @@
       ],
       "about": "## What you get\n\n- **Three soft colours** taking turns on the sidebar's icons and the tiles that are on.\n- **Rounded, quiet cards**, near black in dark and warm white in light.\n- **Six accent colours of its own**: mint, peach, lavender, sky, rose and butter, in General › Appearance › Accent colour.\n- **Only colours.** Nothing runs, so it costs nothing.\n\n## Use it\n\nIn TwinDesk 3.4 or later: Plugins › Themes, Install, then Use. Or pick it later in General › Appearance › Style.",
       "theme": true,
-      "downloads": 183
+      "downloads": 192
     },
     {
       "id": "ai-agents",
@@ -957,7 +999,7 @@
         }
       ],
       "about": "## What you get\n\n- **Your phone, for your agent.** It can look up a message, find a contact, save a photo or send a file, from the chat you already have open.\n- **You decide each thing.** Every permission is Off, Ask or Allow, for all devices or one.\n- **It asks before it acts.** A window shows the exact text, number or file. No answer means no.\n- **You see everything.** A sign with Stop shows while an agent works, and Activity lists what each one did.\n- **Off until you turn it on**, and only programs on this computer can reach it.\n\n## In detail\n\nLets AI agents on this computer (Claude Code, Claude Desktop, Cursor, Codex, VS Code and any other that speaks MCP) use\nyour phones, your computers and TwinDesk, as far as you allow each one.\n\n## Set it up\n\n1. On the AI agents page, switch on *Let AI agents use TwinDesk*.\n2. Under *Add an agent*, type a name. Its page opens, with the setup for each agent to copy. The key in it is shown for\n   15 minutes; after that, make a new one.\n3. Or *Let an agent ask to be added*: its setup has no key. The agent shows a code, and you compare it with TwinDesk's window.\n\n## What an agent may do\n\nEach permission is Off, Ask or Allow, for every device or one. At first an agent only sees which devices are connected;\neverything else asks or is off. An agent can be paused, removed, given an end date, or kept to some devices and folders.\n\n- The question shows the whole text, number, path or value. No answer in time is a no. Three no's in 10 minutes pause the agent.\n- Calls, deleting, scripts, keys, typing and opening things ask every time. Sending a text, a reply or a file, locking,\n  other actions and settings ask at least once, even on Allow.\n- One-time codes and links next to them are hidden, unless you allow them. It's a guess from the text and can miss one.\n- What other people wrote is marked as theirs. That helps an agent, but the question is what protects you: read it.\n- *Activity* keeps who did what, without its content. A small sign with Stop shows while an agent works.\n\n## How it works\n\nAn MCP server on 127.0.0.1 only: version 2026-07-28 and the ones with `initialize` back to 2024-11-05, over HTTP or with\n`bridge.js` over stdio (run by TwinDesk's own program). It runs only while switched on with an agent there. Only a key's hash is kept,\nsealed by the system where it can. Requests from web pages, wrong keys, over 1 MB or over 120 a minute are refused.\n\n## Limits\n\n- What an agent reads goes to the company that runs it.\n- TwinDesk's own switches come first: Messages off there is off here. iPhones share no messages, calls, contacts or notifications.\n- A program running as you could read an agent's key from that agent's settings, or the port's key from TwinDesk's folder.\n- Many agents give up after 60 seconds, so a question waits 50. Longer: raise both.\n- Agents on other computers can't connect.",
-      "downloads": 170
+      "downloads": 180
     },
     {
       "id": "automations",
@@ -1047,7 +1089,7 @@
         }
       ],
       "about": "## What you get\n\n- **Start from a ready-made one.** Lock when you walk away, mute for a call, copy sign-in codes, and nine more.\n- **Many things can start one.** Calls, messages, notifications, files, battery, Wi-Fi, the app in front, a time or a shortcut.\n- **Do several steps.** Run actions, ask you, wait, repeat, send, copy, or choose between steps.\n- **Try it first.** Test runs the steps with made-up values, and History says why a run did nothing.\n- **Costs nothing while off**, and watches only what your automations use.\n\n## In detail\n\n\"When this happens, do this\", for your computers and phones. A page in TwinDesk's sidebar.\n\n- **When**: a device connects, leaves, is nearby or no longer is; a call rings, starts or ends; a text message or a\n  notification, from someone or some app, or with some text; a file arrives, by name or type; battery levels and\n  charging, of a phone or this computer; locked, unlocked, nobody there; Wi-Fi networks; the app in front; something\n  copied; media starts or stops; mouse and keyboard move to another device; a time on chosen days; every few minutes; a\n  keyboard shortcut. Several in one automation, and Run now.\n- **Only if**: time of day, days, which device, connected, battery, app in front, Wi-Fi network, locked, a value or\n  variable. All of them, or any.\n- **Do**: the Deck's actions and the phone's, notifications, questions and lists to choose from, wait, if and otherwise,\n  repeat, variables, copy, open a link, send files, text messages and replies, calls, a TwinDesk setting, another\n  automation, a web address. Values of what started it go into text as `{sender}`, `{text}`, `{file}` and so on.\n\n**Setup**: Ready-made has twelve to start from. They are added switched off. New automation makes one of your own. Test does\nits steps at once, with made-up values. History says why a run did nothing or failed.\n\n## Limits\n\n- Calls, Messages and Notifications have to be on in TwinDesk for what needs them; the list says when one is off.\n- On Wayland nothing tells which app is in front, and no app gets global shortcuts. The page says so.\n- A battery, Wi-Fi or app automation runs when something changes, not for how it already was as TwinDesk started.\n- What this computer can't tell (say, the Wi-Fi's name with Location off) never counts as yes.\n- At a time the computer slept through, an automation is skipped, or runs as it wakes if you chose that. A clock changed by hand is\n  noticed within the hour.\n- A web address gets no headers or passwords of yours. 20 text messages an hour is the most, for all automations together.\n\n## Safety\n\n- **Values from outside are only text.** What a message, a file name or a web address says can be shown, copied, stored or\n  sent. It is never put into a program, script, path, key press or typing; in an address only after the `?`, encoded.\n- **Somebody else's automations** are shown in full before they are added, start switched off, and ask before a run's\n  first step that opens, runs, types, sends or contacts something, until you allow that automation. Export leaves your devices out, but\n  not the numbers, addresses and texts in your steps.\n- **Nothing runs wild**: one run at a time (skip, wait or start again), 20 times a minute, 10 minutes, 500 steps, a pause\n  between runs if you want one. One that starts itself is held back for a minute, and switched off the third time. Stop all, and\n  Pause all.\n\n## What it asks for\n\nActions, events and asking you: always used. Phones: messages, replies, calls, media and switches in steps, and battery\nconditions. TwinDesk's settings: the setting step, sending files, copying, mouse and keyboard back here. Shortcuts, windows (choosing\nfrom a list), notifications, clipboard, files (Choose, in the editor), your devices' names. The internet: only for\n\"Call a web address\", to the address in the step.\n\n## Cost\n\nWith everything off: no listener, timer or message, and about 1 MB of memory. On: only the events in use are watched, once each; times share one\ntimer, set for the next one due and looked at once an hour at most until then. Conditions are read when they are asked.",
-      "downloads": 150
+      "downloads": 157
     },
     {
       "id": "ping",
@@ -1126,7 +1168,7 @@
         }
       ],
       "about": "## What you get\n\n- **Response time** for every connected computer that has Ping, at the press of a button.\n- **Regular checks**, if you want them, as often as you choose.\n- **A notification** when a computer stops answering.\n\n## For plugin developers\n\nThis is the sample to start from: one short file with settings, a page in the sidebar and messages between computers.\nCopy `plugins/ping`, change the id, and read [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md).",
-      "downloads": 133
+      "downloads": 137
     },
     {
       "id": "twindesk-cli",
@@ -1201,7 +1243,91 @@
         }
       ],
       "about": "## What you get\n\n- **Twenty-four commands** for layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n- **Made for scripts.** `--json` with every command, clear exit codes, and `watch` to follow what happens.\n- **Works while TwinDesk is closed** for settings and layouts. They apply when it starts.\n- **Nothing else to install**, and completion for your shell.\n- **Private.** It uses a pipe on this computer, not the network, and never shows keys or passwords.\n\n## In detail\n\nA `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n\n## Setup\n\n1. Install the plugin and restart TwinDesk.\n2. TwinDesk CLI in the sidebar: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.\n3. Open a new terminal: `twindesk help`.\n\nOn Windows it writes `twindesk.cmd` in the plugin's data folder and adds that folder to your own PATH, keeping the rest of it and its type as they are; the PATH from before is kept in `path-backup.json`. On Mac and Linux it writes `~/.local/bin/twindesk` and never edits a shell's profile: it shows the line to add if your terminal doesn't find the command. Press Remove before you uninstall the plugin.\n\n## Examples\n\n```\ntwindesk status\ntwindesk layout set \"Work PC\" left            twindesk layout save desk\ntwindesk mouse speed 1.5                      twindesk settings list\ntwindesk kvm to Mac                           twindesk clipboard send \"hello\"\ntwindesk send report.pdf --to \"Work PC\"       twindesk share start --mode extend\ntwindesk watch --json                         twindesk completion powershell\n```\n\n`--json` works with every command. Exit codes: 0 done, 1 refused or failed, 2 wrong command line, 3 needs TwinDesk running, 4 settings file damaged or busy.\n\n## With and without TwinDesk running\n\n- **Running:** the command asks TwinDesk, and changes apply at once.\n- **Not running:** settings, layouts, the paired devices and the last known monitors work on TwinDesk's own files, through its own checks, with a copy in the data folder's `backup`. Changes apply when TwinDesk starts. When another computer connects, values the two share can still come from that one.\n- **Only while it runs:** moving the keyboard and mouse, the pointer lock, connecting, the clipboard, sending files, notifications, phones, actions, plugins, watch and screen sharing. `twindesk start --hidden` starts it in the background; `share start` does so itself.\n\n## Does it start Electron?\n\nIt starts TwinDesk's own program file, which is Electron, with `ELECTRON_RUN_AS_NODE=1`. That makes it a plain Node.js: no window, no Chromium, no graphics process, and it ends with the command. So you need no Node.js of your own. Measured on a Windows 11 PC with Electron 44: `twindesk status` took about 0.1 s and 41 MB while it ran (the first one after a while can take over a second).\n\n## Limits\n\n- Pairing, and switching on what lets another device in, need you at TwinDesk's window. Keys, tokens and passwords are never shown.\n- One-to-one has a side and an offset; the grid, the map and `kvm to` are Multi-device's.\n- TwinDesk has no settings for pointer acceleration or screen corners.\n- cmd replaces `%NAME%` in what you type, and Windows PowerShell drops double quotes inside a word. For such text use `-` and standard input: `Get-Content note.txt | twindesk clipboard set -`.\n- TwinDesk Portable unpacks itself for each run, so its command works only while it runs.\n\n## Private\n\nWhile the plugin is on and the command was added, TwinDesk listens on a pipe of this computer (a Unix socket on Mac and Linux), not on the network. Its key is in a file in your own profile, new at each start, and both ends prove they know it without sending it. Any program that runs as you can read that file, as it can your other files.",
-      "downloads": 126
+      "downloads": 131
+    },
+    {
+      "id": "neko",
+      "versions": [
+        {
+          "version": "1.7.1",
+          "src": "9fca8d5c47db02d0ed0510ed275a2ab0498caf7ce20e7a608f255f510eac975f",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "peer",
+            "exec"
+          ],
+          "notes": "Its own icon in the sidebar.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.7.1/neko-1.7.1.tdplugin",
+              "sha256": "e6ffa2d864cfa251958a980d95582d34e964a12a98c299e1cbb68913d1984793",
+              "size": 69278
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.7.0",
+          "src": "58791c8f1d6d68a18382c41c51af541f481380d1a1affa684f432198b34f7bb7",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "peer",
+            "exec"
+          ],
+          "notes": "Neko now has its own page in TwinDesk’s sidebar, where you pick a cat by its picture.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.7.0/neko-1.7.0.tdplugin",
+              "sha256": "fdb11e5c4acf2a451ba0d3ee0a9878b68607eadef0b2352c576cb392f9922f73",
+              "size": 69145
+            }
+          ],
+          "date": "2026-12-23"
+        },
+        {
+          "version": "1.6.0",
+          "src": "80cdf17ac442c7fe362a43a9e990cf0224f21b7db5ecc09677769e175fb8bdd4",
+          "twindesk": ">=3.4.0",
+          "needs": [
+            "peer",
+            "exec"
+          ],
+          "notes": "",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.6.0/neko-1.6.0.tdplugin",
+              "sha256": "5a605ee024e1f627a6b7916801f81ee417007b218e95c31019c90fab46a1144a",
+              "size": 70493
+            }
+          ]
+        }
+      ],
+      "name": "Neko",
+      "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. Each computer runs a small window to draw it: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
+      "author": "icariantk",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmMyZDQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhmYjEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTE0IDExaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDQgMTFoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xMSAxNGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmOTZhZiIgZD0iTTE0IDE0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTcgMTRoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik00MSAxNGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmOTZhZiIgZD0iTTQ0IDE0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDcgMTRoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xMSAxN2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE0IDE3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmY5NmFmIiBkPSJNMTcgMTdoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMCAxN2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTM4IDE3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmY5NmFmIiBkPSJNNDEgMTdoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik00NCAxN2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDE3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgMjBoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCAyMGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTIzIDIwaDE1djNoLTE1eiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0zOCAyMGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDIwaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgMjNoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCAyM2gzM3YzaC0zM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDcgMjNoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik04IDI2aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEgMjZoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMCAyNmgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIzIDI2aDE1djNoLTE1eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0zOCAyNmgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTQxIDI2aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNTAgMjZoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik04IDI5aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEgMjloOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMCAyOWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIzIDI5aDE1djNoLTE1eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0zOCAyOWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTQxIDI5aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNTAgMjloM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik04IDMyaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEgMzJoMTh2M2gtMTh6Ii8+PHBhdGggZmlsbD0iI2ZmOTZhZiIgZD0iTTI5IDMyaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzIgMzJoMTh2M2gtMTh6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTUwIDMyaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgMzVoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCAzNWgxMnYzaC0xMnoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMjYgMzVoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yOSAzNWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTMyIDM1aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzUgMzVoMTJ2M2gtMTJ6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDM1aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTQgMzhoNnYzaC02eiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yMCAzOGgyMXYzaC0yMXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDEgMzhoNnYzaC02eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xNCA0MWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE3IDQxaDI3djNoLTI3eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik00NCA0MWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTExIDQ0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTQgNDRoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMyA0NGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTI2IDQ0aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMzUgNDRoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0zOCA0NGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDQ0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgNDdoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCA0N2g5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTIzIDQ3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMjYgNDdoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0zNSA0N2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTM4IDQ3aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDcgNDdoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xMSA1MGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE0IDUwaDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMjMgNTBoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yNiA1MGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTM1IDUwaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzggNTBoMTV2M2gtMTV6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTUzIDUwaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTQgNTNoMzl2M2gtMzl6Ii8+PC9nPgo8L3N2Zz4K",
+      "pictures": [
+        {
+          "file": "media/neko/page.png",
+          "text": "Neko's page in TwinDesk, with the cats to pick from",
+          "sha256": "0ad911f69972aba554174c28fcfb54aebb5770faf3710956c7a32eece363674e"
+        },
+        {
+          "file": "media/neko/screens.png",
+          "text": "The cat runs to the edge your pointer left by, and comes in on the next computer",
+          "sha256": "29fb38ae1bc56e13a0adac734caf3e05245052249f021aba59e055927adbafb6"
+        }
+      ],
+      "about": "## What you get\n\n- **A cat that follows your pointer.** It runs after it, sits when it stops, washes itself, yawns and falls asleep.\n- **It changes computers with you.** When your pointer goes to another computer, the cat runs to that edge of the screen, scratches it, and comes in on the next one.\n- **Four looks**: Neko, Tabby, Dog and a cat drawn for this plugin, or your own sprite sheet.\n- **Zoomies.** One button, and it runs laps around the screen for 10 seconds.\n- **Out of the way when you want.** *Only on the desktop* keeps it on your wallpaper, behind every window.\n\n## On its page\n\n- **Call the cat** brings it to this computer.\n- **Look, Size and Speed** are the same on every computer.\n- **Your computers** says where Neko is on, and why if it isn't running there.\n- **Paths between screens** are learned as your pointer moves from one computer to another. *Forget paths* starts over.\n\n## How it works\n\nThe cat is a small window of its own, drawn from the readable files in `helper/`: PowerShell on Windows, `osascript` on the Mac,\nand `python3` with GTK 3 on Linux. Nothing is downloaded, and nothing goes to the internet.\n\n## Limits\n\n- On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.\n- Linux needs `python3` with GTK 3.\n\n## Permissions\n\n- **Other computers**: the cat's place, its look and the paths between your screens.\n- **Run programs**: the window that draws the cat.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk). Neko, Tabby and Dog are classic sheets that\n[The Neko Archive](https://bomvel.neocities.org/neko/) lists as public domain.",
+      "downloads": 125
     },
     {
       "id": "command-palette",
@@ -1337,91 +1463,7 @@
         }
       ],
       "about": "## What you get\n\n- **Type a few letters.** Find this computer’s apps and files, actions, devices, contacts, phone apps, notifications, settings and pages.\n- **Control what plays.** Play, pause, skip and change the volume, here or on the phone. `volume 40` sets it.\n- **Power and windows.** Lock, sleep, restart, shut down; snap, center, minimize or move the window you were in.\n- **Find the newest.** `screenshots` and `downloads` list the latest first, `;` your recent copies.\n- **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.\n- **It learns.** What you use often comes first, and you can pin the rest.\n- **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.\n- **It asks before it sends or calls**, and forgets contacts and notifications when it closes.\n\n## In detail\n\nA shortcut opens a small window over whatever is open. Type to find something, Enter to run it. It works on Windows, Mac and\nLinux, one-to-one and in Multi-device.\n\n## What it finds\n\n| | |\n|---|---|\n| Actions `>` | what the Deck can do on this computer (sound, media, windows, apps, websites, files, scripts, OBS Studio) and what a phone can be told. What one needs is asked for step by step |\n| Devices `>` | connect one that is near, open a phone's screen, ring, lock, send files or the clipboard, move the keyboard and mouse there (Multi-device) |\n| Layouts `>` | one-to-one: where the other computer is. Multi-device: save the layout under a name, and go back to it |\n| Contacts `@` | message or call |\n| Apps on this computer `/` | open one |\n| Files on this computer `?` | by name: open it, open its folder, send it to a device, copy its path |\n| Newest files | `screenshots` or `downloads`, with more words to narrow them: `downloads invoice` |\n| Power | lock, sleep and displays off, restart, shut down, sign out (not on Linux), hibernate (not on a Mac) |\n| Windows | the one you were in: halves, quarters, thirds, center, full screen, minimize, next display, close |\n| Media | play, pause and skip here and on a phone, volume and brightness up and down, `volume 40`, `brightness 70` |\n| Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |\n| Phone apps `/` | open in a window here |\n| Notifications `!` | copy the code, reply, the app's own buttons, dismiss |\n| Recent copies `;` | put one back on the clipboard, or paste it in the app you were in |\n| Sums | `2*(3+4)`: Enter copies the result |\n\nThe sign in front keeps only that kind. Words can be in any order, without accents, shortened (`clpbrd`) or with one letter\nwrong. What you use often and lately comes first; what you pinned is at the top before you type.\n\n**Keys**: arrows, Enter, Tab for what else can be done with an entry (also to pin it), Esc back and close, Ctrl or Command\nwith 1 to 9 for the first nine. The mouse works too.\n\n**It asks first** before it sends or calls, before an app's own notification button, before running a script or a program found as a file, closing a window\nor sleeping, restarting, shutting down or signing out, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.\n\n## Setup\n\nCommand palette in TwinDesk's sidebar (after the restart it asks for): the\nshortcut, what is searched, the size, and Clear history. The shortcut is Ctrl+Alt+Enter at first, Ctrl+Shift+Space on a Mac.\nIf another app has it, that is said there.\n\n**Wayland** lets no app have a shortcut that works everywhere. The page shows a command instead: add a shortcut of your own that\nruns it in your system's keyboard settings. It takes a moment longer, as the system starts it each time, and some desktops\nopen the window without giving it the keyboard.\n\n## Private\n\nFiles are found by name only, in your home folder and without hidden folders or other apps’ own. Nothing is looked through\nuntil you type three letters (on a Mac, until you type `?` first, as macOS then asks whether TwinDesk may see your folders),\nand the names are dropped when the palette closes. What is in a file is never read.\n\nContacts, notifications, phone apps and copies are read when the palette opens and dropped when it closes; the phone is asked\nfor its contacts only once you type, or when one of them is among what you used or pinned. What you used and\npinned is kept in one file on this computer; devices, contacts and phone apps are in it only as a salted hash, notifications,\ncopies and what you typed never. Only a layout you save has its name and its devices' ids there. Nothing goes to the internet.\n\n## Limits\n\n- File search takes the first 20,000 names, those near the top of your home folder first, and stops after 5 seconds.\n- Contacts, phone apps, reply and the phone's screen need an Android phone and those switches on in TwinDesk. The palette\n  never switches them on.\n- Settings that let another device in can only be switched on in TwinDesk; the palette opens the page.\n- Connecting is for devices that are already paired.\n- A Bluetooth device or sound output is asked for by its id; for an output, empty goes to the next one.\n\n## What it costs\n\nClosed: one shortcut. No timer, no listener, no message, no list of files. The window is made at the first use, hidden after, and let go after\n3 minutes unused.\n\n## Permissions\n\nWindows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, running programs (only the system’s own to\nrestart, shut down, sign out and hibernate, never forced), choosing files and a\nnotification when something didn't work after the palette closed.",
-      "downloads": 118
-    },
-    {
-      "id": "neko",
-      "versions": [
-        {
-          "version": "1.7.1",
-          "src": "9fca8d5c47db02d0ed0510ed275a2ab0498caf7ce20e7a608f255f510eac975f",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "peer",
-            "exec"
-          ],
-          "notes": "Its own icon in the sidebar.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.7.1/neko-1.7.1.tdplugin",
-              "sha256": "e6ffa2d864cfa251958a980d95582d34e964a12a98c299e1cbb68913d1984793",
-              "size": 69278
-            }
-          ],
-          "date": "2026-12-23"
-        },
-        {
-          "version": "1.7.0",
-          "src": "58791c8f1d6d68a18382c41c51af541f481380d1a1affa684f432198b34f7bb7",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "peer",
-            "exec"
-          ],
-          "notes": "Neko now has its own page in TwinDesk’s sidebar, where you pick a cat by its picture.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.7.0/neko-1.7.0.tdplugin",
-              "sha256": "fdb11e5c4acf2a451ba0d3ee0a9878b68607eadef0b2352c576cb392f9922f73",
-              "size": 69145
-            }
-          ],
-          "date": "2026-12-23"
-        },
-        {
-          "version": "1.6.0",
-          "src": "80cdf17ac442c7fe362a43a9e990cf0224f21b7db5ecc09677769e175fb8bdd4",
-          "twindesk": ">=3.4.0",
-          "needs": [
-            "peer",
-            "exec"
-          ],
-          "notes": "",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.6.0/neko-1.6.0.tdplugin",
-              "sha256": "5a605ee024e1f627a6b7916801f81ee417007b218e95c31019c90fab46a1144a",
-              "size": 70493
-            }
-          ]
-        }
-      ],
-      "name": "Neko",
-      "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. Each computer runs a small window to draw it: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
-      "author": "icariantk",
-      "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmMyZDQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhmYjEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTE0IDExaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDQgMTFoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xMSAxNGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmOTZhZiIgZD0iTTE0IDE0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTcgMTRoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik00MSAxNGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmOTZhZiIgZD0iTTQ0IDE0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDcgMTRoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xMSAxN2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE0IDE3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmY5NmFmIiBkPSJNMTcgMTdoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMCAxN2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTM4IDE3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmY5NmFmIiBkPSJNNDEgMTdoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik00NCAxN2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDE3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgMjBoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCAyMGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTIzIDIwaDE1djNoLTE1eiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0zOCAyMGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDIwaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgMjNoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCAyM2gzM3YzaC0zM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDcgMjNoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik04IDI2aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEgMjZoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMCAyNmgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIzIDI2aDE1djNoLTE1eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0zOCAyNmgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTQxIDI2aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNTAgMjZoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik04IDI5aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEgMjloOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMCAyOWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIzIDI5aDE1djNoLTE1eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0zOCAyOWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTQxIDI5aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNTAgMjloM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik04IDMyaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEgMzJoMTh2M2gtMTh6Ii8+PHBhdGggZmlsbD0iI2ZmOTZhZiIgZD0iTTI5IDMyaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzIgMzJoMTh2M2gtMTh6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTUwIDMyaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgMzVoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCAzNWgxMnYzaC0xMnoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMjYgMzVoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yOSAzNWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTMyIDM1aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzUgMzVoMTJ2M2gtMTJ6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDM1aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTQgMzhoNnYzaC02eiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yMCAzOGgyMXYzaC0yMXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDEgMzhoNnYzaC02eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xNCA0MWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE3IDQxaDI3djNoLTI3eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik00NCA0MWgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTExIDQ0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTQgNDRoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0yMyA0NGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTI2IDQ0aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMzUgNDRoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0zOCA0NGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTQ3IDQ0aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTEgNDdoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNCA0N2g5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTIzIDQ3aDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMjYgNDdoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0zNSA0N2gzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTM4IDQ3aDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNNDcgNDdoOXYzaC05eiIvPjxwYXRoIGZpbGw9IiMxYzFjMjAiIGQ9Ik0xMSA1MGgzdjNoLTN6Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE0IDUwaDl2M2gtOXoiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMjMgNTBoM3YzaC0zeiIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yNiA1MGg5djNoLTl6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTM1IDUwaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMzggNTBoMTV2M2gtMTV6Ii8+PHBhdGggZmlsbD0iIzFjMWMyMCIgZD0iTTUzIDUwaDN2M2gtM3oiLz48cGF0aCBmaWxsPSIjMWMxYzIwIiBkPSJNMTQgNTNoMzl2M2gtMzl6Ii8+PC9nPgo8L3N2Zz4K",
-      "pictures": [
-        {
-          "file": "media/neko/page.png",
-          "text": "Neko's page in TwinDesk, with the cats to pick from",
-          "sha256": "0ad911f69972aba554174c28fcfb54aebb5770faf3710956c7a32eece363674e"
-        },
-        {
-          "file": "media/neko/screens.png",
-          "text": "The cat runs to the edge your pointer left by, and comes in on the next computer",
-          "sha256": "29fb38ae1bc56e13a0adac734caf3e05245052249f021aba59e055927adbafb6"
-        }
-      ],
-      "about": "## What you get\n\n- **A cat that follows your pointer.** It runs after it, sits when it stops, washes itself, yawns and falls asleep.\n- **It changes computers with you.** When your pointer goes to another computer, the cat runs to that edge of the screen, scratches it, and comes in on the next one.\n- **Four looks**: Neko, Tabby, Dog and a cat drawn for this plugin, or your own sprite sheet.\n- **Zoomies.** One button, and it runs laps around the screen for 10 seconds.\n- **Out of the way when you want.** *Only on the desktop* keeps it on your wallpaper, behind every window.\n\n## On its page\n\n- **Call the cat** brings it to this computer.\n- **Look, Size and Speed** are the same on every computer.\n- **Your computers** says where Neko is on, and why if it isn't running there.\n- **Paths between screens** are learned as your pointer moves from one computer to another. *Forget paths* starts over.\n\n## How it works\n\nThe cat is a small window of its own, drawn from the readable files in `helper/`: PowerShell on Windows, `osascript` on the Mac,\nand `python3` with GTK 3 on Linux. Nothing is downloaded, and nothing goes to the internet.\n\n## Limits\n\n- On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.\n- Linux needs `python3` with GTK 3.\n\n## Permissions\n\n- **Other computers**: the cat's place, its look and the paths between your screens.\n- **Run programs**: the window that draws the cat.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk). Neko, Tabby and Dog are classic sheets that\n[The Neko Archive](https://bomvel.neocities.org/neko/) lists as public domain.",
-      "downloads": 117
+      "downloads": 124
     },
     {
       "id": "classic-glass",
@@ -1465,7 +1507,7 @@
         }
       ],
       "about": "TwinDesk's look before Aether: frosted panes with a lit edge, over a soft gradient of your accent colour, in light and dark.\n\nInstall it, then press **Use** here, or pick it in **General › Appearance › Style**. Accent colour works as it always did.\nAether and Simple stay in Style, and nothing restarts.\n\nIt needs TwinDesk 3.5.0. Before that, this look is the default, called Glass.",
-      "downloads": 22,
+      "downloads": 33,
       "theme": true
     },
     {
@@ -1510,12 +1552,37 @@
         }
       ],
       "about": "TwinDesk's flat look before the redesign: plain cards, coloured tiles and no gradient, in light and dark.\n\nInstall it, then press **Use** here, or pick it in **General › Appearance › Style**. Accent colour works as it always did.\nAether and Simple stay in Style, and nothing restarts.\n\nIt needs TwinDesk 3.5.0. Before that, this look is called Simple.",
-      "downloads": 9,
+      "downloads": 18,
       "theme": true
     },
     {
       "id": "shared-notepad",
       "versions": [
+        {
+          "version": "2.3.0",
+          "src": "34fc8d89333c69fe60f6d8393286de504613cfc2a181563289df7a6b36a71246",
+          "twindesk": ">=3.4.0",
+          "api": 1,
+          "must": [
+            "peer"
+          ],
+          "needs": [
+            "peer",
+            "clipboard",
+            "open"
+          ],
+          "notes": "- **In TwinDesk’s own look.** The page has TwinDesk’s style, theme and colours, light or dark, and changes with them.\n- **In Notchie too.** With Notchie 2.2 its Note page shows these notes and writes in them.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/shared-notepad-2.3.0/shared-notepad-2.3.0.tdplugin",
+              "sha256": "a1b697e273ef0aeed236752711adfe363f897a6d854c1b3d1923786dee96445b",
+              "size": 20234
+            }
+          ],
+          "date": "2026-12-26"
+        },
         {
           "version": "2.2.0",
           "src": "f1e81ff3e8e48c9c3188198d6db4bf638fb99578d45d5da71bdc880c8264a8de",
@@ -1560,8 +1627,8 @@
           "sha256": "18686e01795dfb80bd4e89f74a931ee68e9a9f9cb2be89eba449048d8a77fdc0"
         }
       ],
-      "about": "## What you get\n\n- **The same notes on every computer** that has the plugin. A change shows on the others about a second after you stop typing.\n- **It saves as you type**, and works while the other computers are away. They catch up when they are back.\n- **Search** in all your notes, and **find** in the open one.\n- **Copy**, **duplicate** or **export** a note as a `.txt` file.\n- **Undo** after clearing or deleting a note.\n- Font, text size, line wrap and the list's order, kept for each computer.\n\n## Where your notes are\n\nIn a file on each of your computers. They go from one to another through TwinDesk's own connection, and nowhere else. The file\nisn't encrypted, so it's no place for passwords.\n\nEvery computer connected to yours that has the plugin gets all the notes. To keep one out, choose *Not allowed* for it in the\nplugin's rows in the Plugins window, on each of your other computers. Notes it already has stay there.\n\n## Limits\n\n- Plain text only, up to about 240 KB a note.\n- If two computers change the same note at the same time, the last change wins.\n- Phones don't run plugins, so the notes aren't on them.\n- Removing the plugin deletes the notes on that computer. The others keep theirs.\n\n## Permissions\n\n- **Other computers**: the notes.\n- **Clipboard**, if there: *Copy text*. It never reads it.\n- **Links and files**, if there: the folder of an exported note.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk).",
-      "downloads": 0
+      "about": "## What you get\n\n- **The same notes on every computer** that has the plugin. A change shows on the others about a second after you stop typing.\n- **It saves as you type**, and works while the other computers are away. They catch up when they are back.\n- **Search** in all your notes, and **find** in the open one.\n- **Copy**, **duplicate** or **export** a note as a `.txt` file.\n- **Undo** after clearing or deleting a note.\n- **In TwinDesk's own look**, light or dark, whatever its style or theme.\n- **In [Notchie](https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie) too**: its Note page has the same notes.\n- Font, text size, line wrap and the list's order, kept for each computer.\n\n## Where your notes are\n\nIn a file on each of your computers. They go from one to another through TwinDesk's own connection, and nowhere else. The file\nisn't encrypted, so it's no place for passwords.\n\nEvery computer connected to yours that has the plugin gets all the notes. To keep one out, choose *Not allowed* for it in the\nplugin's rows in the Plugins window, on each of your other computers. Notes it already has stay there.\n\n## Limits\n\n- Plain text only, up to about 240 KB a note.\n- If two computers change the same note at the same time, the last change wins.\n- Phones don't run plugins, so the notes aren't on them.\n- Removing the plugin deletes the notes on that computer. The others keep theirs.\n\n## Permissions\n\n- **Other computers**: the notes.\n- **Clipboard**, if there: *Copy text*. It never reads it.\n- **Links and files**, if there: the folder of an exported note.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk).",
+      "downloads": 8
     }
   ]
 }
