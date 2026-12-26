@@ -1,8 +1,3 @@
-- **Arrange the pages by dragging:** Settings › Pages shows Notchie’s menu as a picture. Drag the icons and widgets, pull a widget wider, click a part to hide it, and give every page an icon of its own.
-- **The Widgets page** starts with what isn’t shown elsewhere: no second clock or player.
-- **Lyrics on the closed shape:** they go while the song is paused and Notchie is small again. Played on, they are back at once.
-- **A softer glow** in the menu. With a notch it begins below the black edge.
-- Fixed: with lyrics beside the song and a notch in the screen, a button and Notchie lay over the time.
-- **Only while something is live:** Notchie stays a second when all is over, then hops into the edge.
-- Fixed: scrolling beside Notchie, or on a pop-up that lay over another app, changed the volume.
-- Fixed: the icon of an unread notification touched Notchie.
+- Fixed: with Shared notepad, writing in the Note page, or a note changed on another computer while it was open, froze TwinDesk.
+- Fixed: a new shared note could show twice.
+- Fixed: a shared note that was only open didn’t take what another computer wrote in it, and could write the old text over it.

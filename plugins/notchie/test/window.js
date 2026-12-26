@@ -914,6 +914,16 @@ async function run() {
   await until(() => kept() === 'Buy film|Call Ada', 'and back');
   await js("notes = null; $('note').value = ''; HEAR.note({ notes: [{ id: 'x0', text: 'Buy film' }, { id: 'x1', text: 'Call Ada' }] })");
   assert.strictEqual(await js("$('note').value"), 'Buy film', 'read while the keyboard is already here');
+  // Shared ones. Merely open, with the keyboard: what another computer wrote is taken, the caret stays, and a deleted one goes. Unsaved: what is typed stays.
+  const said = (l) => js(`HEAR.note(${JSON.stringify({ shared: true, notes: l })})`), noteIs = () => js("[$('note').value, notes.length, $('note').selectionStart].join('|')");
+  await said([{ id: 's1', text: 'one' }, { id: 's2', text: 'two' }]); await js("$('note').focus(); $('note').setSelectionRange(1, 1)");
+  await said([{ id: 's1', text: 'one more' }, { id: 's2', text: 'two' }]); assert.strictEqual(await noteIs(), 'one more|2|1');
+  await js("$('note').value = 'typed'; $('note').oninput()"); await said([{ id: 's1', text: 'far' }, { id: 's2', text: 'two' }]);
+  assert.strictEqual(await js("$('note').value"), 'typed'); await js('clearTimeout(noteLater); noteLater = 0');
+  await said([{ id: 's2', text: 'two' }]); assert.strictEqual(await js("[$('note').value, notes.length].join('|')"), 'two|1');
+  // A new one, saved: its id comes, then the notes. It is there once.
+  await js("freshNote(); $('note').value = 'new'; $('note').oninput(); clearTimeout(noteLater); noteLater = 0; HEAR.noted({ made: { [notes[noteAt].id]: 's3' } })");
+  await said([{ id: 's2', text: 'two' }, { id: 's3', text: 'new' }]); assert.strictEqual(await js("notes.map((x) => x.id).join('|') + $('note').value"), 's2|s3new');
   await js("$('note').focus()");
   page.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' });
   await until(() => !tray.isFocusable(), 'and given back');

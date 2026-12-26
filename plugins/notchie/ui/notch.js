@@ -792,12 +792,12 @@ for (const id of ['note', 'find', 'add', 'ask', 'f-min']) {
 addEventListener('blur', () => { if (!typing) return; if (mode === 'pop') { type(false); popNext(2500); return; } saveNote(); type(false); if (document.activeElement) document.activeElement.blur(); if (!document.documentElement.matches(':hover')) { inside = false; if (mode === 'tray') go(home()); } });
 let noteLater = 0;
 // The notes, each named by its first line. null until they are read: nothing is written over what isn't here yet.
-let shared = false, notes = null, noteAt = 0, binned = null;
+let shared = false, notes = null, noteAt = 0, noteDrawn = '', binned = null;
 const noteName = (x) => (x.title && !/^Note \d+$|^Untitled$/.test(x.title) ? x.title : x.text.trim().split('\n')[0]).slice(0, 40) || 'New note';
 function saveNote() { if (!noteLater) return; clearTimeout(noteLater); noteLater = 0; send('note', { notes: notes.filter((x) => x.text.trim()) }); }
 const newNote = (text = '') => ({ id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text });
 function noteSoon() { clearTimeout(noteLater); noteLater = setTimeout(saveNote, 600); }
-function pickNote(i, write) { noteAt = Math.max(0, Math.min(i, notes.length - 1)); drawNotes(); if (write || typing) { type(true); $('note').focus(); } }
+function pickNote(i, write) { if (i !== noteAt) saveNote(); noteAt = Math.max(0, Math.min(i, notes.length - 1)); drawNotes(); if (write || typing) { type(true); $('note').focus(); } }
 function freshNote() { if (!notes) return; const i = notes.findIndex((x) => !x.text.trim()); if (i < 0) notes.push(newNote()); binned = null; pickNote(i < 0 ? notes.length - 1 : i, true); }
 function drawNotes() {
   $('t-note').classList.toggle('empty', L.private);
@@ -805,7 +805,9 @@ function drawNotes() {
   $('t-note').classList.toggle('bare', offs('note', 'names'));
   if (!notes.length) notes.push(newNote());
   noteAt = Math.min(noteAt, notes.length - 1);
-  if ($('note').value !== notes[noteAt].text) $('note').value = notes[noteAt].text;
+  const box = $('note'), text = notes[noteAt].text;
+  if (box.value !== text) { const same = noteDrawn === notes[noteAt].id, a = box.selectionStart, b = box.selectionEnd; box.value = text; if (same) box.setSelectionRange(Math.min(a, text.length), Math.min(b, text.length)); }
+  noteDrawn = notes[noteAt].id;
   const one = (text, label, fn) => { const b = el('button', '', text); b.title = label; b.setAttribute('aria-label', label); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
   const list = el('div', '', ...notes.map((x, i) => { const b = one(noteName(x), noteName(x), () => pickNote(i)); b.setAttribute('aria-pressed', String(i === noteAt)); return b; }));
   const bin = binned ? one('Undo', 'Bring the note back', () => { const x = binned; binned = null; if (notes.length === 1 && !notes[0].text.trim()) notes = []; notes.splice(x.i, 0, shared ? newNote(x.note.text) : x.note); noteSoon(); pickNote(x.i); saveNote(); })
@@ -2041,8 +2043,9 @@ const HEAR = {
   clips: (m) => { copies = m; drawClips(); },
   carry,
   // Read again as the page opens and, of the shared ones, when another computer changed one: what is being typed here stays.
+  // Only what isn't saved yet: a note that is merely open takes what the other computer wrote, or goes if it was deleted there.
   note: (m) => {
-    const was = notes && notes[noteAt], mine = noteLater || typing, other = shared !== !!m.shared;
+    const was = notes && notes[noteAt], mine = noteLater || (typing && !m.shared), other = shared !== !!m.shared;
     shared = !!m.shared;
     if (!notes || other) { notes = m.notes; noteAt = 0; } else if (!mine || shared) {
       const at2 = m.notes.findIndex((x) => was && x.id === was.id);
@@ -2051,7 +2054,7 @@ const HEAR = {
     }
     drawNotes();
   },
-  noted: (m) => { for (const x of notes || []) if (m.made[x.id]) x.id = m.made[x.id]; },
+  noted: (m) => { for (const x of notes || []) if (m.made[x.id]) { if (noteDrawn === x.id) noteDrawn = m.made[x.id]; x.id = m.made[x.id]; } },
   joining: (m) => { joining = m.id; drawBlue(); },
   loud: () => { if (mode !== 'tray' && sound && sound.level !== null) popNow({ kind: 'volume' }); },
   board: (m) => { if (m.id !== tab) return; boardNow = m.now; drawBoard(true); },

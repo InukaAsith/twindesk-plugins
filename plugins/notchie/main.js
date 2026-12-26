@@ -359,7 +359,9 @@ exports.activate = (ctx) => {
   const sayClips = () => { if (shown === 'clips') say({ t: 'clips', on: s.clips, clips: clips.view() }); };
   const notes = new Notes(path.join(ctx.dataDir(), 'notes.json'), { log: ctx.log, want: () => s.sharedNotes, changed: () => { if (shown === 'note') sayNote(); } });
   const sayNote = () => { notes.hear(); say({ t: 'note', shared: !!notes.shared(), notes: notes.list() }); };
-  const keepNotes = (l) => { try { const made = notes.keep(l); if (made && Object.keys(made).length) say({ t: 'noted', made }); } catch (e) { tell(e); } };
+  // The new ones' ids first, then the notes as they are now: the other way round the page would have a new note twice.
+  const noted = (made) => { if (made && Object.keys(made).length) say({ t: 'noted', made }); };
+  const keepNotes = (l) => { try { const made = notes.keep(l); noted(made); if (made && shown === 'note') sayNote(); } catch (e) { noted(e.made); tell(e); } };
   // The pages of one's own.
   const board = new Board({ ctx, say, page: () => layout.find(shown) || null, note: () => { try { return s.private ? '' : notes.last(); } catch (_) { return ''; } } });
   // The tabs there is something for: Ask with a key, the clipboard once it is kept.

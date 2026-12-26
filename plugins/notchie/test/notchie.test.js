@@ -369,3 +369,25 @@ test('notes: its own, and those of Shared notepad, where only what was changed g
     assert.deepStrictEqual(did, [['change', 'a', 'aa!'], ['new', 'New', 'New\nmore'], ['remove', 'b']], 'the one that came meanwhile stays');
   } finally { delete globalThis[NAME]; fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('notes: with the real Shared notepad, a change is told once, here and from another computer', () => {
+  const { Notes, NAME } = require('../lib/notes.js'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-both-')), no = () => {}, stops = [], on = {};
+  const ctx = { dataDir: () => dir, log: no, after: () => no, every: () => no, onStop: (f) => stops.push(f), refresh: no, state: no, handle: no, system: { id: () => 'a', name: () => 'A', os: 'win' }, peer: { devices: () => [], on: (op, f) => { on[op] = f; }, onChange: no, allowed: () => true, send: no } };
+  try {
+    require('../../shared-notepad/main.js').activate(ctx);
+    let told = 0;
+    const n = new Notes(path.join(dir, 'own.json'), { want: () => true, changed() { if (++told > 50) process.exit(1); n.hear(); n.list(); } }); // as Notchie does with the Note page open
+    n.hear(); n.list();
+    const { n1 } = n.keep([{ id: 'n1', text: 'Buy f' }]);
+    assert.strictEqual(told, 0, 'its own change is no news');
+    n.keep([{ id: n1, text: 'Buy film' }]);
+    assert.deepStrictEqual(n.list().map((x) => [x.id, x.title, x.text]), [[n1, 'Buy film', 'Buy film']], 'named by its first line, all of it');
+    on.put({ id: 'far1', title: 'Far', text: 'from there', createdAt: 1, updatedAt: Date.now(), by: 'b', byName: 'B' });
+    assert.strictEqual(told, 1);
+    // One that is too long: the others are kept, and their ids are told.
+    assert.throws(() => n.keep([{ id: n1, text: '\u0d85'.repeat(150000) }, { id: 'n2', text: 'Short' }, { id: 'far1', text: 'from there' }]), (e) => /too long/.test(e.message) && !!e.made.n2);
+    assert.deepStrictEqual(n.list().map((x) => x.text).sort(), ['Buy film', 'Short', 'from there'], 'nothing lost');
+    for (const f of stops) f();
+    assert.strictEqual(n.stop, null, 'and off with it');
+  } finally { delete globalThis[NAME]; fs.rmSync(dir, { recursive: true, force: true }); }
+});
