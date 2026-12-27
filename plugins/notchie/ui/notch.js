@@ -655,9 +655,20 @@ document.addEventListener('contextmenu', (e) => { e.preventDefault(); });
 // Only on the shape that is seen, up to the edge of the screen: its window is larger while it moves and beside a notch, and there the
 // pointer is on the app behind it. Of the pop-ups only the volume's own takes it: another one just came in the pointer's way.
 const onShape = (e) => { const r = wrap.getBoundingClientRect(), { clientX: x, clientY: y } = e; return L.aside ? y >= r.top && y <= r.bottom && (L.place === 'left' ? x <= r.right : x >= r.left) : x >= r.left && x <= r.right && (body.classList.contains('bottom') ? y >= r.top : y <= r.bottom); };
-let loudAt = 0, swiped = 0, swipeAt = 0;
+// Which way a scroll goes is settled as it starts, and holds until the fingers rest: a swipe that drifts doesn't do both. → is it to the side?
+let wayAt = -1e9, wayX = 0, wayY = 0, waySide = false, wayOf = null;
+function sideways(e) {
+  if (wayOf === e) return waySide; // several listen to the same one
+  wayOf = e;
+  if (e.timeStamp - wayAt > 180) wayX = wayY = 0;
+  wayAt = e.timeStamp;
+  // Settled by the first 12 px of it.
+  if (Math.max(wayX, wayY) < 12) { wayX += Math.abs(e.deltaX); wayY += Math.abs(e.deltaY); waySide = wayX > wayY; }
+  return waySide;
+}
+let loudAt = 0, louder = 0, loudWay = 0, swiped = 0, swipeAt = 0;
 addEventListener('wheel', (e) => {
-  if (!L || !L.wheel || !music || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !['rest', 'peek'].includes(mode) || (mode === 'peek' && gp !== 'music') || !onShape(e)) return;
+  if (!L || !L.wheel || !music || !sideways(e) || !['rest', 'peek'].includes(mode) || (mode === 'peek' && gp !== 'music') || !onShape(e)) return;
   if (e.timeStamp - swipeAt > 250) swiped = 0;
   swipeAt = e.timeStamp;
   if (swiped === null) return; // this swipe has done its part
@@ -667,7 +678,7 @@ addEventListener('wheel', (e) => {
 // On the small card it goes from page to page, as the menu does. With only one there it is the volume.
 let cardAt = 0, cardBy = 0, carded = 0;
 addEventListener('wheel', (e) => {
-  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  const side = sideways(e);
   if (!L || !onShape(e)) return;
   if (mode === 'peek' && gpages().length > 1 && !(side && gp === 'music')) {
     const pause = e.timeStamp - cardAt;
@@ -682,7 +693,14 @@ addEventListener('wheel', (e) => {
   if (side) return;
   if (!L.wheel || !(['rest', 'peek'].includes(mode) || (mode === 'pop' && pop && pop.kind === 'volume'))) return;
   if (!sound || sound.level === null) { if (Date.now() - loudAt > 1000) { loudAt = Date.now(); send('sound'); } return; }
-  setSound(Math.min(1, Math.max(0, sound.level - Math.sign(e.deltaY) * 0.04)));
+  // A notch of a wheel is 4 %. A touchpad's small steps add up to it, a whole percent at a time.
+  if (e.timeStamp - loudWay > 250 || louder * e.deltaY > 0) louder = 0;
+  loudWay = e.timeStamp;
+  louder -= e.deltaMode ? Math.sign(e.deltaY) * 0.04 : Math.max(-0.04, Math.min(0.04, e.deltaY / 2500));
+  const by3 = Math.trunc(louder * 100 + Math.sign(louder) * 1e-6) / 100;
+  if (!by3) return;
+  louder -= by3;
+  setSound(Math.min(1, Math.max(0, sound.level + by3)));
   popNow({ kind: 'volume' });
 }, { passive: true });
 function setSound(level, muted) {
@@ -740,11 +758,12 @@ function drawTabs() {
   $('tabs').replaceChildren(...tabsNow().map((id) => { const name = nameOf(id), b = el('button', id === 'rezume' && offer ? 'new' : '', icon(signOf(id)), el('span', '', name)); b.dataset.tab = id; b.title = name; b.setAttribute('role', 'tab'); b.setAttribute('aria-label', name); b.setAttribute('aria-selected', String(id === tab)); b.onclick = () => keep(() => show(id)); return b; }));
   inView(true);
 }
-// Scrolled over the open tray: the next tab or the one before. A list, or a text, that can still scroll that way does so first.
+// Scrolled over the open tray: up and down is the page's own, and stops at its ends. Over the strip of icons it goes to the next tab
+// or the one before; so does a swipe to the side, anywhere. What can still scroll that way does so first.
 // Over a slider it is that slider, over the month the months: before the pages get to it.
 let monthBy = 0, monthAt2 = 0;
 document.addEventListener('wheel', (e) => {
-  if (mode !== 'tray' || grab || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (mode !== 'tray' || grab || sideways(e)) return;
   const row = e.target.closest('.wave, .loud, .mix, .line2, .bright, input[type="range"]'), i = row && (row.matches('input') ? row : row.querySelector('input[type="range"]'));
   if (i && !i.disabled) {
     e.preventDefault(); e.stopPropagation();
@@ -765,12 +784,13 @@ document.addEventListener('wheel', (e) => {
 let turned = 0, turning = 0, turnAt = 0;
 $('tray').addEventListener('wheel', (e) => {
   if (mode !== 'tray' || grab || e.target.closest('#one')) return; // a device's page is only read
-  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY), by = side ? e.deltaX : e.deltaY;
+  const side = sideways(e), by = side ? e.deltaX : e.deltaY;
   for (let x = e.target; x && x !== $('tray'); x = x.parentElement) {
     const across = x.scrollWidth > x.clientWidth + 1 && (['apps', 'desks', 'files'].includes(x.id) || x.parentElement.id === 'notes'), down = !side && x.scrollHeight > x.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(x).overflowY);
     if (across && (by > 0 ? x.scrollLeft + x.clientWidth < x.scrollWidth - 1 : x.scrollLeft > 0)) { if (!side) x.scrollLeft += by; turnAt = e.timeStamp; return; }
     if (down && (by > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 0)) { turnAt = e.timeStamp; return; }
   }
+  if (!side && !e.target.closest('#tabs, #parts')) return;
   const pause = e.timeStamp - turnAt;
   turnAt = e.timeStamp;
   if (pause > 200) turning = 0; else if (e.timeStamp - turned < 260) return; // one flick of a touchpad is one tab
@@ -1167,7 +1187,7 @@ const cardTab = () => ({ music: 'music', focus: 'focus', shelf: 'shelf', live: g
 function drawHome() {
   if (tab !== 'home' || inUse($('home'))) return;
   const p2 = newest(), l = [p2 && newsRow(p2), offer && offerRow()].filter(Boolean), bit = (e, w, name) => { e.classList.add('bit', `h-${name}`); e.style.gridColumn = `span ${w}`; return e; }, line3 = (x) => bit(briefRow(x), 4, x.part), top2 = $('home').scrollTop;
-  const last2 = alerts && !L.private && alerts.list && alerts.list[0], notif = l.find((x) => x.part === 'notif') || (last2 && { part: 'notif', app: { app: last2.appName, icon2: (alerts.icons || {})[last2.app], pkg: last2.app }, title: last2.title || last2.appName, text: `${last2.text || last2.appName}`.replace(/\s+/g, ' '), go: () => { told = last2.id; show('notifs'); } }), rez = l.find((x) => x.part === 'rezume');
+  const last2 = alerts && !L.private && alerts.list && alerts.list[0], notif = l.find((x) => x.part === 'notif') || (last2 && { part: 'notif', app: { app: last2.appName, icon2: alertIcon(last2), pkg: last2.app }, title: last2.title || last2.appName, text: `${last2.text || last2.appName}`.replace(/\s+/g, ' '), go: () => { told = last2.id; show('notifs'); } }), rez = l.find((x) => x.part === 'rezume');
   const has = {
     clock: () => { const e = bit(BOARD.event(), 2, 'event'); e.onclick = () => keep(() => show('today')); return [bit(BOARD.clock(), 2, 'clock'), e]; },
     rezume: () => (rez ? [line3(rez)] : []), notif: () => (notif ? [line3(notif)] : []), media: () => (music ? [bit(BOARD.media(), 4, 'media')] : []), focus: () => (focus ? [bit(BOARD.focus(), 4, 'focus')] : []),
@@ -1701,29 +1721,52 @@ function replyBox(x, sent, id) {
   b.title = 'Send'; b.setAttribute('aria-label', 'Send'); b.onclick = (e) => { e.stopPropagation(); go2(); };
   return el('div', 'answer', box, b);
 }
+const alertIcon = (x) => (alerts.icons || {})[x.device ? x.app : x.id] || '';
+// The picture it came with: small at the side of a closed card, whole in an open one. Asked for once, as its card is first drawn.
+const photos = new Map();
+let unfold = ''; // the card just opened: its picture unfolds
+function photo(x, open2) {
+  const k = `${x.device}|${x.id}|${x.at}`, box = el('button', `photo${open2 ? ' whole' : ''}`), i = el('img');
+  i.alt = ''; i.draggable = false; box.append(i);
+  box.title = open2 ? 'Smaller' : 'Larger'; box.setAttribute('aria-label', `${box.title}: the picture in ${x.title || x.appName}`);
+  const put = (src) => {
+    if (!src) { box.remove(); return; }
+    i.onload = () => { if (!open2 || unfold !== x.id) return; unfold = ''; const h = box.offsetHeight; if (motion()[0] && h) box.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' }).onfinish = () => box.closest('.alert') && box.closest('.alert').scrollIntoView({ block: 'nearest' }); };
+    i.src = src;
+  };
+  if (!photos.has(k)) {
+    photos.set(k, Promise.resolve(TwinDesk.call('photo', { id: x.id, device: x.device })).catch(() => ''));
+    if (photos.size > 40) photos.delete(photos.keys().next().value);
+  }
+  const had = photos.get(k);
+  if (typeof had === 'string') put(had); else had.then((src) => { if (photos.get(k) === had) photos.set(k, src); put(src); });
+  return box;
+}
 function drawAlerts() {
   const every = (alerts && !L.private && alerts.list) || [], writing = document.activeElement && document.activeElement.id === 'reply', apps = [...new Map(every.map((x) => [x.appName, x])).values()];
   if (onlyApp && !apps.some((x) => x.appName === onlyApp)) onlyApp = '';
-  const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every, iconFor = (x) => (alerts.icons || {})[x.app] || '';
+  const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every;
   $('t-notifs').classList.toggle('empty', !every.length);
   $('n-none').replaceChildren(L.private ? 'Hidden in Privacy mode' : !alerts ? '' : alerts.system ? alerts.why || 'No notifications' : !alerts.phones ? 'Connect a phone to see its notifications' : alerts.off ? 'Your phone’s notifications don’t show on this computer' : 'Nothing new on your phone', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Open in TwinDesk', 'go', () => send('alert', { a: 'on' }))] : []));
   // At the top: which app, and all of them away at once.
-  const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'All'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, iconFor(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
+  const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'All'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, alertIcon(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
   const wipe = every.length > 1 && !offs('notifs', 'clear') && btn('Clear all', '', () => send('alert', { a: 'clear' }));
   $('n-head').replaceChildren(el('div', 'chips', ...chips), ...(wipe ? [wipe] : []));
   $('t-notifs').classList.toggle('headed', !!(chips.length || wipe));
   $('alerts').replaceChildren(...l.map((x) => {
     const open2 = x.id === told, do2 = (a, m) => send('alert', { a, id: x.id, device: x.device, ...m }), more = [];
     const head = el('button', 'head', el('span', 'top', el('b', '', x.title || x.appName), el('span', 'sub', ago(x.at))), x.text && el('span', 'said', x.text), el('span', 'sub from', [x.title ? x.appName : '', x.from].filter(Boolean).join(' · ')));
-    head.setAttribute('aria-expanded', String(open2)); head.onclick = () => { told = open2 ? '' : x.id; draft = ''; drawAlerts(); };
+    head.setAttribute('aria-expanded', String(open2)); head.onclick = () => { told = open2 ? '' : x.id; unfold = told; draft = ''; drawAlerts(); };
+    const pic = x.picture && photo(x, open2); if (pic) pic.onclick = head.onclick;
     const quick = (i, label, fn) => { const b = el('button', 'quick', icon(i)); b.title = label; b.setAttribute('aria-label', `${label}: ${x.title || x.appName}`); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
     const side = el('div', 'quicks', x.reply && !open2 && quick('reply', 'Reply', () => { told = x.id; draft = ''; drawAlerts(); type(true); if ($('reply')) $('reply').focus(); }), quick('x', 'Clear', () => { if (told === x.id) told = ''; do2('dismiss'); }));
     if (open2) {
+      if (pic) more.push(pic);
       if (x.reply) { const box = replyBox(x, (text) => { do2('reply', { text }); told = ''; drawAlerts(); }, 'reply'); box.firstChild.value = draft; more.push(box); }
       const acts = x.actions.filter((a) => !(x.reply && /^reply$/i.test(a.label))).map((a) => btn(a.label, '', () => do2('act', { i: a.i })));
       if (acts.length) more.push(el('div', 'acts', ...acts));
     }
-    const row = el('div', `alert${open2 ? ' open' : ''}`, appSign(x.appName, iconFor(x), x.app), el('div', 'body', head, ...more), side);
+    const row = el('div', `alert${open2 ? ' open' : ''}`, appSign(x.appName, alertIcon(x), x.app), el('div', 'body', head, ...more), !open2 && pic, side);
     row.dismiss = () => { if (told === x.id) told = ''; do2('dismiss'); };
     return row;
   }));

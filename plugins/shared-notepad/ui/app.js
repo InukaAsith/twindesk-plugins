@@ -21,6 +21,34 @@
   const find = { open: false, hits: [], i: -1, len: 0 };
   const MAX_HITS = 2000;
 
+  // On a phone: the list, then the note, one at a time (style.css, .phone). Back goes to the list.
+  const phone = TwinDesk.phone || null;
+  if (phone) {
+    const r = document.documentElement;
+    r.classList.add('phone'); r.classList.toggle('dark', TwinDesk.look.dark); r.classList.toggle('light', !TwinDesk.look.dark);
+    r.style.setProperty('--acc', TwinDesk.look.accent);
+    phone.onBack(() => {
+      if (find.open) { closeFind(false); return true; }
+      if (!r.classList.contains('open')) return false;
+      toList(); return true;
+    });
+    $('back').hidden = false;
+    $('back').addEventListener('click', () => toList());
+    $('talk').hidden = !phone.can('voice');
+    // Spoken words where the cursor is.
+    $('talk').addEventListener('click', async () => {
+      if (!cur) return;
+      const id = cur.id, at = ta.selectionEnd;
+      try {
+        const t = await phone.voice();
+        if (!t || !cur || cur.id !== id) return;
+        const gap = at && !/\s$/.test(ta.value.slice(0, at)) ? ' ' : '';
+        ta.setRangeText(gap + t, at, at, 'end'); dirty = true; schedule(); soon();
+      } catch (e) { say(msg(e), 'bad'); }
+    });
+  }
+  function toList() { hideAsk(); document.documentElement.classList.remove('open'); ta.blur(); saveNow().then(() => { if (dirty || titleDirty) return; cur = null; lastId = null; render(); }); }
+
   const accent = new URLSearchParams(location.search).get('accent') || '';
   if (/^#[0-9a-f]{6}$/i.test(accent)) document.documentElement.style.setProperty('--acc', accent);
 
@@ -188,7 +216,7 @@
   }
 
   async function openNote(id) {
-    if (cur && cur.id === id) return;
+    if (cur && cur.id === id) { if (phone) document.documentElement.classList.add('open'); return; }
     await saveNow();
     hideAsk();
     opening = id;
@@ -196,6 +224,7 @@
       const d = await call('get', { id: id });
       if (opening !== id) return;
       show(d); lastId = id; say('');
+      if (phone) document.documentElement.classList.add('open');
     } catch (e) { say(msg(e), 'bad'); }
     finally { if (opening === id) opening = null; }
     render();
@@ -257,9 +286,9 @@
     if (failed && (dirty || titleDirty) && !saving) saveNow();
     if (cur && !notes.some((n) => n.id === cur.id)) {
       if (dirty) say('This note was deleted on another computer. Copy your text to keep it.', 'bad');
-      else { cur = null; say(''); }
+      else { cur = null; say(''); document.documentElement.classList.remove('open'); }
     }
-    if (!cur && notes.length && !opening) {
+    if (!cur && notes.length && !opening && !phone) {
       const a = shown();
       const ids = notes.map((n) => n.id);
       await openNote(ids.indexOf(lastId) >= 0 ? lastId : (a[0] || notes[0]).id);
@@ -484,6 +513,7 @@
       try { const r = await call('copy', { id: cur.id }); say('Copied ' + plural(r.copied, 'character', 'characters'), 'good'); return; }
       catch (e) { say(msg(e), 'bad'); return; }
     }
+    if (phone && phone.can('clipboard')) { try { await phone.copy(ta.value); say('Copied ' + plural(ta.value.length, 'character', 'characters'), 'good'); } catch (e) { say(msg(e), 'bad'); } return; }
     ta.focus(); ta.select();
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
@@ -502,6 +532,7 @@
   $('export').addEventListener('click', async () => {
     if (!cur) return;
     await saveNow();
+    if (phone) { phone.share({ title: titleIn.value, text: ta.value }).catch((e) => say(msg(e), 'bad')); return; }
     try { const r = await call('export', { id: cur.id }); say('Exported to ' + r.file, 'good'); }
     catch (e) { say(msg(e), 'bad'); }
   });
@@ -532,7 +563,8 @@
         await call('delete', { id: id });
         if (cur && cur.id === id) { cur = null; dirty = false; titleDirty = false; }
         notes = notes.filter((n) => n.id !== id);
-        const next = shown()[0] || notes[0];
+        const next = phone ? null : shown()[0] || notes[0];
+        if (phone) document.documentElement.classList.remove('open');
         if (next) await openNote(next.id);
         render();
         showToast('Deleted “' + title + '” from every computer.', () => bringBack(title, old));
@@ -556,6 +588,7 @@
 
   // TwinDesk's own colours, and its background under this page. The system's light or dark, or TwinDesk's style: whichever it has now.
   async function theme() {
+    if (phone) return; // the app said how it looks
     let d = null;
     try { d = await TwinDesk.call('theme'); } catch (_) { /* its own, then */ }
     if (!d || !d.vars || !d.vars['--text']) return;
@@ -571,6 +604,7 @@
   window.addEventListener('focus', theme);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) theme(); });
 
+  if (phone) { $('export').title = 'Share'; $('export').setAttribute('aria-label', 'Share'); $('text').placeholder = 'Start writing… it saves as you type and shows on your computers.'; }
   applyPrefs();
   theme();
   TwinDesk.onState((s) => { onState(s); });

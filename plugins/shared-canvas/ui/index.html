@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<title>Shared canvas</title>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The board"></canvas>
+<textarea id="type" aria-label="Text on the board" spellcheck="false" hidden></textarea>
+
+<header id="top">
+  <button id="boards" class="pill" type="button" aria-haspopup="true" aria-expanded="false"><span id="name">…</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
+  <span id="who" role="status"></span>
+  <span class="gap"></span>
+  <span class="bar"><button id="undo" class="b" type="button" aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12h-1" transform="translate(0 -3)"/></svg></button><button id="redo" class="b" type="button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12h1" transform="translate(0 -3)"/></svg></button></span>
+  <button id="more" class="b lone" type="button" aria-label="More" title="More" aria-haspopup="true" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+</header>
+
+<nav id="tools" role="toolbar" aria-label="Tools"></nav>
+<section id="style" aria-label="Style" hidden></section>
+<div id="menu" role="menu" hidden></div>
+<div id="view"><button id="out" class="b" type="button" aria-label="Zoom out" title="Zoom out">−</button><button id="zoom" class="b wide" type="button" title="All of the board">100%</button><button id="in" class="b" type="button" aria-label="Zoom in" title="Zoom in">+</button></div>
+<div id="hint" hidden></div>
+<div id="say" role="alert" hidden><span id="sayText"></span><button id="sayDo" class="link" type="button" hidden></button></div>
+<input id="pick" type="file" accept="image/*" multiple hidden>
+<input id="openFile" type="file" accept=".excalidraw,.json,application/json" hidden>
+<script src="engine.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

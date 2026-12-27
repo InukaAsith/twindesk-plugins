@@ -935,8 +935,17 @@ async function run() {
   await click('#pill'); await mode('tray');
   await js("show('music')"); await settled();
   const p1 = { ...await box('#tray'), y: (await box('#now')).y }, roll = async (deltaY) => { page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p1.x), y: Math.round(p1.y), deltaX: 0, deltaY, canScroll: true }); await tick(330); return js('tab'); };
-  assert.deepStrictEqual([await roll(-120), await roll(-120), await roll(120), await roll(120), await roll(120)], ['shelf', 'windows', 'shelf', 'music', 'music']);
-  // Over the icons the wheel does the same.
+  assert.deepStrictEqual([await roll(-120), await roll(120)], ['music', 'music'], 'up and down over a page never leaves it');
+  const swipe = async (deltaX, deltaY = 0) => { page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p1.x), y: Math.round(p1.y), deltaX, deltaY, canScroll: true }); await tick(330); return js('tab'); };
+  assert.deepStrictEqual([await swipe(-120), await swipe(-120, -30), await swipe(120), await swipe(120), await swipe(120)], ['shelf', 'windows', 'shelf', 'music', 'music'], 'to the side it does, from anywhere');
+  // A swipe that drifts keeps the way it started: mostly down later, still one tab; and one that starts down never turns the page.
+  const drift = (steps) => js(`(() => { const at = $('now'); for (const [deltaX, deltaY] of ${JSON.stringify(steps)}) at.dispatchEvent(new WheelEvent('wheel', { deltaX, deltaY, bubbles: true, cancelable: true })); return tab; })()`);
+  await tick(320); assert.strictEqual(await drift([[20, 4], [20, 30], [20, 30]]), 'shelf', 'started to the side'); await tick(320); await js("show('music')");
+  await tick(320); assert.strictEqual(await drift([[2, 20], [40, 20], [60, 10]]), 'music', 'started down'); await tick(320);
+  // The volume: a notch is 4 %, a touchpad's small steps add up to it.
+  { const lvl = () => js('Math.round(sound.level * 100)'), small = (dy, n) => js(`(() => { const r = wrap.getBoundingClientRect(), was = mode; mode = 'rest'; for (let i = 0; i < ${n}; i++) dispatchEvent(new WheelEvent('wheel', { deltaY: ${dy}, clientX: r.left + r.width / 2, clientY: r.top + 5 })); mode = was; clearTimeout(popTimer); pop = null; })()`);
+    await js("sound = { ...(sound || {}), level: 0.4, muted: false }; popNow2 = popNow; 0"); await js('popNow = () => {}; 0'); await small(-5, 20); assert.strictEqual(await lvl(), 44, 'twenty small ones are a notch'); await tick(300); await small(100, 1); assert.strictEqual(await lvl(), 40); await js('popNow = popNow2; 0'); }
+  // Over the icons the wheel turns the pages.
   const p2 = await box('#tabs'); await tick(300); page.sendInputEvent({ type: 'mouseWheel', x: Math.round(p2.x), y: Math.round(p2.y), deltaX: 0, deltaY: -120, canScroll: true });
   await until(() => js("tab === 'shelf'"), 'the wheel over the icons');
 
@@ -1120,6 +1129,14 @@ async function run() {
     w.notice({ id: 'm2', app: 'mail', appName: 'Mail', title: 'Print shop', body: 'Your order is ready to collect.', reply: false, at: now - 900000, actions: [] });
     w.notice({ id: 'm3', app: 'chat', appName: 'Chat', title: 'Sam', body: 'Running five minutes late', reply: true, at: now - 30000, actions: [] });
     await js("waiting = []; show('notifs')"); await until(() => js("$('alerts').children.length === 3"), 'three'); await settled(); await shot('next-notifs');
+    // a picture it came with: small at the side, whole once its card is opened, and one card open at a time
+    { const was = w.notifs.history, pic = `data:image/png;base64,${require('electron').nativeImage.createFromBitmap(Buffer.alloc(320 * 180 * 4, 0x7f), { width: 320, height: 180 }).toPNG().toString('base64')}`;
+      w.notifs.history = was.map((x, i) => (i < 2 ? { ...x, pic } : x)); await js("photos.clear(); show('home'); show('notifs')");
+      await until(() => js("document.querySelectorAll('.photo img').length === 2 && [...document.querySelectorAll('.photo img')].every((i) => i.naturalWidth === 320)"), 'two small pictures'); await settled();
+      assert.ok(await T("return [...document.querySelectorAll('.photo')].every((b) => { const r = b.getBoundingClientRect(), a = b.closest('.alert').getBoundingClientRect(); return r.right <= a.right && r.bottom <= a.bottom && !b.classList.contains('whole'); })"), 'in their cards');
+      await shot('next-photos'); await js("document.querySelector('.photo').click()"); await until(() => js("document.querySelectorAll('.photo.whole').length === 1 && document.querySelector('.photo.whole').offsetHeight > 100"), 'opened'); await settled(); await shot('next-photo-open');
+      await js("[...document.querySelectorAll('.alert')][2].querySelector('.head').click()"); assert.ok(await T("const o = document.querySelectorAll('.alert.open'); return o.length === 1 && o[0] === document.querySelectorAll('.alert')[2]"), 'only one open');
+      await js("document.querySelector('.photo.whole').click()"); assert.strictEqual(await js("document.querySelectorAll('.alert.open').length"), 0, 'and small again'); w.notifs.history = was; await js("photos.clear(); show('home'); show('notifs')"); await until(() => js("!document.querySelector('.photo')"), 'none without one'); }
     assert.deepStrictEqual(await js("[...$('n-head').querySelectorAll('.chip')].map((b) => b.textContent.trim())"), ['All', 'Chat', 'Mail']);
     await js("$('n-head').querySelectorAll('.chip')[1].click()"); assert.strictEqual(await js("$('alerts').children.length"), 2); await js("$('n-head').querySelectorAll('.chip')[0].click(); $('alerts').querySelector('.quick').click()"); await until(() => js("!!$('reply')"), 'a box'); await settled(); await shot('next-notifs-open');
     await js("type(false); document.activeElement.blur(); inside = false; waiting = []; pop = null; go('rest')"); await settled(); w.did.length = 0;

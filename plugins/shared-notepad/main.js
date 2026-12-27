@@ -15,6 +15,8 @@ const TITLE_MAX = 80;
 const SNIPPET = 110;
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const PREFS = { font: 'mono', size: 14, wrap: true, sort: 'edited' };
+const PHONE_PREFS = { ...PREFS, font: 'sans', size: 16 };
+const PHONE_NOTES = 500; // the newest: more wouldn't fit in one message to it
 const COMPUTERS = ['mac', 'win', 'linux']; // phones don't run plugins: never "off" there
 
 function cleanTitle(t) {
@@ -95,6 +97,11 @@ exports.activate = (ctx) => {
   let prefs = { ...PREFS };
   try { prefs = cleanPrefs(JSON.parse(fs.readFileSync(prefsFile, 'utf8')), PREFS); } catch (_) { /* defaults */ }
 
+  // The view choices of the phones, one set for all of them.
+  const phoneFile = path.join(dir, 'prefs-phone.json');
+  let phonePrefs = { ...PHONE_PREFS };
+  try { phonePrefs = cleanPrefs(JSON.parse(fs.readFileSync(phoneFile, 'utf8')), PHONE_PREFS); } catch (_) { /* defaults */ }
+
   let cancelWrite = null;
   function flush() {
     try {
@@ -115,7 +122,10 @@ exports.activate = (ctx) => {
     flush();
   });
 
-  const me = () => ({ by: String(ctx.system.id() || ''), byName: String(ctx.system.name() || '') });
+  const refresh = () => { ctx.refresh(); if (ctx.phonePage) ctx.phonePage.refresh(); };
+  // who: a phone's name, when it was written there. It is this computer that keeps and sends it.
+  const me = (who) => (who ? { by: String(ctx.system.id() || ''), byName: who } : self());
+  const self = () => ({ by: String(ctx.system.id() || ''), byName: String(ctx.system.name() || '') });
   const live = () => Object.values(docs).filter((d) => !d.deleted)
     .sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
   const snippet = (t) => t.slice(0, 600).replace(/\s+/g, ' ').trim().slice(0, SNIPPET);
@@ -141,31 +151,31 @@ exports.activate = (ctx) => {
     docs[v.id] = v;
     persist();
     broadcast(v);
-    ctx.refresh();
+    refresh();
     tellPlugins();
     return v;
   }
-  function stamp(cur) { return { updatedAt: Math.max(Date.now(), cur ? cur.updatedAt + 1 : 0), ...me() }; }
+  function stamp(cur, who) { return { updatedAt: Math.max(Date.now(), cur ? cur.updatedAt + 1 : 0), ...me(who) }; }
 
-  function create(title, text) {
+  function create(title, text, who) {
     if (text != null && typeof text !== 'string') throw new Error('A note’s text must be text.');
     const n = live().length + 1;
     let id;
     do { id = crypto.randomBytes(6).toString('hex'); } while (docs[id]);
-    return commit({ id, title: title == null || title === '' ? `Note ${n}` : title, text: text || '', createdAt: Date.now(), deleted: false, ...stamp(null) });
+    return commit({ id, title: title == null || title === '' ? `Note ${n}` : title, text: text || '', createdAt: Date.now(), deleted: false, ...stamp(null, who) });
   }
-  function change(id, patch) {
+  function change(id, patch, who) {
     const cur = liveDoc(id);
     if (patch.text != null && typeof patch.text !== 'string') throw new Error('A note’s text must be text.');
     const next = { ...cur };
     if (typeof patch.text === 'string') next.text = patch.text;
     if (patch.title != null) next.title = cleanTitle(patch.title);
     if (next.text === cur.text && next.title === cur.title) return cur;
-    return commit({ ...next, ...stamp(cur) });
+    return commit({ ...next, ...stamp(cur, who) });
   }
-  function remove(id) {
+  function remove(id, who) {
     const cur = liveDoc(id);
-    return commit({ ...cur, text: '', deleted: true, ...stamp(cur) });
+    return commit({ ...cur, text: '', deleted: true, ...stamp(cur, who) });
   }
 
   // Another computer's note: kept only if it's newer than ours.
@@ -175,7 +185,7 @@ exports.activate = (ctx) => {
     if (!v || !newer(v, docs[v.id])) return false;
     docs[v.id] = v;
     persist();
-    ctx.refresh();
+    refresh();
     tellPlugins();
     return true;
   }
@@ -195,7 +205,7 @@ exports.activate = (ctx) => {
   async function syncWith(dev) {
     if (syncing.has(dev.id)) return;
     syncing.add(dev.id);
-    ctx.refresh();
+    refresh();
     try {
       const r = await ctx.peer.ask(dev.id, 'index', {}, 10000);
       const theirs = new Map();
@@ -217,7 +227,7 @@ exports.activate = (ctx) => {
       ctx.log(`Couldn't sync with ${dev.name || ctx.deviceName(dev.id) || dev.id}: ${e.message}`);
     } finally {
       syncing.delete(dev.id);
-      if (!stopped) ctx.refresh();
+      if (!stopped) refresh();
     }
   }
   function syncAll() {
@@ -226,7 +236,7 @@ exports.activate = (ctx) => {
     const ids = new Set(devs.map((d) => d.id));
     for (const id of [...synced]) if (!ids.has(id)) synced.delete(id);
     for (const d of devs) if (!synced.has(d.id)) syncWith(d).catch(() => {});
-    ctx.refresh();
+    refresh();
   }
   ctx.peer.onChange(syncAll);
   ctx.after(1000, syncAll);
@@ -270,14 +280,19 @@ exports.activate = (ctx) => {
   const arg = (a) => (a && typeof a === 'object' ? a : {});
 
   ctx.handle('theme', () => Theme.of(ctx.log));
+  // What the page here may ask for, and what a phone's may (TwinDesk 3.5.2): who is the phone's name.
+  const both = (op, fn) => {
+    ctx.handle(op, (a) => fn(arg(a), ''));
+    if (ctx.phonePage) ctx.phonePage.handle(op, (a, dev) => fn(arg(a), String(ctx.deviceName(dev) || 'Phone').slice(0, 64)));
+  };
   ctx.handle('list', () => live().map(meta));
-  ctx.handle('get', (a) => { const d = liveDoc(arg(a).id); return { id: d.id, title: d.title, text: d.text, createdAt: d.createdAt, updatedAt: d.updatedAt, byName: d.byName }; });
-  ctx.handle('new', (a) => meta(create(arg(a).title, arg(a).text)));
-  ctx.handle('duplicate', (a) => { const d = liveDoc(arg(a).id); return meta(create(cleanTitle(d.title.slice(0, TITLE_MAX - 7) + ' (copy)'), d.text)); });
-  ctx.handle('save', (a) => { a = arg(a); return meta(change(a.id, { text: a.text, title: a.title })); });
-  ctx.handle('delete', (a) => { remove(arg(a).id); return { ok: true }; });
-  ctx.handle('search', (a) => {
-    const q = String(arg(a).q == null ? '' : arg(a).q).trim().toLowerCase().slice(0, 200);
+  both('get', (a) => { const d = liveDoc(a.id); return { id: d.id, title: d.title, text: d.text, createdAt: d.createdAt, updatedAt: d.updatedAt, byName: d.byName }; });
+  both('new', (a, who) => meta(create(a.title, a.text, who)));
+  both('duplicate', (a, who) => { const d = liveDoc(a.id); return meta(create(cleanTitle(d.title.slice(0, TITLE_MAX - 7) + ' (copy)'), d.text, who)); });
+  both('save', (a, who) => meta(change(a.id, { text: a.text, title: a.title }, who)));
+  both('delete', (a, who) => { remove(a.id, who); return { ok: true }; });
+  both('search', (a) => {
+    const q = String(a.q == null ? '' : a.q).trim().toLowerCase().slice(0, 200);
     const all = live();
     if (!q) return all.map((d) => d.id);
     return all.filter((d) => d.title.toLowerCase().includes(q) || d.text.toLowerCase().includes(q)).map((d) => d.id);
@@ -288,6 +303,18 @@ exports.activate = (ctx) => {
     ctx.refresh();
     return prefs;
   });
+  if (ctx.phonePage) {
+    ctx.phonePage.handle('prefs', (a) => {
+      phonePrefs = cleanPrefs(arg(a), phonePrefs);
+      try { fs.writeFileSync(phoneFile, JSON.stringify(phonePrefs)); } catch (e) { ctx.log(`Couldn't save the view settings: ${e.message}`); }
+      ctx.phonePage.refresh();
+      return phonePrefs;
+    });
+    ctx.phonePage.state((dev) => {
+      const all = live(), notes = all.length > PHONE_NOTES ? all.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, PHONE_NOTES) : all;
+      return { me: String(ctx.deviceName(dev) || 'Phone'), shared: [String(ctx.system.name() || ''), ...sharing().map((d) => d.name)].filter(Boolean), off: [], syncing: syncing.size > 0, clipboard: false, prefs: phonePrefs, notes: notes.map(meta) };
+    });
+  }
   ctx.handle('copy', async (a) => {
     const d = liveDoc(arg(a).id);
     if (!ctx.clipboard) throw new Error('Copying needs TwinDesk’s clipboard, which isn’t available here. Select the text and copy it.');
