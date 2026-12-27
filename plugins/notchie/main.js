@@ -226,7 +226,7 @@ exports.activate = (ctx) => {
   };
   // To its place, without closing it.
   const settle = () => { where(); if (!win) return; win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); wayland.put(at); keepUp(); if (cutTo) shape(hadShape); back.again(); say(look()); };
-  let hadShape = null;
+  let hadShape = null, grabSoon = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
     readDesktop(60000).catch(() => {});
@@ -739,13 +739,15 @@ exports.activate = (ctx) => {
     const changed = (keys) => keys.some((k) => was[k] !== s[k]);
     if (changed(HEARD)) listen();
     if (changed(['remind'])) useCalendar(calendar.link);
+    const resized = G.full(was, notch).width !== G.full(s, notch).width;
     if (changed(WINDOW)) reopen();
-    else if (changed(SPOT)) { const n = JSON.stringify(notch); where(); if (JSON.stringify(notch) === n) settle(); else reopen(); } else say(look());
+    else if (changed(SPOT) || resized) { const n = JSON.stringify(notch); where(); if (JSON.stringify(notch) === n) settle(); else reopen(); } else say(look());
     if (changed(['style'])) { readBar().catch(() => {}); readColour().catch(() => {}); }
     if (changed(['style', 'theme', 'widget'])) readDesktop().catch(() => {});
     keepUp();
     back.use(material());
-    if (glassy() && changed(['style', 'theme', 'widget', 'place', 'display'])) ctx.after(300, grab);
+    // One look, after the last change: grab() drops a call while it looks, and a slider makes many.
+    if (glassy() && (resized || changed(['style', 'theme', 'widget', 'place', 'display']))) { if (grabSoon) grabSoon(); grabSoon = ctx.after(300, grab); }
     if (changed(['style', 'private', 'sysNotify', 'theme', 'widget'])) { listen(); followInfo(); sayInfo(); }
     if (changed(['devicesMedia'])) music.reset();
     if (changed(['sysNotify'])) { useSystem(); alerts(); }

@@ -7,14 +7,18 @@
 const SIZES = { micro: [0.68, 0.66], mini: [0.76, 0.82], small: [0.86, 1], normal: [1, 1], large: [1.18, 1] };
 const FULL = { width: 588, height: 436 }; // the tray (560 × 410 for one device), the gap to the edge and a little for a bounce
 // Wider for a song's words beside it, higher for a menu that is locked to be: only while that is wanted, so the window is no larger than it has to be.
-const room4 = (s) => ({ width: s.lyrics && s.lyricsLook === 'beside' ? 668 : FULL.width, height: s.high === 'lock' ? Math.max(FULL.height, s.trayHigh + 76) : FULL.height });
+const room4 = (s, notch) => ({ width: Math.max(s.lyrics && s.lyricsLook === 'beside' ? 668 : FULL.width, stretched(s, notch)), height: s.high === 'lock' ? Math.max(FULL.height, s.trayHigh + 76) : FULL.height });
+// The closed shape set very wide ("Width") is wider than that. Its widest at 100 %, as in ui/notch.js (size2): the date with an
+// unread icon, else a song's title. 40: a notch's shoulders and a little for a bounce. A spot, the
+// Widget and a Mac's own notch aren't stretched.
+const stretched = (s, notch) => (s.style === 'spot' || widget(s) || (notch && styleOf(s, notch) === 'notch') ? 0 : Math.ceil((s.clock === 'date' ? 250 : 196) * rest(s) * (s.wider || 100) / 100) + 40);
 const PANE = { width: 452, height: 592 }; // at the middle of a side: a pane, less wide and higher
 const PLACES = ['top-left', 'top', 'top-right', 'left', 'right', 'bottom-left', 'bottom', 'bottom-right'];
 
 const scale = (s) => (SIZES[s.size] || SIZES.small)[0];
 const rest = (s) => (SIZES[s.size] || SIZES.small)[1];
 // A Mac's notch is as big as it is, whatever the size: the window has room for both sides of it (the date, the time and Notchie), and for the tray below.
-const full = (s, notch) => { const k = scale(s); if (aside(s)) return { width: Math.round(PANE.width * k), height: Math.round(PANE.height * k) }; const n = notch || { width: 0, height: 0 }; return { width: Math.round(Math.max(room4(s).width * k, n.width + 288 * k)), height: Math.round(Math.max(room4(s).height * k, n.height + 390 * k)) }; };
+const full = (s, notch) => { const k = scale(s); if (aside(s)) return { width: Math.round(PANE.width * k), height: Math.round(PANE.height * k) }; const n = notch || { width: 0, height: 0 }, r = room4(s, notch); return { width: Math.round(Math.max(r.width * k, n.width + 288 * k)), height: Math.round(Math.max(r.height * k, n.height + 390 * k)) }; };
 // In the taskbar or beside the Dock, as one of its own. Where that is, bar() says, and main.js keeps it as s.bar.
 const widget = (s) => s.style === 'widget';
 const BESIDE = 12; // what its panel keeps from the bar and the display's edge
@@ -58,6 +62,7 @@ function spot(d, s, notch, os) {
     return { x: d.x + b.x, y: b.edge === 'top' ? d.y : d.y + d.height - height, width: b.width, height, place: b.place, plain: false, mid: null, flat: {}, back: '' };
   }
   const f = full(s, notch), a = area(d, s, os), at = place(s), left = at.endsWith('left'), right = at.endsWith('right'), top = at.startsWith('top');
+  f.width = Math.min(f.width, a.width); // set very wide, on a narrow display
   const free = Math.max(0, a.width - f.width), deep = Math.max(0, a.height - f.height);
   let x, y, mid = null;
   if (aside(s)) { // round its own middle, as far as the display lets it
