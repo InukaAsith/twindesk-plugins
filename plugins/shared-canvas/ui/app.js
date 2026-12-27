@@ -671,6 +671,14 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { finishText(); flush(); } else theme(); });
 
   $('hint').append(el('b', '', 'Draw something'), TOUCH ? 'It shows on your computer as you draw. Move and zoom with two fingers.' : 'It shows on your other devices as you draw. Paste or drop an image to mark it up.');
+  // Back on a phone: out of what is open, before out of the page.
+  if (TwinDesk.phone) TwinDesk.phone.onBack(() => {
+    if (!menu.hidden) { closeMenu(); return true; }
+    if (writing) { finishText(); return true; }
+    if (chosen.size) { chosen.clear(); panel(); draw(); return true; }
+    if (wants && !$('style').hidden) { panel(false); return true; }
+    return false;
+  });
   buttons(); dress(null); setTool('pen'); theme();
   if (document.fonts) for (const t of ['a', 'é', 'ž']) document.fonts.load('20px Excalifont', t).then(draw, () => {});
   TwinDesk.onState(onState);

@@ -146,3 +146,26 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:13px/1.
 .dressed #sort{background:var(--sel-bg);border:var(--sel-border);border-radius:var(--sel-r);box-shadow:var(--sel-sh);color:var(--sel-fg)}
 /* the list the system draws takes solid colours only */
 .dressed #sort option{background-color:var(--opt-bg);color:var(--opt-fg)}
+
+/* ---- on a phone: the list or the note, each with all of the screen ---- */
+.phone.light{color-scheme:light;--bg:#f2f2f5;--card:#fff;--ctl:#fff;--fg:#1d1d1f;--mut:#64646a;--line:rgba(0,0,0,.14);--good:#1f7a35;--warn:#8a5300;--bad:#c9252d}
+.phone.dark{color-scheme:dark;--bg:#1e1e1f;--card:#2a2a2c;--ctl:#2a2a2c;--fg:#f5f5f7;--mut:#a0a0a6;--line:rgba(255,255,255,.14);--good:#5fd37a;--warn:#ffb340;--bad:#ff6961}
+.phone body{font-size:15px;-webkit-tap-highlight-color:transparent}
+.phone :is(input,select,textarea){font-size:16px}
+.phone #app{display:block;padding:12px 14px}
+.phone #side,.phone #main{height:100%}
+.phone.open #side,.phone:not(.open) #main{display:none}
+.phone #keys,.phone #wrap,.phone #font,.phone #stats,.phone #off{display:none}
+.phone #list{max-height:none;flex:1;gap:6px;overscroll-behavior:contain}
+.phone .item{padding:12px 14px;background:var(--card);border-radius:12px}
+.phone .item .t{font-size:16px}.phone .item .s{font-size:14px}.phone .item .m{font-size:12px}
+.phone .icon-btn{width:40px;height:40px}.phone .icon-btn.small{width:36px;height:36px}
+.phone .icon-btn.accent{width:46px;height:44px;border-radius:10px}
+.phone .search #search{height:44px;border-radius:10px}
+.phone #bar{flex-wrap:wrap}.phone .title-wrap{flex:1 1 0}
+.phone .tools{order:3;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
+.phone .sep{margin:0}
+.phone .btn{min-height:40px}
+.phone #empty{border:0;background:none}
+.phone:not(.open) #app:has(#empty:not([hidden])) #main{display:block;height:auto}
+.phone:not(.open) #app:has(#empty:not([hidden])) #side{height:auto}

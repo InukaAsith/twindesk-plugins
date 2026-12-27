@@ -26,12 +26,15 @@ const CAPS = {
   window: { label: 'Open its own windows' },
   phonewindow: { label: 'Read and send keyboard, mouse and touch input in your phone’s windows' },
   crossing: { label: 'Change the animation shown when the pointer crosses to another computer' },
+  flick: { label: 'Change the animation shown when files are dragged or flicked to another device, with their names and small pictures', since: '3.6.0' },
   screen: { label: 'See this computer’s screen, once you allow it', since: '3.5.0', ask: true }, // ask: nothing of it before the person says yes
   input: { label: 'Use this computer’s mouse and keyboard, once you allow it', since: '3.5.2', ask: true },
   net: { label: 'Access the local network or the internet', listed: true },
   exec: { label: 'Run programs on this computer', listed: true },
 };
 const PLATFORMS = ['mac', 'win', 'linux'];
+// What a page on a phone may use there, once its manifest names it (phone.uses).
+const PHONE_USES = ['notify', 'voice', 'motion', 'clipboard', 'share', 'open'];
 const T = { HI: 'plugin.hi', MSG: 'plugin', PHONE: 'plugin.ph' };
 const MAX_MSG = 256 * 1024; // a plugin message's JSON
 
@@ -225,7 +228,7 @@ function manifest(raw) {
   let phone = null;
   if (raw.phone && typeof raw.phone === 'object') {
     if (!insidePath(raw.phone.html, /\.html$/) || !raw.phone.html.includes('/')) return bad('phone.html: an .html file in a folder of the plugin');
-    phone = { title: str(raw.phone.title, 40) || name, desc: str(raw.phone.desc, 200), html: raw.phone.html };
+    phone = { title: str(raw.phone.title, 40) || name, desc: str(raw.phone.desc, 200), html: raw.phone.html, uses: PHONE_USES.filter((u) => Array.isArray(raw.phone.uses) && raw.phone.uses.includes(u)) };
   }
   const settings = (Array.isArray(raw.settings) ? raw.settings : []).slice(0, 80).map(setting).filter(Boolean);
   if (new Set(settings.map((s) => s.key)).size !== settings.length) return bad('settings: two with the same key');
@@ -347,4 +350,4 @@ function about(md) {
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 20000);
 }
 
-module.exports = { onlyThemes, API, CAPS, PLATFORMS, T, MAX_MSG, ID, OP, SEMVER, compare, satisfies, from, manifest, fit, settings, value, page, one, tabId, insidePath, about };
+module.exports = { onlyThemes, API, CAPS, PHONE_USES, PLATFORMS, T, MAX_MSG, ID, OP, SEMVER, compare, satisfies, from, manifest, fit, settings, value, page, one, tabId, insidePath, about };

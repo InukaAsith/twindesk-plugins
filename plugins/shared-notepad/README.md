@@ -8,6 +8,7 @@
 
 - **The same notes on every computer** that has the plugin. A change shows on the others about a second after you stop typing.
 - **It saves as you type**, and works while the other computers are away. They catch up when they are back.
+- **On your phone too**: read, write, speak and share notes, under Plugins in TwinDesk 3.5.2 or later there and on the computer.
 - **Search** in all your notes, and **find** in the open one.
 - **Copy**, **duplicate** or **export** a note as a `.txt` file.
 - **Undo** after clearing or deleting a note.
@@ -36,7 +37,7 @@ plugin's rows in the Plugins window, on each of your other computers. Notes it a
 
 - Plain text only, up to about 240 KB a note.
 - If two computers change the same note at the same time, the last change wins.
-- Phones don't run plugins, so the notes aren't on them.
+- On a phone the notes open while it is connected to a computer over Wi-Fi. The phone keeps no copy, and shows the 500 newest.
 - Removing the plugin deletes the notes on that computer. The others keep theirs.
 
 ## Permissions

@@ -1,2 +1,1 @@
-- Fixed: a note changed while Notchie’s Note page was open froze TwinDesk.
-- A note made in Notchie is named by its whole first line, not by the first letters typed.
+- Your notes on your phone: read, write, speak and share them, under Plugins in TwinDesk 3.5.2 or later.
