@@ -29,6 +29,53 @@ test('where it is and what shows of it', () => {
   assert.strictEqual(G.displayOf([{ id: 2 }, mac], s), mac);
 });
 
+test('set very wide, the closed shape is all in its window, and no larger a window than that', () => {
+  const s = { size: 'normal', place: 'top', style: 'auto', display: '', clock: 'off', wider: 100 };
+  for (const size of Object.keys(G.SIZES)) {
+    const x = { ...s, size, wider: 300 }, k = G.scale(x), q = G.rest(x);
+    // As ui/notch.js has them at 100 %: the date, the same with an unread icon, a song's title; and a notch's shoulders.
+    for (const [what, o, at] of [['the date', { clock: 'date' }, 240], ['with an unread icon', { clock: 'date' }, 250], ['a title', {}, 196]]) {
+      const w = at * q * 3 + 24;
+      assert.strictEqual(G.cut({ ...x, ...o }, { w, h: 34 }).width, Math.ceil(w * k), `${size}: ${what}`);
+    }
+    for (const o of [{}, { clock: 'date' }, { clock: 'time' }]) assert.strictEqual(G.full({ ...s, size, ...o }).width, Math.round(588 * k), `${size}, 100 %`);
+    assert.strictEqual(G.full({ ...s, size, lyrics: true, lyricsLook: 'beside' }).width, Math.round(668 * k), `${size}, lyrics beside`);
+  }
+  // Not where "Width" doesn't stretch: a spot, the Widget, a Mac's own notch.
+  const notch = { width: 190, height: 38 }, wide = { ...s, wider: 300, clock: 'date' };
+  assert.strictEqual(G.full({ ...wide, style: 'spot' }).width, 588);
+  assert.strictEqual(G.full(wide, notch).width, 588);
+  assert.ok(G.full({ ...wide, style: 'island' }, notch).width > 750, 'an island under a notch is stretched');
+  assert.strictEqual(G.bar({ x: 0, y: 0, width: 1920, height: 1080 }, { ...wide, style: 'widget' }, 'win').width, 588);
+});
+
+test('set very wide on a narrow display, its window stays on it', () => {
+  const d = { id: 1, primary: true, x: 0, y: 0, width: 910, height: 1080, work: { x: 0, y: 0, width: 910, height: 1032 } };
+  const s = { size: 'large', style: 'auto', display: '', taskbar: 'above', moveX: 0, moveY: 0, clock: 'date', wider: 300 };
+  for (const place of ['top', 'top-right', 'top-left']) {
+    const p = G.spot(d, { ...s, place }, null, 'win');
+    assert.deepStrictEqual([p.x, p.x + p.width], [0, 910], place);
+  }
+});
+
+const twin = (() => { try { return require('./fake.js'); } catch (e) { if (!/TWINDESK_APP/.test(e.message)) throw e; return null; } })();
+test('its window is sized again only when the closed shape needs another size', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
+  const placed = [], d = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1032 } };
+  const win = { send: () => true, on: () => () => {}, close() {}, show() {}, hide() {}, shape: () => true, place: (p) => placed.push(p), keyboard() {} };
+  const w = twin.setup({ windows: () => ({ open: () => win, displays: async () => [d], stop() {} }) });
+  const set = async (v) => { placed.length = 0; await w.host.setSettings('notchie', v); await twin.tick(); return placed.map((p) => p.width).filter(Boolean); };
+  try {
+    assert.ok(w.host.run('notchie').ok, w.logs.join('\n'));
+    await twin.tick(200);
+    assert.deepStrictEqual(await set({ wider: 150 }), []);
+    assert.deepStrictEqual(await set({ clock: 'date' }), []);
+    assert.deepStrictEqual(await set({ wider: 300 }), [679]); // (at the default size, small: 0.86 of it)
+    assert.deepStrictEqual(await set({ wider: 300, stay: 6 }), []);
+    assert.deepStrictEqual(await set({ clock: 'off' }), [540]);
+    assert.deepStrictEqual(await set({ wider: 100 }), [506]);
+  } finally { w.done(); }
+});
+
 test('the shelf keeps paths, not files', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-shelf-')), at = (n) => path.join(dir, n), file = at('shelf.json');
   try {
