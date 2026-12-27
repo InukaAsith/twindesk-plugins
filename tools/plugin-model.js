@@ -27,11 +27,12 @@ const CAPS = {
   phonewindow: { label: 'Read and send keyboard, mouse and touch input in your phone’s windows' },
   crossing: { label: 'Change the animation shown when the pointer crosses to another computer' },
   screen: { label: 'See this computer’s screen, once you allow it', since: '3.5.0', ask: true }, // ask: nothing of it before the person says yes
+  input: { label: 'Use this computer’s mouse and keyboard, once you allow it', since: '3.5.2', ask: true },
   net: { label: 'Access the local network or the internet', listed: true },
   exec: { label: 'Run programs on this computer', listed: true },
 };
 const PLATFORMS = ['mac', 'win', 'linux'];
-const T = { HI: 'plugin.hi', MSG: 'plugin' };
+const T = { HI: 'plugin.hi', MSG: 'plugin', PHONE: 'plugin.ph' };
 const MAX_MSG = 256 * 1024; // a plugin message's JSON
 
 const ID = /^[a-z][a-z0-9-]{1,39}$/;
@@ -220,12 +221,18 @@ function manifest(raw) {
       page.html = raw.page.html;
     }
   }
+  // Its page on a phone (plugin-phone.js): with the files of the folder it is in, and nothing else of the plugin.
+  let phone = null;
+  if (raw.phone && typeof raw.phone === 'object') {
+    if (!insidePath(raw.phone.html, /\.html$/) || !raw.phone.html.includes('/')) return bad('phone.html: an .html file in a folder of the plugin');
+    phone = { title: str(raw.phone.title, 40) || name, desc: str(raw.phone.desc, 200), html: raw.phone.html };
+  }
   const settings = (Array.isArray(raw.settings) ? raw.settings : []).slice(0, 80).map(setting).filter(Boolean);
   if (new Set(settings.map((s) => s.key)).size !== settings.length) return bad('settings: two with the same key');
   return {
     ok: true, why: '',
     m: {
-      id: raw.id, name, version: raw.version, main, platforms, needs, wants: capsOf(raw.wants).filter((c) => !needs.includes(c)), page, contributes: con.c, settings,
+      id: raw.id, name, version: raw.version, main, platforms, needs, wants: capsOf(raw.wants).filter((c) => !needs.includes(c)), page, phone, contributes: con.c, settings,
       description: str(raw.description, 300), author: str(raw.author, 100), license: str(raw.license, 40),
       homepage: /^https:\/\//.test(raw.homepage || '') ? str(raw.homepage, 300) : '', twindesk: str(eng.twindesk, 40),
     },
