@@ -227,6 +227,7 @@ test('Windows toast pictures: logo first, then inline and hero pictures', () => 
   const { sources, imagePath } = require('../lib/toast-icons.js');
   const xml = '<toast><visual><binding><image placement="hero" src="hero.jpg"/><image src="inline.png"/><image src="a&amp;b.png" placement="appLogoOverride"/></binding></visual></toast>';
   assert.deepStrictEqual(sources(xml, (s) => s.replace('&amp;', '&')), ['a&b.png', 'inline.png', 'hero.jpg']);
+  assert.deepStrictEqual(sources(xml, (s) => s, true), ['inline.png', 'hero.jpg'], 'the sender’s logo is no picture of what it says');
   const app = 'Example_123456789abcd!App', entry = { root: path.resolve('example') };
   for (const uri of ['https://example.org/logo.png', 'file://host/share.png', 'ms-appx:///../outside.png',
     'ms-appdata:///local/%2e%2e/outside.png', 'ms-appx:///logo.svg']) {

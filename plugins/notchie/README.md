@@ -52,7 +52,7 @@ It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar
 ![Everything a device can do](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/device.png)
 
 - **Sound and Bluetooth.** Beside Devices: the output device, the volume of each app, and your Bluetooth devices.
-- **Messages and notifications.** They show as they come, with the app’s icon and a box to reply in. They stay on their own page, where you can reply, use their buttons, see one app only or clear them.
+- **Messages and notifications.** They show as they come, with the app’s icon and a box to reply in. They stay on their own page, where you can reply, use their buttons, see one app only or clear them. A picture that came with one shows small on its card, and whole when you open it.
 - **Calls and news.** Answer or decline a call. See the charger, Bluetooth and other devices connect. See files that arrive and devices that come and go.
 - **ReZume.** Go on with what you had open on the other device.
 - **This computer’s notifications** too, once you turn that on (Windows and Linux). On Windows, Notchie uses a local notification picture as the icon. If there is none, it looks up the app’s logo on this computer.

@@ -57,7 +57,8 @@ function installed(ids) {
   });
 }
 
-function sources(xml, clean) {
+// photos: only the pictures that belong to what it says, not the sender's or the app's
+function sources(xml, clean, photos) {
   const result = [];
   for (const [, attrs] of xml.matchAll(/<image\b([^>]*)>/gi)) {
     if (result.length >= 6) break;
@@ -65,6 +66,7 @@ function sources(xml, clean) {
     if (!src) continue;
     const placement = /\bplacement\s*=\s*(["'])(.*?)\1/i.exec(attrs)?.[2]?.toLowerCase();
     const priority = placement === 'applogooverride' ? 0 : placement === 'hero' ? 2 : 1;
+    if (photos && !priority) continue;
     result.push({ priority, uri: clean(src[2], 2048) });
   }
   return result.sort((a, b) => a.priority - b.priority).map((x) => x.uri);
@@ -96,7 +98,7 @@ function imagePath(uri, app, entry) {
   return file;
 }
 
-async function picture(uri, app, entry) {
+async function picture(uri, app, entry, large) {
   try {
     const file = imagePath(uri, app, entry);
     if (!file) return '';
@@ -108,6 +110,11 @@ async function picture(uri, app, entry) {
     const image = require('electron').nativeImage.createFromBuffer(bytes);
     if (image.isEmpty()) return '';
     const { width, height } = image.getSize();
+    if (large) {
+      const k = Math.min(1, 640 / Math.max(width, height));
+      const fit = k < 1 ? image.resize({ width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(height * k)) }) : image;
+      return `data:image/jpeg;base64,${fit.toJPEG(82).toString('base64')}`;
+    }
     return image.resize(width >= height ? { width: 80 } : { height: 80 }).toDataURL();
   } catch (_) { return ''; }
 }
@@ -135,6 +142,15 @@ class Icons {
   // Cache app metadata only. A later toast can reuse a path with different contents.
   get(app, images, registered) {
     return this.resolve(app, images, registered).catch(() => '');
+  }
+
+  // The picture a notification came with, larger, read when it is shown.
+  async photo(app, images) {
+    for (const uri of images) {
+      const x = await this.readPicture(uri, app, /^ms-appx:/i.test(uri) || !/^[a-z]+:|^[\\/]/i.test(uri) ? await this.appEntry(app) : null, true);
+      if (x) return x;
+    }
+    return '';
   }
 
   async resolve(app, images, registered) {

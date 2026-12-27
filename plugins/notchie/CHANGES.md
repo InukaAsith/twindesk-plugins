@@ -1,1 +1,4 @@
 - Windows notifications show their picture as the icon in pop-ups and the list. If the picture is unavailable, Notchie uses the app’s logo when it can.
+- Notifications show the picture they came with: small on the card, whole when you open it. Windows’ own notifications do now, the phone’s from TwinDesk 3.5.2.
+- Scrolling up and down in the open tray only scrolls its page and stops at the ends. Over the row of icons it goes from page to page, and so does a swipe to the side anywhere.
+- A swipe that drifts no longer does two things at once, and the volume follows a touchpad in small, even steps.

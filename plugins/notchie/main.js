@@ -327,7 +327,7 @@ exports.activate = (ctx) => {
     let off = 0;
     const list = [], phones = ctx.phone.devices();
     if (!s.private) for (const p of phones) { try { for (const x of ctx.phone.notifications.list(p.id)) list.push({ ...x, device: p.id, from: phones.length > 1 ? p.name : '', text: String(x.text || '').slice(0, 1000), actions: (x.actions || []).filter((a) => a.label).slice(0, 3) }); } catch (_) { off++; } }
-    if (!s.private && s.sysNotify) for (const x of system.list()) list.push({ id: x.id, device: '', from: 'This computer', app: x.app, appName: x.appName, title: x.title, text: x.text, at: x.at, reply: false, actions: [] });
+    if (!s.private && s.sysNotify) for (const x of system.list()) list.push({ id: x.id, device: '', from: 'This computer', app: x.app, appName: x.appName, title: x.title, text: x.text, at: x.at, reply: false, picture: !!x.picture, actions: [] });
     const news = list.sort((a, b) => b.at - a.at).slice(0, 40), icons = {};
     for (const x of news) if (x.app && x.device && !(x.app in icons)) icons[x.app] = iconOf(x);
     if (!s.private && s.sysNotify) for (const x of system.list()) if (x.icon) icons[x.id] = x.icon;
@@ -591,6 +591,8 @@ exports.activate = (ctx) => {
     }
   }
   ctx.handle('picture', ({ id }) => shelf.picture(id));
+  // The picture a notification came with, when its card is drawn.
+  ctx.handle('photo', ({ id, device }) => { if (s.private) return ''; if (!device) return system.photo(String(id)); const N = ctx.phone.notifications; return N.picture ? N.picture(String(id), String(device)) : ''; }); // (none before 3.5.2)
 
   // ---- the focus timer: one timer, for its end; the page counts while someone looks ----
   const focusView = () => (focus && focus.kind === 'watch' ? { ...focus, left: focus.since ? Date.now() - focus.since : focus.left, running: !!focus.since } : focus ? { ...focus, left: focus.ends ? Math.max(0, focus.ends - Date.now()) : focus.left, running: !!focus.ends } : null);

@@ -53,7 +53,7 @@ class Windows {
       const id = `sys:${x.id}`, xml = Buffer.from(x.xml || '').toString('utf8');
       const old = prior.get(id);
       if (old && old.xml === xml && old.app === x.app) return old;
-      return { n: Number(x.id), id, app: String(x.app), appName: this.called(x), at: Number(x.at), xml, handler: x.handler, ...toast(xml) };
+      return { n: Number(x.id), id, app: String(x.app), appName: this.called(x), at: Number(x.at), xml, handler: x.handler, picture: sources(xml, clean, true).some((u) => !/^https?:/i.test(u)), ...toast(xml) };
     }).filter((x) => (x.title || x.text) && !this.gone.has(x.id));
   }
 
@@ -69,6 +69,8 @@ class Windows {
       });
     }
   }
+
+  photo(id) { const x = this.list().find((y) => y.id === id); return x && this.icons ? this.icons.photo(x.app, sources(x.xml, clean, true)).catch(() => '') : ''; }
 
   // A toast can change while its picture loads. Keep its place by ID and use the latest row.
   announce() {
@@ -143,6 +145,7 @@ class System {
   }
 
   list() { return this.src ? this.src.list() : []; }
+  photo(id) { return this.src && this.src.photo ? this.src.photo(id) : ''; } // the picture it came with, a data URL or ''
   dismiss(id) { if (this.src) this.src.drop([id]); }
   clear() { if (this.src) this.src.drop(this.list().map((x) => x.id)); }
   stop() { if (this.src) this.src.stop(); this.src = null; }
