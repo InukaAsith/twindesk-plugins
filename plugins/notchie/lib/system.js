@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { Icons, sources } = require('./toast-icons.js');
 
 const MAX = 40;
 const OURS = /twindesk|macshare/i; // a phone's, shown here by TwinDesk: those come from the phone itself
@@ -21,7 +22,7 @@ function toast(xml) {
 const appName = (id) => { const s = String(id).replace(/^.*[\\/]/, '').replace(/![^!]*$/, '').replace(/_[a-z0-9]{13}$/i, '').replace(/\.exe$/i, ''); return (s.split('.').pop() || s).replace(/^\w/, (c) => c.toUpperCase()); };
 
 class Windows {
-  constructor(o) { Object.assign(this, o); this.file ||= path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Windows', 'Notifications', 'wpndatabase.db'); this.gone = new Set(); this.names = new Map(); }
+  constructor(o) { Object.assign(this, o); this.file ||= path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Windows', 'Notifications', 'wpndatabase.db'); this.gone = new Set(); this.names = new Map(); this.pending = new Set(); }
 
   start() {
     const { DatabaseSync } = require('node:sqlite');
@@ -30,7 +31,10 @@ class Windows {
     this.q = this.db.prepare(`SELECT n.Id AS id, h.PrimaryId AS app, h.RecordId AS handler, CAST(n.ArrivalTime / 10000 - 11644473600000 AS INTEGER) AS at, n.Payload AS xml
       FROM Notification n JOIN NotificationHandler h ON h.RecordId = n.HandlerId WHERE n.Type = 'toast' ORDER BY n.Id DESC LIMIT ${MAX}`);
     this.name = this.db.prepare("SELECT AssetValue AS name FROM HandlerAssets WHERE HandlerId = ? AND AssetKey = 'DisplayName'");
+    this.logo = this.db.prepare("SELECT AssetValue AS uri FROM HandlerAssets WHERE HandlerId = ? AND AssetKey = 'IconUri'");
+    this.icons = new Icons();
     this.now = this.read();
+    this.pictures(this.now);
     this.last = this.now.reduce((n, x) => Math.max(n, x.n), 0);
     this.watch = fs.watch(path.dirname(this.file), (_e, f) => { if (!f || String(f).startsWith('wpndatabase.db')) this.soon(); });
     this.watch.on('error', () => {});
@@ -44,21 +48,52 @@ class Windows {
   }
 
   read() {
-    return this.q.all().filter((x) => !OURS.test(x.app)).map((x) => ({ n: Number(x.id), id: `sys:${x.id}`, app: String(x.app), appName: this.called(x), at: Number(x.at), ...toast(Buffer.from(x.xml || '').toString('utf8')) }))
-      .filter((x) => (x.title || x.text) && !this.gone.has(x.id));
+    const prior = new Map(this.list().map((x) => [x.id, x]));
+    return this.q.all().filter((x) => !OURS.test(x.app)).map((x) => {
+      const id = `sys:${x.id}`, xml = Buffer.from(x.xml || '').toString('utf8');
+      const old = prior.get(id);
+      if (old && old.xml === xml && old.app === x.app) return old;
+      return { n: Number(x.id), id, app: String(x.app), appName: this.called(x), at: Number(x.at), xml, handler: x.handler, ...toast(xml) };
+    }).filter((x) => (x.title || x.text) && !this.gone.has(x.id));
+  }
+
+  pictures(rows) {
+    for (const x of rows) {
+      let uri = '';
+      try { uri = this.logo.get(x.handler)?.uri || ''; } catch (_) { /* no registered logo */ }
+      this.icons.get(x.app, sources(x.xml, clean), uri).then((icon) => {
+        if (!this.db || !this.now.includes(x)) return;
+        x.icon = icon;
+        if (icon) this.changed();
+        this.announce();
+      });
+    }
+  }
+
+  // A toast can change while its picture loads. Keep its place by ID and use the latest row.
+  announce() {
+    for (const id of this.pending) {
+      const x = this.now.find((row) => row.id === id);
+      if (x && x.icon === undefined) break;
+      this.pending.delete(id);
+      if (x) this.heard(x);
+    }
   }
 
   look() {
     if (!this.db) return;
     const was = this.now, now = this.now = this.read();
     const fresh = now.filter((x) => x.n > this.last).reverse();
-    for (const x of fresh) { this.last = x.n; this.heard(x); }
-    if (fresh.length || was.length !== now.length) this.changed();
+    for (const x of fresh) { this.pending.add(x.id); this.last = x.n; }
+    const added = now.filter((x) => !was.includes(x));
+    this.pictures(added);
+    this.announce();
+    if (added.length || was.length !== now.length) this.changed();
   }
 
   list() { return this.now || []; }
-  drop(ids) { for (const id of ids) this.gone.add(id); this.now = this.list().filter((x) => !this.gone.has(x.id)); }
-  stop() { clearTimeout(this.timer); this.timer = null; if (this.watch) this.watch.close(); if (this.db) this.db.close(); this.db = this.watch = null; this.now = []; }
+  drop(ids) { for (const id of ids) this.gone.add(id); this.now = this.list().filter((x) => !this.gone.has(x.id)); this.announce(); }
+  stop() { clearTimeout(this.timer); this.timer = null; if (this.watch) this.watch.close(); if (this.db) this.db.close(); this.db = this.watch = null; this.now = []; this.pending.clear(); }
 }
 
 // org.freedesktop.Notifications.Notify(app, replaces, icon, title, body, …), as dbus-monitor writes it: the strings, in order.

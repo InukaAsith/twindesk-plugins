@@ -1167,7 +1167,7 @@ const cardTab = () => ({ music: 'music', focus: 'focus', shelf: 'shelf', live: g
 function drawHome() {
   if (tab !== 'home' || inUse($('home'))) return;
   const p2 = newest(), l = [p2 && newsRow(p2), offer && offerRow()].filter(Boolean), bit = (e, w, name) => { e.classList.add('bit', `h-${name}`); e.style.gridColumn = `span ${w}`; return e; }, line3 = (x) => bit(briefRow(x), 4, x.part), top2 = $('home').scrollTop;
-  const last2 = alerts && !L.private && alerts.list && alerts.list[0], notif = l.find((x) => x.part === 'notif') || (last2 && { part: 'notif', app: { app: last2.appName, icon2: (alerts.icons || {})[last2.app], pkg: last2.app }, title: last2.title || last2.appName, text: `${last2.text || last2.appName}`.replace(/\s+/g, ' '), go: () => { told = last2.id; show('notifs'); } }), rez = l.find((x) => x.part === 'rezume');
+  const last2 = alerts && !L.private && alerts.list && alerts.list[0], notif = l.find((x) => x.part === 'notif') || (last2 && { part: 'notif', app: { app: last2.appName, icon2: alertIcon(last2), pkg: last2.app }, title: last2.title || last2.appName, text: `${last2.text || last2.appName}`.replace(/\s+/g, ' '), go: () => { told = last2.id; show('notifs'); } }), rez = l.find((x) => x.part === 'rezume');
   const has = {
     clock: () => { const e = bit(BOARD.event(), 2, 'event'); e.onclick = () => keep(() => show('today')); return [bit(BOARD.clock(), 2, 'clock'), e]; },
     rezume: () => (rez ? [line3(rez)] : []), notif: () => (notif ? [line3(notif)] : []), media: () => (music ? [bit(BOARD.media(), 4, 'media')] : []), focus: () => (focus ? [bit(BOARD.focus(), 4, 'focus')] : []),
@@ -1701,14 +1701,15 @@ function replyBox(x, sent, id) {
   b.title = 'Send'; b.setAttribute('aria-label', 'Send'); b.onclick = (e) => { e.stopPropagation(); go2(); };
   return el('div', 'answer', box, b);
 }
+const alertIcon = (x) => (alerts.icons || {})[x.device ? x.app : x.id] || '';
 function drawAlerts() {
   const every = (alerts && !L.private && alerts.list) || [], writing = document.activeElement && document.activeElement.id === 'reply', apps = [...new Map(every.map((x) => [x.appName, x])).values()];
   if (onlyApp && !apps.some((x) => x.appName === onlyApp)) onlyApp = '';
-  const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every, iconFor = (x) => (alerts.icons || {})[x.app] || '';
+  const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every;
   $('t-notifs').classList.toggle('empty', !every.length);
   $('n-none').replaceChildren(L.private ? 'Hidden in Privacy mode' : !alerts ? '' : alerts.system ? alerts.why || 'No notifications' : !alerts.phones ? 'Connect a phone to see its notifications' : alerts.off ? 'Your phone’s notifications don’t show on this computer' : 'Nothing new on your phone', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Open in TwinDesk', 'go', () => send('alert', { a: 'on' }))] : []));
   // At the top: which app, and all of them away at once.
-  const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'All'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, iconFor(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
+  const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'All'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, alertIcon(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
   const wipe = every.length > 1 && !offs('notifs', 'clear') && btn('Clear all', '', () => send('alert', { a: 'clear' }));
   $('n-head').replaceChildren(el('div', 'chips', ...chips), ...(wipe ? [wipe] : []));
   $('t-notifs').classList.toggle('headed', !!(chips.length || wipe));
@@ -1723,7 +1724,7 @@ function drawAlerts() {
       const acts = x.actions.filter((a) => !(x.reply && /^reply$/i.test(a.label))).map((a) => btn(a.label, '', () => do2('act', { i: a.i })));
       if (acts.length) more.push(el('div', 'acts', ...acts));
     }
-    const row = el('div', `alert${open2 ? ' open' : ''}`, appSign(x.appName, iconFor(x), x.app), el('div', 'body', head, ...more), side);
+    const row = el('div', `alert${open2 ? ' open' : ''}`, appSign(x.appName, alertIcon(x), x.app), el('div', 'body', head, ...more), side);
     row.dismiss = () => { if (told === x.id) told = ''; do2('dismiss'); };
     return row;
   }));
