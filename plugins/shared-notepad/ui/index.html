@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:">
 <link rel="stylesheet" href="style.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shared notepad</title>
@@ -61,7 +61,10 @@
         <button class="icon-btn" id="dup" type="button" aria-label="Duplicate note" title="Duplicate note">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9M14.5 12v5M12 14.5h5"/></svg>
         </button>
-        <button class="icon-btn" id="export" type="button" aria-label="Export as .txt" title="Export as .txt">
+        <button class="icon-btn" id="attach" type="button" aria-label="Add pictures or files" title="Add pictures or files (or paste, or drop them on the note)" hidden>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.7-8.7a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
+        </button>
+        <button class="icon-btn" id="export" type="button" aria-label="Export" title="Export as .txt, with its files">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
         </button>
         <span class="sep" aria-hidden="true"></span>
@@ -116,9 +119,11 @@
     </div>
 
     <div id="edwrap" hidden>
-      <div id="hl" aria-hidden="true"></div>
-      <textarea id="text" aria-label="Note text" spellcheck="false" placeholder="Start writing… it saves as you type and shows on your other computers."></textarea>
+      <div id="text" class="blank" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text" spellcheck="false" data-hint="Start writing, or paste a picture… it saves as you type and shows on your other computers."></div>
     </div>
+
+    <ul id="files" aria-label="Files in this note" hidden></ul>
+    <input id="pick" type="file" multiple hidden aria-label="Pictures or files to add">
 
     <div id="empty" hidden>
       <svg class="big" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
@@ -133,8 +138,21 @@
       <span id="stats" class="muted small"></span>
       <span id="status" class="small" role="status" aria-live="polite"></span>
     </footer>
+    <div id="dropHere" aria-hidden="true" hidden>Drop to add to this note</div>
   </section>
 </div>
+
+<dialog id="viewer" aria-labelledby="viewName">
+  <div class="view-head">
+    <span id="viewName"></span>
+    <button class="btn small" id="viewSave" type="button">Save a copy</button>
+    <button class="icon-btn small" id="viewClose" type="button" aria-label="Close" title="Close (Esc)">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <img id="viewImg" alt="">
+</dialog>
+<script src="editor.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -258,6 +258,7 @@ function link(a, b) { nodes.get(a).r.links.add(b); nodes.get(b).r.links.add(a); 
   for (const m of html.matchAll(/<button[^>]*>/g)) assert.ok(/aria-label=|>[^<]/.test(m[0] + html.slice(m.index + m[0].length, m.index + m[0].length + 3)) , 'button labelled: ' + m[0]);
   const F = fakeCtx('pc-f', 'F');
   await plugin.activate(F.ctx);
+  assert.ok(!/innerHTML|insertAdjacentHTML|execCommand\('insert/.test(fs.readFileSync(path.join(at, 'editor.js'), 'utf8')), 'the editor builds no HTML');
   const used = [...app.matchAll(/call\('([\w.-]+)'/g)].map((m) => m[1]);
   for (const op of ['get', 'save', 'new', 'delete', 'copy', 'export', 'search', 'duplicate', 'prefs']) assert.ok(used.includes(op), `page uses "${op}"`);
   for (const op of used) assert.ok(F.r.handlers.has(op), `op "${op}" has a ctx.handle`);
