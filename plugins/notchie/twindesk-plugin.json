@@ -1,7 +1,7 @@
 {
   "id": "notchie",
   "name": "Notchie",
-  "version": "2.2.4",
+  "version": "2.3.0",
   "description": "A dynamic island, a notch, or a widget in your taskbar or by your Dock. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -362,6 +362,10 @@
         {
           "value": "glass",
           "label": "Liquid glass"
+        },
+        {
+          "value": "dynamic",
+          "label": "Dynamic glass"
         },
         {
           "value": "custom",

@@ -1,7 +1,7 @@
 {
   "id": "flick",
   "name": "Flick: animations for file drops",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Nine animations for files flicked or dragged to another device: a UFO that brings them, a rocket, a black hole, a portal, a comet, a paper plane, a wave, a thunderstorm and a water bubble, in the colour, size and speed you like.",
   "author": "inukaasith",
   "license": "GPL-3.0",

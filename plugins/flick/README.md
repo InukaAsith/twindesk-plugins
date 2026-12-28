@@ -2,7 +2,7 @@
 
 **Nine animations for files flicked or dragged to another device.**
 
-**Coming with TwinDesk 3.6.** Here is what it looks like:
+Here is what it looks like:
 
 ![The nine animations: UFO, Rocket, Black hole, Portal, Comet, Paper plane, Wave, Thunderstorm and Water bubble](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/styles.png)
 
@@ -27,8 +27,9 @@
 ## What you get
 
 - **Nine scenes**, over the whole screen, with your file in them: its own picture, or how many there are. *Surprise me* takes another one each time.
+- **Its own light and sky for each:** the edge glows and bends in its colour, and the file comes through a portal, a whirlpool, a storm, ice, water or parting clouds.
 - **For dragged files too.** Files you drag across without flicking them can have any of the nine as well, chosen apart: it plays at the edge while the file stays with your pointer.
-- **On your phones too** (TwinDesk 3.6.2): the phones connected to this computer show the same animation, with nothing to install on them.
+- **On your phones too** : the phones connected to this computer show the same animation, with nothing to install on them.
 - **From any side.** They come in where the file does, at any edge or corner, and leave the same way.
 - **Your colour, size and speed**, and how much smoke and how many sparks.
 - **Nothing running between two flicks.** The page that draws is made for a flick and gone a moment after it.

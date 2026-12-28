@@ -15,6 +15,8 @@ It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar
 - **Nothing on?** A greeting, then the time and Notchie.
 - Unread notifications leave a small icon on the closed shape until you look.
 
+- **Dynamic glass** (Appearance › Type › Background): solid black at the edge of the screen, as a notch is, fading into clear liquid glass below.
+
 ## In your taskbar, or by your Dock
 
 ![In your taskbar, by your Dock](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/widget.png)

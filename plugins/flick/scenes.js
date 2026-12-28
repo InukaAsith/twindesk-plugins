@@ -354,7 +354,7 @@ const SCENES = {
 
   // The file folds into a paper plane, loops the loop, and opens again where it lands.
   plane: {
-    colours: ['#ffffff', '#9fd0ff', '#5aa2ff'], time: 1.75, rest: 0.75,
+    colours: ['#ffffff', '#9fd0ff', '#5aa2ff'], time: 1.75, rest: 0.75, needs: ['smoke'],
     way(q, k) {
       const Z = q.Z, r = 118 * Z;
       if (!q.in) { const w = in3(part(k, 0.12, 1)) * 0.85 + part(k, 0.12, 1) * 0.15, p = q.at((q.was ? 0 : 170) * Z + Math.sin(part(k, 0, 0.45) * Math.PI) * 90 * Z - w * 900 * Z); return { x: p.x, y: p.y - Math.sin(k * Math.PI) * 120 * Z }; }
@@ -409,7 +409,7 @@ const SCENES = {
 
   // The sea comes in over the edge with the file on its crest, and draws back without it. Leaving, it takes it along.
   wave: {
-    colours: ['#0a6fd8', '#29c4e8', '#c8fbff'], time: 1.3, rest: 1.05,
+    colours: ['#0a6fd8', '#29c4e8', '#c8fbff'], time: 1.3, rest: 1.05, warm: () => swirl(),
     front(q) {
       const Z = q.Z, far = q.D.x ? Math.abs(q.L.x - q.P.x) : Math.abs(q.L.y - q.P.y), low = q.hold || q.was ? (74 + 12 * Math.sin(q.now * 2.3)) * Z : 0;
       if (q.hold) return low * q.h;
@@ -463,7 +463,7 @@ const SCENES = {
 
   // Clouds gather at the edge, and the file comes down a bolt of lightning.
   storm: {
-    colours: ['#8fb4ff', '#dce8ff', '#a97bff'], time: 0.95, rest: 1.05,
+    colours: ['#8fb4ff', '#dce8ff', '#a97bff'], time: 0.95, rest: 1.05, needs: ['smoke'], tints: [], warm: () => { swirl(); sheet('smoke', '#4c5180'); },
     much(q) { return q.hold ? q.h : (q.was ? 1 : out3(q.k / 0.3)) * (1 - smooth(q.in ? part(q.rest, 0.25, 0.9) : q.rest / 0.5)); },
     file(q) {
       if (q.hold) return held(q);

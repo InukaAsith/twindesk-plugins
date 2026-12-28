@@ -6,7 +6,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const LIGHT = { ufo: '#2bff77', rocket: '#ff2a20' }; // these light up and bend the edge itself; TwinDesk draws that, under the scene
+// The light each has at the edge: TwinDesk draws it under the scene, and bends the screen there.
+const LIGHT = { surprise: '#cfe0ff', ufo: '#2bff77', rocket: '#ff2a20', hole: '#ff9b3d', portal: '#ff7a1f', comet: '#4db8ff', plane: '#a9d2ff', wave: '#29b4f0', storm: '#a98bff', bubble: '#4fc3ff' };
 
 exports.activate = (ctx) => {
   let last = '', lastDrag = '';

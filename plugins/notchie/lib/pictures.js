@@ -4,7 +4,7 @@
 
 const Face = require('../ui/face.js');
 const svg = (body, w = 160, h = 100) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`).toString('base64')}`;
-const COVER = '<linearGradient id="c" x2="1" y2="1"><stop stop-color="#ff9a8b"/><stop offset="1" stop-color="#8a6bf2"/></linearGradient>';
+const COVER = '<linearGradient id="c" x2="1" y2="1"><stop stop-color="#ff9a8b"/><stop offset="1" stop-color="#8a6bf2"/></linearGradient><linearGradient id="v" x2="0" y2="1"><stop offset=".2" stop-color="#000"/><stop offset="1" stop-color="#24283a" stop-opacity=".3"/></linearGradient>';
 const WALL = '<linearGradient id="w" x2="1" y2="1"><stop stop-color="#7fb7ff"/><stop offset="1" stop-color="#c7a5ff"/></linearGradient>';
 const screen = (body) => svg(`<defs>${WALL}${COVER}</defs><rect width="160" height="100" fill="url(#w)"/><rect y="0" width="160" height="100" fill="#fff" opacity=".12"/>${body}`);
 const eyes = (x, y, k = 1, c = '#fff') => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><rect x="-8" y="-6" width="5" height="12" rx="2.5"/><rect x="3" y="-6" width="5" height="12" rx="2.5"/></g>`;
@@ -17,7 +17,7 @@ const cover = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" r
 
 // Mica: the desktop, much blurred, under a tint. Liquid glass: see-through, with light on its edges.
 const MICA = '<linearGradient id="m" x2="1" y2="1"><stop stop-color="#2c3038"/><stop offset="1" stop-color="#352f3b"/></linearGradient><linearGradient id="y" x2="1" y2="1"><stop stop-color="#3d5f8e"/><stop offset="1" stop-color="#755f9c"/></linearGradient>', GLASS = '<linearGradient id="g" x2="0" y2="1"><stop stop-color="#24283a" stop-opacity=".42"/><stop offset="1" stop-color="#24283a" stop-opacity=".42"/></linearGradient>';
-const THEMES = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum: '#2b1738', ocean: '#0b2a3f', acrylic: 'url(#y)', mica: 'url(#m)', glass: 'url(#g)', custom: 'url(#r)' };
+const THEMES = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum: '#2b1738', ocean: '#0b2a3f', acrylic: 'url(#y)', mica: 'url(#m)', dynamic: 'url(#v)', glass: 'url(#g)', custom: 'url(#r)' };
 
 const STYLES = {
   hidden: screen(`<rect x="60" y="4" width="40" height="24" rx="11" fill="#000" opacity=".8"/>${eyes(80, 14, 0.8)}<rect x="68" y="22" width="24" height="2.500" rx="1.200" fill="#fff" opacity=".25"/><rect x="68" y="22" width="15" height="2.500" rx="1.200" fill="#fff"/>`),
@@ -93,7 +93,7 @@ const place = (at) => {
 const { SIZES } = require('./geo.js');
 const size = (id) => { const [k, q] = SIZES[id], z = k * q; return screen(`<g transform="translate(80 50) scale(${(z * 1.05).toFixed(3)})"><rect x="-58" y="-11" width="116" height="22" rx="11" fill="#000"/>${cover(-52, -7, 14)}${dots(38, 0)}${eyes(0, 0, 0.75)}</g>`); };
 const face = (id) => svg(`<rect width="160" height="100" fill="#0b0b0d"/>${id === 'none' ? '<path d="M66 50h28" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>' : `<g transform="translate(20 4) scale(2)">${Face.picture(id, 'happy')}</g>`}`);
-const theme = (id) => { const c = THEMES[id]; return svg(`<defs>${WALL}${MICA}${GLASS}<linearGradient id="r"><stop stop-color="#d6336c"/><stop offset=".35" stop-color="#8a4be0"/><stop offset=".7" stop-color="#2563eb"/><stop offset="1" stop-color="#0e9f6e"/></linearGradient></defs><rect width="160" height="100" fill="url(#w)"/><rect x="30" y="32" width="100" height="36" rx="18" fill="${c}"${id === 'glass' ? ' stroke="#fff" stroke-opacity=".4"' : ''}/>${eyes(80, 50, 1.150, id === 'white' ? '#111' : '#fff')}`); };
+const theme = (id) => { const c = THEMES[id]; return svg(`<defs>${WALL}${MICA}${GLASS}<linearGradient id="r"><stop stop-color="#d6336c"/><stop offset=".35" stop-color="#8a4be0"/><stop offset=".7" stop-color="#2563eb"/><stop offset="1" stop-color="#0e9f6e"/></linearGradient></defs><rect width="160" height="100" fill="url(#w)"/><rect x="30" y="32" width="100" height="36" rx="18" fill="${c}"${['glass', 'dynamic'].includes(id) ? ' stroke="#fff" stroke-opacity=".4"' : ''}/>${eyes(80, 50, 1.150, id === 'white' ? '#111' : '#fff')}`); };
 const RIGHT = {
   dots: `${dots(72, 50).replace(/r="1.6"/g, 'r="4"').replace(/cx="(\d+)"/g, (m, x) => `cx="${80 + (x - 77) * 3}"`)}`,
   pause: '<rect x="68" y="34" width="8" height="32" rx="3" fill="#fff"/><rect x="84" y="34" width="8" height="32" rx="3" fill="#fff"/>',

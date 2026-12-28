@@ -28,7 +28,7 @@ function page() {
   w.requestAnimationFrame = (f) => { cb = f; return 1; };
   w.TwinDesk = { onMessage: (f) => { w.say = f; }, close: () => { w.closed++; } };
   vm.createContext(w);
-  for (const f of ['engine.js', 'water.js', 'scenes.js', 'run.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), w, { filename: f });
+  for (const f of ['engine.js', 'water.js', 'scenes.js', 'backdrop.js', 'swirl.js', 'gate.js', 'run.js']) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), w, { filename: f });
   vm.runInContext('globalThis.names = Object.keys(SCENES); const draw0 = drawFiles; drawFiles = (g, p, Z) => { globalThis.last = { ...p }; draw0(g, p, Z); }', w);
   w.run = (ms, seen) => { for (let i = 0; i < ms / 16; i++) { const f = cb; cb = null; if (!f) return; f(t += 16); if (seen) seen(w.last); assert.equal(depth, 0); } };
   w.idle = () => !cb;

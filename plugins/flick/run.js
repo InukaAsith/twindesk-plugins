@@ -5,7 +5,7 @@
 
 const canvas = document.getElementById('c'), g = canvas.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SPEED = { quick: 1.75, normal: 1.3, slow: 0.9 }, SIZE = { small: 1, normal: 1.38, large: 1.8 }, MUCH = { less: 0.45, normal: 1, more: 1.6 };
+const SPEED = { quick: 1.6, normal: 1.1, slow: 0.8 }, SIZE = { small: 1, normal: 1.38, large: 1.8 }, MUCH = { less: 0.45, normal: 1, more: 1.6 };
 
 let s = null, asked = 0, before = '';
 const go = () => { if (!asked) asked = requestAnimationFrame(frame); };
@@ -23,7 +23,7 @@ function begin(m) {
   for (const n of scene.needs || []) sheet(n);
   canvas.width = m.width;
   canvas.height = m.height;
-  s = { m: { ...m }, scene, c, speed: SPEED[d.speed] || 1, Z: (SIZE[d.size] || 1) * clamp(Math.min(m.width, m.height) / 1080, 0.6, 1.5), phase: m.do, t: 0, h: 0, was: m.do === 'hold', now: 0, last: 0, once: false, end: 0,
+  s = { m: { ...m }, scene, name, c, speed: SPEED[d.speed] || 1, Z: (SIZE[d.size] || 1) * clamp(Math.min(m.width, m.height) / 1080, 0.6, 1.5), phase: m.do, t: 0, h: 0, was: m.do === 'hold', now: 0, last: 0, once: false, end: 0,
     hx: m.x, hy: m.y, x: m.x, y: m.y, L: null, fx: null, gone: 0, wait: 0, near: 0 };
   go();
 }
@@ -72,7 +72,9 @@ function frame(ms) {
     if (s.gone) { q.f.s *= 1 - 0.3 * s.gone; q.f.a *= 1 - s.gone; }
     moveBits(dt);
     g.globalAlpha = 1;
+    backdrop(g, q, s.name, short);
     if (q.rest < short + 0.2) scene.under(g, q);
+    if (FRONT.includes(s.name)) gate(g, q, s.name, scene.time);
     drawBits(g, true);
     drawFiles(g, q.f, Z);
     if (q.rest < short + 0.2) scene.over(g, q);

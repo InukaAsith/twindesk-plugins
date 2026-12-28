@@ -1,1 +1,3 @@
-Nine animations: UFO, Rocket, Black hole, Portal, Comet, Paper plane, Wave, Thunderstorm and Water bubble, with your colour, size and speed.
+- Every animation comes through an opening of its own in the edge, half on each screen: a ringed portal with planets for the UFO and the rocket, a whirlpool for the wave, a turning storm with lightning, a swell of water for the bubble, ice for the comet, and clouds that part for the paper plane. It breaks up behind the file.
+- The edge glows, and the screen bends there, in each animation's own colour. On Android and iPhone too, from TwinDesk 3.6.3.
+- New pictures to choose from.

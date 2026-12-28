@@ -363,13 +363,14 @@ $('lock').onclick = () => send('lock', { on: !L.locked });
 
 // ---- what it is made of. All of it stands still: a colour, or a tiny picture of the desktop under a tint (Mica), or light on its
 // edges (Liquid glass). Nothing is blurred and nothing behind it is looked at ----
-const COLOURS = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum: '#2b1738', ocean: '#0b2a3f', glass: '#1a1c24' };
+const COLOURS = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum: '#2b1738', ocean: '#0b2a3f', glass: '#1a1c24', dynamic: '#000000' };
 const PANEL = { windows: ['#232323', '#f3f3f3'], mac: ['#1d1e26', '#e9eaf0'], gnome: ['#303034', '#fafafb'], kde: ['#2a2e32', '#eff0f1'] };
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 let desk = ''; // the picture that is set
 function material() {
-  const p = L.paint, win11 = !!L.real, mica = !win11 && (widget() ? L.kind === 'windows' && ['acrylic', 'mica'].includes(W().wPanel) : ['mica', 'acrylic'].includes(L.theme)), glass = widget() ? L.kind === 'mac' : L.theme === 'glass';
-  if (glass && L.tone === 'auto' && bright !== null) L.light = bright; // as Apple's own: it goes with what is behind it
+  const p = L.paint, win11 = !!L.real, mica = !win11 && (widget() ? L.kind === 'windows' && ['acrylic', 'mica'].includes(W().wPanel) : ['mica', 'acrylic'].includes(L.theme)), dynamic = !widget() && L.theme === 'dynamic', glass = widget() ? L.kind === 'mac' : dynamic || L.theme === 'glass';
+  if (dynamic) L.light = false; // black where it begins, so its words are white whatever is behind it
+  if (glass && !dynamic && L.tone === 'auto' && bright !== null) L.light = bright; // as Apple's own: it goes with what is behind it
   const same = widget() && L.kind === 'windows' && L.match; // the taskbar's own colour, or one that was picked
   const hex = same || (win11 || (glass && !widget()) ? (L.light ? '#f3f3f3' : glass ? '#1d1e26' : '#1c1c1c') : widget() ? PANEL[L.kind][L.light ? 1 : 0] : mica ? (L.light ? '#f3f3f3' : '#1c1b1b') : L.theme === 'custom' ? p.colour : COLOURS[L.theme] || '#000000'), [r, g, b] = rgb(hex);
   body.classList.toggle('real', win11); if (!glass) clearGlass();
@@ -378,7 +379,9 @@ function material() {
   const gt = rgb(L.glassTint), clear2 = L.glassTint === '#24283a'; body.style.setProperty('--gt', clear2 && L.light ? '250, 250, 253' : gt.join(', '));
   const see = widget() || mica || glass || win11 ? 0 : p.clear;
   body.classList.toggle('t-white', (r * 299 + g * 587 + b * 114) / 1000 > 150);
-  body.classList.toggle('mica', mica && !!p.desktop); body.classList.toggle('glass', glass);
+  body.classList.toggle('mica', mica && !!p.desktop); body.classList.toggle('glass', glass); body.classList.toggle('dynamic', dynamic);
+  // Dynamic glass: black at the edge of the screen it hangs from, clear glass at the other end.
+  body.style.setProperty('--from', L.aside ? (L.place.endsWith('left') ? 'to right' : 'to left') : L.place.startsWith('bottom') ? 'to top' : 'to bottom');
   body.style.setProperty('--solid', hex); body.style.setProperty('--bg', see ? `rgba(${r}, ${g}, ${b}, ${1 - see / 100})` : hex);
   body.style.setProperty('--glass', String(Math.round(L.glass * 0.9) / 100));
   body.style.setProperty('--tint', `rgba(${r}, ${g}, ${b}, 0.91)`);
@@ -426,7 +429,7 @@ function mat(b) {
   const r = b && { x: b.x * k, y: b.y * k - up2, w: b.w * k, h: b.h * k + up2 }, key = JSON.stringify(r);
   if (key !== lastMat) { lastMat = key; send('mat', { r }); }
 }
-const wantsGlass = () => !L.real && (widget() ? L.kind === 'mac' : L.theme === 'glass');
+const wantsGlass = () => !L.real && (widget() ? L.kind === 'mac' : ['glass', 'dynamic'].includes(L.theme));
 function wantShot(old = 1500) { if (L && wantsGlass() && !document.hidden && performance.now() - glassAt > old) { glassAt = performance.now(); send('grab'); } }
 function clearGlass() { shotAt = null; bright = null; body.classList.remove('shot'); }
 // The picture of what is behind: blurred once, here. Where Notchie itself was in it, what is beside it is drawn over.

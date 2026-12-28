@@ -184,7 +184,7 @@ exports.activate = (ctx) => {
   // Windows' own material, where it is wanted and there is one.
   const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
   // Liquid glass: what is behind it, looked at as it rests, as the pointer comes and as another app comes to the front.
-  const glassy = () => !careful && (G.widget(s) ? kind() === 'mac' : s.theme === 'glass');
+  const glassy = () => !careful && (G.widget(s) ? kind() === 'mac' : ['glass', 'dynamic'].includes(s.theme));
   // Intel's drivers from before 2022 (27.x and older) take Windows down with them now and then (video errors 0x113, 0x116). With one of
   // those nothing stands behind Notchie, the screen isn't looked at, and nothing is drawn again and again.
   async function driver() {
