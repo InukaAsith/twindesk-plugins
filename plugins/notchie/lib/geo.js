@@ -131,4 +131,13 @@ function cut(s, r, notch, win) {
   return { x, y, width, height };
 }
 
-module.exports = { FULL, PANE, BESIDE, aside, widget, bar, PLACES, SIZES, scale, rest, full, place, notchOf, styleOf, displayOf, cut, area, spot, room, dropped, here };
+// The same place, f times as large: larger text in the system's settings makes a Wayland window that much larger than it was asked to
+// be (f: what it is drawn at, over the display's own scale). It grows from the edge or corner it is at, and stays on the display.
+function grown(r, at, f, d) {
+  const width = Math.round(r.width * f), height = Math.round(r.height * f), mid = ['left', 'right'].includes(at);
+  let x = at.endsWith('left') ? r.x : at.endsWith('right') ? r.x + r.width - width : r.x + (r.width - width) / 2, y = mid ? r.y + (r.height - height) / 2 : at.startsWith('bottom') ? r.y + r.height - height : r.y;
+  if (d) { x = Math.max(d.x, Math.min(d.x + d.width - width, x)); y = Math.max(d.y, Math.min(d.y + d.height - height, y)); }
+  return { x: Math.round(x), y: Math.round(y), width, height };
+}
+
+module.exports = { grown, FULL, PANE, BESIDE, aside, widget, bar, PLACES, SIZES, scale, rest, full, place, notchOf, styleOf, displayOf, cut, area, spot, room, dropped, here };

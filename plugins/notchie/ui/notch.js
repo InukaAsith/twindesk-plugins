@@ -2146,4 +2146,6 @@ const HEAR = {
 TwinDesk.onMessage((m) => { if (m && Object.hasOwn(HEAR, m.t)) HEAR[m.t](m); });
 document.addEventListener('visibilitychange', () => { if (!L) return; turns(); face.show(!document.hidden && mode !== 'away' && faceAt.style.opacity !== '0'); waving(); tick(); });
 if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => { if (music || mode === 'tray') send('sound'); }); // headphones on or off
+// What it is drawn at: the display's scale, and on Linux the system's larger text (lib/wayland.js).
+(function drawnAt() { send('dpr', { v: devicePixelRatio }); matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', drawnAt, { once: true }); })();
 send('ready');

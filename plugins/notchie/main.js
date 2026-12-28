@@ -166,7 +166,7 @@ exports.activate = (ctx) => {
     own(windows().find((w) => !had.includes(w)), mine);
     mine.on('message', (m) => { if (win === mine) Promise.resolve(got(m)).catch(tell); });
     mine.on('drop', dropped);
-    mine.on('shown', () => { if (win !== mine) return; wayland.settle(at); blue.hook(); });
+    mine.on('shown', () => { if (win !== mine) return; wayland.settle(placed); blue.hook(); });
     // Not closed by us: it comes back.
     mine.on('closed', () => { if (win !== mine) return; win = null; ctx.after(2000, () => { if (!win) reopen(); }); });
     if (!mine.shape({ x: 0, y: 0, width: 1, height: 1 })) mine.place({ width: 1, height: 1 }); // nothing of it until its page says what shows
@@ -217,15 +217,18 @@ exports.activate = (ctx) => {
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
   const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
   const reopen = () => open().catch((e) => ctx.log(`window: ${e.message}`));
-  let cutTo = null;
+  let cutTo = null, dpr = 0;
+  // Wayland cuts no window: there it is as big as what shows of it, and what is under the rest can be clicked.
+  const placed = () => { const c = cutTo || { x: 0, y: 0, width: at.width, height: at.height }; return { x: at.x + c.x, y: at.y + c.y, width: c.width, height: c.height, place: at.place, dpr, display: G.displayOf(displays, s) }; };
   const shape = (r) => {
     if (!win) return;
     hadShape = r;
     const c = cutTo = r && G.cut(s, r, notch, at);
+    if (wayland.moves) { const r2 = placed(); win.place({ width: r2.width, height: r2.height }); wayland.put(r2); return; }
     if (!win.shape(c)) win.place({ at: spot(c), ...(c ? { width: c.width, height: c.height } : { width: at.width, height: at.height }) }); // a Mac: sized, kept at its edge
   };
   // To its place, without closing it.
-  const settle = () => { where(); if (!win) return; win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); wayland.put(at); keepUp(); if (cutTo) shape(hadShape); back.again(); say(look()); };
+  const settle = () => { where(); if (!win) return; if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); back.again(); say(look()); };
   let hadShape = null, grabSoon = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
@@ -239,7 +242,7 @@ exports.activate = (ctx) => {
   // Dragged (Position › Custom): the window follows the pointer, and where it is let go is its place.
   function moveTo(m) {
     if (!win || !custom() || s.lock || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
-    if (wayland.kind) { if (!m.end || !wayland.moves || !Number.isFinite(m.dx) || !Number.isFinite(m.dy)) return; m = { ...m, x: at.x + m.dx, y: at.y + m.dy }; } // it knows only how far it was dragged
+    if (wayland.kind) { if (!m.end || !wayland.moves || !Number.isFinite(m.dx) || !Number.isFinite(m.dy)) return; m = { ...m, x: at.x + m.dx * wayland.factor, y: at.y + m.dy * wayland.factor }; } // it knows only how far it was dragged
     const widget = G.widget(s); // it goes along its bar
     if (!m.end) { win.place({ at: { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) } }); back.again(); return; }
     const r = { x: m.x + m.px, y: m.y + m.py, width: m.w, height: m.h }, cx = r.x + r.width / 2, cy = r.y + r.height / 2;
@@ -534,6 +537,7 @@ exports.activate = (ctx) => {
   }
   async function got(m) {
     switch (m && m.t) {
+      case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
       case 'ready': up = true; all(); say({ t: 'full', on: covered }); return step();
       case 'shape': return shape(m.r);
       case 'tuck': return away(m.on === true);

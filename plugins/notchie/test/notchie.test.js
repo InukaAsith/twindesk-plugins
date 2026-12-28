@@ -263,6 +263,31 @@ test('Wayland: which desktop can place it, and what each is told', () => {
   none.put(r); assert.ok(/X11/.test(none.said) && !none.busy);
 });
 
+test('Wayland: Hyprland in Lua and before it, larger text, and a window no bigger than what shows', async () => {
+  const { Wayland } = require('../lib/wayland.js'), G = require('../lib/geo.js');
+  // As in TwinDesk #871: a display at scale 1, text at 1.3636, Notchie at the top middle.
+  const display = { x: 0, y: 1105, width: 1920, height: 1080 }, full = { x: 707, y: 1105, width: 506, height: 375, place: 'top', dpr: 1.3636, display };
+  const hypr = (answer, scale = 1) => { const did = [], w = new Wayland({ platform: 'linux', pid: 7, env: { WAYLAND_DISPLAY: 'w', HYPRLAND_INSTANCE_SIGNATURE: 'x' }, exec: async (file, args) => { did.push(args); return args[0] === 'clients' ? JSON.stringify([{ pid: 7, title: 'TwinDesk', address: '0x1' }, { pid: 7, title: 'Notchie', address: '0xa' }]) : args[0] === 'monitors' ? JSON.stringify([{ ...display, scale, transform: 0 }]) : answer(args); } }); return [w, did]; };
+  const idle = async (w) => { for (let i = 0; i < 50 && (w.busy || w.next); i++) await new Promise((ok) => { setTimeout(ok, 2); }); };
+  const [w, did] = hypr((a) => (a[0] === 'eval' ? 'ok\n' : 'error')); w.put(full); await idle(w);
+  let lua = did.at(-1)[1];
+  assert.ok(lua.includes('resize({ window = "address:0xa", x = 690, y = 511 })') && lua.includes('move({ window = "address:0xa", x = 615, y = 1105 })'), lua);
+  for (const p of ['border_size', 'no_blur', 'no_shadow', 'hyprbars:no_bar']) assert.ok(lua.includes(`prop = "${p}"`), p);
+  assert.strictEqual(615 + 690 / 2, 960, 'in the middle');
+  const n = did.length; w.put({ ...full, x: 921, width: 78, height: 28 }); await idle(w); lua = did.at(-1)[1];
+  assert.ok(did.length === n + 1 && lua.includes('x = 106, y = 38') && lua.includes('x = 907, y = 1105') && !lua.includes('set_prop'), 'closed: only as big as it is, in one call');
+  // A display that is scaled is no larger text.
+  const [w2, did2] = hypr(() => 'ok', 1.3636); w2.put(full); await idle(w2); assert.ok(did2.at(-1)[1].includes('x = 506, y = 375'));
+  // Settings in the older form: eval isn't known, and is not asked for again.
+  const [w3, did3] = hypr((a) => (a[0] === 'eval' ? 'unknown request' : 'ok\nok\nok\nok')); w3.put(full); await idle(w3);
+  assert.ok(did3.some((a) => /resizewindowpixel exact 690 511,address:0xa/.test(a[1])) && did3.some((a) => /no_blur 1/.test(a[1])) && !w3.said);
+  const m = did3.length; w3.put(full); await idle(w3); assert.ok(did3.length === m + 1 && did3.at(-1)[0] === '--batch');
+  // Neither: it says why.
+  const [w4] = hypr(() => 'no such thing'); w4.put(full); await idle(w4); assert.ok(/no such thing/.test(w4.said));
+  assert.deepStrictEqual([G.grown({ x: 100, y: 0, width: 100, height: 50 }, 'top-right', 2), G.grown({ x: 0, y: 950, width: 100, height: 50 }, 'bottom-left', 2, { x: 0, y: 0, width: 1000, height: 1000 }), G.grown({ x: 0, y: 400, width: 40, height: 200 }, 'left', 1.5)],
+    [{ x: 0, y: 0, width: 200, height: 100 }, { x: 0, y: 900, width: 200, height: 100 }, { x: 0, y: 350, width: 60, height: 300 }]);
+});
+
 test('this computer’s notifications: what a toast says', () => {
   const { System, toast } = require('../lib/system.js');
   assert.deepStrictEqual([System.on('win'), System.on('mac')], [true, false]);
