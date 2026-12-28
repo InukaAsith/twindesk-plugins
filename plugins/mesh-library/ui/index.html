@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src td-stream: data:">
+<link rel="stylesheet" href="style.css">
+<title>Mesh Library</title>
+</head>
+<body>
+<div id="app">
+  <nav id="side" aria-label="Library"></nav>
+  <header id="top">
+    <div class="search">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" type="search" aria-label="Search" title="Search (Ctrl+F)" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="scopes" role="group" aria-label="Where to look" hidden></div>
+    <div id="note" role="status" hidden></div>
+  </header>
+  <main id="main">
+    <div id="head">
+      <button id="back" class="icon-btn" type="button" aria-label="Back" title="Back (Esc)" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div id="pic" hidden></div>
+      <div class="head-words"><div id="kind" class="small muted"></div><h2 id="title"></h2><p id="sub" class="muted small"></p></div>
+      <div id="acts"></div>
+    </div>
+    <div id="listBox">
+      <div id="cols" hidden></div>
+      <div class="scroller"><div id="list" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Songs"><div id="space"></div></div><div id="rail" aria-hidden="true" hidden></div><div id="bubble" aria-hidden="true"></div></div>
+    </div>
+    <div id="page" hidden></div>
+    <div id="panel" hidden></div>
+    <div id="empty" hidden><h3 id="emptyTitle"></h3><p id="emptyText" class="muted"></p><button id="emptyBtn" class="btn primary" type="button"></button></div>
+    <div id="picked" role="toolbar" aria-label="Chosen songs" hidden></div>
+  </main>
+  <section id="stage" aria-label="What plays" hidden></section>
+  <aside id="queue" aria-label="Queue" hidden></aside>
+  <footer id="bar">
+    <div class="now">
+      <button id="art" type="button" aria-label="Show what plays large" title="Show what plays large" aria-expanded="false"></button>
+      <div class="words"><div id="nowTitle" class="one"></div><div id="nowWho" class="one muted small"></div></div>
+      <button id="like" class="icon-btn small heart" type="button" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M12 20C5 15.5 3 12 3 8.8A4.6 4.6 0 0 1 7.6 4.2c1.9 0 3.4 1 4.4 2.6 1-1.6 2.5-2.6 4.4-2.6A4.6 4.6 0 0 1 21 8.8C21 12 19 15.5 12 20z"/></svg></button>
+    </div>
+    <div class="mid">
+      <div class="keys">
+        <button id="mix" class="icon-btn small" type="button" aria-pressed="false" aria-label="Shuffle" title="Shuffle"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+        <button id="prev" class="icon-btn" type="button" aria-label="Previous" title="Previous"><svg class="ico fill" viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button>
+        <button id="play" class="icon-btn big" type="button" aria-label="Play" title="Play (Space)"><svg class="ico fill" viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+        <button id="next" class="icon-btn" type="button" aria-label="Next" title="Next"><svg class="ico fill" viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button>
+        <button id="rep" class="icon-btn small" type="button" aria-pressed="false" aria-label="Repeat" title="Repeat"><svg class="ico" viewBox="0 0 24 24"><path d="M5 11V9a3 3 0 0 1 3-3h11M16 3l3 3-3 3M19 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></svg><b id="repOne" hidden>1</b></button>
+      </div>
+      <div class="seek"><span id="pos" class="small muted">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="len" class="small muted">0:00</span></div>
+    </div>
+    <div class="end">
+      <button id="dev" type="button" aria-haspopup="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="devIcon" d=""/></svg><span id="devName" class="one"></span></button>
+      <div class="vol"><button id="mute" class="icon-btn small" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path id="muteIcon" d=""/></svg></button><input id="vol" type="range" min="0" max="100" aria-label="Volume"></div>
+      <button id="queueBtn" class="icon-btn" type="button" aria-pressed="false" aria-label="Queue" title="Queue"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 11h16M4 16h9M17 14v6l4-3z"/></svg><span id="queueN" hidden></span></button>
+    </div>
+  </footer>
+</div>
+<div id="menu" role="menu" hidden></div>
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<div id="ghost" aria-hidden="true"></div>
+<div id="toast" role="status" hidden></div>
+<script src="kit.js"></script>
+<script src="manage.js"></script>
+<script src="pages.js"></script>
+<script src="queue.js"></script>
+<script src="stage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
