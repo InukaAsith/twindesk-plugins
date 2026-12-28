@@ -27,6 +27,8 @@
 ## What you get
 
 - **Nine scenes**, over the whole screen, with your file in them: its own picture, or how many there are. *Surprise me* takes another one each time.
+- **For dragged files too.** Files you drag across without flicking them can have any of the nine as well, chosen apart: it plays at the edge while the file stays with your pointer.
+- **On your phones too** (TwinDesk 3.6.2): the phones connected to this computer show the same animation, with nothing to install on them.
 - **From any side.** They come in where the file does, at any edge or corner, and leave the same way.
 - **Your colour, size and speed**, and how much smoke and how many sparks.
 - **Nothing running between two flicks.** The page that draws is made for a flick and gone a moment after it.
@@ -37,8 +39,8 @@ In TwinDesk 3.6 or later: Plugins › Browse, then Install. Restart TwinDesk to 
 
 ## Use it
 
-File Sharing › Settings › Flick animations: pick one, then press *Sending* or *Receiving* to see it at the nearest side of the screen.
-*TwinDesk's own* brings the usual light back. To have none at all, set *Animation* to *None* in the card above it.
+File Sharing › Settings › Flick animations: pick one, then press *Sending*, *Receiving* or *Dragging* to see it at the nearest side of the screen.
+*TwinDesk's own* brings the usual light back. To have none at all, set *Animation* to *None* in the card under it.
 
 ## Limits
 

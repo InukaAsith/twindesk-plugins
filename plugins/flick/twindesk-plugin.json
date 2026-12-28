@@ -1,7 +1,7 @@
 {
   "id": "flick",
   "name": "Flick: animations for file drops",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Nine animations for files flicked or dragged to another device: a UFO that brings them, a rocket, a black hole, a portal, a comet, a paper plane, a wave, a thunderstorm and a water bubble, in the colour, size and speed you like.",
   "author": "inukaasith",
   "license": "GPL-3.0",
@@ -12,7 +12,10 @@
   "needs": ["flick"],
   "contributes": { "cards": [{ "id": "style", "page": "files", "tab": "settings", "title": "Flick animations" }] },
   "settings": [
-    { "key": "style", "type": "choice", "label": "Animation", "hint": "For this computer only", "default": "ufo", "options": [
+    { "key": "style", "type": "choice", "label": "Animation", "hint": "On this computer and the phones connected to it", "default": "ufo", "options": [
+      { "value": "none", "label": "TwinDesk’s own" }, { "value": "surprise", "label": "Surprise me" }, { "value": "ufo", "label": "UFO" }, { "value": "rocket", "label": "Rocket" }, { "value": "hole", "label": "Black hole" },
+      { "value": "portal", "label": "Portal" }, { "value": "comet", "label": "Comet" }, { "value": "plane", "label": "Paper plane" }, { "value": "wave", "label": "Wave" }, { "value": "storm", "label": "Thunderstorm" }, { "value": "bubble", "label": "Water bubble" }] },
+    { "key": "drag", "type": "choice", "label": "When dragging files", "hint": "Files you drag over the edge without flicking them", "default": "none", "options": [
       { "value": "none", "label": "TwinDesk’s own" }, { "value": "surprise", "label": "Surprise me" }, { "value": "ufo", "label": "UFO" }, { "value": "rocket", "label": "Rocket" }, { "value": "hole", "label": "Black hole" },
       { "value": "portal", "label": "Portal" }, { "value": "comet", "label": "Comet" }, { "value": "plane", "label": "Paper plane" }, { "value": "wave", "label": "Wave" }, { "value": "storm", "label": "Thunderstorm" }, { "value": "bubble", "label": "Water bubble" }] },
     { "key": "colour", "type": "color", "label": "Colour", "default": "own", "options": [

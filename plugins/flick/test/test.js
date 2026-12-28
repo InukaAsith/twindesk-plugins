@@ -37,7 +37,8 @@ function page() {
 
 const w = page();
 assert.deepEqual(options('style'), ['none', 'surprise', ...w.names]);
-for (const v of options('style')) assert(fs.statSync(path.join(dir, 'pictures', v + '.png')).size < 24e3, 'its picture');
+assert.deepEqual(options('drag'), options('style'));
+for (const v of options('style')) for (const of of ['', 'drag']) assert(fs.statSync(path.join(dir, 'pictures', of, v + '.png')).size < 24e3, 'its picture');
 const W = 1920, H = 1080, sides = { left: [0, 1, 0], right: [1, -1, 0], top: [0, 0, 1], bottom: [1, 0, -1] };
 const event = (side, at, o) => { const [far, dx, dy] = sides[side], x = dx ? far * W : at * W, y = dx ? at * H : far * H; return { side, at, x, y, dx, dy, width: W, height: H, land: { x: x + dx * 520, y: y + dy * 389 }, count: 2, files: [{ name: 'a.jpg', thumb: 'x' }, { name: 'b', dir: true }], drag: false, leaving: false, ...o }; };
 for (const style of w.names) for (const side of Object.keys(sides)) for (const at of [0, 0.4, 1]) for (const size of side === 'left' ? options('size') : ['normal']) {
@@ -72,14 +73,19 @@ for (const style of [...w.names, 'surprise']) {
 }
 
 // The plugin: one scene for each change, none for TwinDesk's own.
-const calls = [], card = {}, ops = {};
-let settings = { style: 'ufo', colour: 'own', size: 'normal', speed: 'normal', much: 'normal' }, changed;
-require('../main.js').activate({ settings: () => settings, save: (o) => { settings = { ...settings, ...o }; changed(); }, handle: (n, f) => { ops[n] = f; }, onSettings: (f) => { changed = f; }, flick: { set: (s) => calls.push(s), why: () => '', preview: () => {} }, ui: { refresh() {}, card: (_id, f) => { card.rows = f; } } });
+const calls = [], drags = [], card = {}, ops = {};
+let settings = { style: 'ufo', drag: 'none', colour: 'own', size: 'normal', speed: 'normal', much: 'normal' }, changed;
+require('../main.js').activate({ settings: () => settings, save: (o) => { settings = { ...settings, ...o }; changed(); }, handle: (n, f) => { ops[n] = f; }, onSettings: (f) => { changed = f; }, flick: { set: (s) => calls.push(s), setDrag: (s) => drags.push(s), why: () => '', preview: () => {} }, ui: { refresh() {}, card: (_id, f) => { card.rows = f; } } });
 changed();
-assert.deepEqual(calls, [{ html: 'scene.html', data: settings, light: '#2bff77' }]);
+const { drag: _d, ...look } = settings;
+assert.deepEqual(calls, [{ html: 'scene.html', data: look, light: '#2bff77' }]);
+assert.deepEqual(drags, [null]);
 assert.equal(card.rows().rows[0].pick.options.length, 11);
-assert(card.rows().rows[0].pick.options.every((o) => o.image.startsWith('data:image/png;base64,') && o.image.length < 32 * 1024));
+for (const n of [0, 1]) assert(card.rows().rows[n].pick.options.every((o) => o.image.startsWith('data:image/png;base64,') && o.image.length < 32 * 1024));
 ops.style({ value: 'none' });
 assert.equal(calls[1], null);
-assert.equal(card.rows().rows.length, 2);
+assert.equal(card.rows().rows.length, 3);
+for (const value of options('drag').slice(1)) { ops.drag({ value }); assert.equal(drags.pop().data.style, value); }
+assert.equal(calls.length, 2, 'the flick keeps its own');
+assert.equal(card.rows().rows.length, 7);
 console.log('flick: ok');
