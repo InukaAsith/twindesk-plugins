@@ -78,7 +78,7 @@ exports.activate = (ctx, deps = {}) => {
       if (!present(device)) throw new Error('This phone is not connected.');
       let runId;
       try { ({ runId } = await engine.start({ instruction, apps: apps.map((a) => a.id) })); } catch (e) { throw new Error(START_ERRORS[e.code] || START_ERRORS.bad_reply); }
-      job = new Job(env(device), { device, runId, apps, poll: deps.poll, wait: deps.wait });
+      job = new Job(env(device), { device, runId, apps, poll: deps.poll, wait: deps.wait, grace: deps.grace });
       job.run();
       history({ kind: 'job', length: instruction.length, decision: 'started' });
       // Locked, switched off or gone while it started.

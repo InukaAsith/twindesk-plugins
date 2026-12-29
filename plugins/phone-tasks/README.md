@@ -18,7 +18,9 @@ cost money.** It is off until you turn it on.
 ## Rules it keeps
 
 - Only the phone that started a job can allow its steps. Any phone you let use the plugin can stop it.
-- Only a clear Allow counts. No answer means no. A locked Mac or a lost phone stops the job.
+- Only a clear Allow counts. No answer means no. A locked Mac stops the job at once.
+- A phone that drops has 30 seconds to come back. Meanwhile no step is allowed, but the job can still read the
+  screen of the apps you picked. Then the job stops.
 - Only the apps you picked, by their Mac bundle ID. Password boxes are refused. Password apps, terminals, System
   Settings, TwinDesk and OpenSkydive can't be picked.
 - The key stays on the Mac, and is sent only to a service that the signed OpenSkydive app started.

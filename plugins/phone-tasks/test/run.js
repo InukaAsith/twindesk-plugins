@@ -303,6 +303,55 @@ test('a lost phone stops the job', async (w) => {
   assert.equal(w.engine.approvals.length, 0);
 });
 
+const away = (w) => w.phones.splice(0, 1)[0];
+const back = (w, p) => w.phones.unshift(p);
+
+test('a phone gone for a moment keeps the job, and the question is asked again', async (w) => {
+  await w.start();
+  const { id } = await w.step('click', { element: 2 });
+  const p = away(w);
+  await tick(80);
+  assert.equal(w.engine.stops.length, 0);
+  back(w, p);
+  const m = await until(() => w.asks()[1], 'the question again');
+  w.press('ph1', m.i, true);
+  await answered(w);
+  assert.deepEqual(w.engine.approvals, [{ id, allow: true }]);
+  assert.equal(w.engine.stops.length, 0);
+}, { grace: 2000 });
+
+test('a yes that arrives while the phone is gone allows nothing, and no step is answered', async (w) => {
+  await w.start();
+  const { m } = await w.step('click', { element: 2 });
+  const p = away(w);
+  w.press('ph1', m.i, true);
+  await tick(80);
+  w.engine.ask('click', { element: 3 }, { target: '3 button 7' });
+  await tick(80);
+  assert.equal(w.engine.approvals.length, 0);
+  assert.equal(w.engine.stops.length, 0);
+  back(w, p);
+  await until(() => w.asks()[1], 'the question again');
+  assert.equal(w.engine.approvals.length, 0);
+}, { grace: 2000 });
+
+test('a Deny that arrives while the phone is gone is not passed on either', async (w) => {
+  await w.start();
+  const { m } = await w.step('click', { element: 2 });
+  away(w);
+  w.press('ph1', m.i, false);
+  await tick(80);
+  assert.equal(w.engine.approvals.length, 0);
+}, { grace: 2000 });
+
+test('a locked Mac stops the job at once while the phone is gone', async (w) => {
+  await w.start();
+  away(w);
+  await tick(50);
+  w.locked = 'locked';
+  await until(() => w.engine.stops.length, 'a stop', 500);
+}, { grace: 5000 });
+
 test('409: the engine is busy', async (w) => {
   w.engine.busy = true;
   await assert.rejects(w.start(), /busy with another job/);

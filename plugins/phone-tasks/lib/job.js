@@ -19,8 +19,9 @@ const WHY = {
 
 // env: {engine, locked(), present(), pageOpen(), ask(card, ms), changed(), history(entry), after(ms, fn)}
 class Job {
-  constructor(env, { device, runId, apps, poll = 700, wait = 120000 }) {
-    Object.assign(this, { env, device, runId, apps, poll, wait });
+  constructor(env, { device, runId, apps, poll = 700, wait = 120000, grace = 30000 }) {
+    Object.assign(this, { env, device, runId, apps, poll, wait, grace });
+    this.awaySince = 0; // when the phone dropped; 0: it is here
     this.state = 'running'; // running | done | error | stopped | timeout
     this.text = '';
     this.why = '';
@@ -38,16 +39,23 @@ class Job {
     if (this.running) this.cancel = this.env.after(ms, () => this.tick().then(() => this.next(this.poll)));
   }
 
-  async guard() {
-    if ((await this.env.locked()) !== false) return 'locked';
-    if (this.env.present() !== true) return 'phone_lost';
-    return '';
+  // A dropped phone gets `grace` to come back. Until it does, no step is answered and none is asked.
+  away() {
+    if (this.env.present() === true) {
+      // A notification sent before the drop may be gone, so it is sent again.
+      if (this.awaySince && this.question) this.question.asked = false;
+      this.awaySince = 0;
+      return false;
+    }
+    this.awaySince ||= Date.now();
+    return true;
   }
 
   async tick() {
     try {
-      const bad = await this.guard();
-      if (bad) return await this.stop(bad);
+      if ((await this.env.locked()) !== false) return await this.stop('locked');
+      const away = this.away();
+      if (away && Date.now() - this.awaySince >= this.grace) return await this.stop('phone_lost');
       const s = await this.env.engine.status(this.runId);
       if (!this.running) return;
       const picked = this.apps.map((a) => a.id.toLowerCase());
@@ -80,7 +88,7 @@ class Job {
     const step = pending.find((p) => !p || !this.decided.has(p.approval_id));
     if (step === undefined) return;
     const v = safety.judge(step, { apps: this.apps, locked: await this.env.locked(), present: this.env.present() });
-    if (!this.running) return;
+    if (!this.running || v.why === 'phone_lost') return; // dropped just now: the next tick waits for it
     if (v.verdict === 'stop') return this.stop(v.why);
     if (v.verdict === 'deny') {
       this.decided.add(step.approval_id);
@@ -108,19 +116,24 @@ class Job {
   async answer(id, value) {
     const q = this.question;
     if (!this.running || !q || q.card.id !== id || this.decided.has(id)) return false;
+    if (this.env.present() !== true) return false; // nothing counts while the phone is away
     this.decided.add(id);
     this.question = null;
     const yes = safety.allowed(value) && Date.now() < q.deadline;
     try {
       if (yes) {
-        const bad = await this.guard(); // again, at the last moment
-        if (bad) { await this.stop(bad); return false; }
+        if ((await this.env.locked()) !== false) { await this.stop('locked'); return false; } // again, at the last moment
         if (!this.running) return false;
+        if (this.env.present() !== true) { // dropped during that check: ask again later
+          this.decided.delete(id);
+          this.question = q;
+          return false;
+        }
         this.allowed++;
       }
       this.env.history({ ...safety.record(q.raw), decision: yes ? 'allowed' : 'denied' });
       // A lock or a Stop while the engine was being checked turns a yes into a no.
-      const taken = await this.env.engine.approve(this.runId, id, () => yes && this.running);
+      const taken = await this.env.engine.approve(this.runId, id, () => yes && this.running && this.env.present() === true);
       if (yes && !taken) this.allowed--;
     } catch (e) {
       await this.stop(WHY[e && e.code] ? e.code : 'unknown_state');
