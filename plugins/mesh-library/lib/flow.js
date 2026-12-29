@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Everything big that comes from another computer goes through here, so that the library never fills the line: the pointer
 // and the keyboard use the same one. One piece at a time from each computer, the most needed first; each piece only as big
 // as arrives quickly, smaller as soon as the line slows down, and a pause after each for the others.

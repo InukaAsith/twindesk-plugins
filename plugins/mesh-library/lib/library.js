@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The library itself: this computer's folders and what is in them, the lists of the other computers, playlists and
 // corrections, and every question the page asks. Runs in a thread of its own (worker.js), so that reading 30,000 songs never
 // holds up the pointer. Music files are only ever read.

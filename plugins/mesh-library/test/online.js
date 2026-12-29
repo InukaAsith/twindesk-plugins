@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Looking details up, against made-up answers: what goes out, what is taken over, what is left to the person.
 'use strict';
 
@@ -46,7 +46,7 @@ const rec = (title, artist, length, o = {}) => ({ id: 'x', score: 100, title, le
   const r = get('rayando'); assert.deepStrictEqual([r.t, r.a], ['Rayando el sol', 'Maná'], 'title and artist put the right way');
   const b = get('puesta'); assert.deepStrictEqual([b.t, b.b], ['Bien "puesta" \\ aquí', 'Pies Descalzos'], 'its own title stays; what was missing is there');
   assert.ok(asked.some((x) => x.url.includes('recording:"Bien \\"puesta\\" \\\\ aquí"')), 'signs in a title stay a title');
-  assert.ok(!asked.some((x) => /rota|\.mp3|\/m\//.test(x.url)), 'no file names'); assert.ok(asked.every((x) => /^https:\/\/(musicbrainz|coverartarchive)\.org\//.test(x.url) && x.o.headers['User-Agent'] === 'MeshLibrary/3.0.1 ( https://github.com/InukaAsith/twindesk-plugins )'));
+  assert.ok(!asked.some((x) => /rota|\.mp3|\/m\//.test(x.url)), 'no file names'); assert.ok(asked.every((x) => /^https:\/\/(musicbrainz|coverartarchive)\.org\//.test(x.url) && x.o.headers['User-Agent'] === 'MediaLibrary/3.0.2 ( https://github.com/InukaAsith/twindesk-plugins )'));
   assert.deepStrictEqual(lib.net.reviews(0, 9).rows.map((x) => [x.song.t, x.maybe[0].a]), [['Parecida', 'Otro']], 'one that may be it is for the person');
   const n = asked.length; lib.net.start('all'); await until('over', () => !lib.net.run); assert.strictEqual(asked.length, n, 'nothing is asked twice');
   const p = get('parecida').i; lib.net.pick(p, 0); assert.strictEqual(get('parecida').a, 'Otro'); assert.strictEqual(lib.net.state().review, 0);

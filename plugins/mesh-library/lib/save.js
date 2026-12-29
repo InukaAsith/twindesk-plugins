@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Small files kept without waiting for the disk: a slow one would hold up TwinDesk, and the mouse with it. The last state
 // wins, written whole beside the old one and put in its place; only when it stops is it waited for.
 //   const s = new Saver(file, () => text, log) · s.soon() · s.last()

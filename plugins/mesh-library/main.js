@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The music of every computer that has this plugin on, as one library. Each keeps its own files where they are and only
 // says what it has; a song is played from wherever it is, here or on another of them.
 //   lib/worker.js   the library (lib/library.js), in a thread of its own: folders, search, playlists, details, sync
@@ -29,7 +29,7 @@ const PREFS = { ahead: 5, limit: 20, aud: '', sub: '' }; // aud, sub: the langua
 const CALLS = new Set(['look', 'addFolder', 'changeFolder', 'removeFolder', 'skip', 'scanAll', 'forget', 'list', 'ids', 'rows', 'groups', 'letters', 'home', 'fav', 'tree', 'info', 'listNew', 'listName', 'listDelete', 'listAdd', 'listRemove', 'listMove', 'seen', 'edit', 'undoFound', 'net.start', 'net.halt', 'net.allow', 'net.reviews', 'net.pick']);
 
 exports.activate = (ctx) => {
-  if (!ctx.stream) throw new Error('Mesh Library needs a newer TwinDesk: this one can’t play what a plugin streams.');
+  if (!ctx.stream) throw new Error('Media Library needs a newer TwinDesk: this one can’t play what a plugin streams.');
   try { if (!fs.existsSync(process.cwd())) throw new Error('gone'); } catch (_) { try { process.chdir(require('os').homedir()); } catch (_e) { /* as it is */ } } // started from a folder that is gone: a thread wouldn't start
   const dir = ctx.dataDir(), me = String(ctx.system.id() || 'here');
   let off = false;

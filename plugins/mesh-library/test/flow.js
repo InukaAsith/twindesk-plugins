@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The line stays free: on a made-up slow one, how long a pointer's message waits while the library takes all it wants.
 'use strict';
 

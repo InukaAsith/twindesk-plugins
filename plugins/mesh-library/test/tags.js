@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Reading what files say, and guessing it from their names. node plugins/mesh-library/test/tags.js
 'use strict';
 

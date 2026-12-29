@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // What the page browses and arranges with: letters, the first page, favourites, what was played last, and the queue's order.
 // node plugins/mesh-library/test/browse.js
 'use strict';

@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Songs brought here from the other computers: the ones the person downloaded, kept until taken off; and the next ones to
 // play, fetched a little before and thrown away when room is needed. One at a time, piece by piece through flow.js, and the
 // next ones to play slowly: there is time, and the line is everybody's.

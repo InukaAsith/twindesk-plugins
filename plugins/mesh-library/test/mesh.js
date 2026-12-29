@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // A made-up mesh for the tests: computers that run main.js with its real threads and files, and talk as TwinDesk's do.
 'use strict';
 

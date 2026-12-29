@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // What plays: the bar at the foot, and the large view that opens from its picture.
 'use strict';
 (() => {

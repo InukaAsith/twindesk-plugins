@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // A song's bytes and a picture's, for the player here and for the other computers: from the file, from what was brought
 // here, or piece by piece from a computer that has it.
 //   new Bytes(ctx, {lib(call, ...args) → Promise, keep, flow, small(picture) → a smaller one})

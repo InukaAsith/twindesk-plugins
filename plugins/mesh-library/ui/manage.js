@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Managing the library: its folders and computers, what to put right, details from the internet, downloads; and the
 // questions about a song's details.
 'use strict';
@@ -24,7 +24,7 @@
         btn('Change…', () => addFolder(f)), btn('Subfolders…', () => skip(f)), btn('Remove', () => sure(`Remove “${name}” from the library?`, `${f.path}. Its files stay on the disk.`, 'Remove', () => lib('removeFolder', f.id)), 'danger')); }),
         s.scan ? el('div', {}, bar(s.scan.total ? s.scan.done / s.scan.total : null), el('div', { cls: 'small muted', text: s.scan.total ? `Reading ${s.scan.done.toLocaleString()} of ${s.scan.total.toLocaleString()} · ${s.scan.now}` : `Looking for files${s.scan.found ? `: ${s.scan.found.toLocaleString()} so far` : ''}` })) : null,
         el('div', { cls: 'line' }, btn(s.folders.length ? 'Add another folder…' : 'Add a folder…', () => addFolder(), 'primary'), s.folders.length && !s.scan ? btn('Look for new files', () => lib('scanAll')) : null)),
-      s.devices.length ? card('Other computers', 'Each computer chooses its own folders: open Mesh Library there to add one.', ...s.devices.map((d) => row(d.name || 'Another computer', `${many(d.n, 'song')}${d.syncing ? ' · getting its list' : d.on ? '' : ' · not connected'}`, d.on ? null : btn('Forget', () => sure(`Forget ${d.name}?`, 'Its songs leave this list until it connects again.', 'Forget', () => lib('forget', d.id)))))) : null,
+      s.devices.length ? card('Other computers', 'Each computer chooses its own folders: open Media Library there to add one.', ...s.devices.map((d) => row(d.name || 'Another computer', `${many(d.n, 'song')}${d.syncing ? ' · getting its list' : d.on ? '' : ' · not connected'}`, d.on ? null : btn('Forget', () => sure(`Forget ${d.name}?`, 'Its songs leave this list until it connects again.', 'Forget', () => lib('forget', d.id)))))) : null,
       card('To put right', '',
         s.fix.guess ? row(`${many(s.fix.guess, 'song')} without all their details`, 'Title, artist or album were guessed from the names of the files and folders', see('guess', 'Guessed details')) : null,
         s.fix.cover ? row(`${many(s.fix.cover, 'song')} without a cover`, '', see('cover', 'Without a cover')) : null,

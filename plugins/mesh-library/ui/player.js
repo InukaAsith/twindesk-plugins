@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The hidden window that makes the sound (lib/player.js): one song at a time, and the system's media controls.
 'use strict';
 (() => {

@@ -1,7 +1,7 @@
 {
   "id": "mesh-library",
-  "name": "Mesh Library",
-  "version": "3.0.1",
+  "name": "Media Library",
+  "version": "3.0.2",
   "description": "The music and videos of all your computers in one library. Search it, make playlists, and play it here or on another computer.",
   "author": "icariantk",
   "license": "GPL-3.0",
@@ -15,7 +15,7 @@
     "pages": [
       {
         "id": "main",
-        "title": "Mesh Library",
+        "title": "Media Library",
         "desc": "The music and videos of all your computers",
         "icon": { "line": "M24 46V16l26-5v30M24 46a7 6 0 1 1-14 0a7 6 0 1 1 14 0zM50 41a7 6 0 1 1-14 0a7 6 0 1 1 14 0zM24 25l26-5" },
         "color": "#e0457b",

@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Made-up MP3s for the tests: silence that any player takes, 64 kbit/s mono, each seed another sound; with tags of any kind.
 'use strict';
 

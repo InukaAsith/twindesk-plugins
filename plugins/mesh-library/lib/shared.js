@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // What every computer keeps the same: playlists ('p:<id>'), corrected details ('e:<song>') and how far a film was watched ('w:<film>'). Each entry is {t: when, by,
 // v: its value, or null once deleted}; the newest wins, everywhere the same way. Compared in 64 buckets, so two computers
 // that agree exchange 64 short sums and nothing else.

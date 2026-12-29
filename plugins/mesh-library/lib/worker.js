@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The library's own thread: questions in, answers out, and its own questions to the other computers through main.js.
 'use strict';
 

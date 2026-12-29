@@ -1,4 +1,4 @@
-/* Mesh Library. GPL-3.0, see LICENSE. A film's window: dark, whatever TwinDesk's look is. */
+/* Media Library. GPL-3.0, see LICENSE. A film's window: dark, whatever TwinDesk's look is. */
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#000;color:#fff;font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}

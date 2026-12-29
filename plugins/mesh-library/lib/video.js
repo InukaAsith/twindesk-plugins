@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Films and series: what a file is, by ffprobe where this computer has it, else what an MP4 says by itself; what its name
 // says; its subtitles, inside it or beside it; and a picture of it.
 //   tools() → Promise {ffmpeg, ffprobe}: where they are, '' without

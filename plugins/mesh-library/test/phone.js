@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // A phone connected to one of the computers: sees the whole library, controls every computer, and is never taken for one.
 'use strict';
 

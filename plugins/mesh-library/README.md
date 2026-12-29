@@ -1,8 +1,8 @@
-# Mesh Library
+# Media Library
 
 **The music and videos of all your computers in one library. Search it, make playlists, and play it here or on another computer.**
 
-![Mesh Library’s Home: new albums, playlists, and what plays](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/home.png)
+![Media Library’s Home: new albums, playlists, and what plays](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/home.png)
 
 ## What you get
 
@@ -30,7 +30,7 @@ computer that has the file. So do the pictures and the subtitles inside a file.
 
 In TwinDesk 3.6 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
 
-Install it on each computer that has music, or should play it. Then open *Mesh Library* and choose *Add a folder*.
+Install it on each computer that has music, or should play it. Then open *Media Library* and choose *Add a folder*.
 
 ## Pictures
 

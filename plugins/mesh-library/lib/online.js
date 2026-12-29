@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Details and covers from MusicBrainz and its Cover Art Archive: free, without an account. Only once the person asks here,
 // and what goes out is a song's title and artist, nothing else. MusicBrainz takes one question a second: a few thousand
 // songs take hours, so it goes on by itself, remembers what it asked, and stops when told.
@@ -10,7 +10,7 @@ const path = require('path');
 const { norm, kind } = require('./tags.js');
 
 const API = 'https://musicbrainz.org/ws/2/recording', ART = 'https://coverartarchive.org/release-group';
-const HEADERS = { 'User-Agent': 'MeshLibrary/3.0.1 ( https://github.com/InukaAsith/twindesk-plugins )', Accept: 'application/json' };
+const HEADERS = { 'User-Agent': 'MediaLibrary/3.0.2 ( https://github.com/InukaAsith/twindesk-plugins )', Accept: 'application/json' };
 const PACE = 1100, AGAIN = 60 * 864e5; // ms between two questions; a song not found is asked for again after
 const MAX_REVIEW = 2000;
 

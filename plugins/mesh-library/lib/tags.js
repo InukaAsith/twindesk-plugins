@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // What a music file says about itself, read without loading it whole: MP3 (ID3v1, v2.2 to v2.4), FLAC, M4A/AAC, Ogg and Opus,
 // WAV and WMA. Never writes.
 //   read(file, size) → {t, a, A, b, y, n, d, g, l, k, c, z, id}   only what there is:

@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The page in TwinDesk's own look: it stands on TwinDesk's background, in the colours TwinDesk has now, whatever its style or theme.
 // Only read, from the window the page is in. Where that can't be read, the page keeps its own light and dark, as the system.
 'use strict';

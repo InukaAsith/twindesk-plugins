@@ -1,1 +1,1 @@
-- First version in the store: the music and videos of all your computers in one library, played on any of them.
+- Now called Media Library. Your folders, playlists and downloads stay as they are.

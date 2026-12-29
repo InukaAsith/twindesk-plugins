@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Subtitles as [{from, to, text}] in order, from SubRip or WebVTT; and the ones for a moment.
 'use strict';
 (function (root) {

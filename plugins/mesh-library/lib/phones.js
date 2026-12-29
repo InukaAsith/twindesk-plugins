@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The library for a phone (TwinDesk's app, its Library page): it has no files or lists of its own here, so the computer it
 // is connected to answers for the whole mesh: what there is, what plays where, and what to play.
 // It can play here too (an app from 3.5.1-library4 on): its own queue, the songs' bytes from this computer piece by piece.

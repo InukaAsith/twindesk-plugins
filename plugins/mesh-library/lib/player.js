@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // What this computer plays: its queue, where it is in it, and a hidden window that makes the sound, so it goes on whatever
 // page is open. It counts as this computer's sound (shareSound): sent wherever that is sent. Another computer controls it with the same words as the page here.
 //   new Player(ctx, {rows(ids) → Promise, there(id) → Promise: can its bytes be had, art(id) → Promise {type, data} | null, count(), ahead(ids), changed(),

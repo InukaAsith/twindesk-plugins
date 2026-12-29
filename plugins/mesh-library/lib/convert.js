@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // A film its viewer can't play as it is, made into MP4 while it's watched, by ffmpeg on the computer that has it (or that
 // downloaded it): the picture only repackaged when it can be, else made again. One run goes from a moment on; jumping
 // further starts another. Nothing is written to disk, and ffmpeg waits while nobody takes what it made.

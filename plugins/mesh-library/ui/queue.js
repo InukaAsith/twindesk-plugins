@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The queue: beside the library, which stays as it is. Songs are dropped into it, moved in it, taken out of it.
 'use strict';
 (() => {

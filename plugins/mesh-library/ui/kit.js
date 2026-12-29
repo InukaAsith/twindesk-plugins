@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // What every part of the page uses: elements, icons, words for times and sizes, menus, questions and notes. The parts meet
 // in one object, ML: kit.js makes it, then manage, pages, queue and stage add theirs, and app.js starts it all.
 'use strict';

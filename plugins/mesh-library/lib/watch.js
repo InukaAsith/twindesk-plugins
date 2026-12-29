@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Notices what is added, changed or taken away in the library's folders, and says which folders to read again, a little
 // later: files come in crowds when a disk is being filled. One quiet watcher per folder; nothing is polled but a folder that
 // isn't there, for its disk to come back.

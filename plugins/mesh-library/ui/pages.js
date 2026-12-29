@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The first page, and what a search finds: everything alike, by kind, with the best on top.
 'use strict';
 (() => {

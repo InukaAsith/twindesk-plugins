@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // As many folders as wanted: added, a bigger one in place of those inside it, another place for one, removed.
 'use strict';
 

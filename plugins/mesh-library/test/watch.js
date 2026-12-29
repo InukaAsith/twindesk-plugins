@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Files that come, grow, move and go while the library is on: noticed, and only the folders that changed are read.
 'use strict';
 

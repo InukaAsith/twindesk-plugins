@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The library's page: where to look (the side), a list that only draws what is seen, with letters to jump by, and what can be done
 // with songs. Everything comes from main.js: TwinDesk.call('lib', {call, args}) and TwinDesk.onState.
 'use strict';

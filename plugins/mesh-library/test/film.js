@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Films: names, subtitles, and with ffmpeg here real little films, on two computers: listed, played as they are or
 // converted from a moment on, their sounds and subtitles, how far they were watched. node plugins/mesh-library/test/film.js
 'use strict';

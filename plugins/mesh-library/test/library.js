@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // Three computers on a made-up mesh, with real files and the real threads: what each has, search, playlists, corrections,
 // playing from another one, downloads, and what goes wrong. node plugins/mesh-library/test/library.js
 'use strict';

@@ -1,4 +1,4 @@
-// Mesh Library. GPL-3.0, see LICENSE.
+// Media Library. GPL-3.0, see LICENSE.
 // The window a film plays in (lib/player.js tells it what). As the file is, when this player can (td-stream); else as the
 // computer that has it converts it, piece by piece into a MediaSource, from the moment that is wanted.
 'use strict';
@@ -31,7 +31,7 @@
   }
   function named() {
     const r = row || {}, ep = r.sh ? `${r.sh} · ${r.sn}x${String(r.en).padStart(2, '0')}` : r.a || '';
-    $('name').textContent = r.t || ''; $('more').textContent = ep; document.title = [r.t, ep].filter(Boolean).join(' – ') || 'Mesh Library';
+    $('name').textContent = r.t || ''; $('more').textContent = ep; document.title = [r.t, ep].filter(Boolean).join(' – ') || 'Media Library';
     if (navigator.mediaSession && r.t) navigator.mediaSession.metadata = new MediaMetadata({ title: r.t, artist: ep });
   }
 
