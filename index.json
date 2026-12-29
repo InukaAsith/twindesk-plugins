@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "serial": 35,
+  "serial": 36,
   "plugins": [
     {
       "id": "notchie",
@@ -2171,6 +2171,85 @@
       ],
       "about": "An idea of [rahulpxl6](https://github.com/rahulpxl6) (#22). Drawn with [Excalidraw](https://github.com/excalidraw/excalidraw)'s own code.\n\n## What you get\n\n- **Draw**: pen, marker, eraser, rectangles, ellipses, diamonds, arrows, lines and text, in Excalidraw's hand-drawn look.\n- **Images**: paste, drop or pick one, then draw on it. Or add a picture of your screen; TwinDesk asks you first.\n- **Hide part of an image**, such as a key or a name. What you copy, save or send as a picture after that holds no trace of it.\n- **On every computer** with the plugin, as you draw. One that was away catches up when it is back.\n- **On your phone too**, Android or iPhone, over Wi-Fi: Plugins, then Shared canvas, in TwinDesk 3.5.2 or later on both.\n- **Copy as a picture**, or save as PNG, SVG or an Excalidraw file. Excalidraw files open here too.\n- Several boards, undo, light and dark.\n\n## Where your boards are\n\nIn files on each of your computers, not encrypted. They go from one to another through TwinDesk's own connection, and nowhere else.\nEvery computer connected to yours that has the plugin gets all the boards, and a connected phone can open them. To keep one\nout, choose *Not allowed* for it in the plugin's rows in the Plugins window.\n\n## Limits\n\n- Up to 200 boards, and 4,000 things on each. Large images are made smaller, to 2,600 pixels at most.\n- Hiding makes a new image. The one before it stays on your own computers for a while: Undo brings it back while the board is open, and each computer deletes its file at a start of TwinDesk at least a day later.\n- Two people changing the same thing at the same moment: the last change wins.\n- Groups and links in an Excalidraw file aren't kept.\n\nIts parts and their licenses are in [LICENSES.md](LICENSES.md).",
       "downloads": 56
+    },
+    {
+      "id": "mesh-library",
+      "versions": [
+        {
+          "version": "3.0.1",
+          "src": "8aa2912e63d0fcfe40fbacab1003e98de7be456316d19f1f278529dd172f3b92",
+          "twindesk": ">=3.6.0",
+          "api": 1,
+          "must": [
+            "peer",
+            "window",
+            "files"
+          ],
+          "needs": [
+            "peer",
+            "window",
+            "files",
+            "net",
+            "exec"
+          ],
+          "notes": "- First version in the store: the music and videos of all your computers in one library, played on any of them.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/mesh-library-3.0.1/mesh-library-3.0.1.tdplugin",
+              "sha256": "5bf00b6097c4107f50db76a59472deebd0ab781fe68493ce39c30e985d151dc2",
+              "size": 127720
+            }
+          ],
+          "date": "2026-12-28"
+        }
+      ],
+      "name": "Mesh Library",
+      "description": "The music and videos of all your computers in one library. Search it, make playlists, and play it here or on another computer.",
+      "author": "icariantk",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/mesh-library",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmMjdhYTAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNDJkNjIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yNCA0NlYxNmwyNi01djMwTTI0IDQ2YTcgNiAwIDEgMS0xNCAwYTcgNiAwIDEgMSAxNCAwek01MCA0MWE3IDYgMCAxIDEtMTQgMGE3IDYgMCAxIDEgMTQgMHpNMjQgMjVsMjYtNSIvPjwvZz4KPC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/mesh-library/home.png",
+          "text": "Mesh Library’s Home: new albums, playlists, and what plays",
+          "sha256": "64192240b173d3985e630e40d9301aff7dc9b51f08c5842ecdc8506332e11f49"
+        },
+        {
+          "file": "media/mesh-library/playing.png",
+          "text": "What plays, large",
+          "sha256": "4044702b3946412050451752a4ce44ab9b94f47381f2d5bb197401c007fba92e"
+        },
+        {
+          "file": "media/mesh-library/queue.png",
+          "text": "Your songs, with the queue beside them",
+          "sha256": "d1b9dc128382b4f423af39699eb639b16a971f660984dcb097805368fd312b62"
+        },
+        {
+          "file": "media/mesh-library/albums.png",
+          "text": "Albums of all your computers",
+          "sha256": "ab4c0d3a1af90ec9299c5c041888117301e5de6b7dd048b01e8bdf0ed923fc31"
+        },
+        {
+          "file": "media/mesh-library/search.png",
+          "text": "Search finds songs, albums and videos at once",
+          "sha256": "870181a7f93d844dcc51aba7d145e6288338a29b432540149ea81f1d4e59148b"
+        },
+        {
+          "file": "media/mesh-library/videos.png",
+          "text": "Films, series and clips, and the computer each is on",
+          "sha256": "1801a40fb141aaeee2d17ca27421601ab0cb2d1f9a894800b1dd59d12ad4b0f2"
+        },
+        {
+          "file": "media/mesh-library/artists.png",
+          "text": "Artists, in the light look",
+          "sha256": "cfcf8595d66058ffec0d7d42adba712faa340dd74fe63a52f6d2dffe66a852d3"
+        }
+      ],
+      "about": "## What you get\n\n- **One library** of the folders you choose on each computer. The files stay where they are.\n- **New files are added by themselves**, a few seconds after they are copied into a folder. Only the folders that changed are read.\n- **Search as you type** in titles, artists, albums and folders. Accents don't matter. 30,000 songs are fine.\n- **Browse** by artist, album, genre, year, or your own folders.\n- **Play from anywhere to anywhere**: a song on one computer plays on another at once, and what plays can move to another\n  computer at the same moment of the song. Each computer's page controls what plays on the others.\n- **Playlists**, the same on every computer.\n- **Videos** with a picture of each: films, series with their episodes in order, clips. They play in a window of their own, full screen if you\n  like, with subtitles and the file's other languages, and go on where you left off, on any of your computers.\n- **Downloads**: keep a song, an album, a video or a playlist here for when the other computer is off. The next songs to play are fetched ahead.\n- **Putting details right**: what the files don't say is guessed from the names of files and folders. Correct one song or many\n  at once, or look up what is missing in [MusicBrainz](https://musicbrainz.org), covers too.\n- **Finds** songs that are there twice, whatever they are called, and damaged files.\n- The keyboard's media keys, and the system's media controls.\n\nMP3, FLAC, M4A, AAC, Ogg, Opus and WAV. WMA too, if the computer that has the file has [ffmpeg](https://ffmpeg.org).\n\nMP4 and WebM videos play as they are. The rest (MKV, AVI, WMV, MPG, MOV, FLV…) are converted while you watch, which needs ffmpeg on the\ncomputer that has the file. So do the pictures and the subtitles inside a file.\n\n## Your files\n\nThey are only read: never changed, moved or deleted. What you correct is kept in the library.\n\nA folder on a cloud drive is a poor choice: reading its songs downloads part of every file. You are asked first.\n\n## What goes where\n\n- Your computers tell each other what they have, over TwinDesk's own connection. Every connected computer with this plugin can see\n  and play everything in the library. To keep one out, set it to *Not allowed* in the plugin's rows in the Plugins window.\n- Only if you ask for details from the internet: titles and artists of the songs without them go to MusicBrainz, one a second. No\n  file names, and nothing about you. Covers come from the Cover Art Archive.\n\n## Limits\n\n- A playlist, or the queue, holds 5,000 songs at most.\n- At most three videos at once are converted by one computer. Subtitles that are pictures (Blu-ray, DVD) aren't shown.\n- One computer plays its own queue: the same song in several rooms at once isn't possible.\n- Your home network, as far as TwinDesk's connection reaches.\n- The mouse and keyboard come first: on a slow Wi-Fi a big download takes longer, and a film in high quality may have to wait.\n\n## Permissions\n\n- **Other computers**: the library, and the songs and videos that are played or downloaded from them.\n- **Windows**: what plays, and the videos' own window.\n- **Files**: to choose the folders of the library.\n- **Internet**: only when you ask it to look up details. **Programs**: ffmpeg, if it is installed.",
+      "downloads": 0
     }
   ]
 }
