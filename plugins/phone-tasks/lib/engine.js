@@ -88,9 +88,12 @@ function createEngine({ port, key, exec = run, timeout = 10000 }) {
     async health() {
       const j = ok(await request('GET', '/health'));
       if (j.name !== 'openskydive') throw new EngineError('bad_reply');
-      // Tasks use the built-in planner (models.agent). The top-level model only reads the screen for other tools.
-      const a = (j.models && j.models.agent) || {};
-      return { model: String(a.model || ''), provider: String(a.provider || '') };
+      // Tasks use the built-in planner (agent.provider). The top-level model only reads the screen, and models.agent
+      // names an attached MCP agent (such as Claude) that tasks never use.
+      const name = String((j.agent && j.agent.provider) || '');
+      const list = (j.decider && Array.isArray(j.decider.providers) && j.decider.providers) || [];
+      const p = list.find((x) => x && x.name === name) || {};
+      return { model: String(p.model || ''), provider: name };
     },
 
     async start({ instruction, apps }) {

@@ -39,7 +39,7 @@ async function pretend() {
       const b = body ? JSON.parse(body) : {};
       e.seen.push({ method: req.method, path: url.pathname, auth: req.headers.authorization || '', body: b });
       const send = (status, j) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(j)); };
-      if (url.pathname === '/health') return send(200, { name: 'openskydive', model: 'reader-1', provider: 'local', models: { agent: { model: 'pretend-1', provider: 'test' } } });
+      if (url.pathname === '/health') return send(200, { name: 'openskydive', model: 'reader-1', provider: 'local', models: { agent: { model: 'attached-agent', provider: 'mcp' } }, agent: { provider: 'test' }, decider: { providers: [{ name: 'test', model: 'pretend-1' }] } });
       if (req.headers.authorization !== `Bearer ${e.key}`) return send(401, { ok: false });
       if (url.pathname === '/agent/task' && req.method === 'POST') {
         if (e.busy) return send(409, { error: 'busy', run_id: 'other' });
