@@ -337,9 +337,9 @@ test('a yes that arrives while the phone is gone allows nothing, and no step is 
 
 test('a Deny that arrives while the phone is gone is not passed on either', async (w) => {
   await w.start();
-  const { m } = await w.step('click', { element: 2 });
+  const { id } = await w.step('click', { element: 2 });
   away(w);
-  w.press('ph1', m.i, false);
+  w.call('ph1', 'answer', { id, allow: false }).catch(() => {}); // a tap still on its way from the page
   await tick(80);
   assert.equal(w.engine.approvals.length, 0);
 }, { grace: 2000 });
