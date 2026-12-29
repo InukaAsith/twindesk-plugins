@@ -17,6 +17,12 @@ test('the page names the model that tasks use, not the one that only reads the s
   assert.deepEqual(await w.call('ph1', 'about'), { model: 'pretend-1', provider: 'test' });
 });
 
+test('the Mac page shows its buttons, also in the rows that show a value', async (w) => {
+  const rows = w.macPage().flatMap((c) => c.rows);
+  const ops = rows.flatMap((r) => [r.button, ...(r.buttons || [])].filter(Boolean).map((b) => b.op));
+  assert.deepEqual(ops, ['key', 'forget', 'stop']);
+});
+
 // ---- the plan's lessons, one by one ----
 test('lesson 1: only the phone that started the job can answer, once', async (w) => {
   await w.start('ph1');

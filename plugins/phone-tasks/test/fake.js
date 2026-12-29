@@ -130,6 +130,7 @@ async function world(o = {}) {
   await tick();
   w.set = async (x) => { host.setSettings('phone-tasks', x); await tick(); };
   w.macOp = (op) => host.call('phone-tasks', op, {});
+  w.macPage = () => host.view('phone-tasks').cards; // as TwinDesk draws it
 
   // A phone's page calls an op → its value, or throws.
   w.call = async (dev, op, a) => {

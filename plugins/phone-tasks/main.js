@@ -129,9 +129,9 @@ exports.activate = (ctx, deps = {}) => {
       title: 'OpenSkydive key',
       note: keyNote ? { kind: 'info', text: keyNote } : null,
       rows: [
-        { label: 'Key', value: ctx.secret.get('key') ? 'Saved' : 'Not set', button: { label: 'Use the key from the clipboard', op: 'key' } },
+        { label: 'Key', value: ctx.secret.get('key') ? 'Saved' : 'Not set', buttons: [{ label: 'Use the key from the clipboard', op: 'key' }] },
         { label: 'Remove the key', button: { label: 'Remove', op: 'forget' } },
-        { label: 'Job', value: job && job.running ? 'Running' : 'None', button: { label: 'Stop', op: 'stop' } },
+        { label: 'Job', value: job && job.running ? 'Running' : 'None', buttons: [{ label: 'Stop', op: 'stop' }] },
       ],
     },
   ];
