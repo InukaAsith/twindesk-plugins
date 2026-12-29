@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>Phone Tasks</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <p class="warn">What is on your Mac's screen in the picked apps goes to the AI model chosen in OpenSkydive. A cloud model may cost money.</p>
+  <p class="small" id="model"></p>
+  <p id="off" hidden>Phone Tasks is off. Turn it on in TwinDesk on the Mac.</p>
+  <p id="busy" hidden>Another phone is running a job.</p>
+
+  <section id="ask" hidden aria-live="assertive">
+    <h2>Allow this step?</h2>
+    <p>App: <b id="askApp"></b> <span class="small" id="askId"></span></p>
+    <p id="askAction"></p>
+    <p class="warn" id="askWarn" hidden></p>
+    <div class="row"><button type="button" id="deny">Deny</button><button type="button" id="allow" class="primary">Allow</button></div>
+  </section>
+
+  <section id="job" hidden>
+    <h2 id="jobState"></h2>
+    <p id="why"></p>
+    <ol id="steps"></ol>
+    <p id="answer"></p>
+    <button type="button" id="stop">Stop</button>
+  </section>
+
+  <form id="new" hidden>
+    <label for="task">What should your Mac do?</label>
+    <textarea id="task" rows="4" maxlength="4000"></textarea>
+    <button type="button" id="voice" hidden>Speak</button>
+    <fieldset>
+      <legend>Apps it may touch (up to 8)</legend>
+      <input type="search" id="find" aria-label="Find an app" placeholder="Find an app">
+      <div id="apps"></div>
+    </fieldset>
+    <button type="submit" class="primary">Start</button>
+  </form>
+
+  <p id="error" role="alert"></p>
+  <script src="page.js"></script>
+</body>
+</html>

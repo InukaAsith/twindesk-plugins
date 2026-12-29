@@ -1,0 +1,97 @@
+// TwinDesk plugins. GPL-3.0, see LICENSE. The phone's page. Text is only ever set as text.
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const phone = TwinDesk.phone;
+const picked = new Set();
+let apps = [], loaded = false, question = '';
+
+const fail = (e) => { $('error').textContent = e ? String(e.message || e) : ''; };
+const call = (op, args) => TwinDesk.call(op, args).catch((e) => { fail(e); throw e; });
+
+const NAMES = { running: 'Working', done: 'Done', error: 'Ended with a problem', stopped: 'Stopped', timeout: 'Out of time' };
+const STEPS = { observe: 'Looked', wait_for: 'Waited', click: 'Click', type_text: 'Typing', press_key: 'Key press', scroll: 'Scroll', open_app: 'Open app' };
+
+function drawApps() {
+  const find = $('find').value.toLowerCase();
+  $('apps').replaceChildren(...apps.filter((a) => picked.has(a.id) || a.name.toLowerCase().includes(find)).map((a) => {
+    const label = document.createElement('label'), box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = picked.has(a.id);
+    box.onchange = () => {
+      if (box.checked && picked.size >= 8) box.checked = false;
+      else if (box.checked) picked.add(a.id); else picked.delete(a.id);
+    };
+    label.append(box, a.name);
+    return label;
+  }));
+}
+
+async function load() {
+  loaded = true;
+  try {
+    apps = await call('apps');
+    drawApps();
+    const about = await call('about');
+    $('model').textContent = about && about.model ? `Model: ${about.model} (${about.provider})` : 'The Mac could not say which model is chosen.';
+  } catch { loaded = false; }
+}
+
+function show(s) {
+  const job = s.job, running = job && job.state === 'running';
+  $('off').hidden = s.on;
+  $('busy').hidden = !s.busy;
+  $('new').hidden = !s.on || running || s.busy;
+  $('job').hidden = !job;
+  if (s.on && !loaded) load();
+  if (!s.on) loaded = false;
+  const q = running ? job.question : null;
+  $('ask').hidden = !q;
+  if (q && q.id !== question) {
+    $('allow').disabled = $('deny').disabled = false;
+    $('askApp').textContent = q.app;
+    $('askId').textContent = q.appId;
+    $('askAction').textContent = q.action;
+    $('askWarn').textContent = q.warning;
+    $('askWarn').hidden = !q.warning;
+    if (phone) phone.haptic('heavy');
+  }
+  question = q ? q.id : '';
+  if (!job) return;
+  $('jobState').textContent = NAMES[job.state] || job.state;
+  $('why').textContent = [job.why, job.refused && running ? `A step was refused: ${job.refused}.` : ''].filter(Boolean).join(' ');
+  $('steps').replaceChildren(...job.steps.map((x) => {
+    const li = document.createElement('li');
+    li.textContent = `${STEPS[x.name] || x.name}${x.state === 'failed' ? ' (not done)' : ''}`;
+    return li;
+  }));
+  $('answer').textContent = job.text;
+  $('stop').hidden = !running;
+}
+
+async function answer(allow) {
+  const id = question;
+  if (!id) return;
+  $('allow').disabled = $('deny').disabled = true; // one answer
+  await call('answer', { id, allow });
+}
+
+$('allow').onclick = () => answer(true);
+$('deny').onclick = () => answer(false);
+$('stop').onclick = () => call('stop');
+$('find').oninput = drawApps;
+$('new').onsubmit = async (e) => {
+  e.preventDefault();
+  fail();
+  await call('start', { instruction: $('task').value, apps: [...picked] });
+};
+if (phone && phone.can('voice')) {
+  $('voice').hidden = false;
+  $('voice').onclick = async () => {
+    try {
+      const said = await phone.voice(); // read it before pressing Start
+      if (said) $('task').value = `${$('task').value} ${said}`.trim();
+    } catch (e) { fail(e); }
+  };
+}
+TwinDesk.onState(show);
