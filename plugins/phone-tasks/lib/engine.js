@@ -88,7 +88,9 @@ function createEngine({ port, key, exec = run, timeout = 10000 }) {
     async health() {
       const j = ok(await request('GET', '/health'));
       if (j.name !== 'openskydive') throw new EngineError('bad_reply');
-      return { model: String(j.model || ''), provider: String(j.provider || '') };
+      // Tasks use the built-in planner (models.agent). The top-level model only reads the screen for other tools.
+      const a = (j.models && j.models.agent) || {};
+      return { model: String(a.model || ''), provider: String(a.provider || '') };
     },
 
     async start({ instruction, apps }) {

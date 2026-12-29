@@ -13,6 +13,10 @@ const ended = (w) => until(() => w.engine.stops.length, 'a stop');
 const answered = (w, n = 1) => until(() => w.engine.approvals.length >= n && w.engine.approvals, `${n} answers`);
 const noKeyLeft = (w) => assert.ok(!w.engine.seen.some((r) => r.auth), 'the key was sent');
 
+test('the page names the model that tasks use, not the one that only reads the screen', async (w) => {
+  assert.deepEqual(await w.call('ph1', 'about'), { model: 'pretend-1', provider: 'test' });
+});
+
 // ---- the plan's lessons, one by one ----
 test('lesson 1: only the phone that started the job can answer, once', async (w) => {
   await w.start('ph1');
