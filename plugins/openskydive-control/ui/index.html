@@ -34,13 +34,14 @@
   <form id="new" hidden>
     <label for="task">What should your Mac do?</label>
     <textarea id="task" rows="4" maxlength="4000"></textarea>
+    <button type="button" id="talk" class="wide" hidden>Talk</button>
     <button type="button" id="voice" hidden>Speak</button>
     <fieldset>
       <legend>Apps it may touch (up to 8)</legend>
       <input type="search" id="find" aria-label="Find an app" placeholder="Find an app">
       <div id="apps"></div>
     </fieldset>
-    <button type="submit" class="primary">Start</button>
+    <button type="submit" class="primary" id="start">Start</button>
   </form>
 
   <p id="error" role="alert"></p>

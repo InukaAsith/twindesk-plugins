@@ -4,6 +4,8 @@
 
 const assert = require('assert/strict');
 const fs = require('fs');
+const http = require('http');
+const vm = require('vm');
 const path = require('path');
 const { world, until, tick, KEY, SRC } = require('./fake.js');
 
@@ -680,6 +682,151 @@ test('no key on the Mac, or one too short, saves nothing', async (w) => {
     assert.equal(w.secrets.key, KEY, value);
   }
 });
+
+// ---- Talk: the words come from FluidVoice on the Mac ----
+const SOUND = Buffer.from('\0\0\0\x18ftypM4A and some sound').toString('base64');
+
+// A pretend FluidVoice on a port of its own, taking the request its source describes.
+async function fluid(reply = { text: 'open the calculator' }, status = 200) {
+  const got = [];
+  let release = () => {};
+  const srv = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', async () => {
+      got.push({ method: req.method, url: req.url, headers: req.headers, body: JSON.parse(body) });
+      if (f.hold) await new Promise((r) => { release = r; });
+      res.writeHead(status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(reply));
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const f = { got, hold: false, release: () => release(), close: () => new Promise((r) => { srv.closeAllConnections(); srv.close(r); }) };
+  global.__deps.voicePort = srv.address().port;
+  return f;
+}
+const withFluid = (fn, ...a) => async (w) => { const f = await fluid(...a); try { await fn(w, f); } finally { await f.close(); } };
+
+test('talk: the sound goes to FluidVoice and the words come back, and no job starts', withFluid(async (w, f) => {
+  assert.deepEqual(await w.call('ph1', 'voice'), { ready: true });
+  assert.deepEqual(await w.call('ph1', 'hear', { audio: SOUND }), { text: 'open the calculator' });
+  assert.equal(f.got.length, 1);
+  const [r] = f.got;
+  assert.deepEqual([r.method, r.url, r.body], ['POST', '/v1/transcribe', { audioBase64: SOUND, filename: 'voice.m4a' }]);
+  assert.equal(r.headers.origin, undefined, 'FluidVoice refuses a request with an Origin');
+  assert.match(r.headers.host, /^127\.0\.0\.1:\d+$/);
+  assert.equal(w.engine.run, null);
+  assert.ok(!w.logs.join().includes('calculator') && !w.history().includes('calculator'), 'the words were kept');
+}));
+
+test('talk: the words are one plain line, 4000 characters at most', withFluid(async (w) => {
+  const { text } = await w.call('ph1', 'hear', { audio: SOUND });
+  assert.ok(text.startsWith('open mail now ന്‍ xx'), JSON.stringify(text.slice(0, 40)));
+  assert.equal(text.length, 4000);
+}, { text: `  open\nmail\u202e now\u0007 ന്\u200d ${'x'.repeat(5000)}` }));
+
+test('talk: nothing is sent while the plugin is off', withFluid(async (w, f) => {
+  await w.set({ on: false });
+  await assert.rejects(w.call('ph1', 'hear', { audio: SOUND }), /Turn OpenSkydive Control on/);
+  assert.deepEqual(await w.call('ph1', 'voice'), { ready: false });
+  assert.equal(f.got.length, 0);
+}));
+
+test('talk: only a recording of a fair size is sent', withFluid(async (w, f) => {
+  const big = Buffer.concat([Buffer.from(SOUND, 'base64'), Buffer.alloc(181000)]).toString('base64');
+  for (const audio of [undefined, 5, '', 'not base64 !', Buffer.from('a text file, not a recording').toString('base64'), big]) {
+    await assert.rejects(w.call('ph1', 'hear', { audio }), /recording/i, String(audio).slice(0, 20));
+  }
+  assert.equal(f.got.length, 0);
+}));
+
+test('talk: one at a time', withFluid(async (w, f) => {
+  f.hold = true;
+  const first = w.call('ph1', 'hear', { audio: SOUND });
+  await until(() => f.got.length, 'the first');
+  await assert.rejects(w.call('ph2', 'hear', { audio: SOUND }), /last one/);
+  f.release();
+  await first;
+  assert.equal(f.got.length, 1);
+}));
+
+test('talk: FluidVoice not there', async (w) => {
+  assert.deepEqual(await w.call('ph1', 'voice'), { ready: false });
+  await assert.rejects(w.call('ph1', 'hear', { audio: SOUND }), /FluidVoice is not answering.*keyboard/);
+});
+
+test('talk: FluidVoice says no', withFluid(async (w) => {
+  await assert.rejects(w.call('ph1', 'hear', { audio: SOUND }), /could not turn that into words.*keyboard/);
+}, { error: 'no model' }, 400));
+
+test('talk: a huge answer is refused', withFluid(async (w) => {
+  await assert.rejects(w.call('ph1', 'hear', { audio: SOUND }), /keyboard/);
+}, { text: 'x'.repeat(400000) }));
+
+test('talk: FluidVoice is looked for on this Mac at its own port only', () => {
+  const src = fs.readFileSync(path.join(SRC, 'lib/voice.js'), 'utf8');
+  assert.match(src, /const PORT = 47733;/);
+  assert.deepEqual([...new Set(src.match(/host: '[^']*'/g))], ["host: '127.0.0.1'"]);
+}, { bare: true });
+
+// ---- the phone's page, with a made-up document and phone ----
+async function page({ record = true, speak = true, ready = true, hear = async () => ({ text: 'two plus two' }) } = {}) {
+  const els = {};
+  const el = () => ({ hidden: true, disabled: false, value: '', textContent: '', replaceChildren() {}, append() {} });
+  const calls = [];
+  let onState, stopped;
+  const phone = {
+    can: (x) => (x === 'record' ? record : x === 'voice' && speak), haptic() {},
+    record: () => new Promise((r) => { stopped = r; }), stopRecord: async () => { stopped({ audio: SOUND, type: 'audio/mp4' }); },
+    voice: async () => 'spoken',
+  };
+  const TwinDesk = {
+    phone, onState: (f) => { onState = f; },
+    call: async (op, args) => {
+      calls.push([op, args]);
+      return op === 'voice' ? { ready } : op === 'hear' ? hear() : op === 'apps' ? [] : {};
+    },
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), { TwinDesk, document: { getElementById: (id) => (els[id] ||= el()), createElement: el }, setTimeout, clearTimeout, Set, String, Error });
+  onState({ on: true, busy: false, job: null });
+  await tick();
+  return { $: (id) => (els[id] ||= el()), calls, ops: () => calls.map((c) => c[0]) };
+}
+
+test('page: Talk, then Stop, puts the words in the box and starts nothing', async () => {
+  const p = await page();
+  assert.equal(p.$('talk').hidden, false);
+  assert.equal(p.$('voice').hidden, true);
+  p.$('task').value = 'please';
+  p.$('talk').onclick();
+  await tick();
+  assert.match(p.$('talk').textContent, /Stop/);
+  assert.equal(p.$('start').disabled, true, 'Start waits for the words');
+  p.$('talk').onclick();
+  await tick();
+  assert.equal(p.$('task').value, 'please two plus two');
+  assert.equal(p.$('start').disabled, false);
+  assert.equal(p.$('talk').textContent, 'Talk');
+  assert.ok(!p.ops().includes('start'));
+}, { bare: true });
+
+test('page: without recording or FluidVoice the Speak button stays', async () => {
+  for (const o of [{ record: false }, { ready: false }]) {
+    const p = await page(o);
+    assert.deepEqual([p.$('talk').hidden, p.$('voice').hidden], [true, false], JSON.stringify(o));
+  }
+}, { bare: true });
+
+test('page: when the words don’t come, say so and give Speak back', async () => {
+  const p = await page({ hear: async () => { throw new Error('No. Use the mic on your keyboard.'); } });
+  p.$('talk').onclick();
+  await tick();
+  p.$('talk').onclick();
+  await tick();
+  assert.match(p.$('error').textContent, /keyboard/);
+  assert.equal(p.$('voice').hidden, false);
+  assert.equal(p.$('talk').disabled, false);
+}, { bare: true });
 
 (async () => {
   let failed = 0;

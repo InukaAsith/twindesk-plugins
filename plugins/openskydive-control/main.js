@@ -7,6 +7,7 @@ const path = require('path');
 const { createEngine } = require('./lib/engine.js');
 const { listApps } = require('./lib/apps.js');
 const { Job } = require('./lib/job.js');
+const { createVoice, recording } = require('./lib/voice.js');
 
 const START_ERRORS = {
   no_key: 'Add the OpenSkydive key on the Mac first.',
@@ -18,11 +19,18 @@ const START_ERRORS = {
   bad_reply: 'OpenSkydive said something unexpected. Nothing was started, or check OpenSkydive on the Mac.',
 };
 
+const NO_WORDS = {
+  no_voice: 'FluidVoice is not answering on the Mac. Use the mic on your keyboard.',
+  bad_reply: 'FluidVoice could not turn that into words. Use the mic on your keyboard.',
+};
+
 // deps: for the tests only; TwinDesk passes none.
 exports.activate = (ctx, deps = {}) => {
   const settings = () => ctx.settings();
   const engine = createEngine({ port: () => settings().port, key: () => ctx.secret.get('key'), exec: deps.exec, timeout: deps.timeout });
   const appsNow = deps.listApps || listApps;
+  const voice = createVoice(deps.voicePort ? { port: () => deps.voicePort } : {});
+  let hearing = false;
   let job = null, starting = false, model = null, keyNote = '';
 
   const history = (entry) => {
@@ -95,6 +103,15 @@ exports.activate = (ctx, deps = {}) => {
       return model;
     });
     phone.handle('start', start);
+    // Talk: the phone's recording becomes words on this Mac. They go back to the phone to be read; nothing is started.
+    phone.handle('voice', async () => ({ ready: !!settings().on && await voice.ready() }));
+    phone.handle('hear', async (args) => {
+      if (!settings().on) throw new Error('Turn OpenSkydive Control on in TwinDesk on the Mac first.');
+      if (!recording(args.audio)) throw new Error('That was not a recording, or it was too long.');
+      if (hearing) throw new Error('Still working on the last one. Try again in a moment.');
+      hearing = true;
+      try { return { text: await voice.transcribe(args.audio) }; } catch (e) { throw new Error(NO_WORDS[e.code] || NO_WORDS.bad_reply); } finally { hearing = false; }
+    });
     // Only the phone that started the job answers for it.
     phone.handle('answer', async (args, device) => {
       if (!job || job.device !== device) return { taken: false };

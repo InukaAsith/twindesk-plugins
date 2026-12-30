@@ -101,7 +101,7 @@ async function world(o = {}) {
     if (!id.signed || (id.signed === 'child' && who !== id.pids) || (id.signed === 'parent' && who !== id.parent)) throw new Error('not signed');
     return '';
   };
-  global.__deps = { exec: o.realExec ? undefined : w.exec, listApps: async () => APPS, poll: o.poll || 10, wait: o.wait || 4000, grace: o.grace || 250 };
+  global.__deps = { exec: o.realExec ? undefined : w.exec, listApps: async () => APPS, voicePort: 1, poll: o.poll || 10, wait: o.wait || 4000, grace: o.grace || 250 };
 
   w.phones = [{ id: 'ph1', name: 'S26', os: 'android' }, { id: 'ph2', name: 'Tablet', os: 'android' }];
   const types = new Map();

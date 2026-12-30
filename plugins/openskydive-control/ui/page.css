@@ -7,6 +7,7 @@ section, fieldset { background: var(--card); border: 1px solid var(--line); bord
 h2 { font-size: 18px; margin: 0 0 8px; }
 label, legend { font-weight: 600; }
 #voice { display: block; margin: 0 0 16px; }
+#talk { min-height: 64px; margin: 0 0 16px; font-weight: 600; }
 textarea, input[type=search] { width: 100%; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 8px 0; }
 button { font: inherit; min-height: 48px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: inherit; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }

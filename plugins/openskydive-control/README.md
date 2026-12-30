@@ -28,7 +28,7 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 
 ## How it works
 
-1. On the phone: type or say the job, pick up to 8 apps, press Start.
+1. On the phone: type or say the job (see Talk below), pick up to 8 apps, press Start.
 2. Before each click, typing, key press, scroll or app opening, the phone asks **Deny**, **Allow once** or **Allow all
    for this job**. **Reading the screen does not ask.**
 3. You see the steps and the answer. Stop ends the job.
@@ -36,6 +36,23 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 ![A step waiting for Allow or Deny](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/ask.png)
 
 ![A finished job](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/done.png)
+
+## Talk (works with FluidVoice, optional)
+
+[FluidVoice](https://github.com/altic-dev/FluidVoice) is a free voice-to-text app for the Mac, installed separately.
+This plugin is not an official FluidVoice plugin. With FluidVoice's Local API turned on, the phone page has a **Talk**
+button: tap it, speak, tap again. The words appear in the job box for you to read and fix. **Talking never starts a
+job.** A recording is 45 seconds at most.
+
+- The sound goes from your phone to your Mac, then to FluidVoice on that same Mac, where the voice model chosen in
+  FluidVoice turns it into words. This plugin and TwinDesk keep no copy.
+- **FluidVoice's Local API asks for no password.** While it is on, any program on your Mac can use it. And if
+  FluidVoice is closed, another program could take its place and receive your recording. Turn the Local API off if
+  you don't want that.
+- Talk needs a TwinDesk that can record on a plugin page, on the Mac and on the phone (Android; not iPhone yet).
+  Without it, or without FluidVoice, you get the **Speak** button (the phone's own speech service) or the mic on your
+  keyboard.
+- Talk has only been tested with a pretend FluidVoice so far, not on a phone.
 
 ## Rules it keeps
 
