@@ -33,6 +33,15 @@ app.whenReady().then(async () => {
   await f; console.log('sized or moved in all', seen.length);
   const px = b.x + 30, py = b.y + 250; await under.webContents.executeJavaScript('c.length=0'); await mouse('click', px, py); await tick(500); const c = await under.webContents.executeJavaScript('c'); console.log('beside', [px, py], c, under.getBounds()); ok(c.length === 1, 'a click in its empty room reaches the window under it');
   ok(!seen.length && JSON.stringify(win.getBounds()) === b0, `never sized or moved (${seen.length})`);
+  if (NAME === 'new') { // how it looks there
+    await under.loadURL('data:text/html,' + encodeURIComponent('<body style="margin:0;background:radial-gradient(circle at 30% 40%,#ff8a5c,transparent 45%),radial-gradient(circle at 70% 30%,#4fd1ff,transparent 45%),#1d3b8b;font:600 15px sans-serif;color:#fff;white-space:nowrap">' + '<p style="margin:0;padding:3px">Trail maps · Harbour lights · Train times · Inbox · Trail maps · Harbour lights · Train times · Inbox · Trail maps · Harbour lights · Train times</p>'.repeat(30)));
+    console.log('may look', require('electron').systemPreferences.getMediaAccessStatus('screen'));
+    const { execFileSync } = require('child_process');
+    for (const theme of ['glass', 'dynamic']) { await w.host.setSettings('notchie', { theme }); await mouse('move', 300, 700); await tick(2500); const v = BrowserWindow.getAllWindows().find((x) => x !== under), q = (c) => v.webContents.executeJavaScript(c); await mouse('glide', 300, 700, cx, b.y + 20); await tick(500); await mouse('click', cx, b.y + 30); await tick(2000);
+      console.log('look', theme, await q('[mode, document.body.className, lens.has].join()'));
+      execFileSync('screencapture', ['-x', `-R${[cx - 300, d.y, 600, 330].join()}`, 'out/l.png']); execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '60', '-Z', '600', 'out/l.png', '--out', 'out/l.jpg']); console.log(`PIC ${theme} ${fs.readFileSync('out/l.jpg').toString('base64')}`);
+      await mouse('glide', cx, b.y + 60, 300, 700); await tick(1500); }
+  }
   console.log(bad.length ? `FAILED: ${bad.join('; ')}` : 'ALL OK'); w.done(); app.exit(bad.length ? 1 : 0);
 });
 setTimeout(() => { console.log('timed out'); app.exit(1); }, 110000);

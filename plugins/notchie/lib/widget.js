@@ -34,6 +34,7 @@ const OPTIONS = [
   { key: 'wTap', type: 'choice', label: 'Click opens', hint: 'Automatic: the page of what it shows', default: 'auto', options: o(['auto', 'Automatic'], ['card', 'Small card'], ['menu', 'Menu'], ['music', 'Music'], ['devices', 'Devices'], ['today', 'Today'], ['notifs', 'Notifications'], ['shelf', 'File shelf']) },
   { key: 'glass', type: 'number', label: 'Liquid Glass', hint: 'From clear to tinted', default: 40, min: 0, max: 100 },
   // Not of the Widget: more than the 80 TwinDesk keeps for a plugin
+  { key: 'level', type: 'number', label: 'Glass level', hint: 'How far the black reaches before it melts into glass', default: 50, min: 0, max: 100 },
   { key: 'still', type: 'bool', label: 'No animations at all', hint: 'Nothing moves: not the shape, not the face, not the visualizer', default: false },
   { key: 'high', type: 'choice', label: 'Height of the menu', hint: 'Locked: the same for every page', default: 'page', options: o(['page', 'As each page needs'], ['lock', 'Locked']) },
   { key: 'trayHigh', type: 'number', label: 'Locked height', default: 258, min: 214, max: 460 },

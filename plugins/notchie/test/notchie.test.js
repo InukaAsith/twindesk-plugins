@@ -440,6 +440,7 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
   assert.deepStrictEqual([view({}, 'widget')[0].id, keys(view({ style: 'widget' }, 'widget', 'mac'), 'type')], ['type', ['style', 'widget', 'tone', 'glassTint', 'glass', 'wPlate', 'wRound']]);
   assert.ok(!view({ style: 'widget' }, 'widget').some((p) => p.id === 'shape') && view({}, 'island').some((p) => p.id === 'shape'), 'no sizes of a shape the Widget has not');
   assert.ok(keys(view({ wPanel: 'solid' }, 'widget'), 'type').includes('wBack') && !keys(view({}, 'widget'), 'type').includes('wBack'), 'Solid has a colour');
+  assert.ok(keys(view({ theme: 'dynamic' }, 'island'), 'type').includes('level') && !keys(view({ theme: 'glass' }, 'island'), 'type').includes('level'), 'how far the black reaches');
   assert.ok(!keys(view({ style: 'widget' }, 'widget'), 'media').includes('titles') && keys(view({ theme: 'glass' }, 'island'), 'type').includes('tone'));
   assert.ok(keys(view({ wShow: 'lines', wLine1: 'text1', wLine2: 'deviceName' }, 'widget'), 'widget').join().includes('wLine1,wLine2,wDevice,wTitle,wText'), 'what its lines need');
   for (const p of [...view({ theme: 'acrylic', wShow: 'lines' }, 'widget'), ...view({}, 'island')]) for (const c of p.cards) for (const r of c.rows) if (r.kind === 'pick') for (const x of r.options) assert.ok(/^data:image\/svg/.test(x.image) && !Buffer.from(x.image.split(',')[1], 'base64').toString().includes('undefined'), `${r.key} ${x.value}: a picture`);
@@ -541,4 +542,17 @@ test('notes: with the real Shared notepad, a change is told once, here and from 
     for (const f of stops) f();
     assert.strictEqual(n.stop, null, 'and off with it');
   } finally { delete globalThis[NAME]; fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Sway: never asked for less than it gives, and the pill stays in the middle of what it gives', () => {
+  const { sized } = require('../lib/geo.js'), screen = { x: 0, y: 0, width: 1920, height: 1080 };
+  const r = { x: 930, y: 0, width: 60, height: 32 }, g = sized(r, 'top', 75, 50, screen);
+  assert.deepStrictEqual([g.width, g.height, g.y], [75, 50, 0]);
+  assert.ok(Math.abs(g.x + g.width / 2 - 960) <= 1, 'in the middle');
+});
+
+test('Liquid glass: the lens is loaded before it is used, and there is a way without it', () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '../ui', f), 'utf8'), html = read('notch.html');
+  assert.ok(html.indexOf('src="lens.js"') > 0 && html.indexOf('src="lens.js"') < html.indexOf('src="notch.js"'));
+  assert.match(read('notch.js'), /if \(!lens\.has\) for/);
 });

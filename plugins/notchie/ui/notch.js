@@ -399,11 +399,12 @@ function material() {
   body.style.setProperty('--from', L.aside ? (L.place.endsWith('left') ? 'to right' : 'to left') : L.place.startsWith('bottom') ? 'to top' : 'to bottom');
   body.style.setProperty('--solid', hex); body.style.setProperty('--bg', see ? `rgba(${r}, ${g}, ${b}, ${1 - see / 100})` : hex);
   body.style.setProperty('--glass', String(Math.round(L.glass * 0.9) / 100));
+  if (dynamic) { const f = L.level * 1.06; for (const [n, at] of [['--d0', 0], ['--d1', 0.25], ['--d2', 0.5], ['--d3', 0.75], ['--d4', 1]]) body.style.setProperty(n, `${Math.round(f + 48 * at)}%`); } // where it melts
   body.style.setProperty('--tint', `rgba(${r}, ${g}, ${b}, 0.91)`);
   if (desk !== p.desktop) { desk = p.desktop; body.style.setProperty('--desk', desk ? `url("${desk}")` : 'none'); }
 }
 // ---- what follows the shape as it moves: the system's own material behind the window, and the picture in the glass ----
-let seen2 = false, bright = null, lastMat = '', glassAt = 0, shotAt = null;
+let seen2 = false, bright = null, kept = null, lastMat = '', glassAt = 0, shotAt = null;
 const boxOf = (v) => {
   const w = innerWidth / L.k, h = innerHeight / L.k, b = widget() ? Math.abs(v.sx) : besides(), g = widget() ? Math.abs(v.sy) : gap();
   return { x: L.place.endsWith('left') ? b : L.place.endsWith('right') ? w - b - v.w : (w - v.w) / 2, y: L.aside ? asideTop(v.h) : L.place.startsWith('bottom') ? h - g - v.h : g, w: v.w, h: v.h };
@@ -415,10 +416,21 @@ function follow(v, on) { // on: as it moves
     return there ? stand(boxOf(move.to), true) : stand(b, !on && !move.frame);
   }
   if (!shotAt) return undefined;
+  if (lens.has) { drawLens(v, b); return undefined; }
   $('glass').style.transform = `translate(${shotAt.x - b.x}px, ${shotAt.y - b.y}px)`;
   const Z = 0.86; // the rim shows what is beside it, drawn together, as thick glass does
   $('bent').style.transform = `translate(${b.w / 2 + (shotAt.x - b.x - b.w / 2) * Z}px, ${b.h / 2 + (shotAt.y - b.y - b.h / 2) * Z}px) scale(${Z})`;
   return undefined;
+}
+const lens = new Lens($('lens'));
+lens.again = () => { if (L && shotAt && seen2 && wantsGlass()) drawLens(move.v, boxOf(move.v)); };
+// How clear or tinted, and from where to where Dynamic glass comes out of black: closed it is black as the notch itself, open it is glass.
+function drawLens(v, b) {
+  const open = mode !== 'rest' && mode !== 'away', notch = !widget() && L.style === 'notch', cls = body.classList, up = L.place.startsWith('bottom'), g = L.glass / 100;
+  const flat = notch ? L.aside ? [cls.contains('left'), 0, cls.contains('right'), 0] : [cls.contains('fl'), !up, cls.contains('fr'), up] : [0, 0, 0, 0];
+  const dyn = cls.contains('dynamic'), tint = (L.glassTint === '#24283a' ? (L.light ? [250, 250, 253] : dyn ? [0, 0, 0] : [18, 19, 26]) : rgb(L.glassTint)).map((x) => x / 255), from = L.level * 0.0104;
+  lens.draw({ w: b.w, h: b.h, r: Math.max(0, v.r) }, { x: shotAt.x - b.x, y: shotAt.y - b.y, w: shotAt.w, h: shotAt.h }, flat.map(Number), L.aside ? (L.place.endsWith('left') ? 2 : 3) : up ? 1 : 0, { w: innerWidth / L.k, h: innerHeight / L.k, k: L.k },
+    dyn ? { tint: [...tint, g * 0.62], frost: 0.06, light: 0.28, from: open ? from : 2, to: open ? from + 0.48 : 2.5, dyn: 1 } : { dyn: 0, tint: [...tint, open ? 0.04 + g * 0.55 : 0.04 + g * 0.5], frost: open ? 0.92 : 0.3, light: L.light ? 1.25 : 1, from: -1, to: -0.5 });
 }
 // Windows shows a see-through window some 80 ms later than the one behind it, so that one can't move along: it would stick out. While
 // the shape changes it is one solid colour, all its own; once it is still, the material stands right behind it and shows through.
@@ -446,7 +458,7 @@ function mat(b) {
 }
 const wantsGlass = () => !L.real && (widget() ? L.kind === 'mac' : ['glass', 'dynamic'].includes(L.theme));
 function wantShot(old = 1500) { if (L && wantsGlass() && !document.hidden && performance.now() - glassAt > old) { glassAt = performance.now(); send('grab'); } }
-function clearGlass() { shotAt = null; bright = null; body.classList.remove('shot'); }
+function clearGlass() { shotAt = kept = null; bright = null; body.classList.remove('shot', 'lens'); }
 // The picture of what is behind: blurred once, here. Where Notchie itself was in it, what is beside it is drawn over.
 async function drawGlass(m) {
   const i = new Image(); i.src = m.url;
@@ -455,14 +467,23 @@ async function drawGlass(m) {
   const K = 0.5, w = Math.round(m.w * K), h = Math.round(m.h * K), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
   c.width = w; c.height = h; x.drawImage(i, 0, 0, w, h);
   const b = boxOf(move.v), l = (b.x - m.x) * K - 3, t = (b.y - m.y) * K - 3, bw = b.w * K + 6, bh = b.h * K + 6, side = L.aside || bw < bh;
-  if (mode !== 'away') { // from both ends to the middle
-    if (side) { const a = Math.max(0, t - 5), z = Math.min(h - 5, t + bh); x.drawImage(c, l, a, bw, 4, l, t, bw, bh / 2 + 1); x.drawImage(c, l, z, bw, 4, l, t + bh / 2, bw, bh / 2); } else { const a = Math.max(0, l - 5), z = Math.min(w - 5, l + bw); x.drawImage(c, a, t, 4, bh, l, t, bw / 2 + 1, bh); x.drawImage(c, z, t, 4, bh, l + bw / 2, t, bw / 2, bh); }
+  const same = kept && ['x', 'y', 'w', 'h'].every((k) => kept[k] === m[k]);
+  if (same && mode !== 'rest' && mode !== 'away') x.drawImage(kept.c, l, t, bw, bh, l, t, bw, bh); // open: as it was there before it opened
+  else if (mode !== 'away') { // from both ends to the middle
+    const n2 = 24, a = side ? Math.max(0, t - 5) : Math.max(0, l - 5), z = side ? Math.min(h - 5, t + bh) : Math.min(w - 5, l + bw), part = (q) => (side ? x.drawImage(c, l, q, bw, 4, l, t, bw, bh) : x.drawImage(c, q, t, 4, bh, l, t, bw, bh)), rows = document.createElement('canvas');
+    rows.width = w; rows.height = h; rows.getContext('2d').drawImage(c, 0, 0); // (what is drawn from may not change meanwhile)
+    part(a); x.save(); // one end, and the other over it bit by bit
+    for (let k = 0; k < n2; k++) { x.globalAlpha = (k + 0.5) / n2; if (side) x.drawImage(rows, l, z, bw, 4, l, t + bh * k / n2, bw, bh / n2 + 0.5); else x.drawImage(rows, z, t, 4, bh, l + bw * k / n2, t, bw / n2 + 0.5, bh); }
+    x.restore();
   }
   const at = x.getImageData(Math.max(0, l), Math.max(0, t), Math.max(1, Math.min(w, bw)), Math.max(1, Math.min(h, bh))).data; let n = 0;
   for (let k = 0; k < at.length; k += 16) n += at[k] * 0.3 + at[k + 1] * 0.59 + at[k + 2] * 0.11;
   n /= at.length / 16;
-  for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
-  shotAt = { x: m.x, y: m.y };
+  kept = { c, x: m.x, y: m.y, w: m.w, h: m.h };
+  const blurred = (n2) => { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = w; o.height = h; y.filter = `blur(${n2}px)`; y.drawImage(c, 0, 0); return o; };
+  body.classList.toggle('lens', lens.picture(blurred(0.4), blurred(4)));
+  if (!lens.has) for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
+  shotAt = { x: m.x, y: m.y, w: m.w, h: m.h };
   body.classList.add('shot');
   const was = bright; bright = n > (was ? 150 : 175);
   if (was !== bright && L.tone === 'auto') material();
