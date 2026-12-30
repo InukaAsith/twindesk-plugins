@@ -28,10 +28,10 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 
 ## How it works
 
-1. On the phone: type or say the job (see Talk below), pick up to 8 apps, press Start.
+1. On the phone: type or say the job (see Talk below), tap **Pick** for up to 8 apps, press Start.
 2. Before each click, typing, key press, scroll or app opening, the phone asks **Deny**, **Allow once** or **Allow all
    for this job**. **Reading the screen does not ask.**
-3. You see the steps and the answer. Stop ends the job.
+3. You see the steps and the answer. Stop ends the job. When it has ended, **New job** starts another.
 
 ![A step waiting for Allow or Deny](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/ask.png)
 

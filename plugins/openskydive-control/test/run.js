@@ -770,9 +770,9 @@ test('talk: FluidVoice is looked for on this Mac at its own port only', () => {
 }, { bare: true });
 
 // ---- the phone's page, with a made-up document and phone ----
-async function page({ record = true, speak = true, ready = true, hear = async () => ({ text: 'two plus two' }) } = {}) {
+async function page({ record = true, speak = true, ready = true, hear = async () => ({ text: 'two plus two' }), apps = [], look, root } = {}) {
   const els = {};
-  const el = () => ({ hidden: true, disabled: false, value: '', textContent: '', replaceChildren() {}, append() {} });
+  const el = () => ({ hidden: true, disabled: false, value: '', textContent: '', kids: [], replaceChildren(...k) { this.kids = k; }, append(...k) { this.kids.push(...k); } });
   const calls = [];
   let onState, stopped;
   const phone = {
@@ -781,16 +781,16 @@ async function page({ record = true, speak = true, ready = true, hear = async ()
     voice: async () => 'spoken',
   };
   const TwinDesk = {
-    phone, onState: (f) => { onState = f; },
+    phone, look, onState: (f) => { onState = f; },
     call: async (op, args) => {
       calls.push([op, args]);
-      return op === 'voice' ? { ready } : op === 'hear' ? hear() : op === 'apps' ? [] : {};
+      return op === 'voice' ? { ready } : op === 'hear' ? hear() : op === 'apps' ? apps : {};
     },
   };
-  vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), { TwinDesk, document: { getElementById: (id) => (els[id] ||= el()), createElement: el }, setTimeout, clearTimeout, Set, String, Error });
+  vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), { TwinDesk, document: { documentElement: root, getElementById: (id) => (els[id] ||= el()), createElement: el }, setTimeout, clearTimeout, Set, String, Error });
   onState({ on: true, busy: false, job: null });
   await tick();
-  return { $: (id) => (els[id] ||= el()), calls, ops: () => calls.map((c) => c[0]) };
+  return { $: (id) => (els[id] ||= el()), state: (s) => onState({ on: true, busy: false, ...s }), calls, ops: () => calls.map((c) => c[0]) };
 }
 
 test('page: Talk, then Stop, puts the words in the box and starts nothing', async () => {
@@ -826,6 +826,79 @@ test('page: when the words don’t come, say so and give Speak back', async () =
   assert.match(p.$('error').textContent, /keyboard/);
   assert.equal(p.$('voice').hidden, false);
   assert.equal(p.$('talk').disabled, false);
+}, { bare: true });
+
+const job = (state, o = {}) => ({ job: { state, why: '', text: '', steps: [{ name: 'click', state: 'done' }], refused: '', allowingAll: false, question: null, ...o } });
+
+test('page: Pick opens and closes the app list, and the row names the picked apps', async () => {
+  const p = await page({ apps: [{ id: 'a.calc', name: 'Calculator' }, { id: 'a.edit', name: 'TextEdit' }] });
+  assert.equal(p.$('drawer').hidden, true);
+  assert.equal(p.$('picked').textContent, 'None picked');
+  p.$('pick').onclick();
+  assert.equal(p.$('drawer').hidden, false);
+  assert.equal(p.$('pick').textContent, 'Close');
+  for (const label of p.$('apps').kids) { const box = label.kids[0]; box.checked = true; box.onchange(); }
+  assert.equal(p.$('picked').textContent, 'Calculator, TextEdit');
+  p.$('pick').onclick();
+  assert.equal(p.$('drawer').hidden, true);
+  assert.equal(p.$('pick').textContent, 'Pick');
+}, { bare: true });
+
+test('page: a finished job shows the answer and the step count; Show opens the steps', async () => {
+  const p = await page();
+  p.state(job('done', { text: '4' }));
+  assert.equal(p.$('title').textContent, 'Done');
+  assert.deepEqual([p.$('new').hidden, p.$('job').hidden, p.$('again').hidden, p.$('stop').hidden], [true, false, false, true]);
+  assert.equal(p.$('answer').textContent, '4');
+  assert.equal(p.$('count').textContent, '1');
+  assert.equal(p.$('steps').hidden, true);
+  p.$('show').onclick();
+  assert.equal(p.$('steps').hidden, false);
+  assert.equal(p.$('show').textContent, 'Hide');
+  p.$('show').onclick();
+  assert.equal(p.$('steps').hidden, true);
+}, { bare: true });
+
+test('page: New job brings the form back and sends nothing; the next job shows again', async () => {
+  const p = await page();
+  p.state(job('done'));
+  const before = p.calls.length;
+  p.$('again').onclick();
+  assert.deepEqual([p.$('new').hidden, p.$('job').hidden, p.$('title').textContent], [false, true, 'OpenSkydive']);
+  p.state(job('done'));
+  assert.equal(p.$('job').hidden, true, 'the old job stays put away');
+  assert.equal(p.calls.length, before);
+  p.state(job('running'));
+  assert.deepEqual([p.$('new').hidden, p.$('job').hidden, p.$('steps').hidden, p.$('stop').hidden], [true, false, false, false]);
+  p.state(job('stopped'));
+  assert.equal(p.$('job').hidden, false);
+}, { bare: true });
+
+test('page: failed and stopped jobs say what happened', async () => {
+  const p = await page();
+  for (const [state, title] of [['error', 'Ended with a problem'], ['stopped', 'Stopped'], ['timeout', 'Out of time']]) {
+    p.state(job(state, { why: 'The Mac was locked.' }));
+    assert.equal(p.$('title').textContent, title);
+    assert.equal(p.$('why').textContent, 'The Mac was locked.');
+    assert.deepEqual([p.$('result').hidden, p.$('ok').hidden, p.$('bad').hidden], [false, true, false]);
+  }
+}, { bare: true });
+
+test('page: the line about allowing goes away once every step is allowed', async () => {
+  const p = await page();
+  p.state(job('running'));
+  assert.equal(p.$('sub').textContent, 'Nothing is clicked until you allow it.');
+  assert.equal(p.$('sub').hidden, false);
+  p.state(job('running', { allowingAll: true }));
+  assert.equal(p.$('sub').hidden, true);
+  assert.equal(p.$('allOn').hidden, false);
+}, { bare: true });
+
+test('page: follows the app’s light or dark and accent colour', async () => {
+  const set = {}, root = { className: '', style: { setProperty: (k, v) => { set[k] = v; } } };
+  await page({ root, look: { dark: true, accent: '#b5ead7' } });
+  assert.equal(root.className, 'dark');
+  assert.deepEqual(set, { '--accent': '#b5ead7', '--on-accent': '#10151c' });
 }, { bare: true });
 
 (async () => {

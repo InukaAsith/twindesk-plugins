@@ -7,6 +7,18 @@ const picked = new Set();
 const canRecord = !!(phone && phone.can('record')), canSpeak = !!(phone && phone.can('voice'));
 let apps = [], loaded = false, question = '', arming = 0, sure = false;
 let fluid = false, talking = false, unheard = false; // FluidVoice is there; recording; the last Talk gave no words
+let last = null, away = false, open = false; // the last state; the finished job is put away; its steps are shown
+
+// TwinDesk's look: light or dark, and the accent with what reads on it (as the app does).
+const look = TwinDesk.look, root = typeof document !== 'undefined' && document.documentElement;
+if (look && root) {
+  root.className = look.dark ? 'dark' : 'light';
+  if (/^#[0-9a-f]{6}$/i.test(look.accent)) {
+    const [r, g, b] = [1, 3, 5].map((i) => (parseInt(look.accent.slice(i, i + 2), 16) / 255) ** 2.2);
+    root.style.setProperty('--accent', look.accent);
+    root.style.setProperty('--on-accent', 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#10151c' : '#fff');
+  }
+}
 
 const ALL = 'Allow all for this job';
 const SURE = 'Tap again: no more questions';
@@ -21,6 +33,7 @@ const STEPS = { observe: 'Looked', wait_for: 'Waited', click: 'Click', type_text
 function voiceButtons() {
   $('talk').hidden = !(canRecord && fluid);
   $('voice').hidden = !(canSpeak && ($('talk').hidden || unheard));
+  $('talkRow').hidden = $('talk').hidden && $('voice').hidden;
 }
 const add = (words) => { $('task').value = `${$('task').value} ${words}`.trim(); }; // read it before pressing Start
 
@@ -59,11 +72,14 @@ function drawApps() {
     box.onchange = () => {
       if (box.checked && picked.size >= 8) box.checked = false;
       else if (box.checked) picked.add(a.id); else picked.delete(a.id);
+      drawPicked();
     };
     label.append(box, a.name);
     return label;
   }));
+  drawPicked();
 }
+const drawPicked = () => { $('picked').textContent = apps.filter((a) => picked.has(a.id)).map((a) => a.name).join(', ') || 'None picked'; };
 
 async function load() {
   loaded = true;
@@ -76,12 +92,39 @@ async function load() {
   } catch { loaded = false; }
 }
 
-function show(s) {
-  const job = s.job, running = job && job.state === 'running';
+// What is on the screen: the form, or the job (running, or finished until "New job").
+function draw() {
+  const s = last, job = s.job, running = !!job && job.state === 'running';
+  if (running) away = false;
+  const shown = !!job && !away;
   $('off').hidden = s.on;
   $('busy').hidden = !s.busy;
-  $('new').hidden = !s.on || running || s.busy;
-  $('job').hidden = !job;
+  $('new').hidden = !s.on || s.busy || shown;
+  $('job').hidden = !shown;
+  $('title').textContent = !shown ? 'OpenSkydive' : NAMES[job.state] || job.state;
+  $('sub').textContent = shown ? 'Nothing is clicked until you allow it.' : 'Tell your Mac what to do.';
+  $('sub').hidden = !s.on || s.busy || (shown && (!running || job.allowingAll));
+  if (!job) return;
+  const why = [job.why, job.refused && running ? `A step was refused: ${job.refused}.` : ''].filter(Boolean).join(' ');
+  $('why').textContent = why;
+  $('answer').textContent = job.text;
+  $('result').hidden = running ? !(why || job.text) : false;
+  $('ok').hidden = job.state !== 'done';
+  $('bad').hidden = job.state === 'done';
+  $('stepsCard').hidden = !job.steps.length;
+  $('count').textContent = String(job.steps.length);
+  $('show').hidden = running;
+  $('show').textContent = open ? 'Hide' : 'Show';
+  $('steps').hidden = !(running || open);
+  $('stop').hidden = !running;
+  $('again').hidden = running || !s.on || s.busy;
+  $('allOn').hidden = !(running && job.allowingAll);
+}
+
+function show(s) {
+  const job = s.job, running = job && job.state === 'running';
+  last = s;
+  if (running) open = false;
   if (s.on && !loaded) load();
   if (!s.on) loaded = false;
   const q = running ? job.question : null;
@@ -101,17 +144,14 @@ function show(s) {
     if (phone) phone.haptic('heavy');
   }
   question = q ? q.id : '';
+  draw();
   if (!job) return;
-  $('jobState').textContent = NAMES[job.state] || job.state;
-  $('why').textContent = [job.why, job.refused && running ? `A step was refused: ${job.refused}.` : ''].filter(Boolean).join(' ');
   $('steps').replaceChildren(...job.steps.map((x) => {
     const li = document.createElement('li');
     li.textContent = `${STEPS[x.name] || x.name}${x.state === 'failed' ? ' (not done)' : ''}`;
+    if (x.state === 'failed') li.className = 'failed';
     return li;
   }));
-  $('answer').textContent = job.text;
-  $('stop').hidden = !running;
-  $('allOn').hidden = !(running && job.allowingAll);
 }
 
 async function answer(allow, all) {
@@ -130,10 +170,18 @@ $('all').onclick = () => { // two taps: after it, only Stop takes it back
 };
 $('stop').onclick = () => call('stop');
 $('find').oninput = drawApps;
+$('pick').onclick = () => {
+  $('drawer').hidden = !$('drawer').hidden;
+  $('pick').textContent = $('drawer').hidden ? 'Pick' : 'Close';
+};
+$('show').onclick = () => { open = !open; draw(); };
+$('again').onclick = () => { away = true; open = false; fail(); draw(); };
 $('new').onsubmit = async (e) => {
   e.preventDefault();
   fail();
   await call('start', { instruction: $('task').value, apps: [...picked] });
+  away = false; // it may have ended before the page saw it running
+  if (last) draw();
 };
 $('talk').onclick = talk;
 $('voice').onclick = async () => {
