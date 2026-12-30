@@ -1,6 +1,7 @@
 // TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
 // What the window shows and how it moves. One pill changes its size (#wrap), a cover and a face fly in it, and the rest fades.
 // The window always has room for the open tray: main.js cuts it to what shows ({t: 'shape'}), wider before a move, closer after.
+// On Wayland (L.sized) it is sized instead: as seldom as can be, and nothing moves until the room is there.
 'use strict';
 
 /* global TwinDesk, Face, Icons */
@@ -48,7 +49,7 @@ const move = new Springs({ w: 96, h: 32, r: 16, ax: 0, ay: 0, as: 0.3, fx: 0, fy
   if (seen2) follow(v, true);
 }, (k) => { const [s, d] = motion(); return !s ? [0, 0] : k === 'h' || k === 'fy' ? [s * 0.86, d * 0.9] : [s, d]; }); // its height a little after its width
 move.fine = { w: 0.15, h: 0.15, r: 0.15, ax: 0.1, ay: 0.1, fx: 0.1, fy: 0.1, sx: 0.15, sy: 0.15 };
-move.still = () => { if (!mode) return; if (L.real) stand(boxOf(move.to), true); else if (seen2) follow(move.v); if (mode === 'rest') wantShot(4000); const r = reach(mode); if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
+move.still = () => { if (!mode || move.held) return; if (L.real) stand(boxOf(move.to), true); else if (seen2) follow(move.v); if (mode === 'rest') wantShot(4000); const r = reach(mode); if (L.sized && inside && mode !== 'rest' && mode !== 'away') return; if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
 
 // ---- sizes ----
 const widget = () => !!L.bar;
@@ -283,6 +284,20 @@ function reach(m, bare2) {
   return { w: middle ? w + 2 * ear : w + besides() + ear, h: Math.max(h + gap(), m === 'bar' && L.back ? calls() : 0) };
 }
 
+// What fits in what is there already needs no more room: the window is left alone.
+let roomBy = 0;
+function roomTo(r) {
+  if (!go.cut || (r.w <= go.cut.w && r.h <= go.cut.h)) return;
+  send('shape', { r: null, to: r }); go.cut = null;
+  if (!L.sized) return;
+  roomFor = r;
+  if (hasRoom()) return;
+  move.hold(true); clearTimeout(roomBy); roomBy = setTimeout(goOn, 250);
+}
+let roomFor = null;
+const hasRoom = () => innerWidth + 1 >= roomFor.w * L.k && innerHeight + 1 >= roomFor.h * L.k;
+function goOn() { clearTimeout(roomBy); if (move.held) move.hold(false); }
+addEventListener('resize', () => { if (move.held && hasRoom()) goOn(); });
 function go(m) {
   const from = mode;
   if (m !== 'tray') roomy = null;
@@ -291,7 +306,7 @@ function go(m) {
   fillWidget();
   turns();
   const [w, h, r] = size(m), [a, f] = spots(m, w, h);
-  if (go.cut) { send('shape', { r: null }); go.cut = null; } // room first; cut closer once it is still (move.still)
+  roomTo(reach(m)); // room first; cut closer once it is still (move.still)
   body.dataset.mode = m;
   body.classList.toggle('pend', pend());
   body.classList.toggle('lined', m === 'rest' && lined()); body.classList.toggle('beside', tab === 'music' && beside());
@@ -531,7 +546,7 @@ function point(ms = 90) {
 function leave() {
   if (!inside || grab || (moving && moving.on)) return;
   inside = false;
-  if (typing) return; // it stays while something is typed
+  if (typing) { if (!move.frame) move.still(); return; } // it stays while something is typed
   face.watch(false);
   clear();
   $('wrap').classList.remove('press');
@@ -555,12 +570,17 @@ function isOn(e, r) {
   if (L.aside) { const top = Math.min(innerHeight - h, Math.max(0, L.mid * L.k - h / 2)); return (L.place === 'left' ? x <= w : x >= W - w) && e.clientY >= top && e.clientY <= top + h; }
   return (L.place.endsWith('left') ? x <= w : L.place.endsWith('right') ? x >= W - w : Math.abs(x - W / 2) <= w / 2) && (L.place.startsWith('bottom') ? innerHeight - e.clientY : e.clientY) <= h;
 }
-document.documentElement.addEventListener('mouseenter', (e) => { if (onIt(e)) enter(); });
-document.documentElement.addEventListener('mouseleave', () => { near = false; leave(); });
+// A Mac: whether the window takes the pointer goes by where that is (main.js, touch).
+let touching = false;
+const touch = (on) => { if (touching === on) return; touching = on; if (L && L.mac) send('touch'); };
+document.documentElement.addEventListener('mouseenter', (e) => { if (onIt(e)) { touch(true); enter(); } });
+document.documentElement.addEventListener('mouseleave', () => { near = false; touch(false); leave(); });
 let looked = 0, lookAt = 0;
 document.addEventListener('mousemove', (e) => {
   dragOut = false;
-  if (!onIt(e)) { near = false; if (inside) leave(); return; }
+  const on = onIt(e);
+  touch(on);
+  if (!on) { near = false; if (inside) leave(); return; }
   if (!inside) enter();
   if (!L || !L.looks || L.face === 'none' || looked) return;
   looked = requestAnimationFrame(() => {
@@ -1829,7 +1849,7 @@ function widen(on) {
   if (body.classList.contains('titled') === on) return;
   body.classList.toggle('titled', on);
   if (mode !== 'rest') return;
-  if (go.cut) { send('shape', { r: null }); go.cut = null; }
+  roomTo(reach('rest'));
   const [w, h] = size('rest'), f = spots('rest', w, h)[1];
   move.set({ w, fx: f[0] });
 }
