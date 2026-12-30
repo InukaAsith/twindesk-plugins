@@ -584,3 +584,12 @@ test('The wallpaper on Linux, for glass where the screen may not be looked at', 
     fs.rmSync(f); assert.strictEqual(await Bar.paper(home), '');
   } finally { for (const k of ['XDG_CONFIG_HOME', 'PATH', 'XDG_CURRENT_DESKTOP']) { if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; } fs.rmSync(home, { recursive: true, force: true }); }
 });
+
+test('The glass without the graphics card: the picture bends at the rim, the tint and the black are as asked', () => {
+  const paintLens = new Function(`${fs.readFileSync(path.join(__dirname, '../ui/lens.js'), 'utf8')};return paintLens`)(), W = 200, H = 120;
+  const pic = { width: W, height: H, data: new Uint8ClampedArray(W * H * 4) }; for (let i = 0; i < W * H; i++) pic.data.fill(i % W, i * 4, i * 4 + 3); // greyer to the right
+  const draw = (n, flat = [0, 0, 0, 0]) => { const px = new Uint8ClampedArray(W * H * 4); paintLens(px, W, H, 1, { w: W, h: H, r: 20 }, { x: 0, y: 0, w: W, h: H }, flat, 0, n, 0, pic, pic); return (x, y) => px[(y * W + x) * 4]; };
+  const clear = draw([0, 0, 0, 0, 0, 0, -1, -0.5]), red = draw([1, 0, 0, 1, 0, 0, -1, -0.5]), melt = draw([0, 0, 0, 0, 0, 0, 0.5, 1]);
+  assert.ok(Math.abs(clear(100, 60) - 100) <= 1, 'the middle is as it is'); assert.ok(clear(3, 60) > 30 && clear(196, 60) < 170, 'the rim shows what is further in');
+  assert.strictEqual(red(100, 60), 255); assert.deepStrictEqual([melt(100, 20), Math.abs(melt(100, 119) - clear(100, 119)) < 3], [0, true]);
+});

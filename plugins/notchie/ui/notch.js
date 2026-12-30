@@ -453,7 +453,7 @@ function drawLens(v, b, moving) {
   const open = mode !== 'rest' && mode !== 'away', notch = !widget() && L.style === 'notch', cls = body.classList, up = L.place.startsWith('bottom'), g = L.glass / 100;
   const flat = notch ? L.aside ? [cls.contains('left'), 0, cls.contains('right'), 0] : [cls.contains('fl'), !up, cls.contains('fr'), up] : [0, 0, 0, 0];
   // As clear and as tinted as Apple's own two kinds of glass, dark and light, measured: the slider goes from the one to the other.
-  const dyn = cls.contains('dynamic'), own = L.glassTint === '#24283a', mix2 = (a, z) => a + (z - a) * g, a = L.light ? mix2(0.3, 0.72) : dyn ? mix2(0.04, 0.6) : mix2(0.2, 0.76);
+  const dyn = cls.contains('dynamic'), own = L.glassTint === '#24283a', mix2 = (a, z) => a + (z - a) * g, a = L.light ? mix2(0.3, 0.72) : dyn ? mix2(bright ? 0.5 : 0.04, bright ? 0.72 : 0.6) : mix2(0.2, 0.76); // (its white words need it darker over a bright window)
   const tint = own ? Array(3).fill((L.light ? mix2(222, 246) : dyn ? mix2(20, 38) : mix2(70, 44)) / 255) : rgb(L.glassTint).map((x) => x / 255), from = L.level * 0.0104;
   lens.draw({ w: b.w, h: b.h, r: Math.max(0, v.r) }, { x: shotAt.x - b.x, y: shotAt.y - b.y, w: shotAt.w, h: shotAt.h }, flat.map(Number), L.aside ? (L.place.endsWith('left') ? 2 : 3) : up ? 1 : 0, { w: innerWidth / L.k, h: innerHeight / L.k, k: L.k },
     dyn ? { tint: [...tint, a], frost: mix2(0.05, 0.8), light: 0.8, from: open ? from : -1, to: open ? from + 0.48 : -0.5, dyn: 1 } : { tint: [...tint, a], frost: mix2(open ? 0.3 : 0.1, 1), light: L.light ? 1.2 : 0.9, from: -1, to: -0.5, dyn: 0 }, moving);
@@ -507,7 +507,7 @@ async function drawGlass(m) {
   n /= at.length / 16;
   kept = { c, x: m.x, y: m.y, w: m.w, h: m.h };
   const blurred = (n2) => { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = w; o.height = h; y.filter = `blur(${n2}px)`; y.drawImage(c, 0, 0); return o; };
-  body.classList.toggle('lens', lens.picture(blurred(0.3), blurred(9 * K), L.calm));
+  body.classList.toggle('lens', lens.picture(blurred(0.3), blurred(9 * K), L.plain));
   if (!lens.has) for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
   if (L.apple) { shotAt = null; body.classList.remove('shot', 'lens'); } else { shotAt = { x: m.x, y: m.y, w: m.w, h: m.h }; body.classList.add('shot'); }
   const was = bright; bright = n > (was ? 150 : 175);

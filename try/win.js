@@ -12,7 +12,7 @@ app.whenReady().then(async () => {
   const pic = async (n) => { const own = await v().webContents.capturePage(); console.log(`PIC jxa-own-${n} ${own.toJPEG(75).toString('base64')}`); const t = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: d.size }), i = t[0].thumbnail; if (i.isEmpty()) return console.log('no picture of the screen'); const s = i.getSize(); console.log(`PIC jxa-${n} ${i.crop({ x: (s.width - 560) >> 1, y: 0, width: 560, height: 300 }).toJPEG(75).toString('base64')}`); };
   for (const [theme, glass] of [['glass', 0], ['glass', 100], ['dynamic', 0]]) {
     await w.host.setSettings('notchie', { theme }); await w.call('set', { key: 'glass', value: glass }); await tick(1500);
-    await js('open();0'); await tick(1300); console.log('look', theme, glass, await js("[mode, document.body.className, lens.has, !!lens.g, !!lens.x, L.calm, JSON.stringify(shotAt), innerWidth, devicePixelRatio].join()"), JSON.stringify(w.logs.slice(-3))); await pic(`${theme}-${glass}-open`); await js("go('rest');0"); await tick(900);
+    await js('open();0'); await tick(1300); console.log('look', theme, glass, await js("[mode, document.body.className, lens.has, !!lens.g, !!lens.x, L.plain, JSON.stringify(shotAt), innerWidth, devicePixelRatio].join()"), JSON.stringify(w.logs.slice(-3))); await pic(`${theme}-${glass}-open`); await js("go('rest');0"); await tick(900);
   }
   await pic('rest'); w.done(); app.exit(0);
 }).catch((e) => { console.log(e.stack); app.exit(1); });
