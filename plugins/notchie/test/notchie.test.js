@@ -555,6 +555,7 @@ test('Liquid glass: the lens is loaded before it is used, and there is a way wit
   const read = (f) => fs.readFileSync(path.join(__dirname, '../ui', f), 'utf8'), html = read('notch.html');
   assert.ok(html.indexOf('src="lens.js"') > 0 && html.indexOf('src="lens.js"') < html.indexOf('src="notch.js"'));
   assert.match(read('notch.js'), /if \(!lens\.has\) for/);
+  assert.match(read('notch.js'), /toggle\('shot', glass && !!shotAt\)/, 'a changed setting does not lose the picture');
 });
 
 test('Liquid glass on a Mac is Apple\'s own: told where it goes only once it is there, given up after three failures', () => {

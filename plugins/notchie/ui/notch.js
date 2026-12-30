@@ -395,6 +395,7 @@ function material() {
   const see = widget() || mica || glass || win11 ? 0 : p.clear;
   body.classList.toggle('t-white', (r * 299 + g * 587 + b * 114) / 1000 > 150);
   body.classList.toggle('mica', mica && !!p.desktop); body.classList.toggle('glass', glass); body.classList.toggle('dynamic', dynamic); body.classList.toggle('apple', glass && !!L.apple);
+  body.classList.toggle('shot', glass && !!shotAt); body.classList.toggle('lens', glass && !!shotAt && lens.has); // (a new look starts the page's classes over; what is behind it is still known)
   // Dynamic glass: black at the edge of the screen it hangs from, clear glass at the other end.
   body.style.setProperty('--from', L.aside ? (L.place.endsWith('left') ? 'to right' : 'to left') : L.place.startsWith('bottom') ? 'to top' : 'to bottom');
   body.style.setProperty('--solid', hex); body.style.setProperty('--bg', see ? `rgba(${r}, ${g}, ${b}, ${1 - see / 100})` : hex);
