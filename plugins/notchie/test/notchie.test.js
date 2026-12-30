@@ -440,6 +440,8 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
   assert.deepStrictEqual([view({}, 'widget')[0].id, keys(view({ style: 'widget' }, 'widget', 'mac'), 'type')], ['type', ['style', 'widget', 'tone', 'glassTint', 'glass', 'wPlate', 'wRound']]);
   assert.ok(!view({ style: 'widget' }, 'widget').some((p) => p.id === 'shape') && view({}, 'island').some((p) => p.id === 'shape'), 'no sizes of a shape the Widget has not');
   assert.ok(keys(view({ wPanel: 'solid' }, 'widget'), 'type').includes('wBack') && !keys(view({}, 'widget'), 'type').includes('wBack'), 'Solid has a colour');
+  assert.ok(keys(view({ theme: 'dynamic' }, 'island'), 'type').includes('level') && !keys(view({ theme: 'glass' }, 'island'), 'type').includes('level'), 'how far the black reaches');
+  assert.ok(keys(view({ theme: 'glass', shut: 'black' }, 'island'), 'type').includes('shut') && keys(view({ theme: 'dynamic', shut: 'colour' }, 'island'), 'type').includes('shutColour') && !keys(view({ theme: 'black' }, 'island'), 'type').includes('shut'), 'how it looks closed');
   assert.ok(!keys(view({ style: 'widget' }, 'widget'), 'media').includes('titles') && keys(view({ theme: 'glass' }, 'island'), 'type').includes('tone'));
   assert.ok(keys(view({ wShow: 'lines', wLine1: 'text1', wLine2: 'deviceName' }, 'widget'), 'widget').join().includes('wLine1,wLine2,wDevice,wTitle,wText'), 'what its lines need');
   for (const p of [...view({ theme: 'acrylic', wShow: 'lines' }, 'widget'), ...view({}, 'island')]) for (const c of p.cards) for (const r of c.rows) if (r.kind === 'pick') for (const x of r.options) assert.ok(/^data:image\/svg/.test(x.image) && !Buffer.from(x.image.split(',')[1], 'base64').toString().includes('undefined'), `${r.key} ${x.value}: a picture`);
@@ -541,4 +543,53 @@ test('notes: with the real Shared notepad, a change is told once, here and from 
     for (const f of stops) f();
     assert.strictEqual(n.stop, null, 'and off with it');
   } finally { delete globalThis[NAME]; fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('Sway: never asked for less than it gives, and the pill stays in the middle of what it gives', () => {
+  const { sized } = require('../lib/geo.js'), screen = { x: 0, y: 0, width: 1920, height: 1080 };
+  const r = { x: 930, y: 0, width: 60, height: 32 }, g = sized(r, 'top', 75, 50, screen);
+  assert.deepStrictEqual([g.width, g.height, g.y], [75, 50, 0]);
+  assert.ok(Math.abs(g.x + g.width / 2 - 960) <= 1, 'in the middle');
+});
+
+test('Liquid glass: the lens is loaded before it is used, and there is a way without it', () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '../ui', f), 'utf8'), html = read('notch.html');
+  assert.ok(html.indexOf('src="lens.js"') > 0 && html.indexOf('src="lens.js"') < html.indexOf('src="notch.js"'));
+  assert.match(read('notch.js'), /if \(!lens\.has\) for/);
+  assert.match(read('notch.js'), /toggle\('shot', glass && !!shotAt\)/, 'a changed setting does not lose the picture');
+});
+
+test('Liquid glass on a Mac is Apple\'s own: told where it goes only once it is there, given up after three failures', () => {
+  const { AppleGlass, SCRIPT } = require('../lib/apple-glass.js'), { EventEmitter } = require('events');
+  assert.doesNotThrow(() => new Function('ObjC', '$', SCRIPT)); // it can be read
+  assert.ok(!new AppleGlass({ platform: 'darwin', release: '24.6.0' }).can && !new AppleGlass({ platform: 'linux', release: '25.0.0' }).can, 'macOS 26 and later');
+  const made = [], said = [], g = new AppleGlass({ platform: 'darwin', release: '25.1.0', changed: (v) => said.push(v), spawn: () => { const c = new EventEmitter(); Object.assign(c, { stdout: new EventEmitter(), stderr: new EventEmitter(), stdin: Object.assign(new EventEmitter(), { got: [], write(t) { this.got.push(t); }, end() {} }), kill() { c.killed = true; } }); made.push(c); return c; } });
+  g.start(); g.start(); g.put({ w: 1 }); assert.strictEqual(made.length, 1); assert.deepStrictEqual(made[0].stdin.got, []);
+  made[0].stdout.emit('data', 'ready\n'); g.put({ w: 1 }); g.put({ w: 1 }); g.put(null);
+  assert.deepStrictEqual([said, made[0].stdin.got], [[true], ['{"w":1}\n', '{}\n']]);
+  g.stop(); assert.ok(made[0].killed); made[0].emit('exit'); assert.strictEqual(g.fails, 0, 'stopped by us');
+  for (let i = 0; i < 3; i++) { g.start(); made[made.length - 1].emit('exit'); }
+  g.start(); assert.deepStrictEqual([made.length, g.can], [4, false]);
+});
+
+test('The wallpaper on Linux, for glass where the screen may not be looked at', async () => {
+  const Bar = require('../lib/bar.js'), home = fs.mkdtempSync(path.join(require('os').tmpdir(), 'paper-')), was = { ...process.env }, f = path.join(home, 'my wall, 1.png');
+  fs.writeFileSync(f, 'x'); fs.mkdirSync(path.join(home, 'hypr'));
+  try {
+    process.env.XDG_CONFIG_HOME = home; process.env.PATH = home; // no program is there
+    process.env.XDG_CURRENT_DESKTOP = 'KDE'; fs.writeFileSync(path.join(home, 'plasma-org.kde.plasma.desktop-appletsrc'), `[Wallpaper]\nImage=file://${encodeURI(f)}\n`);
+    assert.strictEqual(await Bar.paper(home), f);
+    process.env.XDG_CURRENT_DESKTOP = 'Hyprland'; fs.writeFileSync(path.join(home, 'hypr/hyprpaper.conf'), 'preload = ~/my wall, 1.png\nwallpaper = , ~/my wall, 1.png\n');
+    assert.strictEqual(await Bar.paper(home), f);
+    fs.rmSync(f); assert.strictEqual(await Bar.paper(home), '');
+  } finally { for (const k of ['XDG_CONFIG_HOME', 'PATH', 'XDG_CURRENT_DESKTOP']) { if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; } fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test('The glass without the graphics card: the picture bends at the rim, the tint and the black are as asked', () => {
+  const paintLens = new Function(`${fs.readFileSync(path.join(__dirname, '../ui/lens.js'), 'utf8')};return paintLens`)(), W = 200, H = 120;
+  const pic = { width: W, height: H, data: new Uint8ClampedArray(W * H * 4) }; for (let i = 0; i < W * H; i++) pic.data.fill(i % W, i * 4, i * 4 + 3); // greyer to the right
+  const draw = (n, flat = [0, 0, 0, 0]) => { const px = new Uint8ClampedArray(W * H * 4); paintLens(px, W, H, 1, { w: W, h: H, r: 20 }, { x: 0, y: 0, w: W, h: H }, flat, 0, n, 0, pic, pic); return (x, y) => px[(y * W + x) * 4]; };
+  const clear = draw([0, 0, 0, 0, 0, 0, -1, -0.5]), red = draw([1, 0, 0, 1, 0, 0, -1, -0.5]), melt = draw([0, 0, 0, 0, 0, 0, 0.5, 1]);
+  assert.ok(Math.abs(clear(100, 60) - 100) <= 1, 'the middle is as it is'); assert.ok(clear(3, 60) > 30 && clear(196, 60) < 170, 'the rim shows what is further in');
+  assert.strictEqual(red(100, 60), 255); assert.deepStrictEqual([melt(100, 20), Math.abs(melt(100, 119) - clear(100, 119)) < 3], [0, true]);
 });

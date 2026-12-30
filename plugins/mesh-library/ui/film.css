@@ -1,0 +1,29 @@
+/* Media Library. GPL-3.0, see LICENSE. A film's window: dark, whatever TwinDesk's look is. */
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#000;color:#fff;font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#top,#ctl{position:absolute;left:0;right:0;padding:14px 18px;transition:opacity .2s;z-index:3}
+#top{top:0;padding-bottom:40px;background:linear-gradient(#000b,#0000);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top span{opacity:.75;margin-left:10px}
+#ctl{bottom:0;padding-top:40px;background:linear-gradient(#0000,#000c)}
+body.still #top,body.still #ctl{opacity:0;pointer-events:none}body.still{cursor:none}
+.line{display:flex;align-items:center;gap:10px;margin-top:6px}
+.gap{flex:1}
+#pos,#len{width:56px;font-variant-numeric:tabular-nums;font-size:13px}#pos{text-align:right}
+button{font:inherit;font-size:13px;color:#fff;background:transparent;border:0;border-radius:8px;min-width:36px;height:34px;padding:0 6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button:hover,select:hover{background:#fff2}button:disabled{opacity:.35}
+button svg{width:22px;height:22px;fill:currentColor}
+label{font-size:12px;opacity:.95;display:flex;align-items:center;gap:6px;min-width:0}
+select{font:inherit;font-size:13px;color:#fff;background:#fff1;border:0;border-radius:8px;height:30px;padding:0 6px;max-width:150px;cursor:pointer}select option{background:#222;color:#fff}
+:focus-visible{outline:2px solid #6ab0ff;outline-offset:1px}
+input[type=range]{appearance:none;height:18px;background:transparent;margin:0;cursor:pointer;min-width:0}#seek{flex:1}#vol{width:90px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#4a9dff var(--p,0%),#fff4 var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff}
+#cues{position:absolute;left:5%;right:5%;bottom:5%;text-align:center;z-index:2;font-size:clamp(16px,3.4vw,44px);line-height:1.3;text-shadow:0 0 4px #000,0 2px 3px #000,0 0 10px #000;pointer-events:none;white-space:pre-line;transition:bottom .2s}
+body:not(.still) #cues{bottom:112px}
+#say{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:4;max-width:80%;padding:12px 18px;border-radius:12px;background:#000c;border:1px solid #fff3;text-align:center}
+#say button{margin-left:10px;background:#fff2;padding:0 12px}
+#spin{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;border:4px solid #fff3;border-top-color:#fff;animation:s 1s linear infinite;z-index:1}
+@keyframes s{to{transform:rotate(1turn)}}
+@media (max-width:640px){#audL,#subL{font-size:0;gap:0}select{max-width:90px}#vol{width:60px}#back,#fwd{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

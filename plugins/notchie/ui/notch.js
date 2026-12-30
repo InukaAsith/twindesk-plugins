@@ -1,6 +1,7 @@
 // TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
 // What the window shows and how it moves. One pill changes its size (#wrap), a cover and a face fly in it, and the rest fades.
 // The window always has room for the open tray: main.js cuts it to what shows ({t: 'shape'}), wider before a move, closer after.
+// On Wayland (L.sized) it is sized instead: as seldom as can be, and nothing moves until the room is there.
 'use strict';
 
 /* global TwinDesk, Face, Icons */
@@ -48,7 +49,7 @@ const move = new Springs({ w: 96, h: 32, r: 16, ax: 0, ay: 0, as: 0.3, fx: 0, fy
   if (seen2) follow(v, true);
 }, (k) => { const [s, d] = motion(); return !s ? [0, 0] : k === 'h' || k === 'fy' ? [s * 0.86, d * 0.9] : [s, d]; }); // its height a little after its width
 move.fine = { w: 0.15, h: 0.15, r: 0.15, ax: 0.1, ay: 0.1, fx: 0.1, fy: 0.1, sx: 0.15, sy: 0.15 };
-move.still = () => { if (!mode) return; if (L.real) stand(boxOf(move.to), true); else if (seen2) follow(move.v); if (mode === 'rest') wantShot(4000); const r = reach(mode); if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
+move.still = () => { if (!mode || move.held) return; if (L.real) stand(boxOf(move.to), true); else if (seen2) follow(move.v); if (mode === 'rest') wantShot(4000); const r = reach(mode); if (L.sized && inside && mode !== 'rest' && mode !== 'away') return; if (!go.cut || go.cut.w !== r.w || go.cut.h !== r.h) { go.cut = r; send('shape', { r }); } };
 
 // ---- sizes ----
 const widget = () => !!L.bar;
@@ -283,6 +284,20 @@ function reach(m, bare2) {
   return { w: middle ? w + 2 * ear : w + besides() + ear, h: Math.max(h + gap(), m === 'bar' && L.back ? calls() : 0) };
 }
 
+// What fits in what is there already needs no more room: the window is left alone.
+let roomBy = 0;
+function roomTo(r) {
+  if (!go.cut || (r.w <= go.cut.w && r.h <= go.cut.h)) return;
+  send('shape', { r: null, to: r }); go.cut = null;
+  if (!L.sized) return;
+  roomFor = r;
+  if (hasRoom()) return;
+  move.hold(true); clearTimeout(roomBy); roomBy = setTimeout(goOn, 250);
+}
+let roomFor = null;
+const hasRoom = () => innerWidth + 1 >= roomFor.w * L.k && innerHeight + 1 >= roomFor.h * L.k;
+function goOn() { clearTimeout(roomBy); if (move.held) move.hold(false); }
+addEventListener('resize', () => { if (move.held && hasRoom()) goOn(); });
 function go(m) {
   const from = mode;
   if (m !== 'tray') roomy = null;
@@ -291,8 +306,8 @@ function go(m) {
   fillWidget();
   turns();
   const [w, h, r] = size(m), [a, f] = spots(m, w, h);
-  if (go.cut) { send('shape', { r: null }); go.cut = null; } // room first; cut closer once it is still (move.still)
-  body.dataset.mode = m;
+  roomTo(reach(m)); // room first; cut closer once it is still (move.still)
+  body.dataset.mode = m; dress();
   body.classList.toggle('pend', pend());
   body.classList.toggle('lined', m === 'rest' && lined()); body.classList.toggle('beside', tab === 'music' && beside());
   body.classList.toggle('away', m === 'away');
@@ -338,7 +353,7 @@ let stepped = false; // TwinDesk's own pill is where it is: away till that has g
 const lively = () => !!((music && music.playing) || focus || going.length);
 const idle = () => !!(L.live && !lively() && !pend());
 const home = () => ((tucked || stepped || L.style === 'hidden' || (idle() && ['', 'away', 'bar'].includes(mode || ''))) && !inside ? 'away' : 'rest');
-const rehome = () => { if (L && L.live && ['rest', 'away'].includes(mode) && !tucking && mode !== home()) { $('wrap').classList.remove('gone'); go(home()); } slipping(); };
+const rehome = () => { if (L && L.live && ['rest', 'away'].includes(mode) && !tucking && mode !== home()) { seenAgain(); go(home()); } slipping(); };
 const settle = () => { if (pop || (waiting.length && !BUSY.includes(mode)) || mode === 'carry') return; if (mode !== home()) go(home()); else slipping(); };
 // Nothing goes on any more: it stays a second, then hops into the edge as when it is put away. Back into a real notch it just shrinks.
 const SLIP_MS = 1000;
@@ -350,12 +365,12 @@ function slipping() {
     slipBy = 0;
     if (!slips()) return;
     if (real() || !motion()[0]) { go('away'); return; }
-    gone(() => { if (idle() && !inside) go('away'); else { $('wrap').classList.remove('gone'); body.classList.remove('going'); go('rest'); } });
+    gone(() => { if (idle() && !inside) go('away'); else { seenAgain(); body.classList.remove('going'); go('rest'); } });
   }, SLIP_MS);
 }
 // The hop into the edge, then what comes after it.
 function gone(then) {
-  $('wrap').classList.add('gone'); if (L.real) { body.classList.add('going'); setTimeout(() => mat(null), 60); }
+  $('wrap').classList.add('gone'); if (L.apple) ownGlass(move.v); if (L.real) { body.classList.add('going'); setTimeout(() => mat(null), 60); }
   tucking = setTimeout(() => { tucking = 0; then(); }, motion()[0] ? 420 : 20);
 }
 
@@ -367,6 +382,14 @@ const COLOURS = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum:
 const PANEL = { windows: ['#232323', '#f3f3f3'], mac: ['#1d1e26', '#e9eaf0'], gnome: ['#303034', '#fafafb'], kde: ['#2a2e32', '#eff0f1'] };
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 let desk = ''; // the picture that is set
+// With a glass background it is black while it is closed, or as was picked: glass too, or a colour. Its words go with that.
+let pale = false;
+const closed = () => !mode || ['rest', 'away', 'bar'].includes(mode);
+function dress() {
+  const shut = !!L && !widget() && body.classList.contains('glass') && L.shut !== 'glass', hex = L && L.shut === 'colour' ? L.shutColour : '#000000', [r, g, b] = rgb(hex);
+  body.classList.toggle('shuts', shut); body.classList.toggle('shut', shut && closed()); if (shut) body.style.setProperty('--shut', hex);
+  body.classList.toggle('t-white', shut && closed() ? (r * 299 + g * 587 + b * 114) / 1000 > 150 : pale);
+}
 function material() {
   const p = L.paint, win11 = !!L.real, mica = !win11 && (widget() ? L.kind === 'windows' && ['acrylic', 'mica'].includes(W().wPanel) : ['mica', 'acrylic'].includes(L.theme)), dynamic = !widget() && L.theme === 'dynamic', glass = widget() ? L.kind === 'mac' : dynamic || L.theme === 'glass';
   if (dynamic) L.light = false; // black where it begins, so its words are white whatever is behind it
@@ -376,19 +399,21 @@ function material() {
   body.classList.toggle('real', win11); if (!glass) clearGlass();
   const veil2 = L.light !== L.sysLight ? Math.max(72, L.veil) : L.veil; // the system's own is dark, or light: the other one takes more
   body.style.setProperty('--over', `rgba(${r}, ${g}, ${b}, ${Math.max(2, veil2) / 100})`);
-  const gt = rgb(L.glassTint), clear2 = L.glassTint === '#24283a'; body.style.setProperty('--gt', clear2 && L.light ? '250, 250, 253' : gt.join(', '));
+  const gt = rgb(L.glassTint), clear2 = L.glassTint === '#24283a'; body.classList.toggle('own', !clear2); body.style.setProperty('--gt', clear2 && L.light ? '250, 250, 253' : gt.join(', '));
   const see = widget() || mica || glass || win11 ? 0 : p.clear;
-  body.classList.toggle('t-white', (r * 299 + g * 587 + b * 114) / 1000 > 150);
-  body.classList.toggle('mica', mica && !!p.desktop); body.classList.toggle('glass', glass); body.classList.toggle('dynamic', dynamic);
+  pale = (r * 299 + g * 587 + b * 114) / 1000 > 150;
+  body.classList.toggle('mica', mica && !!p.desktop); body.classList.toggle('glass', glass); body.classList.toggle('dynamic', dynamic); body.classList.toggle('apple', glass && !!L.apple);
+  body.classList.toggle('shot', glass && !!shotAt); body.classList.toggle('lens', glass && !!shotAt && lens.has); // (a new look starts the page's classes over; what is behind it is still known)
   // Dynamic glass: black at the edge of the screen it hangs from, clear glass at the other end.
   body.style.setProperty('--from', L.aside ? (L.place.endsWith('left') ? 'to right' : 'to left') : L.place.startsWith('bottom') ? 'to top' : 'to bottom');
   body.style.setProperty('--solid', hex); body.style.setProperty('--bg', see ? `rgba(${r}, ${g}, ${b}, ${1 - see / 100})` : hex);
-  body.style.setProperty('--glass', String(Math.round(L.glass * 0.9) / 100));
+  dress(); body.style.setProperty('--glass', String(Math.round(L.glass * 0.9) / 100));
+  if (dynamic) { const f = L.level * 1.06; for (const [n, at] of [['--d0', 0], ['--d1', 0.25], ['--d2', 0.5], ['--d3', 0.75], ['--d4', 1]]) body.style.setProperty(n, `${Math.round(f + 48 * at)}%`); } // where it melts
   body.style.setProperty('--tint', `rgba(${r}, ${g}, ${b}, 0.91)`);
   if (desk !== p.desktop) { desk = p.desktop; body.style.setProperty('--desk', desk ? `url("${desk}")` : 'none'); }
 }
 // ---- what follows the shape as it moves: the system's own material behind the window, and the picture in the glass ----
-let seen2 = false, bright = null, lastMat = '', glassAt = 0, shotAt = null;
+let seen2 = false, bright = null, kept = null, lastMat = '', glassAt = 0, shotAt = null;
 const boxOf = (v) => {
   const w = innerWidth / L.k, h = innerHeight / L.k, b = widget() ? Math.abs(v.sx) : besides(), g = widget() ? Math.abs(v.sy) : gap();
   return { x: L.place.endsWith('left') ? b : L.place.endsWith('right') ? w - b - v.w : (w - v.w) / 2, y: L.aside ? asideTop(v.h) : L.place.startsWith('bottom') ? h - g - v.h : g, w: v.w, h: v.h };
@@ -399,11 +424,39 @@ function follow(v, on) { // on: as it moves
     const there = ['w', 'h', 'sx', 'sy'].every((k) => Math.abs(move.to[k] - move.v[k]) < 0.6 && Math.abs(move.speed[k]) < 14);
     return there ? stand(boxOf(move.to), true) : stand(b, !on && !move.frame);
   }
+  if (L.apple) { ownGlass(v, on); return undefined; }
   if (!shotAt) return undefined;
+  if (lens.has) { drawLens(v, b, on); return undefined; }
   $('glass').style.transform = `translate(${shotAt.x - b.x}px, ${shotAt.y - b.y}px)`;
   const Z = 0.86; // the rim shows what is beside it, drawn together, as thick glass does
   $('bent').style.transform = `translate(${b.w / 2 + (shotAt.x - b.x - b.w / 2) * Z}px, ${b.h / 2 + (shotAt.y - b.y - b.h / 2) * Z}px) scale(${Z})`;
   return undefined;
+}
+const lens = new Lens($('lens'));
+// A Mac's own glass stands behind the window (lib/apple-glass.js). It hears of a move a frame or two late, so it is told where that will be by then.
+let lastOwn = '';
+function seenAgain() { $('wrap').classList.remove('gone'); if (L && L.apple) follow(move.v); }
+function ownGlass(v, on) {
+  const at = on ? { ...v } : v, k = L.k, cls = body.classList, notch = !widget() && L.style === 'notch', up = L.place.startsWith('bottom'), n = (x) => Math.round(x * k * 4) / 4;
+  if (on) for (const x of ['w', 'h', 'r', 'sx', 'sy']) at[x] = v[x] + Math.max(-60, Math.min(60, (move.speed[x] || 0) * 0.022));
+  const b = boxOf(at), gone2 = mode === 'away' || (cls.contains('shut') && !on) || $('wrap').classList.contains('gone') || at.w < 2 || at.h < 2;
+  if (cls.contains('shut') && b.w > 8 && b.h > 8) { b.x += 1; b.y += 1; b.w -= 2; b.h -= 2; } // all covered: not even its rim shows
+  const flat = !notch ? [0, 0, 0, 0] : L.aside ? [cls.contains('left'), 0, cls.contains('right'), 0] : [cls.contains('fl'), !up, cls.contains('fr'), up];
+  const m = { r: gone2 ? null : { x: n(b.x), y: n(b.y), w: n(b.w), h: n(b.h) }, round: Math.max(0, Math.min(n(at.r), n(b.w) / 2, n(b.h) / 2)), flat: flat.map(Number), light: !!L.light }, key = JSON.stringify(m);
+  if (key !== lastOwn) { lastOwn = key; send('apple', m); }
+}
+lens.again = () => { if (L && shotAt && seen2 && wantsGlass()) drawLens(move.v, boxOf(move.v), !!move.frame); };
+lens.gone = () => { shotAt = null; wantShot(0); };
+// How clear or tinted, and from where to where Dynamic glass comes out of black: closed it is black as the notch itself, open it is glass.
+function drawLens(v, b, moving) {
+  if (body.classList.contains('shut') && !moving && lens.x) return; // nothing of it shows
+  const open = mode !== 'rest' && mode !== 'away', notch = !widget() && L.style === 'notch', cls = body.classList, up = L.place.startsWith('bottom'), g = L.glass / 100;
+  const flat = notch ? L.aside ? [cls.contains('left'), 0, cls.contains('right'), 0] : [cls.contains('fl'), !up, cls.contains('fr'), up] : [0, 0, 0, 0];
+  // As clear and as tinted as Apple's own two kinds of glass, dark and light, measured: the slider goes from the one to the other.
+  const dyn = cls.contains('dynamic'), own = L.glassTint === '#24283a', mix2 = (a, z) => a + (z - a) * g, a = L.light ? mix2(0.3, 0.72) : dyn ? mix2(bright ? 0.5 : 0.04, bright ? 0.72 : 0.6) : mix2(0.2, 0.76); // (its white words need it darker over a bright window)
+  const tint = own ? Array(3).fill((L.light ? mix2(222, 246) : dyn ? mix2(20, 38) : mix2(70, 44)) / 255) : rgb(L.glassTint).map((x) => x / 255), from = L.level * 0.0104;
+  lens.draw({ w: b.w, h: b.h, r: Math.max(0, v.r) }, { x: shotAt.x - b.x, y: shotAt.y - b.y, w: shotAt.w, h: shotAt.h }, flat.map(Number), L.aside ? (L.place.endsWith('left') ? 2 : 3) : up ? 1 : 0, { w: innerWidth / L.k, h: innerHeight / L.k, k: L.k },
+    dyn ? { tint: [...tint, a], frost: mix2(0.05, 0.8), light: 0.8, from: open ? from : -1, to: open ? from + 0.48 : -0.5, dyn: 1 } : { tint: [...tint, a], frost: mix2(open ? 0.3 : 0.1, 1), light: L.light ? 1.2 : 0.9, from: -1, to: -0.5, dyn: 0 }, moving);
 }
 // Windows shows a see-through window some 80 ms later than the one behind it, so that one can't move along: it would stick out. While
 // the shape changes it is one solid colour, all its own; once it is still, the material stands right behind it and shows through.
@@ -431,27 +484,35 @@ function mat(b) {
 }
 const wantsGlass = () => !L.real && (widget() ? L.kind === 'mac' : ['glass', 'dynamic'].includes(L.theme));
 function wantShot(old = 1500) { if (L && wantsGlass() && !document.hidden && performance.now() - glassAt > old) { glassAt = performance.now(); send('grab'); } }
-function clearGlass() { shotAt = null; bright = null; body.classList.remove('shot'); }
+function clearGlass() { shotAt = kept = null; bright = null; body.classList.remove('shot', 'lens'); }
 // The picture of what is behind: blurred once, here. Where Notchie itself was in it, what is beside it is drawn over.
 async function drawGlass(m) {
   const i = new Image(); i.src = m.url;
   try { await i.decode(); } catch (_) { return; }
   if (!L || !wantsGlass()) return;
-  const K = 0.5, w = Math.round(m.w * K), h = Math.round(m.h * K), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+  const K = Math.min(1, i.width / m.w), w = Math.round(m.w * K), h = Math.round(m.h * K), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
   c.width = w; c.height = h; x.drawImage(i, 0, 0, w, h);
   const b = boxOf(move.v), l = (b.x - m.x) * K - 3, t = (b.y - m.y) * K - 3, bw = b.w * K + 6, bh = b.h * K + 6, side = L.aside || bw < bh;
-  if (mode !== 'away') { // from both ends to the middle
-    if (side) { const a = Math.max(0, t - 5), z = Math.min(h - 5, t + bh); x.drawImage(c, l, a, bw, 4, l, t, bw, bh / 2 + 1); x.drawImage(c, l, z, bw, 4, l, t + bh / 2, bw, bh / 2); } else { const a = Math.max(0, l - 5), z = Math.min(w - 5, l + bw); x.drawImage(c, a, t, 4, bh, l, t, bw / 2 + 1, bh); x.drawImage(c, z, t, 4, bh, l + bw / 2, t, bw / 2, bh); }
+  const same = kept && ['x', 'y', 'w', 'h'].every((k) => kept[k] === m[k]);
+  if (same && !m.whole && mode !== 'rest' && mode !== 'away') x.drawImage(kept.c, l, t, bw, bh, l, t, bw, bh); // open: as it was there before it opened
+  else if (mode !== 'away' && !m.whole) { // from both ends to the middle
+    const n2 = 24, a = side ? Math.max(0, t - 5) : Math.max(0, l - 5), z = side ? Math.min(h - 5, t + bh) : Math.min(w - 5, l + bw), part = (q) => (side ? x.drawImage(c, l, q, bw, 4, l, t, bw, bh) : x.drawImage(c, q, t, 4, bh, l, t, bw, bh)), rows = document.createElement('canvas');
+    rows.width = w; rows.height = h; rows.getContext('2d').drawImage(c, 0, 0); // (what is drawn from may not change meanwhile)
+    part(a); x.save(); // one end, and the other over it bit by bit
+    for (let k = 0; k < n2; k++) { x.globalAlpha = (k + 0.5) / n2; if (side) x.drawImage(rows, l, z, bw, 4, l, t + bh * k / n2, bw, bh / n2 + 0.5); else x.drawImage(rows, z, t, 4, bh, l + bw * k / n2, t, bw / n2 + 0.5, bh); }
+    x.restore();
   }
   const at = x.getImageData(Math.max(0, l), Math.max(0, t), Math.max(1, Math.min(w, bw)), Math.max(1, Math.min(h, bh))).data; let n = 0;
   for (let k = 0; k < at.length; k += 16) n += at[k] * 0.3 + at[k + 1] * 0.59 + at[k + 2] * 0.11;
   n /= at.length / 16;
-  for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
-  shotAt = { x: m.x, y: m.y };
-  body.classList.add('shot');
+  kept = { c, x: m.x, y: m.y, w: m.w, h: m.h };
+  const blurred = (n2) => { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = w; o.height = h; y.filter = `blur(${n2}px)`; y.drawImage(c, 0, 0); return o; };
+  body.classList.toggle('lens', lens.picture(blurred(0.3), blurred(9 * K), L.plain));
+  if (!lens.has) for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
+  if (L.apple) { shotAt = null; body.classList.remove('shot', 'lens'); } else { shotAt = { x: m.x, y: m.y, w: m.w, h: m.h }; body.classList.add('shot'); }
   const was = bright; bright = n > (was ? 150 : 175);
   if (was !== bright && L.tone === 'auto') material();
-  follow(move.v);
+  follow(move.v, move.frame);
 }
 
 // Mica shows the part of the desktop it is over, as the system's own does: set for where it is going to be.
@@ -493,7 +554,7 @@ function tuck(at, asked2) {
 }
 function untuck() {
   clearTimeout(tucking); tucking = 0;
-  $('wrap').classList.remove('gone');
+  seenAgain();
   if (tucked) { tucked = false; send('tuck', { on: false }); }
 }
 function enter() {
@@ -508,7 +569,7 @@ function enter() {
     // Passing by isn't asking for it: it comes once the pointer rests there.
     hovering = setTimeout(() => {
       if (!inside || mode !== 'away') return;
-      $('wrap').classList.remove('gone');
+      seenAgain();
       body.style.setProperty('--bar', `${HOLD()}ms`);
       barFrom = performance.now();
       go('bar');
@@ -531,7 +592,7 @@ function point(ms = 90) {
 function leave() {
   if (!inside || grab || (moving && moving.on)) return;
   inside = false;
-  if (typing) return; // it stays while something is typed
+  if (typing) { if (!move.frame) move.still(); return; } // it stays while something is typed
   face.watch(false);
   clear();
   $('wrap').classList.remove('press');
@@ -555,12 +616,17 @@ function isOn(e, r) {
   if (L.aside) { const top = Math.min(innerHeight - h, Math.max(0, L.mid * L.k - h / 2)); return (L.place === 'left' ? x <= w : x >= W - w) && e.clientY >= top && e.clientY <= top + h; }
   return (L.place.endsWith('left') ? x <= w : L.place.endsWith('right') ? x >= W - w : Math.abs(x - W / 2) <= w / 2) && (L.place.startsWith('bottom') ? innerHeight - e.clientY : e.clientY) <= h;
 }
-document.documentElement.addEventListener('mouseenter', (e) => { if (onIt(e)) enter(); });
-document.documentElement.addEventListener('mouseleave', () => { near = false; leave(); });
+// A Mac: whether the window takes the pointer goes by where that is (main.js, touch).
+let touching = false;
+const touch = (on) => { if (touching === on) return; touching = on; if (L && L.mac) send('touch'); };
+document.documentElement.addEventListener('mouseenter', (e) => { if (onIt(e)) { touch(true); enter(); } });
+document.documentElement.addEventListener('mouseleave', () => { near = false; touch(false); leave(); });
 let looked = 0, lookAt = 0;
 document.addEventListener('mousemove', (e) => {
   dragOut = false;
-  if (!onIt(e)) { near = false; if (inside) leave(); return; }
+  const on = onIt(e);
+  touch(on);
+  if (!on) { near = false; if (inside) leave(); return; }
   if (!inside) enter();
   if (!L || !L.looks || L.face === 'none' || looked) return;
   looked = requestAnimationFrame(() => {
@@ -1588,7 +1654,7 @@ function carry(m) {
     if (pop) { clearTimeout(popTimer); pop = null; }
     carriedWide = screenCards($('carry-screens'), 436, CARRY, m.id);
     $('carry-desks').replaceChildren(...(carried.length ? deskCards(board, 'div') : []));
-    $('wrap').classList.remove('gone');
+    seenAgain();
     go('carry');
   }
   if (mode !== 'carry') return;
@@ -1829,7 +1895,7 @@ function widen(on) {
   if (body.classList.contains('titled') === on) return;
   body.classList.toggle('titled', on);
   if (mode !== 'rest') return;
-  if (go.cut) { send('shape', { r: null }); go.cut = null; }
+  roomTo(reach('rest'));
   const [w, h] = size('rest'), f = spots('rest', w, h)[1];
   move.set({ w, fx: f[0] });
 }
@@ -1931,7 +1997,7 @@ function popNow(p) {
 }
 function popShow() {
   if (pop || !waiting.length || tucking || BUSY.includes(mode) || ((stepped || full) && waiting[0].kind !== 'call')) return;
-  $('wrap').classList.remove('gone');
+  seenAgain();
   const p = waiting.shift();
   if ((p.kind === 'song' && !music) || (p.kind === 'volume' && !sound)) return void popNext();
   const n = NEWS[p.kind](p);

@@ -1,1 +1,5 @@
-- Your notes on your phone: read, write, speak and share them, under Plugins in TwinDesk 3.5.2 or later.
+- Pictures in the text: paste, drop or add them where you want them. They are cut, copied, deleted and undone with it.
+- Other files stay under the note, up to 100 MB each. Export saves them with the text.
+- Pictures and files need TwinDesk 3.6 or later on the computers. In an earlier one, notes stay as they were.
+- In Notchie, a picture shows as its name in brackets, and keeps its place when you write around it.
+- On your phone: pictures show in your notes, and you can add them from there.

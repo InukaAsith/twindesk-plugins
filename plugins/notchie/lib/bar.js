@@ -32,6 +32,47 @@ function light() {
   return !(process.platform === 'win32' && typeof t.shouldUseDarkColorsForSystemIntegratedUI === 'boolean' ? t.shouldUseDarkColorsForSystemIntegratedUI : t.shouldUseDarkColors);
 }
 
+// The wallpaper's file on Linux, as whoever draws it has it: swaybg, hyprpaper, swww, KDE Plasma, GNOME and its like. '' if nobody says.
+async function paper(home = require('os').homedir()) {
+  const read = (f) => fs.promises.readFile(f, 'utf8').catch(() => ''), there = (f) => { f = String(f || '').trim().replace(/^file:\/\//, '').replace(/^~(?=\/)/, home); try { f = decodeURIComponent(f); } catch (_) { /* as it is */ } return f.startsWith('/') && fs.existsSync(f) && fs.statSync(f).isFile() ? f : ''; };
+  const desk = String(process.env.XDG_CURRENT_DESKTOP || '').toLowerCase(), conf = process.env.XDG_CONFIG_HOME || path.join(home, '.config');
+  if (desk.includes('kde')) return there((/^Image=(.+)$/m.exec(await read(path.join(conf, 'plasma-org.kde.plasma.desktop-appletsrc'))) || [])[1]);
+  if (!/gnome|cinnamon|unity|budgie|pantheon/.test(desk)) {
+    const bg = await run('pgrep', ['-a', 'swaybg']), a = there((/(?:-i|--image)[ =](.+?)(?= -[a-z]\b| --|$)/m.exec(bg) || [])[1]);
+    if (a) return a;
+    const w = there((/image: (.+)$/m.exec(await run('swww', ['query'])) || [])[1]);
+    if (w) return w;
+    const h = await read(path.join(conf, 'hypr/hyprpaper.conf')), b = there((/^\s*wallpaper\s*=\s*[^,\n]*,\s*(?:contain:|tile:)?(.+)$/m.exec(h) || /^\s*path\s*=\s*(.+)$/m.exec(h) || [])[1]);
+    if (b) return b;
+  }
+  for (const k of ['picture-uri-dark', 'picture-uri']) { const f = there((/'(.*)'/.exec(await run('gsettings', ['get', 'org.gnome.desktop.background', k])) || [])[1]); if (f) return f; }
+  return '';
+}
+const OWN = () => path.join(process.env.APPDATA || '', 'Microsoft/Windows/Themes/TranscodedWallpaper');
+async function winPaper() {
+  const t = await run('reg', ['query', 'HKCU\\Control Panel\\Desktop', '/v', 'WallPaper']), file = ((/REG_SZ\s+(.+?)\s*$/m.exec(t) || [])[1] || '').trim();
+  return file && !fs.existsSync(file) ? OWN() : file;
+}
+// Where the screen may not be looked at (Wayland, an old driver on Windows), glass shows the wallpaper that is behind it: its part at r ({x, y, width, height}
+// on display d), filling the display as wallpapers do. As Back.look; null if there is none.
+let big = { key: '', image: null };
+async function wall(d, r, os = 'linux') {
+  let file = '';
+  if (os === 'win') { file = await winPaper(); if (file && fs.existsSync(OWN())) file = OWN(); } else file = await paper(); // (Windows keeps its own copy, in a kind that can be read)
+  if (!file) return null;
+  const at = await fs.promises.stat(file), key = `${file}/${at.mtimeMs}/${d.width}/${d.height}`;
+  if (at.size > 60 << 20) return null;
+  if (big.key !== key) {
+    const i = require('electron').nativeImage.createFromBuffer(await fs.promises.readFile(file));
+    if (i.isEmpty()) return null;
+    const s = i.getSize(), k = Math.max(d.width / s.width, d.height / s.height), w = Math.max(d.width, Math.round(s.width * k)), h = Math.max(d.height, Math.round(s.height * k));
+    big = { key, image: i.resize({ width: w, height: h, quality: 'good' }).crop({ x: (w - d.width) >> 1, y: (h - d.height) >> 1, width: d.width, height: d.height }) };
+  }
+  const x = Math.max(0, Math.round(r.x)), y = Math.max(0, Math.round(r.y)), c = { x, y, width: Math.min(d.width, Math.round(r.x + r.width)) - x, height: Math.min(d.height, Math.round(r.y + r.height)) - y };
+  if (c.width < 2 || c.height < 2) return null;
+  return { url: `data:image/jpeg;base64,${big.image.crop(c).toJPEG(85).toString('base64')}`, x: c.x - r.x, y: c.y - r.y, width: c.width, height: c.height, wall: true };
+}
+
 // Mica is the desktop's own picture, very blurred, under a tint. So it is made of a tiny picture of it, once: no blur runs, and
 // nothing is looked at while it shows. → a data: URL, or ''
 let mica = { key: '', url: '' };
@@ -39,13 +80,9 @@ async function desktop(os) {
   const { nativeImage } = require('electron');
   let file = '';
   if (os === 'win') {
-    const t = await run('reg', ['query', 'HKCU\\Control Panel\\Desktop', '/v', 'WallPaper']);
-    file = ((/REG_SZ\s+(.+?)\s*$/m.exec(t) || [])[1] || '').trim();
-    const own = path.join(process.env.APPDATA || '', 'Microsoft/Windows/Themes/TranscodedWallpaper');
-    if (file && !fs.existsSync(file)) file = own;
+    file = await winPaper();
   } else if (os === 'linux') {
-    const t = (await run('gsettings', ['get', 'org.gnome.desktop.background', 'picture-uri-dark'])) || '';
-    try { file = decodeURIComponent((/file:\/\/([^']+)/.exec(t) || [])[1] || ''); } catch (_) { /* not one of its own */ }
+    file = await paper();
   }
   if (!file) return '';
   try {
@@ -87,4 +124,4 @@ async function colour(display, areas) {
   throw new Error('The screen can’t be read here');
 }
 
-module.exports = { facts, dockOf, light, desktop, most, colour };
+module.exports = { facts, dockOf, light, desktop, paper, wall, most, colour };

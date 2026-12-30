@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src td-stream: blob:; img-src data:">
+<link rel="stylesheet" href="film.css">
+<title>Media Library</title>
+</head>
+<body>
+<video id="v" playsinline></video>
+<div id="cues" aria-live="off"></div>
+<div id="spin" hidden></div>
+<div id="say" role="status" hidden></div>
+<header id="top"><b id="name"></b><span id="more"></span></header>
+<footer id="ctl">
+  <div class="line"><span id="pos">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="len">0:00</span></div>
+  <div class="line">
+    <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+    <button id="back" type="button" aria-label="10 seconds back" title="10 seconds back (←)">−10</button>
+    <button id="fwd" type="button" aria-label="10 seconds on" title="10 seconds on (→)">+10</button>
+    <button id="next" type="button" aria-label="Next" title="Next"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg></button>
+    <input id="vol" type="range" min="0" max="100" aria-label="Volume" title="Volume (↑ ↓)">
+    <span class="gap"></span>
+    <label id="audL" hidden>Sound <select id="aud"></select></label>
+    <label id="subL" hidden>Subtitles <select id="sub"></select></label>
+    <button id="full" type="button" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>
+  </div>
+</footer>
+<script src="cues.js"></script>
+<script src="film.js"></script>
+</body>
+</html>

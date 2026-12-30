@@ -188,8 +188,10 @@ async function run() {
     await set(v); await rest(); await shot(`made-${name}`); if (white !== undefined) assert.strictEqual(await js("body.classList.contains('t-white')"), white, `${name}: words that can be read`);
     await click('#pill'); await mode('tray'); await settled(); if (['glass', 'dynamic'].includes(v.theme)) { await until(() => js('!!shotAt'), 'what is behind the glass'); await tick(80); } if (['acrylic', 'mica'].includes(v.theme) && real11) { const b = await at(), p = panes.at(-1), [wx, wy] = win.getPosition(); assert.ok(Math.abs(p.x - wx - b.l) < 1.5 && Math.abs(p.width - b.w) < 2 && Math.abs(p.y + p.height - wy - b.t - b.h) < 2, `${name}: the system’s own is right behind it ${JSON.stringify([p, b, wx, wy])}`); } await shot(`made-${name}-tray`); await away(); await mode('rest');
   }
+  await set({ theme: 'glass' }); await w.call('set', { key: 'tone', value: 'light' }); await tick(150); assert.strictEqual(await js("body.classList.contains('shut') && !body.classList.contains('t-white')"), true, 'closed it is black, with light words');
+  await w.call('set', { key: 'shut', value: 'glass' });
   for (const [tone, white] of [['light', true], ['dark', false]]) for (const theme of ['acrylic', 'mica', 'glass']) { await set({ theme }); await w.call('set', { key: 'tone', value: tone }); await tick(150); assert.strictEqual(await js("body.classList.contains('t-white')"), white, `${theme}, ${tone}`); await shot(`made-${tone}-${theme}`); }
-  await w.call('set', { key: 'tone', value: 'auto' });
+  await w.call('set', { key: 'tone', value: 'auto' }); await w.call('set', { key: 'shut', value: 'black' });
   await set({ theme: 'custom', back: '#3b2a6b', clear: 30 }); assert.strictEqual(await js("getComputedStyle($('back')).backgroundColor"), 'rgba(59, 42, 107, 0.7)', 'see-through by 30%');
   // Still: nothing of it runs once it is there.
   await rest(); assert.strictEqual(await js('!!move.frame || document.getAnimations().length > 0'), false, 'still');
