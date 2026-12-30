@@ -1,0 +1,35 @@
+// Only on this branch: Notchie on a real Mac. Its window may never be sized or moved, opens once under the pointer, and lets clicks through beside it.
+const { app, BrowserWindow, screen } = require('electron');
+const path = require('path'), fs = require('fs'), { execFile } = require('child_process');
+const P = path.join(__dirname, '../plugins/notchie'), { setup, APP, SONG, tick } = require(path.join(P, 'test/fake.js'));
+app.on('window-all-closed', () => {});
+const bad = []; const ok = (v, what) => { console.log(v ? 'ok  ' : 'BAD ', what); if (!v) bad.push(what); };
+const mouse = (...a) => new Promise((r) => execFile(path.join(__dirname, 'mouse'), a.map(String), (e, o, er) => { if (e) console.log('mouse', er); r(); }));
+app.whenReady().then(async () => {
+  const under = new BrowserWindow({ x: 0, y: 0, width: 1000, height: 700, title: 'under' });
+  await under.loadURL('data:text/html,<body style="background:%23369">'); await under.webContents.executeJavaScript("window.c=[];addEventListener('mousedown',e=>c.push([e.screenX,e.screenY]));0");
+  let windows = null; const { PluginWindows } = require(path.join(APP, 'shared/plugin-windows.js'));
+  const w = setup({ system: 'mac', settings: { style: 'island', theme: 'white', open: 'click', peek: 'hover' }, windows: (h) => (windows ||= new PluginWindows({ host: h, mainWin: () => null, language: () => 'en', accent: () => '', log() {} })) });
+  const seen = []; let ignored = null;
+  const im = BrowserWindow.prototype.setIgnoreMouseEvents; BrowserWindow.prototype.setIgnoreMouseEvents = function (v, o) { if (this !== under) ignored = v; return im.call(this, v, o); };
+  w.host.run('notchie'); await tick(4000);
+  const win = BrowserWindow.getAllWindows().find((x) => x !== under), js = (c) => win.webContents.executeJavaScript(c);
+  win.webContents.on('console-message', (e) => { if (e.level === 'error') bad.push(e.message); });
+  const b0 = JSON.stringify(win.getBounds()); for (const e of ['resize', 'move']) win.on(e, () => seen.push(e));
+  await js("window.modes=[]; new MutationObserver(()=>modes.push(document.body.dataset.mode)).observe(document.body,{attributes:true,attributeFilter:['data-mode']});0");
+  const d = screen.getPrimaryDisplay().bounds, cx = d.x + d.width / 2, b = win.getBounds(); console.log('display', d, 'window', b0, 'mode', await js('mode'), w.logs.slice(-2));
+  const modes = async () => { const m = await js('modes.splice(0)'); return m.filter((x, i) => x !== m[i - 1]); };
+  await mouse('move', 300, 500); await tick(400); await modes();
+  ok(ignored === true, 'at rest, pointer elsewhere: clicks go through');
+  w.play(SONG); await tick(1500); await js("go('rest');0"); await tick(800); await modes();
+  console.log('cursor', screen.getCursorScreenPoint());
+  await mouse('glide', 300, 500, cx, b.y + 20); await tick(1600); console.log('cursor', screen.getCursorScreenPoint());
+  const m1 = await modes(); console.log('hover', m1, 'mode', await js('mode')); ok(m1.join() === 'peek', 'hover opens it once');
+  ok(ignored === false, 'on it: it takes the pointer');
+  await mouse('click', cx, b.y + 30); await tick(1500); console.log('click', await modes(), await js('mode')); ok(await js('mode') === 'tray', 'a click opens the menu');
+  await mouse('glide', cx, b.y + 60, cx, b.y + 640); await tick(1600); const m2 = await modes(); console.log('left', m2); ok(m2.join() === 'rest', 'left, it closes once'); ok(ignored === true, 'and lets clicks through again');
+  const px = b.x + 30, py = b.y + 250; await under.webContents.executeJavaScript('c.length=0'); under.moveTop(); await tick(100); await mouse('click', px, py); await tick(500); const c = await under.webContents.executeJavaScript('c'); console.log('beside', [px, py], c, under.getBounds()); ok(c.length === 1, 'a click in its empty room reaches the window under it');
+  ok(!seen.length && JSON.stringify(win.getBounds()) === b0, `never sized or moved (${seen.length})`);
+  console.log(bad.length ? `FAILED: ${bad.join('; ')}` : 'ALL OK'); w.done(); app.exit(bad.length ? 1 : 0);
+});
+setTimeout(() => { console.log('timed out'); app.exit(1); }, 80000);

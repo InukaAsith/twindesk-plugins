@@ -1,0 +1,23 @@
+name: Try Notchie on a Mac and on Windows
+on: { push: { branches: [try-notchie] } }
+permissions: { contents: read }
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: InukaAsith/TwinDesk, path: app }
+      - run: swiftc -O try/mouse.swift -o try/mouse && npm i --no-save electron@44.10.1 && TWINDESK_APP="$PWD/app" npx electron try/mac.js
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { part: [dock, widget, made, music, new, tray, more, looks, mac] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: InukaAsith/TwinDesk, path: app }
+      - shell: bash
+        env: { NOTCHIE_PART: '${{ matrix.part }}' }
+        run: npm i --no-save electron@44.10.1 && TWINDESK_APP="$PWD/app" npx electron plugins/notchie/test/window.js
