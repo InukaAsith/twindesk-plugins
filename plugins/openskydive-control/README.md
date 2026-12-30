@@ -61,7 +61,7 @@ To turn it off, run the same line with `false` and reopen FluidVoice.
 - Talk needs a TwinDesk that can record on a plugin page, on the Mac and on the phone (Android; not iPhone yet).
   Without it, or without FluidVoice, you get the **Speak** button (the phone's own speech service) or the mic on your
   keyboard.
-- Talk has only been tested with a pretend FluidVoice so far, not on a phone.
+- Talk was tried with FluidVoice 1.6.16 on a Mac and a Samsung S26 Ultra (30 Dec 2026). Not tried with an iPhone.
 
 ## Rules it keeps
 
