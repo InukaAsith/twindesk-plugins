@@ -439,7 +439,7 @@ function seenAgain() { $('wrap').classList.remove('gone'); if (L && L.apple) fol
 function ownGlass(v, on) {
   const at = on ? { ...v } : v, k = L.k, cls = body.classList, notch = !widget() && L.style === 'notch', up = L.place.startsWith('bottom'), n = (x) => Math.round(x * k * 4) / 4;
   if (on) for (const x of ['w', 'h', 'r', 'sx', 'sy']) at[x] = v[x] + Math.max(-60, Math.min(60, (move.speed[x] || 0) * 0.022));
-  const b = boxOf(at), gone2 = mode === 'away' || $('wrap').classList.contains('gone') || at.w < 2 || at.h < 2;
+  const b = boxOf(at), gone2 = mode === 'away' || (cls.contains('shut') && !on) || $('wrap').classList.contains('gone') || at.w < 2 || at.h < 2;
   if (cls.contains('shut') && b.w > 8 && b.h > 8) { b.x += 1; b.y += 1; b.w -= 2; b.h -= 2; } // all covered: not even its rim shows
   const flat = !notch ? [0, 0, 0, 0] : L.aside ? [cls.contains('left'), 0, cls.contains('right'), 0] : [cls.contains('fl'), !up, cls.contains('fr'), up];
   const m = { r: gone2 ? null : { x: n(b.x), y: n(b.y), w: n(b.w), h: n(b.h) }, round: Math.max(0, Math.min(n(at.r), n(b.w) / 2, n(b.h) / 2)), flat: flat.map(Number), light: !!L.light }, key = JSON.stringify(m);

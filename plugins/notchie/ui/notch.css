@@ -51,6 +51,7 @@ body.glass { --ear: rgba(var(--gt), .5); --line: rgba(255, 255, 255, .12); --key
 /* Dynamic glass: black at the edge of the screen, it melts into clear glass at the other end. Closed, dress() says how it looks.
    Without the graphics card, or a look at the screen, it is see-through there, so what is behind shows by itself. */
 body.shuts #back::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--shut); opacity: 0; transition: opacity 220ms; } body.shut #back::after { opacity: 1; transition-duration: 160ms; }
+body.shut #back > * { visibility: hidden; transition: visibility 0s 170ms; } /* solid: nothing of the glass under it, or its rim would show as a line */
 body.dynamic.glass:not(.lens) #bend { display: none; }
 body.dynamic.glass:not([data-mode="rest"]):not(.away) #tint, body.dynamic.glass:not(.shot):not([data-mode="rest"]):not(.away) #tint { background: linear-gradient(var(--from), #000 var(--d0), rgba(5, 5, 6, .88) var(--d1), rgba(14, 14, 16, .63) var(--d2), rgba(34, 34, 38, .4) var(--d3), rgba(60, 60, 66, .27) var(--d4)), rgba(var(--gt), calc(var(--glass) * .12)); }
 body.dynamic.glass #shine { background: linear-gradient(var(--from), transparent 55%, rgba(255, 255, 255, .17)); } body.dynamic.glass { --ear: #000; }
