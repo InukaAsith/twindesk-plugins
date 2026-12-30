@@ -4,6 +4,7 @@ permissions: { contents: read }
 jobs:
   windows:
     runs-on: windows-latest
+    strategy: { fail-fast: false, matrix: { how: [gl, none, old] } }
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
@@ -11,4 +12,4 @@ jobs:
         with: { repository: InukaAsith/TwinDesk, path: app }
       - shell: bash
         env: { TEMP: 'D:\t', TMP: 'D:\t' }
-        run: mkdir -p /d/t && npm i --no-save electron@44.10.1 && TWINDESK_APP="$PWD/app" npx electron try/win.js
+        run: mkdir -p /d/t && npm i --no-save electron@44.10.1 && TWINDESK_APP="$PWD/app" OLD=$([ ${{ matrix.how }} = old ] && echo 1) npx electron $([ ${{ matrix.how }} = none ] || echo "--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist") try/win.js
