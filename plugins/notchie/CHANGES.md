@@ -1,3 +1,3 @@
 - **Steady on a Mac and on Linux:** the closed and open shape no longer jump, flicker or open twice. On a Mac, and on Hyprland, Sway and KDE Plasma (#35).
 - **Liquid glass is real glass now:** clear in the middle, it bends what is behind it at its rim, and light runs along the edge. In light and dark.
-- **Dynamic glass** melts from black into the same glass.
+- **Dynamic glass** is black where it hangs from and melts into clear glass at the other end; closed, it is black. *Glass level* sets how far the black reaches.

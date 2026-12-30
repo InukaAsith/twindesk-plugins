@@ -5,7 +5,7 @@
 'use strict';
 
 const LENS = `precision highp float;
-uniform sampler2D sharp, soft; uniform vec2 S, O, P; uniform vec4 F, tint; uniform float R, K, H, frost, light, from, to, side;
+uniform sampler2D sharp, soft; uniform vec2 S, O, P; uniform vec4 F, tint; uniform float R, K, H, frost, light, from, to, dyn, side;
 vec3 at(sampler2D t, vec2 p) { return texture2D(t, clamp((p - O) / P, .002, .998)).rgb; }
 void main() {
   vec2 p = vec2(gl_FragCoord.x, H - gl_FragCoord.y) / K;
@@ -18,8 +18,8 @@ void main() {
   float f = frost * smoothstep(0., .8, x);
   vec2 pr = p - n * bend * .92, pg = p - n * bend, pb = p - n * bend * 1.1;
   vec3 v = mix(vec3(at(sharp, pr).r, at(sharp, pg).g, at(sharp, pb).b), vec3(at(soft, pr).r, at(soft, pg).g, at(soft, pb).b), f);
-  float l = dot(v, vec3(.3, .59, .11)); v = clamp(mix(vec3(l), v, 1.45), 0., 1.); if (dot(tint.rgb, vec3(.333)) < .5) v /= 1. + .3 * l * frost; // white words stay readable on what is bright
-  v = mix(v, tint.rgb, tint.a);
+  float l = dot(v, vec3(.3, .59, .11)); v = clamp(mix(vec3(l), v, mix(1.45, 1., dyn)), 0., 1.); if (dyn < .5 && dot(tint.rgb, vec3(.333)) < .5) v /= 1. + .3 * l * frost; // white words stay readable on what is bright
+  v = mix(v, tint.rgb, tint.a) + .07 * dyn;
   float e = dot(n, normalize(vec2(-1., -1.3))), line = smoothstep(1.5, .3, d), lit = line * (.13 + .8 * pow(abs(e), 2.5)) + exp(-d / 5.) * (.05 + .16 * e * e);
   v += (1. - v) * lit * light;
   float g = side < .5 ? p.y / S.y : side < 1.5 ? 1. - p.y / S.y : side < 2.5 ? p.x / S.x : 1. - p.x / S.x, k = clamp((g - from) / max(to - from, .001), 0., 1.);
@@ -39,14 +39,14 @@ class Lens {
     if (!g.getProgramParameter(p, g.LINK_STATUS)) { this.g = null; return; }
     g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     const at = g.getAttribLocation(p, 'p'); g.enableVertexAttribArray(at); g.vertexAttribPointer(at, 2, g.FLOAT, false, 0, 0);
-    this.u = {}; for (const n of ['sharp', 'soft', 'S', 'O', 'P', 'F', 'tint', 'R', 'K', 'H', 'frost', 'light', 'from', 'to', 'side']) this.u[n] = g.getUniformLocation(p, n);
+    this.u = {}; for (const n of ['sharp', 'soft', 'S', 'O', 'P', 'F', 'tint', 'R', 'K', 'H', 'frost', 'light', 'from', 'to', 'dyn', 'side']) this.u[n] = g.getUniformLocation(p, n);
     this.pics = [0, 1].map((i) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); return t; });
     g.uniform1i(this.u.sharp, 0); g.uniform1i(this.u.soft, 1);
   }
   // What is behind it, once as it is and once blurred: canvases.
   picture(sharp, soft) { const g = this.g; if (!g) return false; [sharp, soft].forEach((c, i) => { g.activeTexture(g.TEXTURE0 + i); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, c); }); this.has = true; return true; }
   // b: {w, h, r}; pic: where the picture is from its corner, {x, y, w, h}; flat: [left, top, right, bottom]; room: the window, {w, h};
-  // to: {tint: [r, g, b, a], frost, light, from, to}, where it goes softly.
+  // to: {tint: [r, g, b, a], frost, light, from, to, dyn}, where it goes softly.
   draw(b, pic, flat, side, room, to) {
     const g = this.g;
     if (!g || !this.has) return;
@@ -58,7 +58,7 @@ class Lens {
     const n = this.now, w = Math.min(W, Math.ceil(b.w * K) + 1), h = Math.min(H, Math.ceil(b.h * K) + 1);
     g.viewport(0, 0, W, H); g.enable(g.SCISSOR_TEST); g.scissor(0, H - h, w, h);
     g.uniform2f(u.S, b.w, b.h); g.uniform2f(u.O, pic.x, pic.y); g.uniform2f(u.P, pic.w, pic.h); g.uniform4fv(u.F, flat); g.uniform1f(u.R, b.r); g.uniform1f(u.K, K); g.uniform1f(u.H, H); g.uniform1f(u.side, side);
-    g.uniform4f(u.tint, n[0], n[1], n[2], n[3]); g.uniform1f(u.frost, n[4]); g.uniform1f(u.light, n[5]); g.uniform1f(u.from, n[6]); g.uniform1f(u.to, n[7]);
+    g.uniform4f(u.tint, n[0], n[1], n[2], n[3]); g.uniform1f(u.frost, n[4]); g.uniform1f(u.light, n[5]); g.uniform1f(u.from, n[6]); g.uniform1f(u.to, n[7]); g.uniform1f(u.dyn, to.dyn);
     g.drawArrays(g.TRIANGLES, 0, 3);
     if (n.some((v, i) => v !== want[i])) { cancelAnimationFrame(this.next); this.next = requestAnimationFrame(() => this.again()); }
   }

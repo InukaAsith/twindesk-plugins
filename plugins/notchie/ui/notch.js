@@ -399,6 +399,7 @@ function material() {
   body.style.setProperty('--from', L.aside ? (L.place.endsWith('left') ? 'to right' : 'to left') : L.place.startsWith('bottom') ? 'to top' : 'to bottom');
   body.style.setProperty('--solid', hex); body.style.setProperty('--bg', see ? `rgba(${r}, ${g}, ${b}, ${1 - see / 100})` : hex);
   body.style.setProperty('--glass', String(Math.round(L.glass * 0.9) / 100));
+  if (dynamic) { const f = L.level * 1.06; for (const [n, at] of [['--d0', 0], ['--d1', 0.25], ['--d2', 0.5], ['--d3', 0.75], ['--d4', 1]]) body.style.setProperty(n, `${Math.round(f + 48 * at)}%`); } // where it melts
   body.style.setProperty('--tint', `rgba(${r}, ${g}, ${b}, 0.91)`);
   if (desk !== p.desktop) { desk = p.desktop; body.style.setProperty('--desk', desk ? `url("${desk}")` : 'none'); }
 }
@@ -427,9 +428,9 @@ lens.again = () => { if (L && shotAt && seen2 && wantsGlass()) drawLens(move.v, 
 function drawLens(v, b) {
   const open = mode !== 'rest' && mode !== 'away', notch = !widget() && L.style === 'notch', cls = body.classList, up = L.place.startsWith('bottom'), g = L.glass / 100;
   const flat = notch ? L.aside ? [cls.contains('left'), 0, cls.contains('right'), 0] : [cls.contains('fl'), !up, cls.contains('fr'), up] : [0, 0, 0, 0];
-  const tint = (L.glassTint === '#24283a' ? (L.light ? [250, 250, 253] : [18, 19, 26]) : rgb(L.glassTint)).map((x) => x / 255);
+  const dyn = cls.contains('dynamic'), tint = (L.glassTint === '#24283a' ? (L.light ? [250, 250, 253] : dyn ? [0, 0, 0] : [18, 19, 26]) : rgb(L.glassTint)).map((x) => x / 255), from = L.level * 0.0104;
   lens.draw({ w: b.w, h: b.h, r: Math.max(0, v.r) }, { x: shotAt.x - b.x, y: shotAt.y - b.y, w: shotAt.w, h: shotAt.h }, flat.map(Number), L.aside ? (L.place.endsWith('left') ? 2 : 3) : up ? 1 : 0, { w: innerWidth / L.k, h: innerHeight / L.k, k: L.k },
-    { tint: [...tint, open ? 0.04 + g * 0.55 : 0.04 + g * 0.5], frost: open ? 0.92 : 0.3, light: L.light ? 1.25 : 1, ...(cls.contains('dynamic') ? (open ? { from: 0.08, to: 0.72 } : { from: 0.3, to: 1.5 }) : { from: -1, to: -0.5 }) });
+    dyn ? { tint: [...tint, g * 0.62], frost: 0.06, light: 0.28, from: open ? from : 2, to: open ? from + 0.48 : 2.5, dyn: 1 } : { dyn: 0, tint: [...tint, open ? 0.04 + g * 0.55 : 0.04 + g * 0.5], frost: open ? 0.92 : 0.3, light: L.light ? 1.25 : 1, from: -1, to: -0.5 });
 }
 // Windows shows a see-through window some 80 ms later than the one behind it, so that one can't move along: it would stick out. While
 // the shape changes it is one solid colour, all its own; once it is still, the material stands right behind it and shows through.
