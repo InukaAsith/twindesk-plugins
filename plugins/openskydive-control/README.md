@@ -49,7 +49,8 @@ When **every** picked app is switched on, a job runs without asking:
 - Start works as before, but steps are allowed by themselves.
 - The page says the job is running without asking, and Stop stays on screen.
 - **Typing and clicks run without asking**, Enter and Tab in typed text included, and clicks the AI only describes in
-  words. Key presses with a warning (paste, typing by keys) still ask. Refused steps stay refused.
+  words. Still asked: opening a link, a file or a search, and key
+  presses with a warning (paste, typing by keys, Command+Return, Command+Delete). Refused steps stay refused.
 
 **It can press Send, Delete or Buy by mistake, and that may not be undone.** A misheard word, or words on the screen
 such as an email or a web page, can steer the AI. It can also type into a box that turns out to be a password box,

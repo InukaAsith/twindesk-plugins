@@ -32,6 +32,8 @@ exports.activate = (ctx, deps = {}) => {
   const appsNow = deps.listApps || listApps;
   const voice = createVoice(deps.voicePort ? { port: () => deps.voicePort } : {});
   const prefs = createPrefs(() => ctx.dataDir());
+  let saving = Promise.resolve(); // switch and pick changes are kept in the order they were tapped
+  const inTurn = (fn) => { const next = saving.then(fn); saving = next.catch(() => {}); return next; };
   let hearing = null; // the recording FluidVoice has in hand: {live, done}
   let job = null, starting = false, model = null, keyNote = '';
 
@@ -111,17 +113,17 @@ exports.activate = (ctx, deps = {}) => {
     phone.handle('start', start);
     // Changed only by a tap on that phone's page; kept here, for that phone alone.
     phone.handle('prefs', async (_args, device) => prefs.get(device));
-    phone.handle('auto', async (args, device) => {
+    phone.handle('auto', (args, device) => inTurn(async () => {
       if (!settings().on) throw new Error('Turn OpenSkydive Control on in TwinDesk on the Mac first.');
       const known = (await appsNow()).some((a) => a.id === args.app);
       const rest = prefs.get(device).auto.filter((id) => id !== args.app);
       return prefs.set(device, { auto: known && args.on === true ? [...rest, args.app] : rest });
-    });
-    phone.handle('pick', async (args, device) => {
+    }));
+    phone.handle('pick', (args, device) => inTurn(async () => {
       const ids = (await appsNow()).map((a) => a.id);
       const picked = (Array.isArray(args.apps) ? args.apps : []).filter((id) => ids.includes(id)).slice(0, 8);
       return prefs.set(device, { picked });
-    });
+    }));
     // Talk: the phone's recording becomes words on this Mac. They go back to the phone to be read; nothing is started.
     phone.handle('voice', async () => ({ ready: !!settings().on && await voice.ready() }));
     phone.handle('hear', async (args) => {

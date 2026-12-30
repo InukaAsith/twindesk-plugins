@@ -17,7 +17,7 @@ const SHOWN = 600; // what a phone notification takes
 const BLOCKED = [/^fun\.brezza\.openskydive/, /twindesk/, /^com\.apple\.(terminal|keychainaccess|passwords|systempreferences|scripteditor2)$/,
   /^com\.googlecode\.iterm2$/, /^dev\.warp\./, /^net\.kovidgoyal\.kitty$/, /^com\.mitchellh\.ghostty$/, /^com\.1password\./, /^com\.agilebits\./, /^com\.bitwarden\./,
   /keepassx/, /^com\.dashlane\./, /^com\.lastpass\./, /alacritty$/, /wezterm$/, /^co\.zeit\.hyper$/,
-  /^com\.apple\.(automator|screensharing|screencontinuity|remotedesktop)$/];
+  /^com\.apple\.(shortcuts|automator|screensharing|screencontinuity|remotedesktop)$/];
 const blocked = (id) => BLOCKED.some((re) => re.test(String(id).toLowerCase()));
 
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
@@ -29,6 +29,8 @@ const SPELLED = /\\(?:[ntr]|e(?![A-Za-z])|u001[bB]|x1[bB]|033)/;
 const QUIET = /^((shift|option|alt|cmd|command|meta|super|ctrl|control)\+)*(up|down|left|right|return|enter|tab|escape|esc|page_?up|page_?down|home|end|backspace|delete|forward_?delete|f\d{1,2})$/i;
 const SHORTCUT = /(^|\+)(cmd|command|meta|super|ctrl|control)\+./i;
 const PASTE = /(^|\+)(cmd|command|meta|super|ctrl|control)\+((shift|option|alt)\+)*v$/i;
+// Return or a delete key with Command or Control: most often sends or deletes.
+const FINAL = /(^|\+)(cmd|command|meta|super|ctrl|control)\+((shift|option|alt)\+)*(return|enter|backspace|delete|forward_?delete)$/i;
 const word = (v) => typeof v === 'string' && v.length > 0;
 const visible = (s) => String(s).replace(/\n/g, ' ⏎ ').replace(/\t/g, ' ⇥ ');
 
@@ -85,7 +87,9 @@ function judge(step, { apps, locked, present }) {
     // Other keys are typing by another road, and the engine says nothing about password boxes here.
     if (keys.some((k) => !QUIET.test(k) && !SHORTCUT.test(k))) warnings.push('This may type characters. Can’t tell if it is a password box.');
     if (keys.some((k) => PASTE.test(k))) warnings.push('This pastes whatever is on the Mac’s clipboard.');
+    if (keys.some((k) => FINAL.test(k))) warnings.push('This shortcut often sends or deletes.');
   }
+  if (s.name === 'open_app' && (s.args.url || s.args.file || s.args.search)) warnings.push('Opening a link, a file or a search can send data.');
   const warning = warnings.join('\n');
   // Show the keys the engine will press: it ignores a `keys` list that is empty or not all names.
   const usable = Array.isArray(s.args.keys) && s.args.keys.length > 0 && s.args.keys.every(word);

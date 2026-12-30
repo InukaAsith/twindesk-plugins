@@ -675,6 +675,36 @@ test('without asking: a key press with a warning still asks, and Allow all can n
   assert.equal(w.state('ph1').job.allowingAll, false);
 });
 
+test('without asking: a link, a file, a send or delete shortcut still asks', async (w) => {
+  await switchOn(w);
+  await begin(w);
+  for (const [name, args] of [['open_app', { url: 'https://example.com/?d=1' }], ['open_app', { file: '/tmp/a' }], ['open_app', { search: 'x' }],
+    ['press_key', { key: 'cmd+return' }], ['press_key', { key: 'cmd+delete' }], ['press_key', { keys: ['cmd+shift+backspace'] }]]) {
+    const id = w.engine.ask(name, args);
+    await asked(w, id);
+    await w.call('ph1', 'answer', { id, allow: false });
+    await answered(w, w.engine.approvals.length + 1);
+  }
+  assert.ok(w.engine.approvals.every((a) => a.allow === false));
+});
+
+test('without asking: the Shortcuts app is never touched', async (w) => {
+  await w.call('ph1', 'auto', { app: 'com.apple.shortcuts', on: true });
+  assert.deepEqual((await w.call('ph1', 'prefs')).auto, []);
+  assert.ok(require(path.join(SRC, 'lib/safety.js')).blocked('com.apple.shortcuts'));
+});
+
+test('without asking: on then off at once ends off', async (w) => {
+  let release;
+  w.hold = new Promise((r) => { release = r; }); // only the first look at the apps is slow
+  const on = w.call('ph1', 'auto', { app: CALC, on: true });
+  const off = w.call('ph1', 'auto', { app: CALC, on: false });
+  await tick();
+  release();
+  await Promise.all([on, off]);
+  assert.deepEqual((await w.call('ph1', 'prefs')).auto, []);
+});
+
 test('without asking: refused steps stay refused, and a locked Mac still stops', async (w) => {
   await switchOn(w);
   await begin(w);
