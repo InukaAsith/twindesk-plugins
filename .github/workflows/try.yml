@@ -2,14 +2,16 @@ name: Try Notchie on a Mac and on Windows
 on: { push: { branches: [try-notchie] } }
 permissions: { contents: read }
 jobs:
-  suite:
-    runs-on: windows-latest
-    timeout-minutes: 8
-    strategy: { fail-fast: false, matrix: { part: [tray], n: [1, 2, 3], include: [{ part: made, n: 9 }] } }
+  mac:
+    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3] } }
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: { repository: InukaAsith/TwinDesk, path: app }
-      - shell: bash
-        env: { NOTCHIE_PART: '${{ matrix.part }}', TEMP: 'D:\t', TMP: 'D:\t' }
-        run: mkdir -p /d/t && npm i --no-save electron@44.10.1 && TWINDESK_APP="$PWD/app" npx electron plugins/notchie/test/window.js
+      - run: mkdir -p out && swiftc -O try/mouse.swift -o try/mouse && swiftc -O try/frames.swift -o try/frames && npm i --no-save electron@44.10.1
+      - run: |
+          set +e
+          export TWINDESK_APP="$PWD/app" TMPDIR="$(cd "$TMPDIR" && pwd -P)/"
+          for w in new; do echo "##### $w"; WHICH=$w perl -e 'alarm 130; exec @ARGV' npx electron try/mac.js; echo "exit $?"; done
