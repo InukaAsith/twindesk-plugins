@@ -683,7 +683,7 @@ test('without asking: a link, a file, a send or delete shortcut still asks', asy
     const id = w.engine.ask(name, args);
     await asked(w, id);
     await w.call('ph1', 'answer', { id, allow: false });
-    await answered(w, w.engine.approvals.length + 1);
+    await answered(w, w.engine.approvals.length);
   }
   assert.ok(w.engine.approvals.every((a) => a.allow === false));
 });

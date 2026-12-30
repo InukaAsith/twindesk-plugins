@@ -99,7 +99,7 @@ To turn it off, run the same line with `false` and reopen FluidVoice.
 - **A phone that drops has 30 seconds to come back.** Meanwhile no step is allowed, but the job can still read the
   screen of the apps you picked, and send it to the AI model. After 30 seconds the job stops.
 - Only the apps you picked, by their Mac bundle ID. Common password apps, terminals, screen sharing, iPhone
-  Mirroring, Automator, System Settings, TwinDesk and OpenSkydive can't be picked.
+  Mirroring, Automator, Shortcuts, System Settings, TwinDesk and OpenSkydive can't be picked.
 - Typing is refused when OpenSkydive says the box is a password box.
 - History keeps the kind of step and the length of typed text, never the text.
 
