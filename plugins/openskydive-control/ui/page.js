@@ -177,7 +177,7 @@ function draw() {
   $('stop').hidden = !running;
   $('again').hidden = running || !s.on || s.busy;
   $('allOn').hidden = !(running && (job.allowingAll || !!job.auto));
-  $('allOn').textContent = job.auto ? 'Running without asking. Steps with a warning still ask. Press Stop to end it.' : 'Allowing every step without asking. Press Stop to end it.';
+  $('allOn').textContent = job.auto ? 'Running without asking. It can press Send or Delete. Press Stop to end it.' : 'Allowing every step without asking. Press Stop to end it.';
   $('all').hidden = !!job.auto;
 }
 

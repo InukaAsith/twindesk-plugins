@@ -48,12 +48,14 @@ When **every** picked app is switched on, a job runs without asking:
 - Share screen's **Do it** starts the job at once, once. Otherwise the words only wait in the box for Start.
 - Start works as before, but steps are allowed by themselves.
 - The page says the job is running without asking, and Stop stays on screen.
-- Steps with a warning still ask. That includes all typing, because the plugin can't be sure a box is not a password
-  box. Refused steps stay refused.
+- **Typing and clicks run without asking**, Enter and Tab in typed text included, and clicks the AI only describes in
+  words. Key presses with a warning (paste, typing by keys) still ask. Refused steps stay refused.
 
-If one picked app is switched off, every step asks as before. **A misheard word can act in switched-on apps**, and
-**the warnings do not catch every risky step**: a plain click can send, delete or buy. Switch on only apps where a
-mistake would not hurt.
+**It can press Send, Delete or Buy by mistake, and that may not be undone.** A misheard word, or words on the screen
+such as an email or a web page, can steer the AI. It can also type into a box that turns out to be a password box,
+because the plugin cannot always tell. Switch on only apps where a mistake would not hurt.
+
+If one picked app is switched off, every step asks as before.
 
 **Do it** starting by itself needs a TwinDesk app on the phone that has this. An older one only fills the box.
 
@@ -102,7 +104,7 @@ To turn it off, run the same line with `false` and reopen FluidVoice.
 
 ## What it can't protect you from
 
-- **Do without asking.** A misheard word can act in switched-on apps, and the warnings do not catch every risky step.
+- **Do without asking.** Typing and clicks run without asking in switched-on apps. It can send or delete by mistake, and a misheard word or words on the screen can steer it.
 - **Allow all.** Text on the screen can steer the AI into something you did not want, such as sending or deleting,
   and you only see it after it happened. Use it for jobs and apps where that would not hurt.
 - **Other programs running as you.** They can read the same key with `launchctl`, and then use OpenSkydive without

@@ -649,15 +649,27 @@ test('without asking: only a clear true switches on, off works, unknown apps are
   assert.deepEqual((await w.call('ph1', 'prefs')).auto, []);
 });
 
-test('without asking: a step with a warning still asks, and Allow all can not be added to it', async (w) => {
+test('without asking: typing and clicks run without asking, despite their warnings', async (w) => {
   await switchOn(w);
   await begin(w);
-  const id = w.engine.ask('type_text', { text: 'one' });
+  w.close('ph1');
+  for (const [name, args] of [['type_text', { text: 'one\n' }], ['click', { description: 'the Send button' }]]) {
+    w.engine.ask(name, args);
+    await answered(w, w.engine.approvals.length + 1);
+  }
+  assert.deepEqual(w.engine.approvals.map((a) => a.allow), [true, true]);
+  assert.equal(w.asks().length, 0);
+});
+
+test('without asking: a key press with a warning still asks, and Allow all can not be added to it', async (w) => {
+  await switchOn(w);
+  await begin(w);
+  const id = w.engine.ask('press_key', { key: 'cmd+v' });
   await asked(w, id);
   assert.equal(w.engine.approvals.length, 0);
   await w.call('ph1', 'answer', { id, allow: true, all: true });
   await answered(w);
-  const next = w.engine.ask('click', { description: 'the red button' });
+  const next = w.engine.ask('press_key', { key: 'a' });
   await asked(w, next);
   assert.equal(w.engine.approvals.length, 1);
   assert.equal(w.state('ph1').job.allowingAll, false);
@@ -1092,7 +1104,7 @@ test('page: a job running without asking says so, keeps Stop and offers no Allow
   const p = await page();
   p.state(job('running', { auto: true, question: { id: 'a1', app: 'x', appId: 'x', action: 'x', warning: 'w' } }));
   assert.equal(p.$('allOn').hidden, false);
-  assert.match(p.$('allOn').textContent, /without asking.*warning still ask/i);
+  assert.match(p.$('allOn').textContent, /without asking.*Send or Delete/i);
   assert.equal(p.$('sub').hidden, true);
   assert.equal(p.$('stop').hidden, false);
   assert.equal(p.$('all').hidden, true);

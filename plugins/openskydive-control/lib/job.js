@@ -35,7 +35,8 @@ class Job {
   get running() { return this.state === 'running'; }
 
   // Allowed without a tap: after "Allow all", or a step with no warning in a job whose apps are all switched on.
-  free(card) { return this.allowAll || (this.auto && !card.warning); }
+  // "Do without asking" covers typing and clicks despite their warnings (the person's choice); a key press that warns still asks.
+  free(card) { return this.allowAll || (this.auto && (!card.warning || card.kind === 'type_text' || card.kind === 'click')); }
 
   run() { this.next(0); }
 
