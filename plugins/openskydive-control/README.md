@@ -1,6 +1,6 @@
 # OpenSkydive Control
 
-Give your Mac a job from your phone, and allow or deny each step that does something. OpenSkydive Control works with
+Give your Mac a job from your phone, and allow or deny each step that does something, or allow the whole job. OpenSkydive Control works with
 [OpenSkydive](https://github.com/Mars-CRM-Agent/OpenSkydive), which you install yourself. It is not an official
 OpenSkydive plugin.
 
@@ -29,8 +29,8 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 ## How it works
 
 1. On the phone: type or say the job, pick up to 8 apps, press Start.
-2. Before each click, typing, key press, scroll or app opening, the phone asks Allow or Deny. **Reading the screen
-   does not ask.**
+2. Before each click, typing, key press, scroll or app opening, the phone asks **Deny**, **Allow once** or **Allow all
+   for this job**. **Reading the screen does not ask.**
 3. You see the steps and the answer. Stop ends the job.
 
 ![A step waiting for Allow or Deny](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/ask.png)
@@ -40,8 +40,11 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 ## Rules it keeps
 
 - Only the phone that started a job can allow its steps. Any phone you let use the plugin can stop it.
-- Only a clear Allow counts. No answer in 2 minutes means no. A job ends after 5 minutes. A locked Mac stops it at
+- Only a clear Allow counts. No answer in 2 minutes means no. A job ends after 15 minutes or 40 turns,
+  the most OpenSkydive allows. A locked Mac stops it at
   once.
+- **Allow all for this job** needs two taps. From then on the job does not ask again until it ends. Password boxes
+  and apps you did not pick are still refused, and Stop still works.
 - **A phone that drops has 30 seconds to come back.** Meanwhile no step is allowed, but the job can still read the
   screen of the apps you picked, and send it to the AI model. After 30 seconds the job stops.
 - Only the apps you picked, by their Mac bundle ID. Common password apps, terminals, screen sharing, iPhone
@@ -51,6 +54,8 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 
 ## What it can't protect you from
 
+- **Allow all.** Text on the screen can steer the AI into something you did not want, such as sending or deleting,
+  and you only see it after it happened. Use it for jobs and apps where that would not hurt.
 - **Other programs running as you.** They can read the same key with `launchctl`, and then use OpenSkydive without
   asking your phone. The key stops web pages and other users' programs that don't have it, not software you run.
 - **Password boxes it can't see.** OpenSkydive can't always tell, and says nothing about them for key presses. The

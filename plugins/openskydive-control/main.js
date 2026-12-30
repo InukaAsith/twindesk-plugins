@@ -98,7 +98,7 @@ exports.activate = (ctx, deps = {}) => {
     // Only the phone that started the job answers for it.
     phone.handle('answer', async (args, device) => {
       if (!job || job.device !== device) return { taken: false };
-      return { taken: await job.answer(args.id, args.allow) };
+      return { taken: await job.answer(args.id, args.allow, args.all) };
     });
     phone.handle('stop', async () => { await stopJob('user'); return { stopped: true }; }); // any allowed phone may stop
     phone.state((device) => {
@@ -106,7 +106,7 @@ exports.activate = (ctx, deps = {}) => {
       if (!job) return base;
       if (job.device !== device) return { ...base, busy: job.running };
       const q = job.question;
-      return { ...base, job: { state: job.state, why: job.why, text: job.text, steps: job.steps, refused: job.refused || '', question: q ? { id: q.card.id, app: q.card.app, appId: q.card.appId, action: q.card.action, warning: q.card.warning } : null } };
+      return { ...base, job: { state: job.state, why: job.why, text: job.text, steps: job.steps, refused: job.refused || '', allowingAll: job.allowAll, question: q ? { id: q.card.id, app: q.card.app, appId: q.card.appId, action: q.card.action, warning: q.card.warning } : null } };
     });
   }
 

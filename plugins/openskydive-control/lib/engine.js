@@ -104,7 +104,7 @@ function createEngine({ port, key, exec = run, timeout = 10000 }) {
     },
 
     async start({ instruction, apps }) {
-      const r = await send('POST', '/agent/task', { instruction, apps, approve: 'acts', approval_seconds: 120, max_turns: 20, max_seconds: 300 });
+      const r = await send('POST', '/agent/task', { instruction, apps, approve: 'acts', approval_seconds: 120, max_turns: 40, max_seconds: 900 });
       if (r.status === 409) throw new EngineError('busy');
       if (r.status === 503) throw new EngineError('no_model');
       const j = ok(r);

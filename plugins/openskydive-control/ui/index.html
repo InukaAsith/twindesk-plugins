@@ -18,11 +18,13 @@
     <p>App: <b id="askApp"></b> <span class="small" id="askId"></span></p>
     <p id="askAction"></p>
     <p class="warn" id="askWarn" hidden></p>
-    <div class="row"><button type="button" id="deny">Deny</button><button type="button" id="allow" class="primary">Allow</button></div>
+    <div class="row"><button type="button" id="deny">Deny</button><button type="button" id="allow" class="primary">Allow once</button></div>
+    <button type="button" id="all" class="wide">Allow all for this job</button>
   </section>
 
   <section id="job" hidden>
     <h2 id="jobState"></h2>
+    <p class="warn" id="allOn" hidden>Allowing every step without asking. Press Stop to end it.</p>
     <p id="why"></p>
     <ol id="steps"></ol>
     <p id="answer"></p>

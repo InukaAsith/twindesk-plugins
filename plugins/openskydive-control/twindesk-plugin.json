@@ -2,7 +2,7 @@
   "id": "openskydive-control",
   "name": "OpenSkydive Control",
   "version": "0.1.0",
-  "description": "Needs OpenSkydive, installed separately. Give your Mac a job from your phone and allow or deny each step that does something. Off until you turn it on. What is on the screen goes to the AI model chosen in OpenSkydive, which may cost money.",
+  "description": "Needs OpenSkydive, installed separately. Give your Mac a job from your phone and allow or deny each step that does something, or allow the whole job. Off until you turn it on. What is on the screen goes to the AI model chosen in OpenSkydive, which may cost money.",
   "author": "nxbeeeel",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/openskydive-control",

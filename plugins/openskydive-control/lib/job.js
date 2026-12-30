@@ -29,6 +29,7 @@ class Job {
     this.question = null; // {card, raw, asked, deadline}
     this.decided = new Set(); // ids answered once; never again
     this.allowed = 0;
+    this.allowAll = false; // "Allow all for this job", from the phone that started it
   }
 
   get running() { return this.state === 'running'; }
@@ -83,7 +84,7 @@ class Job {
     }
     if (q) {
       if (Date.now() >= q.deadline) return this.answer(q.card.id, false);
-      return this.putToPhone();
+      return this.allowAll ? this.answer(q.card.id, true) : this.putToPhone();
     }
     const step = pending.find((p) => !p || !this.decided.has(p.approval_id));
     if (step === undefined) return;
@@ -98,7 +99,9 @@ class Job {
       return;
     }
     this.question = { card: v.card, raw: step, asked: false, deadline: Date.now() + this.wait };
-    this.putToPhone();
+    // Judged above like any step, and checked again in answer(): only the tap is skipped.
+    if (this.allowAll) await this.answer(v.card.id, true);
+    else this.putToPhone();
   }
 
   // The page shows the question by itself; a closed page gets a notification.
@@ -113,7 +116,7 @@ class Job {
   }
 
   // The first answer to a question is its only one.
-  async answer(id, value) {
+  async answer(id, value, all) {
     const q = this.question;
     if (!this.running || !q || q.card.id !== id || this.decided.has(id)) return false;
     if (this.env.present() !== true) return false; // nothing counts while the phone is away
@@ -131,7 +134,8 @@ class Job {
         }
         this.allowed++;
       }
-      this.env.history({ ...safety.record(q.raw), decision: yes ? 'allowed' : 'denied' });
+      this.env.history({ ...safety.record(q.raw), decision: yes ? 'allowed' : 'denied', ...(yes && this.allowAll && { auto: true }) });
+      if (yes && all === true) this.allowAll = true; // after this step's own entry, which was a tap
       // A lock or a Stop while the engine was being checked turns a yes into a no.
       let sent = false; // what was really sent
       const taken = await this.env.engine.approve(this.runId, id, () => (sent = yes && this.running && this.env.present() === true));

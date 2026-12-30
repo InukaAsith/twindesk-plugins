@@ -4,7 +4,10 @@
 const $ = (id) => document.getElementById(id);
 const phone = TwinDesk.phone;
 const picked = new Set();
-let apps = [], loaded = false, question = '', arming = 0;
+let apps = [], loaded = false, question = '', arming = 0, sure = false;
+
+const ALL = 'Allow all for this job';
+const SURE = 'Tap again: no more questions';
 
 const fail = (e) => { $('error').textContent = e ? String(e.message || e) : ''; };
 const call = (op, args) => TwinDesk.call(op, args).catch((e) => { fail(e); throw e; });
@@ -49,9 +52,11 @@ function show(s) {
   $('ask').hidden = !q;
   if (q && q.id !== question) {
     // A moment before it can be pressed, so a tap meant for the last question does not answer this one.
-    $('allow').disabled = $('deny').disabled = true;
+    $('allow').disabled = $('deny').disabled = $('all').disabled = true;
     clearTimeout(arming);
-    arming = setTimeout(() => { $('allow').disabled = $('deny').disabled = false; }, 1000);
+    arming = setTimeout(() => { $('allow').disabled = $('deny').disabled = $('all').disabled = false; }, 1000);
+    sure = false;
+    $('all').textContent = ALL;
     $('askApp').textContent = q.app;
     $('askId').textContent = q.appId;
     $('askAction').textContent = q.action;
@@ -70,17 +75,23 @@ function show(s) {
   }));
   $('answer').textContent = job.text;
   $('stop').hidden = !running;
+  $('allOn').hidden = !(running && job.allowingAll);
 }
 
-async function answer(allow) {
+async function answer(allow, all) {
   const id = question;
   if (!id) return;
-  $('allow').disabled = $('deny').disabled = true; // one answer
-  await call('answer', { id, allow });
+  $('allow').disabled = $('deny').disabled = $('all').disabled = true; // one answer
+  await call('answer', all ? { id, allow, all } : { id, allow });
 }
 
 $('allow').onclick = () => answer(true);
 $('deny').onclick = () => answer(false);
+$('all').onclick = () => { // two taps: after it, only Stop takes it back
+  if (sure) return answer(true, true);
+  sure = true;
+  $('all').textContent = SURE;
+};
 $('stop').onclick = () => call('stop');
 $('find').oninput = drawApps;
 $('new').onsubmit = async (e) => {

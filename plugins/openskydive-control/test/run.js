@@ -28,7 +28,7 @@ test('lesson 1: only the phone that started the job can answer, once', async (w)
   await w.start('ph1');
   const id = w.engine.ask('click', { element: 3 }, { target: '3 button 7' });
   await w.open('ph1');
-  await until(() => w.state('ph1').job.question, 'the question');
+  await until(() => w.state('ph1')?.job?.question, 'the question');
   await w.open('ph2');
   assert.equal(w.state('ph2').job, null, 'another phone sees nothing of the job');
   assert.equal(w.state('ph2').busy, true);
@@ -339,7 +339,7 @@ test('only a clear true is yes', async (w) => {
   await w.start();
   await w.open('ph1');
   const id = w.engine.ask('click', { element: 2 });
-  await until(() => w.state('ph1').job.question, 'the question');
+  await until(() => w.state('ph1')?.job?.question, 'the question');
   await w.call('ph1', 'answer', { id, allow: 'true' });
   assert.deepEqual(w.engine.approvals, [{ id, allow: false }]);
 });
@@ -366,7 +366,7 @@ test('a closed page gets a notification; an open one does not, and closing it la
   await w.start();
   await w.open('ph1');
   w.engine.ask('click', { element: 2 });
-  await until(() => w.state('ph1').job.question, 'the question');
+  await until(() => w.state('ph1')?.job?.question, 'the question');
   assert.equal(w.asks().length, 0);
   w.close('ph1');
   await until(() => w.asks().length, 'the notification');
@@ -414,7 +414,7 @@ test('a lock while the engine is checked turns the yes into a no', async (w) => 
   await w.start();
   await w.open('ph1');
   const id = w.engine.ask('click', { element: 2 });
-  await until(() => w.state('ph1').job.question, 'the question');
+  await until(() => w.state('ph1')?.job?.question, 'the question');
   let checks = 0;
   w.onCheck = () => { if (++checks === 1) w.power.emit('lock-screen'); };
   await w.call('ph1', 'answer', { id, allow: true });
@@ -486,6 +486,108 @@ test('a locked Mac stops the job at once while the phone is gone', async (w) => 
   await until(() => w.engine.stops.length, 'a stop', 500);
 }, { grace: 5000 });
 
+// A job on an open page, its first step answered with "Allow all for this job".
+async function allowAll(w) {
+  await w.open('ph1');
+  await w.start();
+  const id = w.engine.ask('type_text', { text: 'one' });
+  await until(() => w.state('ph1')?.job?.question, 'the first question');
+  await w.call('ph1', 'answer', { id, allow: true, all: true });
+  await answered(w);
+}
+
+test('allow all: the rest of the job runs without asking, and history says so', async (w) => {
+  await allowAll(w);
+  w.close('ph1'); // a closed page would get a notification
+  for (const [name, args] of [['click', { element: 1 }], ['press_key', { key: 'Return' }], ['type_text', { text: 'two' }]]) {
+    w.engine.ask(name, args);
+    await answered(w, w.engine.approvals.length + 1);
+  }
+  assert.deepEqual(w.engine.approvals.map((a) => a.allow), [true, true, true, true]);
+  assert.equal(w.asks().length, 0);
+  assert.equal(w.engine.stops.length, 0); // not taken for steps nobody allowed
+  assert.equal(JSON.parse(w.history()).filter((h) => h.auto).length, 3);
+});
+
+test('allow all: a password box and an app that was not picked are still refused', async (w) => {
+  await allowAll(w);
+  w.engine.ask('type_text', { text: 'hunter2' }, { secure_field: true });
+  await answered(w, 2);
+  w.engine.ask('click', { app: 'com.apple.TextEdit', element: 1 });
+  await answered(w, 3);
+  assert.deepEqual(w.engine.approvals.map((a) => a.allow), [true, false, false]);
+});
+
+test('allow all: nothing runs while the phone is away', async (w) => {
+  await allowAll(w);
+  const p = away(w);
+  w.engine.ask('click', { element: 1 });
+  await tick(100);
+  assert.equal(w.engine.approvals.length, 1);
+  back(w, p);
+  await answered(w, 2);
+  assert.equal(w.engine.approvals[1].allow, true);
+});
+
+test('allow all: a locked Mac still stops the job', async (w) => {
+  await allowAll(w);
+  w.locked = 'locked';
+  w.engine.ask('click', { element: 1 });
+  await ended(w);
+  assert.equal(w.engine.approvals.length, 1);
+});
+
+test('allow all: it ends with the job, the next one asks again', async (w) => {
+  await allowAll(w);
+  w.engine.run.state = 'done';
+  await until(() => w.state('ph1')?.job?.state === 'done', 'the end');
+  await w.start();
+  const id = w.engine.ask('click', { element: 1 });
+  await until(() => w.state('ph1')?.job?.question?.id === id, 'a question');
+  assert.equal(w.engine.approvals.length, 1);
+});
+
+test('allow all: only from the phone that started the job, only with a yes, only a clear true', async (w) => {
+  await w.open('ph1');
+  await w.start();
+  const first = w.engine.ask('click', { element: 1 });
+  await until(() => w.state('ph1')?.job?.question, 'a question');
+  await w.call('ph2', 'answer', { id: first, allow: true, all: true });
+  await w.call('ph1', 'answer', { id: first, allow: true, all: 'yes' });
+  await answered(w);
+  const second = w.engine.ask('click', { element: 2 });
+  await until(() => w.state('ph1')?.job?.question?.id === second, 'a second question');
+  await w.call('ph1', 'answer', { id: second, allow: false, all: true });
+  await answered(w, 2);
+  const third = w.engine.ask('click', { element: 3 });
+  await until(() => w.state('ph1')?.job?.question?.id === third, 'a third question');
+  assert.equal(w.state('ph1').job.allowingAll, false);
+});
+
+test('a job gets the longest OpenSkydive allows, so it can finish', async (w) => {
+  await w.start();
+  const { body } = w.engine.seen.find((r) => r.method === 'POST');
+  assert.deepEqual([body.max_turns, body.max_seconds, body.approve], [40, 900, 'acts']);
+});
+
+test('allow all takes two taps on the phone', async () => {
+  const vm = require('vm');
+  const els = {}, calls = [];
+  const el = () => ({ value: '', textContent: '', replaceChildren() {}, append() {} });
+  let show;
+  const TwinDesk = { phone: null, onState: (fn) => { show = fn; }, call: async (op, args) => { calls.push({ op, args }); return {}; } };
+  vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), { TwinDesk, document: { getElementById: (id) => (els[id] ||= el()), createElement: el }, setTimeout: () => 0, clearTimeout() {} });
+  const ask = (id) => show({ on: false, job: { state: 'running', steps: [], question: { id, app: 'x', appId: 'x', action: 'x', warning: '' } } });
+  ask('a1');
+  await els.all.onclick();
+  assert.equal(calls.length, 0);
+  ask('a2'); // a new question: the first tap no longer counts
+  await els.all.onclick();
+  assert.equal(calls.length, 0);
+  await els.all.onclick();
+  assert.equal(JSON.stringify(calls), JSON.stringify([{ op: 'answer', args: { id: 'a2', allow: true, all: true } }]));
+}, { bare: true });
+
 test('409: the engine is busy', async (w) => {
   w.engine.busy = true;
   await assert.rejects(w.start(), /busy with another job/);
@@ -531,7 +633,7 @@ test('two phones answering at once: one answer, from the right phone', async (w)
   await w.start('ph1');
   await w.open('ph1');
   const id = w.engine.ask('click', { element: 2 });
-  await until(() => w.state('ph1').job.question, 'the question');
+  await until(() => w.state('ph1')?.job?.question, 'the question');
   const got = await Promise.all([w.call('ph2', 'answer', { id, allow: true }), w.call('ph1', 'answer', { id, allow: false }), w.call('ph1', 'answer', { id, allow: true })]);
   assert.deepEqual(got.map((x) => x.taken), [false, true, false]);
   await tick(40);
