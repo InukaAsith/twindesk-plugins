@@ -1,3 +1,3 @@
-- **Linux on Wayland (Hyprland, Sway, KDE Plasma):** Notchie's window is only as big as what shows of it, so everything beside and under it can be clicked.
-- **Hyprland:** Notchie is put in its place on 0.55 and later with settings in Lua too, without a border, blur, shadow or title bar.
-- **Larger text in the system's settings:** Notchie stays in the middle, and nothing of it is cut off on the right.
+- **Steady on a Mac and on Linux:** the closed and open shape no longer jump, flicker or open twice. On a Mac, and on Hyprland, Sway and KDE Plasma (#35).
+- **Liquid glass is real glass now:** clear in the middle, it bends what is behind it at its rim, and light runs along the edge. In light and dark.
+- **Dynamic glass** melts from black into the same glass.

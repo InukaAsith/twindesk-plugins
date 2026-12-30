@@ -542,3 +542,16 @@ test('notes: with the real Shared notepad, a change is told once, here and from 
     assert.strictEqual(n.stop, null, 'and off with it');
   } finally { delete globalThis[NAME]; fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('Sway: never asked for less than it gives, and the pill stays in the middle of what it gives', () => {
+  const { sized } = require('../lib/geo.js'), screen = { x: 0, y: 0, width: 1920, height: 1080 };
+  const r = { x: 930, y: 0, width: 60, height: 32 }, g = sized(r, 'top', 75, 50, screen);
+  assert.deepStrictEqual([g.width, g.height, g.y], [75, 50, 0]);
+  assert.ok(Math.abs(g.x + g.width / 2 - 960) <= 1, 'in the middle');
+});
+
+test('Liquid glass: the lens is loaded before it is used, and there is a way without it', () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '../ui', f), 'utf8'), html = read('notch.html');
+  assert.ok(html.indexOf('src="lens.js"') > 0 && html.indexOf('src="lens.js"') < html.indexOf('src="notch.js"'));
+  assert.match(read('notch.js'), /if \(!lens\.has\) for/);
+});
