@@ -7,20 +7,22 @@
 const LENS = `precision highp float;
 uniform sampler2D sharp, soft; uniform vec2 S, O, P; uniform vec4 F, tint; uniform float R, K, H, frost, light, from, to, dyn, side;
 vec3 at(sampler2D t, vec2 p) { return texture2D(t, clamp((p - O) / P, .002, .998)).rgb; }
+vec3 see(vec2 p, float f) { return mix(at(sharp, p), at(soft, p), f); }
 void main() {
   vec2 p = vec2(gl_FragCoord.x, H - gl_FragCoord.y) / K;
   vec2 lo = -F.xy * 90., hi = S + F.zw * 90., half2 = (hi - lo) * .5, c = p - (lo + hi) * .5; // flat at the edge of the screen: it goes on there
   float r = min(R, min(half2.x, half2.y)); vec2 q = abs(c) - half2 + r, o = max(q, 0.);
   float d = r - length(o) - min(max(q.x, q.y), 0.); // how far in from the rim
   vec2 n = sign(c) * (q.x > 0. && q.y > 0. ? normalize(o + 1e-4) : q.x > q.y ? vec2(1., 0.) : vec2(0., 1.));
-  float B = min(30., min(S.x, S.y) * .5), x = clamp(d / B, 0.004, 1.), a = atan((1. - x) / sqrt(1. - (1. - x) * (1. - x)));
-  float bend = B * 1.5 * tan(a - asin(sin(a) / 1.5)); // Snell's law, glass 1.5
-  float f = frost * smoothstep(0., .8, x);
-  vec2 pr = p - n * bend * .92, pg = p - n * bend, pb = p - n * bend * 1.1;
-  vec3 v = mix(vec3(at(sharp, pr).r, at(sharp, pg).g, at(sharp, pb).b), vec3(at(soft, pr).r, at(soft, pg).g, at(soft, pb).b), f);
-  float l = dot(v, vec3(.3, .59, .11)); v = clamp(mix(vec3(l), v, mix(1.45, 1., dyn)), 0., 1.); if (dyn < .5 && dot(tint.rgb, vec3(.333)) < .5) v /= 1. + .3 * l * frost; // white words stay readable on what is bright
-  v = mix(v, tint.rgb, tint.a) + .07 * dyn;
-  float e = dot(n, normalize(vec2(-1., -1.3))), line = smoothstep(1.5, .3, d), lit = line * (.13 + .8 * pow(abs(e), 2.5)) + exp(-d / 5.) * (.05 + .16 * e * e);
+  // The rim gathers what is further in, and lets go of it softly; along a side it leans towards the middle, so straight lines flow.
+  float B = min(34., min(S.x, S.y) * .55), x = clamp(d / B, 0., 1.), w = 1. - x * x * (3. - 2. * x);
+  vec2 lean = c / half2, dir = normalize(n + lean * .55 * (1. - abs(n)));
+  vec2 bend = dir * w * B * 1.55;
+  float f = frost * (.35 + .65 * smoothstep(.1, 1., x));
+  vec3 v = vec3(see(p - bend * .93, f).r, see(p - bend, f).g, see(p - bend * 1.07, f).b);
+  float l = dot(v, vec3(.3, .59, .11)); v = clamp(mix(vec3(l), v, 1.5) * mix(1., 1.1, dyn), 0., 1.);
+  v = mix(v, tint.rgb, tint.a);
+  float e = dot(n, normalize(vec2(-1., -1.3))), line = smoothstep(1.6, .2, d), lit = line * (.3 + .6 * e * e) + exp(-d / 3.) * .2 + exp(-d / 9.) * .1 * e * e;
   v += (1. - v) * lit * light;
   float g = side < .5 ? p.y / S.y : side < 1.5 ? 1. - p.y / S.y : side < 2.5 ? p.x / S.x : 1. - p.x / S.x, k = clamp((g - from) / max(to - from, .001), 0., 1.);
   v *= k * k * (3. - 2. * k); // Dynamic glass: out of black

@@ -34,13 +34,19 @@ app.whenReady().then(async () => {
   const px = b.x + 30, py = b.y + 250; await under.webContents.executeJavaScript('c.length=0'); await mouse('click', px, py); await tick(500); const c = await under.webContents.executeJavaScript('c'); console.log('beside', [px, py], c, under.getBounds()); ok(c.length === 1, 'a click in its empty room reaches the window under it');
   ok(!seen.length && JSON.stringify(win.getBounds()) === b0, `never sized or moved (${seen.length})`);
   if (NAME === 'new') { // how it looks there
-    await under.loadURL('data:text/html,' + encodeURIComponent('<body style="margin:0;background:radial-gradient(circle at 30% 40%,#ff8a5c,transparent 45%),radial-gradient(circle at 70% 30%,#4fd1ff,transparent 45%),#1d3b8b;font:600 15px sans-serif;color:#fff;white-space:nowrap">' + '<p style="margin:0;padding:3px">Trail maps · Harbour lights · Train times · Inbox · Trail maps · Harbour lights · Train times · Inbox · Trail maps · Harbour lights · Train times</p>'.repeat(30)));
-    console.log('may look', require('electron').systemPreferences.getMediaAccessStatus('screen'));
-    const { execFileSync } = require('child_process');
-    for (const theme of ['glass', 'dynamic']) { await w.host.setSettings('notchie', { theme }); await mouse('move', 300, 700); await tick(2500); const v = BrowserWindow.getAllWindows().find((x) => x !== under), q = (c) => v.webContents.executeJavaScript(c); await mouse('glide', 300, 700, cx, b.y + 20); await tick(500); await mouse('click', cx, b.y + 30); await tick(2000);
-      console.log('look', theme, await q('[mode, document.body.className, lens.has].join()'));
-      execFileSync('screencapture', ['-x', `-R${[cx - 300, d.y, 600, 330].join()}`, 'out/l.png']); execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '60', '-Z', '600', 'out/l.png', '--out', 'out/l.jpg']); console.log(`PIC ${theme} ${fs.readFileSync('out/l.jpg').toString('base64')}`);
-      await mouse('glide', cx, b.y + 60, 300, 700); await tick(1500); }
+    const grid = (extra) => 'data:text/html,' + encodeURIComponent(`<body style="margin:0;${extra}">`);
+    const { systemPreferences: sp } = require('electron'), { execFileSync } = require('child_process'); let may = 'denied';
+    try { sp.getMediaAccessStatus = () => may; } catch (e) { console.log(e.message); } console.log('may', sp.getMediaAccessStatus('screen'));
+    const pic = (n) => { execFileSync('screencapture', ['-x', `-R${[cx - 300, d.y, 600, 330].join()}`, 'out/l.png']); execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '70', '-Z', '600', 'out/l.png', '--out', 'out/l.jpg']); console.log(`PIC jxa-${n} ${fs.readFileSync('out/l.jpg').toString('base64')}`); };
+    const v = () => BrowserWindow.getAllWindows().find((x) => x !== under), q = (c) => v().webContents.executeJavaScript(c);
+    const silk = fs.readFileSync(path.join(__dirname, 'silk.jpg')).toString('base64'); fs.writeFileSync('out/silk.html', `<body style="margin:0;height:100vh;background:url(data:image/jpeg;base64,${silk}) top/900px">`); await under.loadFile('out/silk.html');
+    for (const [theme, glass, m] of [['glass', 0, 'denied'], ['glass', 100, 'denied'], ['glass', 40, 'denied'], ['dynamic', 40, 'denied'], ['dynamic', 0, 'granted']]) {
+      may = m; await w.host.setSettings('notchie', { theme, glass }); await mouse('move', 300, 700); await tick(1800); const n = `${theme}-${glass}-${m}`;
+      console.log('look', n, await q('[mode, document.body.className, lastOwn].join()')); if (glass !== 100) pic(`${n}-rest`);
+      await mouse('glide', 300, 700, cx, b.y + 20); await tick(900); if (glass === 40) pic(`${n}-peek`); const f2 = n.startsWith('glass-40') ? film('glass', 3) : null; if (f2) await tick(1200);
+      await mouse('click', cx, b.y + 30); await tick(1300); pic(`${n}-open`); if (f2) await f2; await mouse('glide', cx, b.y + 60, 300, 700); await tick(900);
+    }
+    await w.host.setSettings('notchie', { theme: 'black' }); await tick(700); pic('black'); console.log('left over', execFileSync('sh', ['-c', 'pgrep -fl "osascript -l JavaScript" | cut -c1-60 || true']).toString().trim() || 'none');
   }
   console.log(bad.length ? `FAILED: ${bad.join('; ')}` : 'ALL OK'); w.done(); app.exit(bad.length ? 1 : 0);
 });

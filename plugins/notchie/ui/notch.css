@@ -53,6 +53,11 @@ body.glass { --ear: rgba(var(--gt), .5); --line: rgba(255, 255, 255, .12); --key
 body.dynamic.glass #tint, body.dynamic.glass:not(.shot) #tint { background: #000; } body.dynamic.glass:not(.lens) :is(#glass, #bend) { display: none; }
 body.dynamic.glass:not([data-mode="rest"]):not(.away) #tint, body.dynamic.glass:not(.shot):not([data-mode="rest"]):not(.away) #tint { background: linear-gradient(var(--from), #000 var(--d0), rgba(5, 5, 6, .88) var(--d1), rgba(14, 14, 16, .63) var(--d2), rgba(34, 34, 38, .4) var(--d3), rgba(60, 60, 66, .27) var(--d4)), rgba(var(--gt), calc(var(--glass) * .12)); }
 body.dynamic.glass #shine { background: linear-gradient(var(--from), transparent 55%, rgba(255, 255, 255, .17)); } body.dynamic.glass { --ear: #000; }
+/* Apple's own glass is behind the window: only the tint is drawn here, from as clear as Apple's clear glass to more than its tinted one. */
+body.glass.apple { --at: calc(var(--glass) * .85); --gt2: 38, 38, 38; --ear: transparent; } body.glass.apple.t-white { --gt2: 248, 248, 248; } body.glass.apple.own { --gt2: var(--gt); --at: calc(var(--glass) * .7 + .12); }
+body.glass.apple :is(#glass, #bend, #lens, #shine) { display: none !important; } body.glass.apple:not(.dynamic) #tint { background: rgba(var(--gt2), var(--at)) !important; }
+body.glass.apple:not(.dynamic):not([data-mode="rest"]):not(.away) #tint { background: rgba(var(--gt2), calc(var(--at) * .88 + .1)) !important; }
+body.dynamic.glass.apple { --ear: #000; } body.dynamic.glass.apple:not([data-mode="rest"]):not(.away) #tint { background: linear-gradient(var(--from), #000 var(--d0), rgba(0, 0, 0, .84) var(--d1), rgba(0, 0, 0, .5) var(--d2), rgba(0, 0, 0, .16) var(--d3), transparent var(--d4)), rgba(var(--gt2), calc(var(--glass) * .7)) !important; }
 body.real { --line: rgba(255, 255, 255, .1); --key: rgba(255, 255, 255, .15); } body.real.t-white { --line: rgba(0, 0, 0, .06); --key: rgba(0, 0, 0, .09); }
 /* ---- the Widget: at rest what the bar's own things are, open a panel as the system's ---- */
 body.s-widget #edge { left: auto; right: auto; } body.s-widget #back { background: none; } body.s-widget #back::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--bg); opacity: 1; transition: opacity 130ms; }
