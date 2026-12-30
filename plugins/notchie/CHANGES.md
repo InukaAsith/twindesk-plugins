@@ -1,3 +1,4 @@
-- **Steady on a Mac and on Linux:** the closed and open shape no longer jump, flicker or open twice. On a Mac, and on Hyprland, Sway and KDE Plasma (#35).
-- **Liquid glass is real glass now:** clear in the middle, it bends what is behind it at its rim, and light runs along the edge. In light and dark.
-- **Dynamic glass** is black where it hangs from and melts into clear glass at the other end; closed, it is black. *Glass level* sets how far the black reaches.
+- **The glass works again:** any changed setting took away its bend and its blur, and the *Liquid Glass* slider did nothing. Now it goes from clear to tinted as you drag it.
+- **Liquid glass on a Mac is Apple's own** (macOS 26 and later): live, and without Screen Recording. Elsewhere it is matched to Apple's, measured on a Mac.
+- **Dynamic glass** bends the light far in from its rim, with full colours, and melts out of black.
+- **Linux on Wayland:** glass shows your wallpaper behind it, where it was a plain tint. Notchie also shows where some graphics kept it hidden.

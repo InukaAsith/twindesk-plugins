@@ -15,3 +15,14 @@ jobs:
           export TWINDESK_APP="$PWD/app" TMPDIR="$(cd "$TMPDIR" && pwd -P)/"
           defaults write com.apple.universalaccess reduceTransparency -bool false; for w in new; do echo "##### $w"; WHICH=$w perl -e 'alarm 130; exec @ARGV' npx electron try/mac.js; echo "exit $?"; done
           ls -la out; for f in out/*.mov; do perl -e 'alarm 60; exec @ARGV' try/frames $f; done
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { part: [dock, widget, made, music, new, tray, more, looks, mac] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: InukaAsith/TwinDesk, path: app }
+      - shell: bash
+        env: { NOTCHIE_PART: '${{ matrix.part }}', TEMP: 'D:\t', TMP: 'D:\t' }
+        run: mkdir -p /d/t && npm i --no-save electron@44.10.1 && TWINDESK_APP="$PWD/app" npx electron plugins/notchie/test/window.js

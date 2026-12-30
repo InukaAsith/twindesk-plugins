@@ -574,7 +574,12 @@ exports.activate = (ctx) => {
   async function got(m) {
     switch (m && m.t) {
       case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
-      case 'ready': up = true; all(); say({ t: 'full', on: covered }); return step();
+      case 'ready': {
+        up = true; all(); say({ t: 'full', on: covered });
+        const w = frame, mine = win; // some Linux graphics never say a hidden window is ready to show: then it is shown all the same
+        if (os === 'linux') ctx.after(1200, () => { if (win === mine && w && !w.isDestroyed() && !w.isVisible() && !covered) mine.show(); });
+        return step();
+      }
       case 'shape': return shape(m.r, m.to);
       case 'touch': return touch();
       case 'tuck': return away(m.on === true);
