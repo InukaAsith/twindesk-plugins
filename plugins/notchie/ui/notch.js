@@ -482,8 +482,8 @@ async function drawGlass(m) {
   c.width = w; c.height = h; x.drawImage(i, 0, 0, w, h);
   const b = boxOf(move.v), l = (b.x - m.x) * K - 3, t = (b.y - m.y) * K - 3, bw = b.w * K + 6, bh = b.h * K + 6, side = L.aside || bw < bh;
   const same = kept && ['x', 'y', 'w', 'h'].every((k) => kept[k] === m[k]);
-  if (same && mode !== 'rest' && mode !== 'away') x.drawImage(kept.c, l, t, bw, bh, l, t, bw, bh); // open: as it was there before it opened
-  else if (mode !== 'away') { // from both ends to the middle
+  if (same && !m.whole && mode !== 'rest' && mode !== 'away') x.drawImage(kept.c, l, t, bw, bh, l, t, bw, bh); // open: as it was there before it opened
+  else if (mode !== 'away' && !m.whole) { // from both ends to the middle
     const n2 = 24, a = side ? Math.max(0, t - 5) : Math.max(0, l - 5), z = side ? Math.min(h - 5, t + bh) : Math.min(w - 5, l + bw), part = (q) => (side ? x.drawImage(c, l, q, bw, 4, l, t, bw, bh) : x.drawImage(c, q, t, 4, bh, l, t, bw, bh)), rows = document.createElement('canvas');
     rows.width = w; rows.height = h; rows.getContext('2d').drawImage(c, 0, 0); // (what is drawn from may not change meanwhile)
     part(a); x.save(); // one end, and the other over it bit by bit

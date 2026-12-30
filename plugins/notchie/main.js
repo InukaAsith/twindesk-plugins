@@ -211,11 +211,13 @@ exports.activate = (ctx) => {
   let grabbing = false;
   async function grab() {
     const d = G.displayOf(displays, s), M = 40;
-    if (!glassy() || grabbing || covered || !d || !at || !Back.may(wayland.kind)) return;
+    if (!glassy() || grabbing || covered || !d || !at) return;
+    const may = Back.may(wayland.kind);
+    if (!may && os !== 'linux') return;
     grabbing = true;
     try {
-      const k = G.scale(s), g = await Back.look(d, { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M });
-      if (g && glassy()) say({ t: 'glass', url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
+      const k = G.scale(s), g = await (may ? Back.look : Bar.wall)(d, { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M });
+      if (g && glassy()) say({ t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
     } catch (e) { ctx.log(`glass: ${e.message}`); } finally { grabbing = false; }
   }
   // Clicked, the taskbar comes in front of what is on it and stays there: while Notchie is on it, it is put on top again once a

@@ -556,3 +556,29 @@ test('Liquid glass: the lens is loaded before it is used, and there is a way wit
   assert.ok(html.indexOf('src="lens.js"') > 0 && html.indexOf('src="lens.js"') < html.indexOf('src="notch.js"'));
   assert.match(read('notch.js'), /if \(!lens\.has\) for/);
 });
+
+test('Liquid glass on a Mac is Apple\'s own: told where it goes only once it is there, given up after three failures', () => {
+  const { AppleGlass, SCRIPT } = require('../lib/apple-glass.js'), { EventEmitter } = require('events');
+  assert.doesNotThrow(() => new Function('ObjC', '$', SCRIPT)); // it can be read
+  assert.ok(!new AppleGlass({ platform: 'darwin', release: '24.6.0' }).can && !new AppleGlass({ platform: 'linux', release: '25.0.0' }).can, 'macOS 26 and later');
+  const made = [], said = [], g = new AppleGlass({ platform: 'darwin', release: '25.1.0', changed: (v) => said.push(v), spawn: () => { const c = new EventEmitter(); Object.assign(c, { stdout: new EventEmitter(), stderr: new EventEmitter(), stdin: Object.assign(new EventEmitter(), { got: [], write(t) { this.got.push(t); }, end() {} }), kill() { c.killed = true; } }); made.push(c); return c; } });
+  g.start(); g.start(); g.put({ w: 1 }); assert.strictEqual(made.length, 1); assert.deepStrictEqual(made[0].stdin.got, []);
+  made[0].stdout.emit('data', 'ready\n'); g.put({ w: 1 }); g.put({ w: 1 }); g.put(null);
+  assert.deepStrictEqual([said, made[0].stdin.got], [[true], ['{"w":1}\n', '{}\n']]);
+  g.stop(); assert.ok(made[0].killed); made[0].emit('exit'); assert.strictEqual(g.fails, 0, 'stopped by us');
+  for (let i = 0; i < 3; i++) { g.start(); made[made.length - 1].emit('exit'); }
+  g.start(); assert.deepStrictEqual([made.length, g.can], [4, false]);
+});
+
+test('The wallpaper on Linux, for glass where the screen may not be looked at', async () => {
+  const Bar = require('../lib/bar.js'), home = fs.mkdtempSync(path.join(require('os').tmpdir(), 'paper-')), was = { ...process.env }, f = path.join(home, 'my wall, 1.png');
+  fs.writeFileSync(f, 'x'); fs.mkdirSync(path.join(home, 'hypr'));
+  try {
+    process.env.XDG_CONFIG_HOME = home; process.env.PATH = home; // no program is there
+    process.env.XDG_CURRENT_DESKTOP = 'KDE'; fs.writeFileSync(path.join(home, 'plasma-org.kde.plasma.desktop-appletsrc'), `[Wallpaper]\nImage=file://${encodeURI(f)}\n`);
+    assert.strictEqual(await Bar.paper(home), f);
+    process.env.XDG_CURRENT_DESKTOP = 'Hyprland'; fs.writeFileSync(path.join(home, 'hypr/hyprpaper.conf'), 'preload = ~/my wall, 1.png\nwallpaper = , ~/my wall, 1.png\n');
+    assert.strictEqual(await Bar.paper(home), f);
+    fs.rmSync(f); assert.strictEqual(await Bar.paper(home), '');
+  } finally { for (const k of ['XDG_CONFIG_HOME', 'PATH', 'XDG_CURRENT_DESKTOP']) { if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; } fs.rmSync(home, { recursive: true, force: true }); }
+});

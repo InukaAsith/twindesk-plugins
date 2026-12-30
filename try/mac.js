@@ -39,7 +39,7 @@ app.whenReady().then(async () => {
     try { sp.getMediaAccessStatus = () => may; } catch (e) { console.log(e.message); } console.log('may', sp.getMediaAccessStatus('screen'));
     const pic = (n) => { execFileSync('screencapture', ['-x', `-R${[cx - 300, d.y, 600, 330].join()}`, 'out/l.png']); execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '70', '-Z', '600', 'out/l.png', '--out', 'out/l.jpg']); console.log(`PIC jxa-${n} ${fs.readFileSync('out/l.jpg').toString('base64')}`); };
     const v = () => BrowserWindow.getAllWindows().find((x) => x !== under), q = (c) => v().webContents.executeJavaScript(c);
-    const silk = fs.readFileSync(path.join(__dirname, 'silk.jpg')).toString('base64'); fs.writeFileSync('out/silk.html', `<body style="margin:0;height:100vh;background:url(data:image/jpeg;base64,${silk}) top/900px">`); await under.loadFile('out/silk.html');
+    const silk = fs.readFileSync(path.join(__dirname, 'silk.jpg')).toString('base64'); fs.writeFileSync('out/silk.html', `<body style="margin:0;height:100vh;background:url(data:image/jpeg;base64,${silk}) top/900px">`); await under.loadFile(path.join(__dirname, '../out/silk.html'));
     for (const [theme, glass, m] of [['glass', 0, 'denied'], ['glass', 100, 'denied'], ['glass', 40, 'denied'], ['dynamic', 40, 'denied'], ['dynamic', 0, 'granted']]) {
       may = m; await w.host.setSettings('notchie', { theme, glass }); await mouse('move', 300, 700); await tick(1800); const n = `${theme}-${glass}-${m}`;
       console.log('look', n, await q('[mode, document.body.className, lastOwn].join()')); if (glass !== 100) pic(`${n}-rest`);
@@ -50,4 +50,4 @@ app.whenReady().then(async () => {
   }
   console.log(bad.length ? `FAILED: ${bad.join('; ')}` : 'ALL OK'); w.done(); app.exit(bad.length ? 1 : 0);
 });
-setTimeout(() => { console.log('timed out'); app.exit(1); }, 110000);
+setTimeout(() => { console.log('timed out'); app.exit(1); }, 85000);
