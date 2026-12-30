@@ -869,10 +869,10 @@ async function page({ record = true, speak = true, ready = true, hear = async ()
   const els = {};
   const el = () => ({ hidden: true, disabled: false, value: '', textContent: '', kids: [], on: {}, replaceChildren(...k) { this.kids = k; }, append(...k) { this.kids.push(...k); }, addEventListener(t, f) { this.on[t] = f; } });
   const calls = [];
-  let onState, stopped;
+  let onState, stopped, soFar;
   const phone = {
     can: (x) => (x === 'record' ? record : x === 'voice' && speak), haptic() {},
-    record: () => new Promise((r) => { stopped = r; }), stopRecord: async () => { stopped({ audio: SOUND, type: 'audio/mp4' }); },
+    record: (f) => new Promise((r) => { stopped = r; soFar = f; }), stopRecord: async () => { stopped({ audio: SOUND, type: 'audio/mp4' }); },
     voice: async () => 'spoken',
   };
   const TwinDesk = {
@@ -886,8 +886,48 @@ async function page({ record = true, speak = true, ready = true, hear = async ()
   onState({ on: true, busy: false, job: null });
   await tick();
   const doIt = async (words) => { const t = (els.task ||= el()); t.value = words; t.on.doit(); await tick(); };
-  return { doIt, $: (id) => (els[id] ||= el()), state: (s) => onState({ on: true, busy: false, ...s }), calls, ops: () => calls.map((c) => c[0]) };
+  return { doIt, soFar: (audio) => soFar({ audio, type: 'audio/aac' }), $: (id) => (els[id] ||= el()), state: (s) => onState({ on: true, busy: false, ...s }), calls, ops: () => calls.map((c) => c[0]) };
 }
+
+// An AAC ADTS frame header and some sound: what the phone sends while the person is still speaking.
+const GROWING = Buffer.from('\xff\xf1\x60\x40 and some sound', 'latin1').toString('base64');
+
+test('talk: the sound so far is read too, under its own name', withFluid(async (w, f) => {
+  assert.deepEqual(await w.call('ph1', 'hear', { audio: GROWING, live: true }), { text: 'open the calculator' });
+  assert.equal(f.got[0].body.filename, 'voice.aac');
+  assert.equal(w.engine.run, null);
+}));
+
+test('talk: a look at the words so far is skipped when one is in hand, and the final ones wait for it', withFluid(async (w, f) => {
+  f.hold = true;
+  const first = w.call('ph1', 'hear', { audio: GROWING, live: true });
+  await until(() => f.got.length, 'the first');
+  assert.deepEqual(await w.call('ph1', 'hear', { audio: GROWING, live: true }), { text: '' });
+  const last = w.call('ph1', 'hear', { audio: GROWING });
+  await tick();
+  assert.equal(f.got.length, 1);
+  f.hold = false;
+  f.release();
+  await first;
+  assert.deepEqual(await last, { text: 'open the calculator' });
+  assert.equal(f.got.length, 2);
+}));
+
+test('page: the words show while speaking, and go once the final ones are in the box', async () => {
+  const p = await page({ hear: async () => ({ text: 'two plus' }) });
+  p.$('talk').onclick();
+  await tick();
+  p.soFar(GROWING);
+  await tick();
+  assert.equal(p.$('heard').textContent, 'two plus');
+  assert.equal(p.$('heard').hidden, false);
+  assert.equal(p.$('task').value, '', 'the box waits for the final words');
+  assert.deepEqual([p.calls.at(-1)[0], p.calls.at(-1)[1].audio, p.calls.at(-1)[1].live], ['hear', GROWING, true]);
+  p.$('talk').onclick();
+  await tick();
+  assert.equal(p.$('heard').hidden, true);
+  assert.equal(p.$('task').value, 'two plus');
+}, { bare: true });
 
 test('page: Talk, then Stop, puts the words in the box and starts nothing', async () => {
   const p = await page();

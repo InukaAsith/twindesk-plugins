@@ -39,6 +39,19 @@ function voiceButtons() {
 }
 const add = (words) => { $('task').value = `${$('task').value} ${words}`.trim(); }; // read it before pressing Start
 
+// The words while still speaking, to read only: the box gets the final ones.
+let take = 0, looking = false;
+function heard(words) { $('heard').textContent = words; $('heard').hidden = !words; }
+async function soFar(sound, mine) {
+  if (looking || mine !== take) return;
+  looking = true;
+  try {
+    const { text } = await TwinDesk.call('hear', { audio: sound.audio, live: true });
+    if (mine === take && text) heard(text);
+  } catch (e) { /* the final ones say what went wrong */ }
+  looking = false;
+}
+
 async function talk() {
   if (talking) return phone.stopRecord().catch(fail);
   talking = true;
@@ -47,7 +60,8 @@ async function talk() {
   $('talk').textContent = 'Stop and show the words';
   $('start').disabled = true;
   try {
-    const sound = await phone.record();
+    const mine = ++take;
+    const sound = await phone.record((s) => soFar(s, mine));
     if (sound && sound.audio) {
       $('talk').disabled = true;
       $('talk').textContent = 'Turning it into words';
@@ -60,6 +74,8 @@ async function talk() {
     const why = String((e && e.message) || e);
     fail(why.includes('keyboard') ? why : `${why} You can use the mic on your keyboard.`);
   }
+  take++;
+  heard('');
   talking = false;
   $('talk').disabled = $('start').disabled = false;
   $('talk').textContent = 'Talk';

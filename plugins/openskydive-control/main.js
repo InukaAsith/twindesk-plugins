@@ -32,7 +32,7 @@ exports.activate = (ctx, deps = {}) => {
   const appsNow = deps.listApps || listApps;
   const voice = createVoice(deps.voicePort ? { port: () => deps.voicePort } : {});
   const prefs = createPrefs(() => ctx.dataDir());
-  let hearing = false;
+  let hearing = null; // the recording FluidVoice has in hand: {live, done}
   let job = null, starting = false, model = null, keyNote = '';
 
   const history = (entry) => {
@@ -126,10 +126,21 @@ exports.activate = (ctx, deps = {}) => {
     phone.handle('voice', async () => ({ ready: !!settings().on && await voice.ready() }));
     phone.handle('hear', async (args) => {
       if (!settings().on) throw new Error('Turn OpenSkydive Control on in TwinDesk on the Mac first.');
-      if (!recording(args.audio)) throw new Error('That was not a recording, or it was too long.');
+      const filename = recording(args.audio);
+      if (!filename) throw new Error('That was not a recording, or it was too long.');
+      // A look at the words so far (live) is skipped while another is in hand; the final ones wait for such a look.
+      const live = args.live === true;
+      if (live && hearing) return { text: '' };
+      while (hearing && hearing.live) await hearing.done;
       if (hearing) throw new Error('Still working on the last one. Try again in a moment.');
-      hearing = true;
-      try { return { text: await voice.transcribe(args.audio) }; } catch (e) { throw new Error(NO_WORDS[e.code] || NO_WORDS.bad_reply); } finally { hearing = false; }
+      let free;
+      hearing = { live, done: new Promise((r) => { free = r; }) };
+      try {
+        return { text: await voice.transcribe(args.audio, filename, live ? 10000 : undefined) };
+      } catch (e) {
+        if (live) return { text: '' };
+        throw new Error(NO_WORDS[e.code] || NO_WORDS.bad_reply);
+      } finally { hearing = null; free(); }
     });
     // Only the phone that started the job answers for it.
     phone.handle('answer', async (args, device) => {

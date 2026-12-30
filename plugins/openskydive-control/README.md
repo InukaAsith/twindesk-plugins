@@ -61,7 +61,9 @@ mistake would not hurt.
 
 [FluidVoice](https://github.com/altic-dev/FluidVoice) is a free voice-to-text app for the Mac, installed separately.
 This plugin is not an official FluidVoice plugin. With FluidVoice's Local API turned on, the phone page has a **Talk**
-button: tap it, speak, tap again. The words appear in the job box for you to read and fix. **The Talk button never
+button: tap it, speak, tap again. While you speak, the words so far show under the button, where the TwinDesk app on the phone
+can do that (the sound so far goes to FluidVoice about every 2 seconds). When you stop, the words appear in the job
+box for you to read and fix. **The Talk button never
 starts a job.** A recording is 45 seconds at most.
 
 FluidVoice has no switch for its Local API on screen (checked in its code, 30 Dec 2026). Turn it on in Terminal, then
