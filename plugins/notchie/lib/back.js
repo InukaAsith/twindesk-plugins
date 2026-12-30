@@ -118,10 +118,10 @@ class Back {
 
 // May the screen be looked at without asking the person anything?
 const may = (wayland) => (process.platform === 'darwin' ? require('electron').systemPreferences.getMediaAccessStatus('screen') === 'granted' : process.platform !== 'linux' || !wayland);
-// What the screen shows at r ({x, y, width, height} on display d), at half its size: a data: URL. Kept nowhere.
+// What the screen shows at r ({x, y, width, height} on display d), in its points: a data: URL. Kept nowhere.
 async function look(d, r) {
   const { desktopCapturer } = require('electron');
-  const all = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.width / 2), height: Math.round(d.height / 2) } });
+  const all = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: d.width, height: d.height } });
   const s = all.find((x) => String(x.display_id) === String(d.id)) || all[0], i = s && s.thumbnail;
   if (!i || i.isEmpty()) return null;
   const at = i.getSize(), k = at.width / d.width, x = Math.max(0, Math.round(r.x * k)), y = Math.max(0, Math.round(r.y * k));

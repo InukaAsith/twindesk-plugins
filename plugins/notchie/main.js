@@ -21,6 +21,7 @@ const { Wayland } = require('./lib/wayland.js');
 const Bar = require('./lib/bar.js');
 const Widget = require('./lib/widget.js');
 const Back = require('./lib/back.js');
+const { AppleGlass } = require('./lib/apple-glass.js');
 const Theme = require('./lib/theme.js');
 const { Capsules } = require('./lib/capsules.js');
 const { Layout } = require('./lib/layout.js');
@@ -82,8 +83,8 @@ exports.activate = (ctx) => {
     const { theme, accent, motion, wait, edge, waves, devicesMedia, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive, show, high, trayHigh, lyricsLook, restLyrics, lineWide, glow, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello } = calmed();
     const k = G.scale(s), own = style() === 'notch', d = G.displayOf(displays, s), widget = G.widget(s) && s.bar, px = (v) => v / k;
     // The page is drawn k times as big, a Mac's notch is not.
-    return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
-     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, level: s.level, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
+    return { t: 'look', look: { apple: useApple(), style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
+     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, level: s.level, shut: s.shut, shutColour: s.shutColour, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
       q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', sized: wayland.moves && !!frame, tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello, layout: layout.look() } };
   };
   // Without animations each of them is off, whatever is picked; with an old graphics driver only what is drawn again and again.
@@ -181,7 +182,7 @@ exports.activate = (ctx) => {
   function own(w, mine) {
     if (!w) return;
     back.own(w);
-    mine.on('hidden', () => back.put(null)); mine.on('shown', () => { w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === w) back.drop(); });
+    if (apple.can) w.on('move', () => { if (frame === w) putApple(); }); mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === w) back.drop(); });
   }
   // Windows' own material, where it is wanted and there is one.
   const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
@@ -197,14 +198,26 @@ exports.activate = (ctx) => {
       if (careful) { ctx.log(`graphics driver ${d.driverVersion}: from before 2022, so without effects`); back.use(material()); say(look()); ctx.refresh(); }
     } catch (_) { /* not told */ }
   }
+  // On a Mac it is Apple's own. Dynamic glass has a picture of the screen where that may be taken; else Apple's is behind it too.
+  const apple = new AppleGlass({ log: ctx.log, platform: os === 'mac' ? process.platform : '', changed: () => { say(look()); putApple(); } });
+  const wantsApple = () => apple.can && glassy() && (G.widget(s) || s.theme === 'glass' || !Back.may(''));
+  const useApple = () => { if (wantsApple()) apple.start(); else apple.stop(); return apple.ready; };
+  let appleAt = null;
+  function putApple(m = appleAt) {
+    appleAt = m;
+    const w = frame && !frame.isDestroyed() && !covered && m && m.r && frame.getBounds(), r = m && m.r;
+    apple.put(w && [r.x, r.y, r.w, r.h, m.round].every(Number.isFinite) && r.w > 0 && r.h > 0 ? { x: w.x + r.x, y: w.y + r.y, w: r.w, h: r.h, r: m.round, f: [0, 1, 2, 3].map((i) => (m.flat && m.flat[i] ? 1 : 0)), dark: !m.light } : null);
+  }
   let grabbing = false;
   async function grab() {
     const d = G.displayOf(displays, s), M = 40;
-    if (!glassy() || grabbing || covered || !d || !at || !Back.may(wayland.kind)) return;
+    if (!glassy() || grabbing || covered || !d || !at) return;
+    const may = Back.may(wayland.kind);
+    if (!may && os !== 'linux') return;
     grabbing = true;
     try {
-      const k = G.scale(s), g = await Back.look(d, { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M });
-      if (g && glassy()) say({ t: 'glass', url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
+      const k = G.scale(s), g = await (may ? Back.look : Bar.wall)(d, { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M });
+      if (g && glassy()) say({ t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
     } catch (e) { ctx.log(`glass: ${e.message}`); } finally { grabbing = false; }
   }
   // Clicked, the taskbar comes in front of what is on it and stays there: while Notchie is on it, it is put on top again once a
@@ -561,11 +574,17 @@ exports.activate = (ctx) => {
   async function got(m) {
     switch (m && m.t) {
       case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
-      case 'ready': up = true; all(); say({ t: 'full', on: covered }); return step();
+      case 'ready': {
+        up = true; all(); say({ t: 'full', on: covered });
+        const w = frame, mine = win; // some Linux graphics never say a hidden window is ready to show: then it is shown all the same
+        if (os === 'linux') ctx.after(1200, () => { if (win === mine && w && !w.isDestroyed() && !w.isVisible() && !covered) mine.show(); });
+        return step();
+      }
       case 'shape': return shape(m.r, m.to);
       case 'touch': return touch();
       case 'tuck': return away(m.on === true);
       case 'mat': back.put(m.r && [m.r.x, m.r.y, m.r.w, m.r.h].every(Number.isFinite) ? m.r : null); return undefined;
+      case 'apple': return putApple(m);
       case 'grab': return grab();
       case 'lock': return ctx.save({ lock: m.on === true });
       case 'desks': return ctx.save({ desks: m.on === true });
@@ -784,7 +803,7 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { watch([]); notes.close(); board.close(); capsules.stop(); ask.clear(); music.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
+  ctx.onStop(() => { watch([]); notes.close(); board.close(); capsules.stop(); ask.clear(); music.stop(); apple.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
   for (const g of Object.values(KEYS())) for (const id of Object.keys(g)) if (keys[id]) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));
