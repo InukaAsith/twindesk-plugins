@@ -121,10 +121,10 @@ test('lesson 4: a password box is always refused', async (w) => {
 test('lesson 4: when it can’t be told, it asks and warns', async (w) => {
   await w.start();
   const a = await w.step('type_text', { text: 'abc' }, { secure_field: undefined });
-  assert.match(a.m.text, /Can’t tell if this is a password box/);
+  assert.match(a.m.text, /Can’t be sure this is not a password box/);
   w.press('ph1', a.m.i, false);
   const b = await w.step('press_key', { key: 'a' });
-  assert.match(b.m.text, /types characters/);
+  assert.match(b.m.text, /may type/);
 });
 
 test('lesson 5: apps go by bundle ID, never by name', async (w) => {
@@ -149,7 +149,7 @@ test('lesson 5: the app list reads the bundle ID and leaves out the apps that ho
 test('lesson 6: the question shows the action, the app and the text', async (w) => {
   await w.start();
   const { m } = await w.step('type_text', { text: '12+30\nyes' });
-  assert.equal(m.text, 'In Calculator (com.apple.calculator)\nType “12+30 ⏎ yes”');
+  assert.equal(m.text, 'In Calculator (com.apple.calculator)\nType “12+30 ⏎ yes”\nCan’t be sure this is not a password box.\n⇥ and ⏎ are pressed as Tab and Return, and one more Return may follow.');
   assert.equal(m.title, 'Allow a step in Calculator?');
 });
 
@@ -164,6 +164,140 @@ test('lesson 6: what can’t be shown in full or plainly is refused', async (w) 
   assert.deepEqual(w.engine.approvals.map((a) => a.allow), [false, false, false]);
   assert.equal(w.asks().length, 0);
 });
+
+test('the question can’t show one thing while the engine presses another', async (w) => {
+  await w.start();
+  const steps = [
+    ['press_key', { keys: ['a'], key: 'Return' }],
+    ['click', { description: 'Cancel', element: 4 }],
+    ['click', { element: 4, x: 1, y: 2 }],
+    ['click', {}],
+  ];
+  for (const [name, args, extra] of steps) {
+    w.engine.ask(name, args, extra);
+    await answered(w, w.engine.approvals.length + 1);
+  }
+  assert.ok(w.engine.approvals.every((a) => a.allow === false));
+  assert.equal(w.asks().length, 0);
+  const a = await w.step('press_key', { keys: [], key: 'Return' }); // the engine presses `key` when `keys` is empty
+  assert.match(a.m.text, /Press Return/);
+  w.press('ph1', a.m.i, false);
+  await answered(w, w.engine.approvals.length + 1);
+  const b = await w.step('click', { description: '', element: 4 }, { target: '4 button Delete' }); // the engine clicks item 4
+  assert.match(b.m.text, /Click “4 button Delete”/);
+});
+
+test('typed codes that the engine turns into key presses are refused', async (w) => {
+  await w.start();
+  for (const text of ['ok\\n', 'a\\tb', '\\e', 'x\\u001b', '\\x1b', '\\033', '\\r']) {
+    w.engine.ask('type_text', { text });
+    await answered(w, w.engine.approvals.length + 1);
+  }
+  assert.ok(w.engine.approvals.every((a) => a.allow === false));
+  assert.equal(w.asks().length, 0);
+});
+
+test('a line break or tab in typed text is shown, and said to be a key press', async (w) => {
+  await w.start();
+  const a = await w.step('type_text', { text: 'a\tb\nc' });
+  assert.match(a.m.text, /a ⇥ b ⏎ c/);
+  assert.match(a.m.text, /pressed as Tab and Return/);
+});
+
+test('the engine saying it is not a password box is not proof: typing always warns', async (w) => {
+  await w.start();
+  const a = await w.step('type_text', { text: 'abc' }, { secure_field: false }); // also what it says when it never looked
+  assert.match(a.m.text, /password box/);
+});
+
+test('keys that type or paste warn', async (w) => {
+  await w.start();
+  for (const [key, re] of [['space', /may type/], ['option+a', /may type/], ['shift+option+2', /may type/], ['cmd+v', /pastes/], ['cmd+shift+v', /pastes/]]) {
+    const a = await w.step('press_key', { key });
+    assert.match(a.m.text, re, key);
+    w.press('ph1', a.m.i, false);
+    await answered(w, w.engine.approvals.length + 1);
+  }
+});
+
+test('a click the AI describes in its own words says so', async (w) => {
+  await w.start();
+  const a = await w.step('click', { description: 'the Cancel button' });
+  assert.match(a.m.text, /AI’s own words/);
+});
+
+test('any key that is not a known safe one warns, and paste says so', async (w) => {
+  await w.start();
+  const no = w.engine.approvals;
+  for (const [key, re] of [['opt+a', /may type/], ['kp_1', /may type/], ['period', /may type/], ['numbersign', /may type/], ['shift+insert', /may type/], ['super+v', /pastes/]]) {
+    const a = await w.step('press_key', { key });
+    assert.match(a.m.text, re, key);
+    w.press('ph1', a.m.i, false);
+    await answered(w, no.length + 1);
+  }
+  for (const key of ['Return', 'Tab', 'Escape', 'Left', 'shift+Down', 'page_down', 'F5', 'cmd+a', 'ctrl+shift+t']) {
+    const a = await w.step('press_key', { key });
+    assert.equal(a.m.text.split('\n').length, 2, key);
+    w.press('ph1', a.m.i, false);
+    await answered(w, no.length + 1);
+  }
+});
+
+test('more apps that hold passwords, run commands or reach other devices can’t be picked', async () => {
+  const { blocked } = require(path.join(SRC, 'lib/safety.js'));
+  for (const id of ['org.keepassxc.keepassxc', 'com.dashlane.dashlanephonefinal', 'com.lastpass.LastPass', 'org.alacritty', 'io.alacritty', 'com.github.wez.wezterm', 'co.zeit.hyper', 'com.apple.Automator', 'com.apple.ScreenSharing', 'com.apple.ScreenContinuity', 'com.apple.RemoteDesktop']) assert.ok(blocked(id), id);
+  for (const id of ['com.apple.calculator', 'com.apple.TextEdit', 'com.apple.finder']) assert.ok(!blocked(id), id);
+}, { bare: true });
+
+test('invisible characters of any kind are refused', async (w) => {
+  await w.start();
+  for (const c of ['\u{E0041}', '\u3164', '\u00ad', '\u061c', '\ufe0f\u200b']) {
+    w.engine.ask('type_text', { text: `pay${c}` });
+    await answered(w, w.engine.approvals.length + 1);
+  }
+  assert.ok(w.engine.approvals.every((a) => a.allow === false));
+  assert.equal(w.asks().length, 0);
+});
+
+test('a yes turned into a no at the last moment does not leave room for an unasked step', async (w) => {
+  await w.start();
+  const a = await w.step('type_text', { text: 'abc' });
+  let away_;
+  w.onCheck = () => { away_ ||= w.phones.splice(0, 1)[0]; }; // drops while the engine is being checked
+  w.identity.pids = '101'; // a new listener, so it is checked again
+  w.press('ph1', a.m.i, true);
+  await answered(w);
+  assert.equal(w.engine.approvals[0].allow, false);
+  w.onCheck = null;
+  w.phones.unshift(away_);
+  w.engine.run.steps.push({ name: 'click', state: 'done' }); // a step nobody allowed
+  await ended(w);
+});
+
+test('a fake listener can’t put its own model name on the page', async (w) => {
+  w.identity.signed = false;
+  assert.equal(await w.call('ph1', 'about'), null);
+});
+
+test('a new question can’t be allowed by the tap meant for the one before', async () => {
+  const vm = require('vm');
+  const els = {}, timers = [];
+  const el = () => ({ value: '', replaceChildren() {}, append() {} });
+  let show;
+  const TwinDesk = { phone: null, onState: (fn) => { show = fn; }, call: async () => ({}) };
+  vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), {
+    TwinDesk, document: { getElementById: (id) => (els[id] ||= el()), createElement: el },
+    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout: (n) => { if (timers[n - 1]) timers[n - 1].fn = () => {}; },
+  });
+  const ask = (id) => show({ on: false, job: { state: 'running', steps: [], question: { id, app: 'x', appId: 'x', action: 'x', warning: '' } } });
+  ask('a1');
+  assert.equal(els.allow.disabled, true);
+  assert.ok(timers[0].ms >= 800);
+  timers[0].fn();
+  assert.equal(els.allow.disabled, false);
+  ask('a2');
+  assert.equal(els.allow.disabled, true);
+}, { bare: true });
 
 test('lesson 7: a tool that is not on the list is refused', async (w) => {
   await w.start();
@@ -420,18 +554,29 @@ test('off by default, and switching it off stops the job', async (w) => {
   assert.deepEqual(await w.call('ph1', 'apps'), []);
 });
 
-test('the key never goes to a phone; it is saved from the Mac’s clipboard, which is emptied', async (w) => {
-  w.clip = 'new-key-abcdefghijklmnop';
+test('the key never goes to a phone, and is read from the Mac itself, never through the clipboard', async (w) => {
+  const key = 'new-key-abcdefghijklmnop';
+  w.launchKey = key; // as set with `launchctl setenv`
+  w.clip = 'something else the person copied';
   await w.macOp('key');
-  assert.equal(w.secrets.key, 'new-key-abcdefghijklmnop');
-  assert.equal(w.clip, '');
-  w.engine.key = w.secrets.key;
+  assert.equal(w.secrets.key, key);
+  assert.equal(w.clip, 'something else the person copied');
+  w.engine.key = key;
   await w.open('ph1');
   await w.call('ph1', 'about');
   await w.start();
   await assert.rejects(w.call('ph1', 'key'), /no key/);
-  assert.ok(!JSON.stringify(w.sent).includes('new-key-abcdefghijklmnop'));
-  assert.ok(!w.logs.join().includes('new-key-abcdefghijklmnop'));
+  assert.ok(!JSON.stringify(w.sent).includes(key));
+  assert.ok(!w.logs.join().includes(key));
+});
+
+test('no key on the Mac, or one too short, saves nothing', async (w) => {
+  for (const value of ['', 'short', 'two words are not a key']) {
+    w.launchKey = value;
+    w.clip = 'clipboard-value-that-looks-like-a-key';
+    await w.macOp('key');
+    assert.equal(w.secrets.key, KEY, value);
+  }
 });
 
 (async () => {

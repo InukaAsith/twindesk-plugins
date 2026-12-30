@@ -133,8 +133,9 @@ class Job {
       }
       this.env.history({ ...safety.record(q.raw), decision: yes ? 'allowed' : 'denied' });
       // A lock or a Stop while the engine was being checked turns a yes into a no.
-      const taken = await this.env.engine.approve(this.runId, id, () => yes && this.running && this.env.present() === true);
-      if (yes && !taken) this.allowed--;
+      let sent = false; // what was really sent
+      const taken = await this.env.engine.approve(this.runId, id, () => (sent = yes && this.running && this.env.present() === true));
+      if (yes && !(sent && taken)) this.allowed--;
     } catch (e) {
       await this.stop(WHY[e && e.code] ? e.code : 'unknown_state');
       return false;

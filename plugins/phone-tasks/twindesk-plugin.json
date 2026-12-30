@@ -9,7 +9,7 @@
   "engines": { "api": 1, "twindesk": ">=3.6.0" },
   "platforms": ["mac"],
   "main": "main.js",
-  "needs": ["events", "clipboard", "net", "exec"],
+  "needs": ["events", "net", "exec"],
   "page": { "title": "Phone Tasks" },
   "contributes": {
     "pages": [{ "id": "main", "title": "Phone Tasks", "desc": "Give this Mac a job from your phone and allow every step", "icon": {"line": "M22 8h20a4 4 0 0 1 4 4v40a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4zM24 32l6 6 11-12"}, "color": "#0a84ff" }]

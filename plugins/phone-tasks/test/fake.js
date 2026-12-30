@@ -91,8 +91,10 @@ async function world(o = {}) {
   fs.writeFileSync(path.join(here, 'main.js'), "exports.activate = (ctx) => require('./main.real.js').activate(ctx, global.__deps);\n");
 
   // What the real lsof, ps and codesign would say of the listener.
+  w.launchKey = '';
   w.exec = async (file, args) => {
     const id = w.identity;
+    if (file.endsWith('launchctl')) return args.join(' ') === 'getenv OPENSKYDIVE_TOKEN' ? `${w.launchKey}\n` : '';
     if (file.endsWith('lsof')) { if (w.onCheck) w.onCheck(); if (!id.pids) throw new Error('nothing listens'); return `${id.pids}\n`; }
     if (file.endsWith('ps')) return ` ${id.parent}\n`;
     const who = args[args.length - 1];

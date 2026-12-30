@@ -15,11 +15,21 @@ const SHOWN = 600; // what a phone notification takes
 
 // Apps a job may never touch: they hold passwords, run commands, or could change these rules.
 const BLOCKED = [/^fun\.brezza\.openskydive/, /twindesk/, /^com\.apple\.(terminal|keychainaccess|passwords|systempreferences|scripteditor2)$/,
-  /^com\.googlecode\.iterm2$/, /^dev\.warp\./, /^net\.kovidgoyal\.kitty$/, /^com\.mitchellh\.ghostty$/, /^com\.1password\./, /^com\.agilebits\./, /^com\.bitwarden\./];
+  /^com\.googlecode\.iterm2$/, /^dev\.warp\./, /^net\.kovidgoyal\.kitty$/, /^com\.mitchellh\.ghostty$/, /^com\.1password\./, /^com\.agilebits\./, /^com\.bitwarden\./,
+  /keepassx/, /^com\.dashlane\./, /^com\.lastpass\./, /alacritty$/, /wezterm$/, /^co\.zeit\.hyper$/,
+  /^com\.apple\.(automator|screensharing|screencontinuity|remotedesktop)$/];
 const blocked = (id) => BLOCKED.some((re) => re.test(String(id).toLowerCase()));
 
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
-const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
+// Every character that shows as nothing, except the one that only picks an emoji's colour form.
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]|(?!\ufe0f)\p{Default_Ignorable_Code_Point}/u;
+// OpenSkydive turns these spelled-out codes in typed text into key presses, which the question would not show.
+const SPELLED = /\\(?:[ntr]|e(?![A-Za-z])|u001[bB]|x1[bB]|033)/;
+// Keys that move or confirm and type nothing. A shortcut with Command or Control types nothing either.
+const QUIET = /^((shift|option|alt|cmd|command|meta|super|ctrl|control)\+)*(up|down|left|right|return|enter|tab|escape|esc|page_?up|page_?down|home|end|backspace|delete|forward_?delete|f\d{1,2})$/i;
+const SHORTCUT = /(^|\+)(cmd|command|meta|super|ctrl|control)\+./i;
+const PASTE = /(^|\+)(cmd|command|meta|super|ctrl|control)\+((shift|option|alt)\+)*v$/i;
+const word = (v) => typeof v === 'string' && v.length > 0;
 const visible = (s) => String(s).replace(/\n/g, ' ⏎ ').replace(/\t/g, ' ⇥ ');
 
 // Strings only, however deep, checked for characters that could disguise what is shown.
@@ -29,12 +39,12 @@ function describe(name, a, target) {
   const q = (s) => `“${visible(s)}”`;
   if (name === 'type_text') return `Type ${q(a.text)}${a.to ? ` to ${q(a.to)}` : ''}${a.window ? ` in window ${q(a.window)}` : ''}`;
   if (name === 'press_key') {
-    const keys = Array.isArray(a.keys) ? a.keys.join(', ') : a.key;
+    const keys = a.keys ? a.keys.join(', ') : a.key;
     return `Press ${visible(keys)}${a.repeat > 1 ? `, ${a.repeat} times` : ''}${a.window ? ` in window ${q(a.window)}` : ''}`;
   }
   if (name === 'scroll') return `Scroll ${visible(a.direction)}${a.pages ? `, ${a.pages} pages` : ''} at item ${a.element}`;
   if (name === 'open_app') return `Open the app${a.file ? ` with file ${q(a.file)}` : ''}${a.url ? ` at ${q(a.url)}` : ''}${a.search ? ` searching ${q(a.search)}` : ''}`;
-  const where = typeof a.description === 'string' ? q(a.description)
+  const where = word(a.description) ? q(a.description)
     : Number.isInteger(a.element) ? (target ? q(target) : `item ${a.element} (the engine did not say what it is)`)
       : `the point ${Number(a.x)}, ${Number(a.y)} (the engine did not say what is there)`;
   return `${a.double === true ? 'Double-click' : 'Click'} ${where}${a.option ? `, choose ${q(a.option)}` : ''}`;
@@ -52,19 +62,35 @@ function judge(step, { apps, locked, present }) {
   if (!app || blocked(app.id)) return deny('an app you did not pick');
   if (Object.keys(s.args).some((k) => !ARGS[s.name].includes(k))) return deny('it carries something that can’t be shown');
   if (strings(s.args).concat(strings(s.target)).some((x) => HIDDEN.test(x))) return deny('hidden characters');
-  let warning = '';
+  const warnings = [];
+  if (s.name === 'click') {
+    // As the engine reads it: exactly one way of saying where. Anything else could show one and click another.
+    const ways = [Number.isInteger(s.args.element), word(s.args.description), Number.isFinite(s.args.x) && Number.isFinite(s.args.y)];
+    if (ways.filter(Boolean).length !== 1) return deny('it doesn’t say clearly where to click');
+  }
+  if (s.name === 'click' && word(s.args.description)) warnings.push('Those are the AI’s own words. The exact spot is chosen after you allow.');
   if (s.name === 'type_text') {
     if (typeof s.args.text !== 'string') return deny('no text');
     if (s.secure_field === true || /secure text field/i.test(String(s.target || ''))) return deny('password box');
-    if (s.secure_field !== false) warning = 'Can’t tell if this is a password box.';
+    if (SPELLED.test(s.args.text)) return deny('the text has codes that would press keys');
+    // The engine's "no" is not proof: it also says it when it never read the screen.
+    warnings.push('Can’t be sure this is not a password box.');
+    if (/[\t\n]/.test(s.args.text)) warnings.push('⇥ and ⏎ are pressed as Tab and Return, and one more Return may follow.');
   }
   if (s.name === 'press_key') {
-    const keys = Array.isArray(s.args.keys) ? s.args.keys : [s.args.key];
-    if (!keys.every((k) => typeof k === 'string' && k)) return deny('no key');
-    // Single characters are typing by another road, and the engine says nothing about password boxes here.
-    if (keys.some((k) => /^(shift\+)?.$/iu.test(k))) warning = 'This types characters. Can’t tell if it is a password box.';
+    // As the engine reads it: `key`, or a list in `keys` that is not empty, never both.
+    const one = word(s.args.key), list = Array.isArray(s.args.keys) && s.args.keys.length > 0 && s.args.keys.every(word);
+    if (one === list) return deny('no clear key');
+    const keys = list ? s.args.keys : [s.args.key];
+    // Other keys are typing by another road, and the engine says nothing about password boxes here.
+    if (keys.some((k) => !QUIET.test(k) && !SHORTCUT.test(k))) warnings.push('This may type characters. Can’t tell if it is a password box.');
+    if (keys.some((k) => PASTE.test(k))) warnings.push('This pastes whatever is on the Mac’s clipboard.');
   }
-  const action = describe(s.name, s.args, typeof s.target === 'string' ? s.target : '');
+  const warning = warnings.join('\n');
+  // Show the keys the engine will press: it ignores a `keys` list that is empty or not all names.
+  const usable = Array.isArray(s.args.keys) && s.args.keys.length > 0 && s.args.keys.every(word);
+  const args = s.name === 'press_key' && !usable ? { ...s.args, keys: undefined } : s.args;
+  const action = describe(s.name, args, typeof s.target === 'string' ? s.target : '');
   const text = [`In ${app.name} (${app.id})`, action, warning].filter(Boolean).join('\n');
   if (text.length > SHOWN) return deny('too long to show in full on your phone');
   return { verdict: 'ask', card: { id: s.approval_id, kind: s.name, appId: app.id, app: app.name, action, warning, text } };

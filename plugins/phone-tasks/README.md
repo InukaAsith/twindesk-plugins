@@ -1,27 +1,62 @@
 # Phone Tasks
 
-Give your Mac a job from your phone, and allow or deny every step. Phone Tasks works with
+Give your Mac a job from your phone, and allow or deny each step that does something. Phone Tasks works with
 [OpenSkydive](https://github.com/Mars-CRM-Agent/OpenSkydive), which you install yourself. It is not an official
-OpenSkydive plugin. Early version: tested against a pretend OpenSkydive only.
+OpenSkydive plugin.
+
+![Typing a job and picking the apps on the phone](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/phone-tasks/start.png)
 
 **What is on your Mac's screen in the apps you pick goes to the AI model chosen in OpenSkydive. A cloud model may
-cost money.** It is off until you turn it on.
+cost money.** Phone Tasks is off until you turn it on.
+
+## Set up
+
+OpenSkydive needs a key, so that other programs can't start jobs without it.
+
+1. In Terminal on the Mac, make a key and give it to OpenSkydive. Then quit OpenSkydive and open it again.
+
+   ```bash
+   launchctl setenv OPENSKYDIVE_TOKEN "$(openssl rand -hex 24)"
+   ```
+
+2. In TwinDesk on the Mac, open Phone Tasks, turn it on, and press *Read the key from this Mac*.
+
+The key is never copied, so clipboard sharing can't send it to your phone. It lasts until the Mac restarts: then do
+both steps again. Other tools that use OpenSkydive will need the same key.
 
 ## How it works
 
-1. On the Mac: turn it on, and give it the OpenSkydive key (copy it, then press *Use the key from the clipboard*).
-2. On the phone: type or say the job, pick the apps, press Start.
-3. Before each click, typing, key press, scroll or app opening, the phone asks Allow or Deny. Reading the screen
-   does not ask.
-4. You see the steps and the answer. Stop ends the job.
+1. On the phone: type or say the job, pick up to 8 apps, press Start.
+2. Before each click, typing, key press, scroll or app opening, the phone asks Allow or Deny. **Reading the screen
+   does not ask.**
+3. You see the steps and the answer. Stop ends the job.
+
+![A step waiting for Allow or Deny](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/phone-tasks/ask.png)
+
+![A finished job](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/phone-tasks/done.png)
 
 ## Rules it keeps
 
 - Only the phone that started a job can allow its steps. Any phone you let use the plugin can stop it.
-- Only a clear Allow counts. No answer means no. A locked Mac stops the job at once.
-- A phone that drops has 30 seconds to come back. Meanwhile no step is allowed, but the job can still read the
-  screen of the apps you picked. Then the job stops.
-- Only the apps you picked, by their Mac bundle ID. Password boxes are refused. Password apps, terminals, System
-  Settings, TwinDesk and OpenSkydive can't be picked.
-- The key stays on the Mac, and is sent only to a service that the signed OpenSkydive app started.
+- Only a clear Allow counts. No answer in 2 minutes means no. A job ends after 5 minutes. A locked Mac stops it at
+  once.
+- **A phone that drops has 30 seconds to come back.** Meanwhile no step is allowed, but the job can still read the
+  screen of the apps you picked, and send it to the AI model. After 30 seconds the job stops.
+- Only the apps you picked, by their Mac bundle ID. Common password apps, terminals, screen sharing, iPhone
+  Mirroring, Automator, System Settings, TwinDesk and OpenSkydive can't be picked.
+- Typing is refused when OpenSkydive says the box is a password box.
 - History keeps the kind of step and the length of typed text, never the text.
+
+## What it can't protect you from
+
+- **Other programs running as you.** They can read the same key with `launchctl`, and then use OpenSkydive without
+  asking your phone. The key stops web pages and other users' programs that don't have it, not software you run.
+- **Password boxes it can't see.** OpenSkydive can't always tell, and says nothing about them for key presses. The
+  question warns you; look at the Mac if you are not sure.
+- **Apps that can run commands.** Editors with a built-in terminal, Shortcuts, Finder and browsers can be picked.
+  Read every question before you allow it.
+- **A click the AI describes in words.** The exact spot is chosen after you allow. The question says so.
+- **The screen itself.** Text on screen can try to steer the AI. The questions are your check.
+- The list of apps on your Mac is visible to the phones you let use the plugin.
+
+Tried with OpenSkydive 0.1.68 on a Mac and a Samsung S26 Ultra. Not tried with an iPhone.

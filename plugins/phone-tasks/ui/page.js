@@ -4,7 +4,7 @@
 const $ = (id) => document.getElementById(id);
 const phone = TwinDesk.phone;
 const picked = new Set();
-let apps = [], loaded = false, question = '';
+let apps = [], loaded = false, question = '', arming = 0;
 
 const fail = (e) => { $('error').textContent = e ? String(e.message || e) : ''; };
 const call = (op, args) => TwinDesk.call(op, args).catch((e) => { fail(e); throw e; });
@@ -48,7 +48,10 @@ function show(s) {
   const q = running ? job.question : null;
   $('ask').hidden = !q;
   if (q && q.id !== question) {
-    $('allow').disabled = $('deny').disabled = false;
+    // A moment before it can be pressed, so a tap meant for the last question does not answer this one.
+    $('allow').disabled = $('deny').disabled = true;
+    clearTimeout(arming);
+    arming = setTimeout(() => { $('allow').disabled = $('deny').disabled = false; }, 1000);
     $('askApp').textContent = q.app;
     $('askId').textContent = q.appId;
     $('askAction').textContent = q.action;

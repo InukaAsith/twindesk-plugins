@@ -84,8 +84,15 @@ function createEngine({ port, key, exec = run, timeout = 10000 }) {
   return {
     verify,
 
+    // The key OpenSkydive was started with (`launchctl setenv`). Read here, so it never touches the clipboard,
+    // which TwinDesk can share with the phone.
+    async launchKey() {
+      try { return (await exec('/bin/launchctl', ['getenv', 'OPENSKYDIVE_TOKEN'])).trim(); } catch { return ''; }
+    },
+
     // Public route, no key. Says which AI model the screen goes to.
     async health() {
+      if (!(await verify())) throw new EngineError('not_real'); // a fake listener could name any model
       const j = ok(await request('GET', '/health'));
       if (j.name !== 'openskydive') throw new EngineError('bad_reply');
       // Tasks use the built-in planner (agent.provider). The top-level model only reads the screen, and models.agent

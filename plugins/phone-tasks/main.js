@@ -112,12 +112,11 @@ exports.activate = (ctx, deps = {}) => {
 
   // On the Mac: nothing here is reachable from a phone.
   ctx.handle('key', async () => {
-    const value = String((await ctx.clipboard.read()) || '').trim();
-    if (!/^[\x21-\x7e]{16,200}$/.test(value)) keyNote = 'The clipboard holds no key. A key is 16 or more characters without spaces.';
+    const value = await engine.launchKey();
+    if (!/^[\x21-\x7e]{16,200}$/.test(value)) keyNote = 'No key found on this Mac. A key is 16 or more characters without spaces. The README shows how to set one.';
     else {
       ctx.secret.set('key', value);
-      await ctx.clipboard.write('');
-      keyNote = 'Key saved. The clipboard was emptied.';
+      keyNote = 'Key saved.';
     }
     ctx.refresh();
   });
@@ -129,7 +128,7 @@ exports.activate = (ctx, deps = {}) => {
       title: 'OpenSkydive key',
       note: keyNote ? { kind: 'info', text: keyNote } : null,
       rows: [
-        { label: 'Key', value: ctx.secret.get('key') ? 'Saved' : 'Not set', buttons: [{ label: 'Use the key from the clipboard', op: 'key' }] },
+        { label: 'Key', value: ctx.secret.get('key') ? 'Saved' : 'Not set', buttons: [{ label: 'Read the key from this Mac', op: 'key' }] },
         { label: 'Remove the key', button: { label: 'Remove', op: 'forget' } },
         { label: 'Job', value: job && job.running ? 'Running' : 'None', buttons: [{ label: 'Stop', op: 'stop' }] },
       ],
