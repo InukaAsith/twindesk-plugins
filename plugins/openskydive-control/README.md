@@ -1,17 +1,19 @@
-# Phone Tasks
+# OpenSkydive Control
 
-Give your Mac a job from your phone, and allow or deny each step that does something. Phone Tasks works with
+Give your Mac a job from your phone, and allow or deny each step that does something. OpenSkydive Control works with
 [OpenSkydive](https://github.com/Mars-CRM-Agent/OpenSkydive), which you install yourself. It is not an official
 OpenSkydive plugin.
 
-![Typing a job and picking the apps on the phone](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/phone-tasks/start.png)
+![Typing a job and picking the apps on the phone](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/start.png)
 
 **What is on your Mac's screen in the apps you pick goes to the AI model chosen in OpenSkydive. A cloud model may
-cost money.** Phone Tasks is off until you turn it on.
+cost money.** OpenSkydive Control is off until you turn it on.
 
 ## Set up
 
-OpenSkydive needs a key, so that other programs can't start jobs without it.
+**Set the key even if OpenSkydive already works for you.** As it comes, OpenSkydive takes jobs without a key: any
+program running on the Mac can start one, and no phone is asked. Installing this plugin does not change that. The
+plugin does not run jobs until OpenSkydive has a key and the plugin has read it.
 
 1. In Terminal on the Mac, make a key and give it to OpenSkydive. Then quit OpenSkydive and open it again.
 
@@ -19,10 +21,10 @@ OpenSkydive needs a key, so that other programs can't start jobs without it.
    launchctl setenv OPENSKYDIVE_TOKEN "$(openssl rand -hex 24)"
    ```
 
-2. In TwinDesk on the Mac, open Phone Tasks, turn it on, and press *Read the key from this Mac*.
+2. In TwinDesk on the Mac, open OpenSkydive Control, turn it on, and press *Read the key from this Mac*.
 
-The key is never copied, so clipboard sharing can't send it to your phone. It lasts until the Mac restarts: then do
-both steps again. Other tools that use OpenSkydive will need the same key.
+The key is never copied, so clipboard sharing can't send it to your phone. It lasts until the Mac restarts. After that,
+OpenSkydive is open again until you do both steps again. Other tools that use OpenSkydive will need the same key.
 
 ## How it works
 
@@ -31,9 +33,9 @@ both steps again. Other tools that use OpenSkydive will need the same key.
    does not ask.**
 3. You see the steps and the answer. Stop ends the job.
 
-![A step waiting for Allow or Deny](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/phone-tasks/ask.png)
+![A step waiting for Allow or Deny](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/ask.png)
 
-![A finished job](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/phone-tasks/done.png)
+![A finished job](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/done.png)
 
 ## Rules it keeps
 

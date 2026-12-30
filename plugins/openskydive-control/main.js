@@ -1,5 +1,5 @@
 // TwinDesk plugins. GPL-3.0, see LICENSE.
-// Phone Tasks: the phone gives this Mac a job through OpenSkydive and allows or denies every step.
+// OpenSkydive Control: the phone gives this Mac a job through OpenSkydive and allows or denies every step.
 'use strict';
 
 const fs = require('fs');
@@ -11,7 +11,7 @@ const { Job } = require('./lib/job.js');
 const START_ERRORS = {
   no_key: 'Add the OpenSkydive key on the Mac first.',
   not_real: 'Can’t confirm that the real OpenSkydive app is running on the Mac, so nothing was sent.',
-  bad_key: 'OpenSkydive refused the key. Check it on the Mac.',
+  bad_key: 'OpenSkydive refused the key. After a restart of the Mac it runs without one: set the key again (see the README).',
   busy: 'OpenSkydive is busy with another job. Try again when it ends.',
   no_model: 'No AI model is set up in OpenSkydive on the Mac.',
   no_engine: 'OpenSkydive is not answering on the Mac.',
@@ -63,8 +63,8 @@ exports.activate = (ctx, deps = {}) => {
   }
 
   async function start(args, device) {
-    if (!settings().on) throw new Error('Turn Phone Tasks on in TwinDesk on the Mac first.');
-    if (ctx.system.os !== 'mac') throw new Error('Phone Tasks works on a Mac only.');
+    if (!settings().on) throw new Error('Turn OpenSkydive Control on in TwinDesk on the Mac first.');
+    if (ctx.system.os !== 'mac') throw new Error('OpenSkydive Control works on a Mac only.');
     if ((job && job.running) || starting) throw new Error('A job is already running.');
     starting = true; // two phones at once: the second is refused
     try {

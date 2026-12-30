@@ -1,5 +1,5 @@
 // TwinDesk plugins. GPL-3.0, see LICENSE.
-//   TWINDESK_APP=/path/to/TwinDesk node plugins/phone-tasks/test/run.js
+//   TWINDESK_APP=/path/to/TwinDesk node plugins/openskydive-control/test/run.js
 'use strict';
 
 const assert = require('assert/strict');
@@ -550,7 +550,7 @@ test('off by default, and switching it off stops the job', async (w) => {
   await w.start();
   await w.set({ on: false });
   await ended(w);
-  await assert.rejects(w.start(), /Turn Phone Tasks on/);
+  await assert.rejects(w.start(), /Turn OpenSkydive Control on/);
   assert.deepEqual(await w.call('ph1', 'apps'), []);
 });
 

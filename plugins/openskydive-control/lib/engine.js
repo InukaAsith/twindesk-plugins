@@ -44,7 +44,7 @@ function createEngine({ port, key, exec = run, timeout = 10000 }) {
   function request(method, path, { body, secret } = {}) {
     return new Promise((resolve, reject) => {
       const data = body === undefined ? null : Buffer.from(JSON.stringify(body));
-      const headers = { 'x-openskydive-client': 'phone-tasks' };
+      const headers = { 'x-openskydive-client': 'openskydive-control' };
       if (secret) headers.authorization = `Bearer ${secret}`;
       if (data) { headers['content-type'] = 'application/json'; headers['content-length'] = data.length; }
       // Loopback only, whatever the port setting says.

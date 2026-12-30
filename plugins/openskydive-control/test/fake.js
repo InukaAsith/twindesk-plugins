@@ -84,7 +84,7 @@ async function world(o = {}) {
   const engine = await pretend();
   const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'td-phone-')));
   const w = { engine, tmp, sent: [], logs: [], clip: '', locked: 'active', identity: { pids: '100', parent: '50', signed: true }, q: 0 };
-  const dir = path.join(tmp, 'plugins'), here = path.join(dir, 'phone-tasks');
+  const dir = path.join(tmp, 'plugins'), here = path.join(dir, 'openskydive-control');
   fs.cpSync(SRC, here, { recursive: true, filter: (s) => path.basename(s) !== 'test' });
   // The host calls activate(ctx) only, so the test's stand-ins are put in by a file in front.
   fs.renameSync(path.join(here, 'main.js'), path.join(here, 'main.real.js'));
@@ -127,26 +127,26 @@ async function world(o = {}) {
     store: { settings: (id) => kept[id], saveSettings: (id, v) => { kept[id] = v; }, secret: (_id, k) => secrets[k] || '', saveSecret: (_id, k, t) => { secrets[k] = t; } },
   });
   host.attach({ hub: { bus, peers: () => w.phones } });
-  const r = host.run('phone-tasks');
+  const r = host.run('openskydive-control');
   if (!r.ok) throw new Error(r.error);
   await tick();
-  w.set = async (x) => { host.setSettings('phone-tasks', x); await tick(); };
-  w.macOp = (op) => host.call('phone-tasks', op, {});
-  w.macPage = () => host.view('phone-tasks').cards; // as TwinDesk draws it
+  w.set = async (x) => { host.setSettings('openskydive-control', x); await tick(); };
+  w.macOp = (op) => host.call('openskydive-control', op, {});
+  w.macPage = () => host.view('openskydive-control').cards; // as TwinDesk draws it
 
   // A phone's page calls an op → its value, or throws.
   w.call = async (dev, op, a) => {
     const q = ++w.q;
-    w.say(dev, { t: T.PHONE, k: 'call', p: 'phone-tasks', q, op, a });
+    w.say(dev, { t: T.PHONE, k: 'call', p: 'openskydive-control', q, op, a });
     const got = await until(() => w.sent.find((s) => s.to === dev && s.m.k === 'a' && s.m.q === q), `answer to ${op}`);
     if (got.m.e) throw new Error(got.m.e);
     return got.m.d;
   };
-  w.open = async (dev) => { w.say(dev, { t: T.PHONE, k: 'open', p: 'phone-tasks' }); await tick(); };
-  w.close = (dev) => w.say(dev, { t: T.PHONE, k: 'close', p: 'phone-tasks' });
+  w.open = async (dev) => { w.say(dev, { t: T.PHONE, k: 'open', p: 'openskydive-control' }); await tick(); };
+  w.close = (dev) => w.say(dev, { t: T.PHONE, k: 'close', p: 'openskydive-control' });
   w.state = (dev) => { const m = w.sent.filter((s) => s.to === dev && s.m.k === 'state').pop(); return m && m.m.s; };
   w.asks = (dev = 'ph1') => w.sent.filter((s) => s.to === dev && s.m.k === 'ask').map((s) => s.m);
-  w.press = (dev, i, ok) => w.say(dev, { t: T.PHONE, k: 'asked', p: 'phone-tasks', i, ok });
+  w.press = (dev, i, ok) => w.say(dev, { t: T.PHONE, k: 'asked', p: 'openskydive-control', i, ok });
   w.start = async (dev = 'ph1', apps = ['com.apple.calculator'], instruction = 'add two numbers') => w.call(dev, 'start', { instruction, apps });
   // Starts a job with the page closed and gives the notification for one step.
   w.step = async (name, args, extra) => {
@@ -155,7 +155,7 @@ async function world(o = {}) {
     const m = await until(() => w.asks()[before], `a question for ${name}`);
     return { id, m };
   };
-  w.history = () => { try { return fs.readFileSync(path.join(tmp, 'data/phone-tasks/history.json'), 'utf8'); } catch { return ''; } };
+  w.history = () => { try { return fs.readFileSync(path.join(tmp, 'data/openskydive-control/history.json'), 'utf8'); } catch { return ''; } };
   w.end = async () => { host.stopAll(); services.stop(); await tick(30); await engine.close(); fs.rmSync(tmp, { recursive: true, force: true }); };
   await w.set(o.settings || { on: true, port: engine.port });
   return w;
