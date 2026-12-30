@@ -1,1 +1,1 @@
-- **On your phone:** open Media Library under Plugins in TwinDesk on an Android phone, iPhone or iPad. Search and browse everything, choose which computer plays, control it, see what plays next, like songs and add them to playlists. The phone's app needs no update.
+- **Menus you can read:** with the glass look, the list of computers under Play on, the other menus, the dialogs and the messages were see-through, with the page showing between their words. They are solid now.

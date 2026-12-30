@@ -384,6 +384,10 @@
     for (const [k, x] of Object.entries({ '--fg': v['--text'], '--mut': v['--muted'], '--line': v['--line'], '--card': d.card, '--ctl': v['--control'], '--acc': v['--accent'], '--accFg': on(v['--accent']), '--bad': v['--bad'], '--good': v['--good'], '--warn': v['--warn'] })) if (x) r.style.setProperty(k, x);
     r.style.colorScheme = d.dark ? 'dark' : 'light';
     for (const [k, x] of Object.entries(d.as || {})) for (const [p, y] of Object.entries(x)) if (y) r.style.setProperty(`--${k}-${p}`, y);
+    // Menus, dialogs and messages lie over the page: TwinDesk's colour for them, never see-through (its glass look has it so).
+    const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    for (const c of [d.dark ? '#232327' : '#fbfbfe', d.as && d.as.opt && d.as.opt.bg]) if (c) { x.fillStyle = c; x.fillRect(0, 0, 1, 1); }
+    r.style.setProperty('--solid', `rgb(${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).join(',')})`);
     if (d.font) document.body.style.fontFamily = d.font;
     r.classList.add('dressed');
   }
