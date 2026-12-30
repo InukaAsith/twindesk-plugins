@@ -48,11 +48,17 @@ async function paper(home = require('os').homedir()) {
   for (const k of ['picture-uri-dark', 'picture-uri']) { const f = there((/'(.*)'/.exec(await run('gsettings', ['get', 'org.gnome.desktop.background', k])) || [])[1]); if (f) return f; }
   return '';
 }
-// Where the screen may not be looked at (Wayland), glass shows the wallpaper that is behind it: its part at r ({x, y, width, height}
+const OWN = () => path.join(process.env.APPDATA || '', 'Microsoft/Windows/Themes/TranscodedWallpaper');
+async function winPaper() {
+  const t = await run('reg', ['query', 'HKCU\\Control Panel\\Desktop', '/v', 'WallPaper']), file = ((/REG_SZ\s+(.+?)\s*$/m.exec(t) || [])[1] || '').trim();
+  return file && !fs.existsSync(file) ? OWN() : file;
+}
+// Where the screen may not be looked at (Wayland, an old driver on Windows), glass shows the wallpaper that is behind it: its part at r ({x, y, width, height}
 // on display d), filling the display as wallpapers do. As Back.look; null if there is none.
 let big = { key: '', image: null };
-async function wall(d, r) {
-  const file = await paper();
+async function wall(d, r, os = 'linux') {
+  let file = '';
+  if (os === 'win') { file = await winPaper(); if (file && fs.existsSync(OWN())) file = OWN(); } else file = await paper(); // (Windows keeps its own copy, in a kind that can be read)
   if (!file) return null;
   const at = await fs.promises.stat(file), key = `${file}/${at.mtimeMs}/${d.width}/${d.height}`;
   if (at.size > 60 << 20) return null;
@@ -74,10 +80,7 @@ async function desktop(os) {
   const { nativeImage } = require('electron');
   let file = '';
   if (os === 'win') {
-    const t = await run('reg', ['query', 'HKCU\\Control Panel\\Desktop', '/v', 'WallPaper']);
-    file = ((/REG_SZ\s+(.+?)\s*$/m.exec(t) || [])[1] || '').trim();
-    const own = path.join(process.env.APPDATA || '', 'Microsoft/Windows/Themes/TranscodedWallpaper');
-    if (file && !fs.existsSync(file)) file = own;
+    file = await winPaper();
   } else if (os === 'linux') {
     file = await paper();
   }

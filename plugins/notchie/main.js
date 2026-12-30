@@ -83,7 +83,7 @@ exports.activate = (ctx) => {
     const { theme, accent, motion, wait, edge, waves, devicesMedia, wheel, face, look: looks, blink, sleep, acts, shift, dance, frames, battery, right, lyrics, titles, stay, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, alive, show, high, trayHigh, lyricsLook, restLyrics, lineWide, glow, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello } = calmed();
     const k = G.scale(s), own = style() === 'notch', d = G.displayOf(displays, s), widget = G.widget(s) && s.bar, px = (v) => v / k;
     // The page is drawn k times as big, a Mac's notch is not.
-    return { t: 'look', look: { apple: useApple(), style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
+    return { t: 'look', look: { calm: careful, apple: useApple(), style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
      aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, level: s.level, shut: s.shut, shutColour: s.shutColour, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
       q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', sized: wayland.moves && !!frame, tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello, layout: layout.look() } };
   };
@@ -187,7 +187,7 @@ exports.activate = (ctx) => {
   // Windows' own material, where it is wanted and there is one.
   const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
   // Liquid glass: what is behind it, looked at as it rests, as the pointer comes and as another app comes to the front.
-  const glassy = () => !careful && (G.widget(s) ? kind() === 'mac' : ['glass', 'dynamic'].includes(s.theme));
+  const glassy = () => (G.widget(s) ? kind() === 'mac' : ['glass', 'dynamic'].includes(s.theme));
   // Intel's drivers from before 2022 (27.x and older) take Windows down with them now and then (video errors 0x113, 0x116). With one of
   // those nothing stands behind Notchie, the screen isn't looked at, and nothing is drawn again and again.
   async function driver() {
@@ -212,11 +212,13 @@ exports.activate = (ctx) => {
   async function grab() {
     const d = G.displayOf(displays, s), M = 40;
     if (!glassy() || grabbing || covered || !d || !at) return;
-    const may = Back.may(wayland.kind);
-    if (!may && os !== 'linux') return;
+    const may = !careful && Back.may(wayland.kind); // an old driver isn't asked for the screen: there it is the wallpaper
+    if (!may && os === 'mac') return;
     grabbing = true;
     try {
-      const k = G.scale(s), g = await (may ? Back.look : Bar.wall)(d, { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M });
+      const k = G.scale(s), r = { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M };
+      let g = may ? await Back.look(d, r).catch((e) => { ctx.log(`glass: ${e.message}`); return null; }) : null;
+      if (!g && os !== 'mac') g = await Bar.wall(d, r, os);
       if (g && glassy()) say({ t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
     } catch (e) { ctx.log(`glass: ${e.message}`); } finally { grabbing = false; }
   }
