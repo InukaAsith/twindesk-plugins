@@ -18,7 +18,7 @@ jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 12
-    strategy: { fail-fast: false, matrix: { part: [dock, widget, made, music, new, tray, more, looks, mac] } }
+    strategy: { fail-fast: false, matrix: { part: [looks], again: [1, 2, 3], include: [{ part: tray, again: 9 }, { part: dock, again: 9 }] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

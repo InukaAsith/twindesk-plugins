@@ -307,7 +307,7 @@ function go(m) {
   turns();
   const [w, h, r] = size(m), [a, f] = spots(m, w, h);
   roomTo(reach(m)); // room first; cut closer once it is still (move.still)
-  body.dataset.mode = m;
+  body.dataset.mode = m; dress();
   body.classList.toggle('pend', pend());
   body.classList.toggle('lined', m === 'rest' && lined()); body.classList.toggle('beside', tab === 'music' && beside());
   body.classList.toggle('away', m === 'away');
@@ -382,6 +382,14 @@ const COLOURS = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum:
 const PANEL = { windows: ['#232323', '#f3f3f3'], mac: ['#1d1e26', '#e9eaf0'], gnome: ['#303034', '#fafafb'], kde: ['#2a2e32', '#eff0f1'] };
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 let desk = ''; // the picture that is set
+// With a glass background it is black while it is closed, or as was picked: glass too, or a colour. Its words go with that.
+let pale = false;
+const closed = () => !mode || ['rest', 'away', 'bar'].includes(mode);
+function dress() {
+  const shut = !!L && !widget() && body.classList.contains('glass') && L.shut !== 'glass', hex = L && L.shut === 'colour' ? L.shutColour : '#000000', [r, g, b] = rgb(hex);
+  body.classList.toggle('shuts', shut); body.classList.toggle('shut', shut && closed()); if (shut) body.style.setProperty('--shut', hex);
+  body.classList.toggle('t-white', shut && closed() ? (r * 299 + g * 587 + b * 114) / 1000 > 150 : pale);
+}
 function material() {
   const p = L.paint, win11 = !!L.real, mica = !win11 && (widget() ? L.kind === 'windows' && ['acrylic', 'mica'].includes(W().wPanel) : ['mica', 'acrylic'].includes(L.theme)), dynamic = !widget() && L.theme === 'dynamic', glass = widget() ? L.kind === 'mac' : dynamic || L.theme === 'glass';
   if (dynamic) L.light = false; // black where it begins, so its words are white whatever is behind it
@@ -393,13 +401,13 @@ function material() {
   body.style.setProperty('--over', `rgba(${r}, ${g}, ${b}, ${Math.max(2, veil2) / 100})`);
   const gt = rgb(L.glassTint), clear2 = L.glassTint === '#24283a'; body.classList.toggle('own', !clear2); body.style.setProperty('--gt', clear2 && L.light ? '250, 250, 253' : gt.join(', '));
   const see = widget() || mica || glass || win11 ? 0 : p.clear;
-  body.classList.toggle('t-white', (r * 299 + g * 587 + b * 114) / 1000 > 150);
+  pale = (r * 299 + g * 587 + b * 114) / 1000 > 150;
   body.classList.toggle('mica', mica && !!p.desktop); body.classList.toggle('glass', glass); body.classList.toggle('dynamic', dynamic); body.classList.toggle('apple', glass && !!L.apple);
   body.classList.toggle('shot', glass && !!shotAt); body.classList.toggle('lens', glass && !!shotAt && lens.has); // (a new look starts the page's classes over; what is behind it is still known)
   // Dynamic glass: black at the edge of the screen it hangs from, clear glass at the other end.
   body.style.setProperty('--from', L.aside ? (L.place.endsWith('left') ? 'to right' : 'to left') : L.place.startsWith('bottom') ? 'to top' : 'to bottom');
   body.style.setProperty('--solid', hex); body.style.setProperty('--bg', see ? `rgba(${r}, ${g}, ${b}, ${1 - see / 100})` : hex);
-  body.style.setProperty('--glass', String(Math.round(L.glass * 0.9) / 100));
+  dress(); body.style.setProperty('--glass', String(Math.round(L.glass * 0.9) / 100));
   if (dynamic) { const f = L.level * 1.06; for (const [n, at] of [['--d0', 0], ['--d1', 0.25], ['--d2', 0.5], ['--d3', 0.75], ['--d4', 1]]) body.style.setProperty(n, `${Math.round(f + 48 * at)}%`); } // where it melts
   body.style.setProperty('--tint', `rgba(${r}, ${g}, ${b}, 0.91)`);
   if (desk !== p.desktop) { desk = p.desktop; body.style.setProperty('--desk', desk ? `url("${desk}")` : 'none'); }
@@ -432,6 +440,7 @@ function ownGlass(v, on) {
   const at = on ? { ...v } : v, k = L.k, cls = body.classList, notch = !widget() && L.style === 'notch', up = L.place.startsWith('bottom'), n = (x) => Math.round(x * k * 4) / 4;
   if (on) for (const x of ['w', 'h', 'r', 'sx', 'sy']) at[x] = v[x] + Math.max(-60, Math.min(60, (move.speed[x] || 0) * 0.022));
   const b = boxOf(at), gone2 = mode === 'away' || $('wrap').classList.contains('gone') || at.w < 2 || at.h < 2;
+  if (cls.contains('shut') && b.w > 8 && b.h > 8) { b.x += 1; b.y += 1; b.w -= 2; b.h -= 2; } // all covered: not even its rim shows
   const flat = !notch ? [0, 0, 0, 0] : L.aside ? [cls.contains('left'), 0, cls.contains('right'), 0] : [cls.contains('fl'), !up, cls.contains('fr'), up];
   const m = { r: gone2 ? null : { x: n(b.x), y: n(b.y), w: n(b.w), h: n(b.h) }, round: Math.max(0, Math.min(n(at.r), n(b.w) / 2, n(b.h) / 2)), flat: flat.map(Number), light: !!L.light }, key = JSON.stringify(m);
   if (key !== lastOwn) { lastOwn = key; send('apple', m); }
@@ -445,7 +454,7 @@ function drawLens(v, b) {
   const dyn = cls.contains('dynamic'), own = L.glassTint === '#24283a', mix2 = (a, z) => a + (z - a) * g, a = L.light ? mix2(0.3, 0.72) : dyn ? mix2(0.04, 0.6) : mix2(0.2, 0.76);
   const tint = own ? Array(3).fill((L.light ? mix2(222, 246) : dyn ? mix2(20, 38) : mix2(70, 44)) / 255) : rgb(L.glassTint).map((x) => x / 255), from = L.level * 0.0104;
   lens.draw({ w: b.w, h: b.h, r: Math.max(0, v.r) }, { x: shotAt.x - b.x, y: shotAt.y - b.y, w: shotAt.w, h: shotAt.h }, flat.map(Number), L.aside ? (L.place.endsWith('left') ? 2 : 3) : up ? 1 : 0, { w: innerWidth / L.k, h: innerHeight / L.k, k: L.k },
-    dyn ? { tint: [...tint, a], frost: mix2(0.05, 0.8), light: 0.8, from: open ? from : 2, to: open ? from + 0.48 : 2.5, dyn: 1 } : { tint: [...tint, a], frost: mix2(open ? 0.3 : 0.1, 1), light: L.light ? 1.2 : 0.9, from: -1, to: -0.5, dyn: 0 });
+    dyn ? { tint: [...tint, a], frost: mix2(0.05, 0.8), light: 0.8, from: open ? from : -1, to: open ? from + 0.48 : -0.5, dyn: 1 } : { tint: [...tint, a], frost: mix2(open ? 0.3 : 0.1, 1), light: L.light ? 1.2 : 0.9, from: -1, to: -0.5, dyn: 0 });
 }
 // Windows shows a see-through window some 80 ms later than the one behind it, so that one can't move along: it would stick out. While
 // the shape changes it is one solid colour, all its own; once it is still, the material stands right behind it and shows through.

@@ -441,6 +441,7 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
   assert.ok(!view({ style: 'widget' }, 'widget').some((p) => p.id === 'shape') && view({}, 'island').some((p) => p.id === 'shape'), 'no sizes of a shape the Widget has not');
   assert.ok(keys(view({ wPanel: 'solid' }, 'widget'), 'type').includes('wBack') && !keys(view({}, 'widget'), 'type').includes('wBack'), 'Solid has a colour');
   assert.ok(keys(view({ theme: 'dynamic' }, 'island'), 'type').includes('level') && !keys(view({ theme: 'glass' }, 'island'), 'type').includes('level'), 'how far the black reaches');
+  assert.ok(keys(view({ theme: 'glass', shut: 'black' }, 'island'), 'type').includes('shut') && keys(view({ theme: 'dynamic', shut: 'colour' }, 'island'), 'type').includes('shutColour') && !keys(view({ theme: 'black' }, 'island'), 'type').includes('shut'), 'how it looks closed');
   assert.ok(!keys(view({ style: 'widget' }, 'widget'), 'media').includes('titles') && keys(view({ theme: 'glass' }, 'island'), 'type').includes('tone'));
   assert.ok(keys(view({ wShow: 'lines', wLine1: 'text1', wLine2: 'deviceName' }, 'widget'), 'widget').join().includes('wLine1,wLine2,wDevice,wTitle,wText'), 'what its lines need');
   for (const p of [...view({ theme: 'acrylic', wShow: 'lines' }, 'widget'), ...view({}, 'island')]) for (const c of p.cards) for (const r of c.rows) if (r.kind === 'pick') for (const x of r.options) assert.ok(/^data:image\/svg/.test(x.image) && !Buffer.from(x.image.split(',')[1], 'base64').toString().includes('undefined'), `${r.key} ${x.value}: a picture`);
