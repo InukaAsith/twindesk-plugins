@@ -44,6 +44,15 @@ This plugin is not an official FluidVoice plugin. With FluidVoice's Local API tu
 button: tap it, speak, tap again. The words appear in the job box for you to read and fix. **Talking never starts a
 job.** A recording is 45 seconds at most.
 
+FluidVoice has no switch for its Local API on screen (checked in its code, 30 Dec 2026). Turn it on in Terminal, then
+quit FluidVoice and open it again:
+
+```bash
+defaults write com.FluidApp.app LocalAPIEnabled -bool true
+```
+
+To turn it off, run the same line with `false` and reopen FluidVoice.
+
 - The sound goes from your phone to your Mac, then to FluidVoice on that same Mac, where the voice model chosen in
   FluidVoice turns it into words. This plugin and TwinDesk keep no copy.
 - **FluidVoice's Local API asks for no password.** While it is on, any program on your Mac can use it. And if
