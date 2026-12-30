@@ -1,12 +1,12 @@
 // Only on this branch: Notchie on a real Mac. Its window may never be sized or moved, opens once under the pointer, and lets clicks through beside it.
 const { app, BrowserWindow, screen } = require('electron');
-const path = require('path'), fs = require('fs'), { execFile } = require('child_process');
-const P = path.join(__dirname, '../plugins/notchie'), { setup, APP, SONG, tick } = require(path.join(P, 'test/fake.js'));
+const path = require('path'), fs = require('fs'), { execFile, spawn } = require('child_process');
+const NAME = process.env.WHICH, P = path.join(__dirname, NAME === 'old' ? 'old' : '../plugins/notchie'), { setup, APP, SONG, tick } = require(path.join(P, 'test/fake.js'));
 app.on('window-all-closed', () => {});
 const bad = []; const ok = (v, what) => { console.log(v ? 'ok  ' : 'BAD ', what); if (!v) bad.push(what); };
 const mouse = (...a) => new Promise((r) => execFile(path.join(__dirname, 'mouse'), a.map(String), (e, o, er) => { if (e) console.log('mouse', er); r(); }));
 app.whenReady().then(async () => {
-  const under = new BrowserWindow({ x: 0, y: 0, width: 1000, height: 700, title: 'under' });
+  const under = new BrowserWindow({ ...screen.getPrimaryDisplay().bounds, title: 'under', frame: false, hasShadow: false, enableLargerThanScreen: true, roundedCorners: false }); under.setAlwaysOnTop(true, 'pop-up-menu'); under.setBounds(screen.getPrimaryDisplay().bounds);
   await under.loadURL('data:text/html,<body style="background:%23369">'); await under.webContents.executeJavaScript("window.c=[];addEventListener('mousedown',e=>c.push([e.screenX,e.screenY]));0");
   let windows = null; const { PluginWindows } = require(path.join(APP, 'shared/plugin-windows.js'));
   const w = setup({ system: 'mac', settings: { style: 'island', theme: 'white', open: 'click', peek: 'hover' }, windows: (h) => (windows ||= new PluginWindows({ host: h, mainWin: () => null, language: () => 'en', accent: () => '', log() {} })) });
@@ -23,13 +23,16 @@ app.whenReady().then(async () => {
   ok(ignored === true, 'at rest, pointer elsewhere: clicks go through');
   w.play(SONG); await tick(1500); await js("go('rest');0"); await tick(800); await modes();
   console.log('cursor', screen.getCursorScreenPoint());
+  const film = (name, s) => { const R = [cx - 320, d.y, 640, 460].map(Math.round), c = spawn('screencapture', ['-x', '-v', `-V${s}`, `-R${R.join()}`, `out/${NAME}-${name}.mov`], { stdio: 'inherit' }); return new Promise((r) => { c.on('exit', r); setTimeout(r, s * 1000 + 6000); }); };
+  let f = film('hover', 5); await tick(1800);
   await mouse('glide', 300, 500, cx, b.y + 20); await tick(1600); console.log('cursor', screen.getCursorScreenPoint());
-  const m1 = await modes(); console.log('hover', m1, 'mode', await js('mode')); ok(m1.join() === 'peek', 'hover opens it once');
+  const m1 = await modes(); console.log('sized or moved so far', seen.length); await f; f = film('menu', 7); await tick(1800); console.log('hover', m1, 'mode', await js('mode')); ok(m1.join() === 'peek', 'hover opens it once');
   ok(ignored === false, 'on it: it takes the pointer');
   await mouse('click', cx, b.y + 30); await tick(1500); console.log('click', await modes(), await js('mode')); ok(await js('mode') === 'tray', 'a click opens the menu');
   await mouse('glide', cx, b.y + 60, cx, b.y + 640); await tick(1600); const m2 = await modes(); console.log('left', m2); ok(m2.join() === 'rest', 'left, it closes once'); ok(ignored === true, 'and lets clicks through again');
-  const px = b.x + 30, py = b.y + 250; await under.webContents.executeJavaScript('c.length=0'); under.moveTop(); await tick(100); await mouse('click', px, py); await tick(500); const c = await under.webContents.executeJavaScript('c'); console.log('beside', [px, py], c, under.getBounds()); ok(c.length === 1, 'a click in its empty room reaches the window under it');
+  await f; console.log('sized or moved in all', seen.length);
+  const px = b.x + 30, py = b.y + 250; await under.webContents.executeJavaScript('c.length=0'); await mouse('click', px, py); await tick(500); const c = await under.webContents.executeJavaScript('c'); console.log('beside', [px, py], c, under.getBounds()); ok(c.length === 1, 'a click in its empty room reaches the window under it');
   ok(!seen.length && JSON.stringify(win.getBounds()) === b0, `never sized or moved (${seen.length})`);
   console.log(bad.length ? `FAILED: ${bad.join('; ')}` : 'ALL OK'); w.done(); app.exit(bad.length ? 1 : 0);
 });
-setTimeout(() => { console.log('timed out'); app.exit(1); }, 80000);
+setTimeout(() => { console.log('timed out'); app.exit(1); }, 110000);

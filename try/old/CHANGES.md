@@ -1,0 +1,3 @@
+- **Linux on Wayland (Hyprland, Sway, KDE Plasma):** Notchie's window is only as big as what shows of it, so everything beside and under it can be clicked.
+- **Hyprland:** Notchie is put in its place on 0.55 and later with settings in Lua too, without a border, blur, shadow or title bar.
+- **Larger text in the system's settings:** Notchie stays in the middle, and nothing of it is cut off on the right.

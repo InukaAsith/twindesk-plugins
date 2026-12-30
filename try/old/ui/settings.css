@@ -1,0 +1,58 @@
+/* TwinDesk plugins, Notchie. GPL-3.0, see LICENSE. Its settings, laid out as General is in TwinDesk. */
+:root { color-scheme: light dark; --bg: #f2f2f5; --card: #fff; --fg: #1d1d1f; --soft: #6b6b70; --line: rgba(0, 0, 0, .09); --key: rgba(0, 0, 0, .07); --over: rgba(0, 0, 0, .05); --accent: #0a84ff; --bad: #c62f28; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1e1e1f; --card: #28282a; --fg: #f4f4f5; --soft: #a1a1a7; --line: rgba(255, 255, 255, .09); --key: rgba(255, 255, 255, .11); --over: rgba(255, 255, 255, .06); --bad: #ff7b72; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-columns: 178px minmax(0, 1fr); background: var(--bg); color: var(--fg); font: 13px/1.4 var(--font, "Segoe UI Variable Text", "Segoe UI", system-ui), sans-serif; user-select: none; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+nav { padding: 6px 10px 16px 4px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+nav button { flex: none; text-align: left; border: 0; background: none; border-radius: 7px; padding: 5px 10px; color: var(--soft); }
+nav button:hover { background: var(--over); color: var(--fg); }
+nav button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--fg); font-weight: 600; }
+main { overflow-y: auto; padding: 6px 14px 28px 8px; }
+.group { max-width: 760px; margin-bottom: 20px; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 2px 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+.row { display: flex; align-items: center; gap: 16px; min-height: 46px; padding: 8px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row.wide { display: block; }
+.row .text { flex: 1; min-width: 0; }
+.hint { color: var(--soft); font-size: 12px; } .hint.bad, .note.bad { color: var(--bad); } .hint:empty { display: none; }
+.note { margin: 0 2px 8px; color: var(--soft); font-size: 12px; }
+.btn, select, .text-in { border: 1px solid var(--line); background: var(--key); border-radius: 6px; padding: 4px 10px; min-height: 28px; }
+.btn:hover, select:hover { background: var(--line); }
+select option { background: var(--card); }
+.text-in { width: 240px; user-select: text; }
+.keys { min-width: 92px; } .keys.on { border-color: var(--accent); color: var(--accent); } .clear { border: 0; background: none; color: var(--soft); padding: 4px; }
+.switch { appearance: none; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 20px; background: var(--key); border: 1px solid var(--line); position: relative; transition: background 120ms; }
+.switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .4); transition: transform 120ms; }
+.switch:checked { background: var(--accent); } .switch:checked::after { transform: translateX(16px); }
+.slider { display: flex; align-items: center; gap: 10px; flex: none; } .slider input { width: 210px; accent-color: var(--accent); margin: 0; } .slider output { width: 62px; text-align: right; font-variant-numeric: tabular-nums; color: var(--soft); }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin: 9px 0 4px; }
+.pick { border: 0; background: none; padding: 0; display: grid; gap: 5px; justify-items: center; font-size: 12px; } .pick canvas { width: 100%; aspect-ratio: 8 / 5; border-radius: 9px; display: block; outline: 2px solid transparent; outline-offset: 2px; } .pick[aria-checked="true"] canvas { outline-color: var(--accent); } .pick[aria-checked="true"] { font-weight: 600; }
+.colors { display: flex; gap: 8px; align-items: center; } .colors button { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; background: var(--c); } .colors [aria-checked="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--c); } .colors input { width: 26px; height: 26px; border: 0; padding: 0; background: none; }
+@media (max-width: 560px) { body { grid-template-columns: 132px minmax(0, 1fr); } .slider input { width: 120px; } .text-in { width: 150px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* On TwinDesk's own background, with its cards and buttons as they come out there (settings.js, theme). */
+.dressed, .dressed body { background: transparent; }
+.dressed .card { background: var(--card); border: var(--card-line); box-shadow: var(--shadow); border-radius: var(--r); }
+.dressed :is(.btn, select, .text-in) { background: var(--btn); border: var(--btn-line); border-radius: var(--btn-r); color: var(--btn-text); box-shadow: var(--btn-shadow); } .dressed select option { background: var(--base, #222); color: var(--fg); }
+.dressed .switch:not(:checked) { background: var(--track, var(--key)); } .dressed .colors [aria-checked="true"] { box-shadow: 0 0 0 2px var(--base), 0 0 0 4px var(--c); }
+.dressed nav button[aria-selected="true"] { color: var(--chosen, var(--fg)); }
+nav, main { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent; }
+.pick:focus-visible { outline: 0; } .pick:focus-visible canvas { outline-color: color-mix(in srgb, var(--accent) 60%, var(--fg)); }
+/* the pages, their order and what is on them */
+.page-row { display: flex; align-items: center; gap: 8px; flex: none; } .mini { flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--soft); display: grid; place-items: center; } .mini:hover { background: var(--over); color: var(--fg); } .mini:disabled { opacity: .3; pointer-events: none; } .mini svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .mini + .mini { margin-left: -6px; }
+.row.unfolded { flex-wrap: wrap; } .details { flex: 1 0 100%; margin: 2px 0 6px; padding: 2px 12px; border-radius: 9px; background: var(--over); } .sub-row { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 5px 0; border-top: 1px solid var(--line); } .sub-row:first-child { border-top: 0; } .sub-row .grow { flex: 1; min-width: 0; } .sub-row .grow .hint { display: block; } .sub-row select { max-width: 170px; } .switch:disabled { opacity: .45; }
+.fields { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 0 0 9px 12px; } .fields label { display: grid; gap: 3px; font-size: 12px; color: var(--soft); } .fields .text-in { width: 170px; color: var(--fg); } .fields :is(select, .switch) { color: var(--fg); justify-self: start; }
+/* the menu as a picture to arrange */
+.editor { padding: 6px 0 4px; } .editor .menu { max-width: 464px; margin: 0 auto 8px; padding: 12px 14px 10px; border-radius: 26px; background: #000; color: #fff; border: 1px solid rgba(255, 255, 255, .1); } .editor .top { font-weight: 600; margin: 0 6px 8px; }
+.stage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0 2px; min-height: 60px; align-content: start; } .stage .hint { grid-column: 1 / -1; color: #a1a1a7; text-align: center; margin: 18px 0; }
+.tile { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: 50px; padding: 0 12px; border-radius: 12px; background: #1c1c1f; font-size: 12.5px; touch-action: none; } .tile.whole { grid-column: 1 / -1; height: 38px; cursor: pointer; } .tile > span:not(.state) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tile .state { margin-left: auto; color: #a1a1a7; font-size: 11.5px; } .tile.off { background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); color: #8f8f96; }
+.moves .tile { cursor: grab; } .tile:hover { background: #2a2a2e; } .editor .dragged { z-index: 5; cursor: grabbing; opacity: .92; box-shadow: 0 8px 22px rgba(0, 0, 0, .55), 0 0 0 1.5px var(--accent); transition: none; }
+.editor svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tile .gone { position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: #3a3a40; color: #fff; display: grid; place-items: center; opacity: 0; } .tile .gone svg { width: 11px; height: 11px; stroke-width: 3; } .tile:hover .gone, .tile:focus-within .gone { opacity: 1; } .tile .grip { position: absolute; right: 3px; top: 13px; bottom: 13px; width: 8px; cursor: ew-resize; touch-action: none; } .tile .grip::after { content: ""; position: absolute; right: 2px; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: rgba(255, 255, 255, .28); } .tile:hover .grip::after { background: rgba(255, 255, 255, .6); }
+.dock { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px; margin-top: 10px; } .dock > div { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px; border-radius: 99px; color: #a9a9b0; cursor: grab; touch-action: none; font-size: 12px; } .dock > div:hover { color: #fff; } .dock > .on { padding: 0 11px; background: #242428; color: #fff; } .dock > .off { opacity: .38; }
+.tools { padding: 0 12px; border-radius: 9px; background: var(--over); } .signs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; max-width: 480px; } .signs button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--soft); display: grid; place-items: center; } .signs button:hover { background: var(--over); color: var(--fg); } .signs [aria-checked="true"] { background: color-mix(in srgb, var(--accent) 26%, transparent); color: var(--fg); }

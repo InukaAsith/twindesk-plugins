@@ -1,0 +1,1061 @@
+{
+  "id": "notchie",
+  "name": "Notchie",
+  "version": "2.3.1",
+  "description": "A dynamic island, a notch, or a widget in your taskbar or by your Dock. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie",
+  "engines": {
+    "api": 1,
+    "twindesk": ">=3.4.2"
+  },
+  "platforms": [
+    "win",
+    "mac",
+    "linux"
+  ],
+  "main": "main.js",
+  "needs": [
+    "window",
+    "events",
+    "computer",
+    "phone",
+    "control",
+    "files",
+    "open",
+    "peer"
+  ],
+  "contributes": {
+    "pages": [
+      {
+        "id": "main",
+        "title": "Notchie",
+        "desc": "A notch for your devices, media, windows and files.",
+        "icon": {
+          "fill": "M32 56.3C48.9 56.3 56.2 51.8 56.2 38.6C55.7 25 52.8 8.6 46.2 8.6C39.3 8.6 38 18.1 32 18.1C26 18.1 24.7 8.6 17.8 8.6C11.2 8.6 8.3 25 7.8 38.6C7.8 51.8 15.1 56.3 32 56.3ZM17.1 36.5Q22.6 27.8 28.1 36.5Q26.6 38 25.4 36.5Q22.6 33.2 19.8 36.5Q18.6 38 17.1 36.5ZM35.9 36.5Q41.4 27.8 46.9 36.5Q45.4 38 44.2 36.5Q41.4 33.2 38.6 36.5Q37.4 38 35.9 36.5ZM27.9 41.7Q32 44.6 36.1 41.7Q36.9 43 35.6 43.8Q32 49.2 28.4 43.8Q27.1 43 27.9 41.7Z"
+        },
+        "color": "#7c6cf0",
+        "html": "ui/settings.html"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "style",
+      "type": "choice",
+      "label": "Type",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "notch",
+          "label": "Notch"
+        },
+        {
+          "value": "island",
+          "label": "Dynamic island"
+        },
+        {
+          "value": "widget",
+          "label": "Widget"
+        },
+        {
+          "value": "spot",
+          "label": "Dynamic spot"
+        },
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        }
+      ]
+    },
+    {
+      "key": "widget",
+      "type": "choice",
+      "label": "Widget style",
+      "hint": "Automatic: as this system",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "windows",
+          "label": "Windows taskbar"
+        },
+        {
+          "value": "mac",
+          "label": "macOS Dock"
+        },
+        {
+          "value": "gnome",
+          "label": "GNOME"
+        },
+        {
+          "value": "kde",
+          "label": "KDE Plasma"
+        }
+      ]
+    },
+    {
+      "key": "widgetAt",
+      "type": "choice",
+      "label": "Widget position",
+      "hint": "In the taskbar or panel, or beside the Dock",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "manual",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "key": "widgetX",
+      "type": "number",
+      "label": "Widget horizontal position",
+      "hint": "Percent of the screen",
+      "default": 1,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "key": "place",
+      "type": "choice",
+      "label": "Position",
+      "default": "top",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top",
+          "label": "Top middle"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "left",
+          "label": "Left side"
+        },
+        {
+          "value": "right",
+          "label": "Right side"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom middle"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        },
+        {
+          "value": "manual",
+          "label": "Custom"
+        }
+      ],
+      "hint": "Left and right side: upright, and opens as a side pane"
+    },
+    {
+      "key": "taskbar",
+      "type": "choice",
+      "label": "Taskbar and dock",
+      "hint": "Beside: stays clear of them. Over: covers them",
+      "default": "above",
+      "options": [
+        {
+          "value": "above",
+          "label": "Beside"
+        },
+        {
+          "value": "over",
+          "label": "Over"
+        }
+      ]
+    },
+    {
+      "key": "moveX",
+      "type": "number",
+      "label": "Horizontal offset",
+      "hint": "From the selected position",
+      "default": 0,
+      "min": -8000,
+      "max": 8000
+    },
+    {
+      "key": "moveY",
+      "type": "number",
+      "label": "Vertical offset",
+      "hint": "Distance from the edge",
+      "default": 0,
+      "min": 0,
+      "max": 8000
+    },
+    {
+      "key": "atX",
+      "type": "number",
+      "label": "Horizontal position",
+      "hint": "Percent of the screen",
+      "default": 50,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "key": "atY",
+      "type": "number",
+      "label": "Vertical position",
+      "hint": "Percent of the screen",
+      "default": 0,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "key": "lock",
+      "type": "bool",
+      "label": "Lock position",
+      "hint": "It can’t be dragged by accident",
+      "default": false
+    },
+    {
+      "key": "display",
+      "type": "text",
+      "label": "Display",
+      "default": "",
+      "max": 40
+    },
+    {
+      "key": "width",
+      "type": "choice",
+      "label": "Compact width with media",
+      "hint": "Full: cover, face and visualizer side by side. Short: they alternate",
+      "default": "narrow",
+      "options": [
+        {
+          "value": "wide",
+          "label": "Full"
+        },
+        {
+          "value": "narrow",
+          "label": "Short"
+        }
+      ]
+    },
+    {
+      "key": "alive",
+      "type": "choice",
+      "label": "Idle animations",
+      "hint": "Off: the closed shape stays static. It still opens and shows notifications",
+      "default": "on",
+      "options": [
+        {
+          "value": "on",
+          "label": "On"
+        },
+        {
+          "value": "off",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "wider",
+      "type": "number",
+      "label": "Width",
+      "hint": "Closed shape, in percent. Its content sets the minimum",
+      "default": 100,
+      "min": 70,
+      "max": 300
+    },
+    {
+      "key": "taller",
+      "type": "number",
+      "label": "Height",
+      "hint": "Closed shape, in percent",
+      "default": 100,
+      "min": 75,
+      "max": 170
+    },
+    {
+      "key": "size",
+      "type": "choice",
+      "label": "Scale",
+      "default": "small",
+      "options": [
+        {
+          "value": "micro",
+          "label": "Micro"
+        },
+        {
+          "value": "mini",
+          "label": "Mini"
+        },
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "hint": "Closed and open"
+    },
+    {
+      "key": "theme",
+      "type": "choice",
+      "label": "Background",
+      "default": "black",
+      "options": [
+        {
+          "value": "black",
+          "label": "Black"
+        },
+        {
+          "value": "graphite",
+          "label": "Graphite"
+        },
+        {
+          "value": "white",
+          "label": "White"
+        },
+        {
+          "value": "plum",
+          "label": "Plum"
+        },
+        {
+          "value": "ocean",
+          "label": "Ocean"
+        },
+        {
+          "value": "acrylic",
+          "label": "Acrylic"
+        },
+        {
+          "value": "mica",
+          "label": "Mica"
+        },
+        {
+          "value": "glass",
+          "label": "Liquid glass"
+        },
+        {
+          "value": "dynamic",
+          "label": "Dynamic glass"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "key": "back",
+      "type": "color",
+      "label": "Background colour",
+      "default": "#202020",
+      "options": [
+        {
+          "value": "#202020",
+          "label": "Taskbar dark"
+        },
+        {
+          "value": "#f3f3f3",
+          "label": "Taskbar light"
+        },
+        {
+          "value": "#1c1c1e",
+          "label": "Space grey"
+        },
+        {
+          "value": "#303034",
+          "label": "Adwaita dark"
+        },
+        {
+          "value": "#2a2e32",
+          "label": "Breeze dark"
+        },
+        {
+          "value": "#3b2a6b",
+          "label": "Violet"
+        }
+      ]
+    },
+    {
+      "key": "clear",
+      "type": "number",
+      "label": "Transparency",
+      "hint": "What is behind it shows through",
+      "default": 0,
+      "min": 0,
+      "max": 85
+    },
+    {
+      "key": "accent",
+      "type": "color",
+      "label": "Accent colour",
+      "hint": "Buttons, progress and the timer",
+      "default": "#7cc4ff",
+      "options": [
+        {
+          "value": "#7cc4ff",
+          "label": "Sky"
+        },
+        {
+          "value": "#ff8fb1",
+          "label": "Pink"
+        },
+        {
+          "value": "#ffd166",
+          "label": "Honey"
+        },
+        {
+          "value": "#8ce99a",
+          "label": "Mint"
+        },
+        {
+          "value": "#c3a6ff",
+          "label": "Lilac"
+        },
+        {
+          "value": "#ff9f7a",
+          "label": "Peach"
+        }
+      ]
+    },
+    {
+      "key": "tabColors",
+      "type": "bool",
+      "label": "Colour per page",
+      "hint": "Off: the accent colour on every page",
+      "default": true
+    },
+    {
+      "key": "motion",
+      "type": "choice",
+      "label": "Transition style",
+      "default": "bouncy",
+      "options": [
+        {
+          "value": "bouncy",
+          "label": "Bouncy"
+        },
+        {
+          "value": "smooth",
+          "label": "Smooth"
+        },
+        {
+          "value": "quick",
+          "label": "Quick"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "key": "peek",
+      "type": "choice",
+      "label": "Small card",
+      "default": "card",
+      "options": [
+        {
+          "value": "card",
+          "label": "On"
+        },
+        {
+          "value": "tray",
+          "label": "Off"
+        }
+      ],
+      "hint": "A compact view before the full menu"
+    },
+    {
+      "key": "peekOpen",
+      "type": "choice",
+      "label": "Open the small card with",
+      "default": "hover",
+      "options": [
+        {
+          "value": "click",
+          "label": "A click"
+        },
+        {
+          "value": "hover",
+          "label": "The pointer on it"
+        },
+        {
+          "value": "hold",
+          "label": "A press and hold"
+        }
+      ]
+    },
+    {
+      "key": "open",
+      "type": "choice",
+      "label": "Open the full menu with",
+      "default": "click",
+      "options": [
+        {
+          "value": "click",
+          "label": "A click"
+        },
+        {
+          "value": "hover",
+          "label": "The pointer on it"
+        },
+        {
+          "value": "hold",
+          "label": "A press and hold"
+        }
+      ]
+    },
+    {
+      "key": "wait",
+      "type": "number",
+      "label": "Hover and hold delay",
+      "default": 450,
+      "min": 100,
+      "max": 2000
+    },
+    {
+      "key": "edge",
+      "type": "number",
+      "label": "Edge loading time",
+      "hint": "Pointer at the edge until it opens, while hidden",
+      "default": 300,
+      "min": 100,
+      "max": 1500
+    },
+    {
+      "key": "full",
+      "type": "bool",
+      "label": "Hide in full-screen apps",
+      "default": true,
+      "hint": "Windows only"
+    },
+    {
+      "key": "wheel",
+      "type": "bool",
+      "label": "Scroll to change the volume",
+      "default": true,
+      "hint": "With the pointer on the closed shape"
+    },
+    {
+      "key": "tuck",
+      "type": "bool",
+      "label": "Hold right-click to hide",
+      "hint": "A right click puts away the notification or the song that shows",
+      "default": true
+    },
+    {
+      "key": "face",
+      "type": "choice",
+      "label": "Face",
+      "default": "notchie",
+      "options": [
+        {
+          "value": "notchie",
+          "label": "Notchie"
+        },
+        {
+          "value": "cat",
+          "label": "Cat"
+        },
+        {
+          "value": "bunny",
+          "label": "Bunny"
+        },
+        {
+          "value": "eyes",
+          "label": "Only eyes"
+        },
+        {
+          "value": "none",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "look",
+      "type": "bool",
+      "label": "Track the pointer",
+      "default": true,
+      "hint": "The eyes follow the pointer while it is near"
+    },
+    {
+      "key": "blink",
+      "type": "bool",
+      "label": "Blink",
+      "default": true,
+      "hint": "Also when a track starts"
+    },
+    {
+      "key": "sleep",
+      "type": "bool",
+      "label": "Sleep when idle",
+      "default": true
+    },
+    {
+      "key": "acts",
+      "type": "bool",
+      "label": "Expressions",
+      "hint": "Reacts to charging, files, calls and more",
+      "default": true
+    },
+    {
+      "key": "shift",
+      "type": "bool",
+      "label": "Change face at random",
+      "default": true
+    },
+    {
+      "key": "dance",
+      "type": "choice",
+      "label": "Dance to music",
+      "hint": "A click on the face starts it for the current track",
+      "default": "some",
+      "options": [
+        {
+          "value": "some",
+          "label": "Occasionally"
+        },
+        {
+          "value": "always",
+          "label": "Always"
+        },
+        {
+          "value": "off",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "key": "frames",
+      "type": "choice",
+      "label": "Frame rate",
+      "hint": "Of the face. Higher uses more CPU",
+      "default": "smooth",
+      "options": [
+        {
+          "value": "saver",
+          "label": "Low"
+        },
+        {
+          "value": "smooth",
+          "label": "Normal"
+        },
+        {
+          "value": "full",
+          "label": "High"
+        }
+      ]
+    },
+    {
+      "key": "battery",
+      "type": "choice",
+      "label": "On battery",
+      "hint": "Reduced: it moves only when used or when something happens. Hidden: no face until charging",
+      "default": "rest",
+      "options": [
+        {
+          "value": "rest",
+          "label": "Reduced"
+        },
+        {
+          "value": "hide",
+          "label": "Hidden"
+        },
+        {
+          "value": "same",
+          "label": "Unchanged"
+        }
+      ]
+    },
+    {
+      "key": "right",
+      "type": "choice",
+      "label": "Media indicator",
+      "default": "bars",
+      "options": [
+        {
+          "value": "bars",
+          "label": "Visualizer"
+        },
+        {
+          "value": "pause",
+          "label": "Pause button"
+        },
+        {
+          "value": "dots",
+          "label": "Three dots"
+        }
+      ],
+      "hint": "Beside the cover"
+    },
+    {
+      "key": "waves",
+      "type": "bool",
+      "label": "Animate the visualizer",
+      "hint": "Off: it stays still, on the Media page too",
+      "default": true
+    },
+    {
+      "key": "devicesMedia",
+      "type": "bool",
+      "label": "Media from connected devices",
+      "hint": "Off: only what plays on this computer. Also on the Media page",
+      "default": true
+    },
+    {
+      "key": "lyrics",
+      "type": "bool",
+      "label": "Synced lyrics",
+      "hint": "Sends title, artist, album and duration to lrclib.net",
+      "default": false
+    },
+    {
+      "key": "titles",
+      "type": "bool",
+      "label": "Show track titles periodically",
+      "default": true
+    },
+    {
+      "key": "topClock",
+      "type": "bool",
+      "label": "Date and time in the menu",
+      "default": true
+    },
+    {
+      "key": "clock",
+      "type": "choice",
+      "label": "Idle content",
+      "hint": "Shown while no media plays and no timer or transfer runs",
+      "default": "off",
+      "options": [
+        {
+          "value": "off",
+          "label": "Face"
+        },
+        {
+          "value": "round",
+          "label": "Round, face only"
+        },
+        {
+          "value": "time",
+          "label": "Time"
+        },
+        {
+          "value": "date",
+          "label": "Date and time"
+        }
+      ]
+    },
+    {
+      "key": "ring",
+      "type": "choice",
+      "label": "Status ring",
+      "hint": "Beside the date. Battery needs a computer that has one",
+      "default": "battery",
+      "options": [
+        {
+          "value": "battery",
+          "label": "Battery"
+        },
+        {
+          "value": "day",
+          "label": "Elapsed day"
+        },
+        {
+          "value": "tasks",
+          "label": "Completed tasks"
+        },
+        {
+          "value": "off",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "hours",
+      "type": "choice",
+      "label": "Time format",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "As on this computer"
+        },
+        {
+          "value": "24",
+          "label": "24 hours"
+        },
+        {
+          "value": "12",
+          "label": "12 hours"
+        }
+      ]
+    },
+    {
+      "key": "week",
+      "type": "choice",
+      "label": "First day of the week",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "As on this computer"
+        },
+        {
+          "value": "mon",
+          "label": "Monday"
+        },
+        {
+          "value": "sun",
+          "label": "Sunday"
+        },
+        {
+          "value": "sat",
+          "label": "Saturday"
+        }
+      ]
+    },
+    {
+      "key": "popSong",
+      "type": "bool",
+      "label": "Track changes",
+      "default": true
+    },
+    {
+      "key": "popCall",
+      "type": "bool",
+      "label": "Incoming calls",
+      "default": true
+    },
+    {
+      "key": "popFile",
+      "type": "bool",
+      "label": "Received files",
+      "default": true
+    },
+    {
+      "key": "popSend",
+      "type": "bool",
+      "label": "File transfers",
+      "hint": "Progress, with Cancel",
+      "default": true
+    },
+    {
+      "key": "popRezume",
+      "type": "bool",
+      "label": "ReZume offers",
+      "default": true
+    },
+    {
+      "key": "popDevice",
+      "type": "bool",
+      "label": "TwinDesk device connections",
+      "default": true
+    },
+    {
+      "key": "popBlue",
+      "type": "bool",
+      "label": "Bluetooth connections",
+      "hint": "Headphones, mice and others that connect to this computer or disconnect. On a Mac: audio devices",
+      "default": true
+    },
+    {
+      "key": "popCharge",
+      "type": "bool",
+      "label": "Charging and low battery",
+      "default": true
+    },
+    {
+      "key": "popNotify",
+      "type": "bool",
+      "label": "Notifications",
+      "default": true,
+      "hint": "From your phones, and from this computer when that is on. Not those TwinDesk shows as a pill"
+    },
+    {
+      "key": "sysNotify",
+      "type": "bool",
+      "label": "System notifications",
+      "hint": "Notifications of this computer’s own apps, in Notchie too. Windows and Linux. The system still shows its banner",
+      "default": false
+    },
+    {
+      "key": "stay",
+      "type": "number",
+      "label": "Display time",
+      "default": 4,
+      "min": 2,
+      "max": 15
+    },
+    {
+      "key": "tabMusic",
+      "type": "bool",
+      "label": "Media",
+      "default": true
+    },
+    {
+      "key": "tabShelf",
+      "type": "bool",
+      "label": "File shelf",
+      "default": true
+    },
+    {
+      "key": "tabDevices",
+      "type": "bool",
+      "label": "Devices",
+      "default": true,
+      "hint": "Devices, Sound and Bluetooth"
+    },
+    {
+      "key": "tabNotifs",
+      "type": "bool",
+      "label": "Notifications",
+      "hint": "With replies. Needs Notifications in TwinDesk",
+      "default": true
+    },
+    {
+      "key": "tabRezume",
+      "type": "bool",
+      "label": "ReZume",
+      "default": true,
+      "hint": "Visible while there is something to continue"
+    },
+    {
+      "key": "tabFocus",
+      "type": "bool",
+      "label": "Focus timer",
+      "default": true
+    },
+    {
+      "key": "tabWindows",
+      "type": "bool",
+      "label": "Windows",
+      "default": true
+    },
+    {
+      "key": "desks",
+      "type": "bool",
+      "label": "Virtual desktops",
+      "hint": "On the Windows page",
+      "default": true
+    },
+    {
+      "key": "carry",
+      "type": "bool",
+      "label": "Drop windows on Notchie",
+      "hint": "Drag a window by its title bar to Notchie to snap it or move it to a desktop",
+      "default": true
+    },
+    {
+      "key": "tabNote",
+      "type": "bool",
+      "label": "Notes",
+      "default": true
+    },
+    {
+      "key": "tabToday",
+      "type": "bool",
+      "label": "Today",
+      "hint": "Tasks, calendar and events",
+      "default": true
+    },
+    {
+      "key": "tabAsk",
+      "type": "bool",
+      "label": "Ask",
+      "hint": "Needs a Gemini API key",
+      "default": true
+    },
+    {
+      "key": "askModel",
+      "type": "text",
+      "label": "Model",
+      "default": "gemini-3.5-flash-lite",
+      "max": 80
+    },
+    {
+      "key": "askLanguage",
+      "type": "text",
+      "label": "Translation language",
+      "hint": "Empty: the language of this computer",
+      "default": "",
+      "max": 40
+    },
+    {
+      "key": "focus",
+      "type": "number",
+      "label": "Focus duration",
+      "default": 25,
+      "min": 1,
+      "max": 180
+    },
+    {
+      "key": "rest",
+      "type": "number",
+      "label": "Break duration",
+      "default": 5,
+      "min": 1,
+      "max": 60
+    },
+    {
+      "key": "clips",
+      "type": "bool",
+      "label": "Clipboard history",
+      "hint": "Text only, the last 50 entries for 24 hours, in memory. Concealed entries are skipped",
+      "default": false
+    },
+    {
+      "key": "remind",
+      "type": "number",
+      "label": "Event reminder",
+      "hint": "Before an event starts. 0: off",
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "private",
+      "type": "bool",
+      "label": "Privacy mode",
+      "hint": "Hides titles, messages, events and clipboard entries",
+      "default": false
+    }
+  ],
+  "wants": [
+    "net",
+    "shortcuts",
+    "clipboard",
+    "exec",
+    "actions"
+  ]
+}
