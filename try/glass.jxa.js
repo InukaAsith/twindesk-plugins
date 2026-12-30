@@ -1,7 +1,7 @@
 // The same glass from a script: no program to build, no permission.
 ObjC.import('AppKit');
 const app = $.NSApplication.sharedApplication; app.setActivationPolicy(1);
-const cls = $.NSClassFromString('NSGlassEffectView'); console.log('class', !cls.isNil && !cls.isNil());
+console.log('class', $.NSClassFromString('NSGlassEffectView').js !== undefined);
 const p = $.NSPanel.alloc.initWithContentRectStyleMaskBackingDefer($.NSMakeRect(200, 300, 400, 230), 128, 2, false);
 p.setLevel(101); p.setOpaque(false); p.setBackgroundColor($.NSColor.clearColor); p.setHasShadow(false); p.setIgnoresMouseEvents(true);
 const g = $.NSGlassEffectView.alloc.initWithFrame($.NSMakeRect(0, 0, 400, 230)); g.setCornerRadius(30); g.setStyle(1); p.setContentView(g); p.orderFrontRegardless;

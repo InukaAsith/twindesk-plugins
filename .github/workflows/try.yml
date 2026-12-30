@@ -9,5 +9,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e
+          defaults read com.apple.universalaccess; defaults write com.apple.universalaccess reduceTransparency -bool false; sudo defaults write com.apple.universalaccess reduceTransparency -bool false; defaults write com.apple.Accessibility EnhancedBackgroundContrastEnabled -bool false; sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" 'select service,client from access' | head -30; killall cfprefsd; killall SystemUIServer Dock ControlCenter; sleep 3; defaults read com.apple.universalaccess reduceTransparency
           mkdir -p out; swiftc -O try/glass.swift -o try/glass && perl -e 'alarm 120; exec @ARGV' try/glass
           (perl -e 'alarm 20; exec @ARGV' osascript -l JavaScript try/glass.jxa.js 2>&1 &) ; sleep 5; screencapture -x out/jxa.png; sips -s format jpeg -Z 900 out/jxa.png --out out/jxa.jpg >/dev/null; echo "PIC jxa $(base64 -i out/jxa.jpg | tr -d '\n')"; sleep 4
