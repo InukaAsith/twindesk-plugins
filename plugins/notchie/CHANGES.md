@@ -1,5 +1,2 @@
-- **The glass works again:** any changed setting took away its bend and its blur, and the *Liquid Glass* slider did nothing. Now it goes from clear to tinted as you drag it.
-- **Liquid glass on a Mac is Apple's own** (macOS 26 and later): live, and without Screen Recording. Elsewhere it is matched to Apple's, measured on a Mac.
-- **Dynamic glass** bends the light far in from its rim, with full colours, and melts out of black.
-- **Closed, Notchie is solid black** with both glasses. *When closed* makes it glass or a colour instead.
-- **Linux on Wayland:** glass shows your wallpaper behind it, where it was a plain tint. Notchie also shows where some graphics kept it hidden.
+- **The glass works on every Windows computer:** without the graphics card, with an old Intel driver and after the graphics restart (sleep, a new driver, a remote desktop) it was a flat colour. Notchie then draws the same glass by itself.
+- With an old Intel driver the glass shows your wallpaper, as such drivers can crash Windows when the screen is looked at.

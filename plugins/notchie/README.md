@@ -146,7 +146,8 @@ In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, t
 - **Liquid glass** on macOS 26 and later is Apple’s own, behind Notchie: nobody looks at the screen for it. Elsewhere it is made from one
   small look at the screen where Notchie is: as it rests, as your pointer comes, and as another app comes to the front. That picture stays
   in memory, is never saved or sent, and is only taken with a glass background or the macOS style. **Dynamic glass** is made that way on a
-  Mac too if TwinDesk has Screen Recording, and has Apple’s glass in it if not. On Wayland both show your wallpaper.
+  Mac too if TwinDesk has Screen Recording, and has Apple’s glass in it if not. On Wayland, and on Windows
+  with an Intel driver from before 2022, both show your wallpaper.
 - Beside the Dock its place is worked out from what the Dock has in it. If it isn’t quite right, drag it.
 - Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.
 - On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.
