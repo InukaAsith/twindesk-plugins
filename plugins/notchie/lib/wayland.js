@@ -10,9 +10,10 @@ const { execFile } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { grown } = require('./geo.js');
+const { grown, sized } = require('./geo.js');
 
 const TITLE = 'Notchie';
+const SWAY_LEAST = [75, 50]; // Sway makes no floating window smaller, and would leave Notchie beside its middle
 const run = (file, args) => new Promise((ok, no) => { execFile(file, args, { timeout: 4000, maxBuffer: 4 << 20 }, (e, out) => (e ? no(e) : ok(String(out)))); });
 
 function kindOf(platform, env, x11) {
@@ -81,7 +82,8 @@ class Wayland {
   }
 
   async _sway(r) {
-    const to = await this._sized(r, async () => JSON.parse(await this.exec('swaymsg', ['-t', 'get_outputs', '-r'])).filter((o) => o.active).map((o) => ({ ...o.rect, scale: o.scale })));
+    const own = await this._sized(r, async () => JSON.parse(await this.exec('swaymsg', ['-t', 'get_outputs', '-r'])).filter((o) => o.active).map((o) => ({ ...o.rect, scale: o.scale })));
+    const to = sized(own, r.place || 'top', Math.max(SWAY_LEAST[0], own.width), Math.max(SWAY_LEAST[1], own.height), r.display);
     await this.exec('swaymsg', swayArgs(this.pid, to)).catch((e) => { if (e.code !== 2) throw e; }); // 2: no such window yet
   }
 

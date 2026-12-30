@@ -15,7 +15,7 @@ It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar
 - **Nothing on?** A greeting, then the time and Notchie.
 - Unread notifications leave a small icon on the closed shape until you look.
 
-- **Dynamic glass** (Appearance › Type › Background): solid black at the edge of the screen, as a notch is, fading into clear liquid glass below.
+- **Dynamic glass** (Appearance › Type › Background): solid black at the edge of the screen, as a notch is, melting into clear glass below. *Glass level* sets how far the black reaches.
 
 ## In your taskbar, or by your Dock
 
@@ -145,7 +145,7 @@ In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, t
 - **Mica and Acrylic** are Windows 11’s own, and Windows draws them. Elsewhere, Mica is a tiny picture of your wallpaper, made once.
 - **Liquid glass** is made from one small look at the screen where Notchie is: as it rests, as your pointer comes, and as another app
   comes to the front. That picture stays in memory, is never saved or sent, and is only taken with this background or the macOS style. On a
-  Mac it needs Screen Recording for TwinDesk, and on Wayland it is a plain tint.
+  Mac it needs Screen Recording for TwinDesk, and on Wayland it is a plain tint; Dynamic glass is see-through there without it.
 - Beside the Dock its place is worked out from what the Dock has in it. If it isn’t quite right, drag it.
 - Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.
 - On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.

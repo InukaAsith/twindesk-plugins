@@ -83,8 +83,8 @@ exports.activate = (ctx) => {
     const k = G.scale(s), own = style() === 'notch', d = G.displayOf(displays, s), widget = G.widget(s) && s.bar, px = (v) => v / k;
     // The page is drawn k times as big, a Mac's notch is not.
     return { t: 'look', look: { style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
-     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
-      q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello, layout: layout.look() } };
+     aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, level: s.level, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
+      q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', sized: wayland.moves && !!frame, tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello, layout: layout.look() } };
   };
   // Without animations each of them is off, whatever is picked; with an old graphics driver only what is drawn again and again.
   const calmed = () => ({ ...s, ...(careful ? { waves: false, frames: 'saver' } : {}), ...(s.still ? { motion: 'none', alive: 'off', waves: false, blink: false, acts: false, shift: false, dance: 'off', look: false, titles: false, frames: 'saver' } : {}) });
@@ -154,7 +154,7 @@ exports.activate = (ctx) => {
   // ---- the window ----
   const where = () => { const d = G.displayOf(displays, s); s.facts = bars; s.bar = d && G.widget(s) ? G.bar(d, s, os) : null; notch = G.notchOf(d, s); at = d ? G.spot(d, s, notch, os) : { ...G.full(s, notch), place: G.place(s), plain: true, x: 0, y: 0 }; return d; };
   // Right at the display's edge TwinDesk keeps it there; anywhere else it has a point of its own.
-  const spot = (c) => (at.plain ? at.place : { x: at.x + (c ? c.x : 0), y: at.y + (c ? c.y : 0) });
+  const spot = () => (at.plain ? at.place : { x: at.x, y: at.y });
   async function open() {
     displays = await ctx.window.displays();
     const d = where();
@@ -163,13 +163,15 @@ exports.activate = (ctx) => {
     if (old) old.close();
     up = false;
     const had = windows(), mine = win = ctx.window.open({ html: 'ui/notch.html', at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
-    own(windows().find((w) => !had.includes(w)), mine);
+    frame = windows().find((w) => !had.includes(w)) || null;
+    own(frame, mine); free(); over = null;
     mine.on('message', (m) => { if (win === mine) Promise.resolve(got(m)).catch(tell); });
     mine.on('drop', dropped);
     mine.on('shown', () => { if (win !== mine) return; wayland.settle(placed); blue.hook(); });
     // Not closed by us: it comes back.
     mine.on('closed', () => { if (win !== mine) return; win = null; ctx.after(2000, () => { if (!win) reopen(); }); });
-    if (!mine.shape({ x: 0, y: 0, width: 1, height: 1 })) mine.place({ width: 1, height: 1 }); // nothing of it until its page says what shows
+    cutTo = { x: 0, y: 0, width: 1, height: 1 }; // nothing of it until its page says what shows
+    if (!mine.shape(cutTo)) touch();
     if (covered) mine.hide();
   }
   // Windows gives an app's window a button on the taskbar whenever it thinks it should; one that belongs to another, which never
@@ -217,15 +219,29 @@ exports.activate = (ctx) => {
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
   const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
   const reopen = () => open().catch((e) => ctx.log(`window: ${e.message}`));
-  let cutTo = null, dpr = 0;
-  // Wayland cuts no window: there it is as big as what shows of it, and what is under the rest can be clicked.
+  let cutTo = null, dpr = 0, frame = null, over = null, dragged = false;
+  // Wayland cuts no window: there it is as big as what shows of it, and what is under the rest can be clicked. The desktop sizes and
+  // moves it in one go; sized by us and then moved by the desktop, it would show beside its place in between. A window of a fixed size
+  // refuses that, so it may have any (and still can't be sized by hand).
+  const free = () => { if (wayland.moves && frame && !frame.isDestroyed()) { frame.setMinimumSize(1, 1); frame.setMaximumSize(4000, 3000); } };
+  // A Mac cuts none either: there it is never sized, and takes the pointer only where Notchie is. Its page says when the pointer comes
+  // or goes; looked at now and then too, as nobody hears of a pointer that brings files.
+  function touch() {
+    if (os !== 'mac' || !win || covered || dragged || !at) return;
+    let p;
+    try { p = require('electron').screen.getCursorScreenPoint(); } catch (_) { return; } // a test without a window
+    const c = cutTo || { x: 0, y: 0, width: at.width, height: at.height }, x = p.x - at.x - c.x, y = p.y - at.y - c.y, on = x >= -2 && y >= -2 && x <= c.width + 2 && y <= c.height + 2;
+    if (on !== over) { over = on; win.clickThrough(!on); }
+  }
+  if (os === 'mac') ctx.every(100, touch);
   const placed = () => { const c = cutTo || { x: 0, y: 0, width: at.width, height: at.height }; return { x: at.x + c.x, y: at.y + c.y, width: c.width, height: c.height, place: at.place, dpr, display: G.displayOf(displays, s) }; };
-  const shape = (r) => {
+  const shape = (r, to) => { // r: null, room for all of it as it moves; to: what it is going to be
     if (!win) return;
     hadShape = r;
     const c = cutTo = r && G.cut(s, r, notch, at);
-    if (wayland.moves) { const r2 = placed(); win.place({ width: r2.width, height: r2.height }); wayland.put(r2); return; }
-    if (!win.shape(c)) win.place({ at: spot(c), ...(c ? { width: c.width, height: c.height } : { width: at.width, height: at.height }) }); // a Mac: sized, kept at its edge
+    if (os === 'mac') { if (!r && to) cutTo = G.cut(s, to, notch, at); touch(); return; }
+    if (wayland.moves) { const r2 = placed(); if (!frame) win.place({ width: r2.width, height: r2.height }); wayland.put(r2); return; }
+    win.shape(c);
   };
   // To its place, without closing it.
   const settle = () => { where(); if (!win) return; if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); back.again(); say(look()); };
@@ -239,11 +255,18 @@ exports.activate = (ctx) => {
     const n = JSON.stringify(notch); where();
     if (JSON.stringify(notch) === n) settle(); else reopen();
   }
+  // As the displays change TwinDesk gives its windows the size they opened with: on Wayland to the one it has once more.
+  if (wayland.moves) try {
+    const { screen } = require('electron'), again = () => ctx.after(400, () => { if (win) { free(); check().then(() => shape(hadShape)).catch(() => {}); } }), all2 = ['display-added', 'display-removed', 'display-metrics-changed'];
+    for (const e of all2) screen.on(e, again);
+    ctx.onStop(() => { for (const e of all2) screen.off(e, again); });
+  } catch (_) { /* a test without a window */ }
   // Dragged (Position › Custom): the window follows the pointer, and where it is let go is its place.
   function moveTo(m) {
     if (!win || !custom() || s.lock || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
     if (wayland.kind) { if (!m.end || !wayland.moves || !Number.isFinite(m.dx) || !Number.isFinite(m.dy)) return; m = { ...m, x: at.x + m.dx * wayland.factor, y: at.y + m.dy * wayland.factor }; } // it knows only how far it was dragged
     const widget = G.widget(s); // it goes along its bar
+    dragged = !m.end;
     if (!m.end) { win.place({ at: { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) } }); back.again(); return; }
     const r = { x: m.x + m.px, y: m.y + m.py, width: m.w, height: m.h }, cx = r.x + r.width / 2, cy = r.y + r.height / 2;
     const d = displays.find((x) => cx >= x.x && cx < x.x + x.width && cy >= x.y && cy < x.y + x.height) || G.displayOf(displays, s);
@@ -539,7 +562,8 @@ exports.activate = (ctx) => {
     switch (m && m.t) {
       case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
       case 'ready': up = true; all(); say({ t: 'full', on: covered }); return step();
-      case 'shape': return shape(m.r);
+      case 'shape': return shape(m.r, m.to);
+      case 'touch': return touch();
       case 'tuck': return away(m.on === true);
       case 'mat': back.put(m.r && [m.r.x, m.r.y, m.r.w, m.r.h].every(Number.isFinite) ? m.r : null); return undefined;
       case 'grab': return grab();
