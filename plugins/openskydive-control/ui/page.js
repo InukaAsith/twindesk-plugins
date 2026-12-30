@@ -4,6 +4,8 @@
 const $ = (id) => document.getElementById(id);
 const phone = TwinDesk.phone;
 const picked = new Set();
+const quiet = new Set(); // apps switched to "Do without asking", as the Mac has them
+let ready = false, doit = false, touched = false; // apps and switches are here; "Do it" waits to start; picks were tapped
 const canRecord = !!(phone && phone.can('record')), canSpeak = !!(phone && phone.can('voice'));
 let apps = [], loaded = false, question = '', arming = 0, sure = false;
 let fluid = false, talking = false, unheard = false; // FluidVoice is there; recording; the last Talk gave no words
@@ -40,6 +42,7 @@ const add = (words) => { $('task').value = `${$('task').value} ${words}`.trim();
 async function talk() {
   if (talking) return phone.stopRecord().catch(fail);
   talking = true;
+  doit = false;
   fail();
   $('talk').textContent = 'Stop and show the words';
   $('start').disabled = true;
@@ -63,33 +66,72 @@ async function talk() {
   voiceButtons();
 }
 
+// "Do it" starts by itself only when every picked app is switched on. One try for each "Do it".
+function tryDoIt() {
+  if (!doit || !ready || !last) return;
+  doit = false;
+  const running = !!last.job && last.job.state === 'running';
+  if (!last.on || last.busy || running || !picked.size || ![...picked].every((id) => quiet.has(id))) return;
+  start().catch(() => {}); // why it did not start is already on the page
+}
+
+async function setQuiet(id, box) {
+  doit = false;
+  try {
+    const { auto } = await call('auto', { app: id, on: box.checked });
+    quiet.clear();
+    auto.forEach((x) => quiet.add(x));
+  } catch { box.checked = quiet.has(id); }
+  drawPicked();
+}
+
 function drawApps() {
   const find = $('find').value.toLowerCase();
   $('apps').replaceChildren(...apps.filter((a) => picked.has(a.id) || a.name.toLowerCase().includes(find)).map((a) => {
-    const label = document.createElement('label'), box = document.createElement('input');
+    const row = document.createElement('div'), label = document.createElement('label'), box = document.createElement('input');
+    const rule = document.createElement('label'), on = document.createElement('input');
+    on.type = 'checkbox';
+    on.className = 'switch';
+    on.checked = quiet.has(a.id);
+    on.onchange = () => setQuiet(a.id, on);
     box.type = 'checkbox';
     box.checked = picked.has(a.id);
     box.onchange = () => {
       if (box.checked && picked.size >= 8) box.checked = false;
       else if (box.checked) picked.add(a.id); else picked.delete(a.id);
+      touched = true;
+      doit = false;
       drawPicked();
+      call('pick', { apps: [...picked] }).catch(() => {});
     };
     label.append(box, a.name);
-    return label;
+    rule.className = 'rule';
+    rule.append('Do without asking', on);
+    row.append(label, rule);
+    return row;
   }));
   drawPicked();
 }
-const drawPicked = () => { $('picked').textContent = apps.filter((a) => picked.has(a.id)).map((a) => a.name).join(', ') || 'None picked'; };
+const drawPicked = () => {
+  $('picked').textContent = apps.filter((a) => picked.has(a.id)).map((a) => a.name).join(', ') || 'None picked';
+  $('quiet').hidden = !(picked.size && [...picked].every((id) => quiet.has(id)));
+};
 
 async function load() {
   loaded = true;
   TwinDesk.call('voice').then((v) => { fluid = !!(v && v.ready); voiceButtons(); }, () => {});
   try {
     apps = await call('apps');
+    const kept = (await call('prefs')) || {};
+    quiet.clear();
+    (kept.auto || []).forEach((id) => quiet.add(id));
+    if (!touched) (kept.picked || []).filter((id) => apps.some((a) => a.id === id)).slice(0, 8).forEach((id) => picked.add(id));
     drawApps();
+    ready = true;
+    tryDoIt();
     const about = await call('about');
     $('model').textContent = about && about.model ? `Model: ${about.model} (${about.provider})` : 'The Mac could not say which model is chosen.';
-  } catch { loaded = false; }
+  } catch { loaded = false; if (!ready) doit = false; } // never start much later, on a second try
 }
 
 // What is on the screen: the form, or the job (running, or finished until "New job").
@@ -103,7 +145,7 @@ function draw() {
   $('job').hidden = !shown;
   $('title').textContent = !shown ? 'OpenSkydive' : NAMES[job.state] || job.state;
   $('sub').textContent = shown ? 'Nothing is clicked until you allow it.' : 'Tell your Mac what to do.';
-  $('sub').hidden = !s.on || s.busy || (shown && (!running || job.allowingAll));
+  $('sub').hidden = !s.on || s.busy || (shown && (!running || job.allowingAll || !!job.auto));
   if (!job) return;
   const why = [job.why, job.refused && running ? `A step was refused: ${job.refused}.` : ''].filter(Boolean).join(' ');
   $('why').textContent = why;
@@ -118,7 +160,9 @@ function draw() {
   $('steps').hidden = !(running || open);
   $('stop').hidden = !running;
   $('again').hidden = running || !s.on || s.busy;
-  $('allOn').hidden = !(running && job.allowingAll);
+  $('allOn').hidden = !(running && (job.allowingAll || !!job.auto));
+  $('allOn').textContent = job.auto ? 'Running without asking. Steps with a warning still ask. Press Stop to end it.' : 'Allowing every step without asking. Press Stop to end it.';
+  $('all').hidden = !!job.auto;
 }
 
 function show(s) {
@@ -126,7 +170,7 @@ function show(s) {
   last = s;
   if (running) open = false;
   if (s.on && !loaded) load();
-  if (!s.on) loaded = false;
+  if (!s.on) loaded = ready = doit = false;
   const q = running ? job.question : null;
   $('ask').hidden = !q;
   if (q && q.id !== question) {
@@ -145,6 +189,7 @@ function show(s) {
   }
   question = q ? q.id : '';
   draw();
+  tryDoIt();
   if (!job) return;
   $('steps').replaceChildren(...job.steps.map((x) => {
     const li = document.createElement('li');
@@ -176,13 +221,17 @@ $('pick').onclick = () => {
 };
 $('show').onclick = () => { open = !open; draw(); };
 $('again').onclick = () => { away = true; open = false; fail(); draw(); };
-$('new').onsubmit = async (e) => {
-  e.preventDefault();
+async function start() {
+  doit = false;
   fail();
   await call('start', { instruction: $('task').value, apps: [...picked] });
   away = false; // it may have ended before the page saw it running
   if (last) draw();
-};
+}
+$('new').onsubmit = (e) => { e.preventDefault(); return start(); };
+// TwinDesk fires this once, after it has put the words of Share screen's "Do it" in the box. Talk never does.
+$('task').addEventListener('doit', () => { doit = true; tryDoIt(); });
+$('task').oninput = () => { doit = false; };
 $('talk').onclick = talk;
 $('voice').onclick = async () => {
   try {

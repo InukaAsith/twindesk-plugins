@@ -19,8 +19,8 @@ const WHY = {
 
 // env: {engine, locked(), present(), pageOpen(), ask(card, ms), changed(), history(entry), after(ms, fn)}
 class Job {
-  constructor(env, { device, runId, apps, poll = 700, wait = 120000, grace = 30000 }) {
-    Object.assign(this, { env, device, runId, apps, poll, wait, grace });
+  constructor(env, { device, runId, apps, auto = false, poll = 700, wait = 120000, grace = 30000 }) {
+    Object.assign(this, { env, device, runId, apps, auto, poll, wait, grace });
     this.awaySince = 0; // when the phone dropped; 0: it is here
     this.state = 'running'; // running | done | error | stopped | timeout
     this.text = '';
@@ -33,6 +33,9 @@ class Job {
   }
 
   get running() { return this.state === 'running'; }
+
+  // Allowed without a tap: after "Allow all", or a step with no warning in a job whose apps are all switched on.
+  free(card) { return this.allowAll || (this.auto && !card.warning); }
 
   run() { this.next(0); }
 
@@ -84,7 +87,7 @@ class Job {
     }
     if (q) {
       if (Date.now() >= q.deadline) return this.answer(q.card.id, false);
-      return this.allowAll ? this.answer(q.card.id, true) : this.putToPhone();
+      return this.free(q.card) ? this.answer(q.card.id, true, false, true) : this.putToPhone();
     }
     const step = pending.find((p) => !p || !this.decided.has(p.approval_id));
     if (step === undefined) return;
@@ -100,7 +103,7 @@ class Job {
     }
     this.question = { card: v.card, raw: step, asked: false, deadline: Date.now() + this.wait };
     // Judged above like any step, and checked again in answer(): only the tap is skipped.
-    if (this.allowAll) await this.answer(v.card.id, true);
+    if (this.free(v.card)) await this.answer(v.card.id, true, false, true);
     else this.putToPhone();
   }
 
@@ -116,7 +119,7 @@ class Job {
   }
 
   // The first answer to a question is its only one.
-  async answer(id, value, all) {
+  async answer(id, value, all, byItself) {
     const q = this.question;
     if (!this.running || !q || q.card.id !== id || this.decided.has(id)) return false;
     if (this.env.present() !== true) return false; // nothing counts while the phone is away
@@ -134,8 +137,8 @@ class Job {
         }
         this.allowed++;
       }
-      this.env.history({ ...safety.record(q.raw), decision: yes ? 'allowed' : 'denied', ...(yes && this.allowAll && { auto: true }) });
-      if (yes && all === true) this.allowAll = true; // after this step's own entry, which was a tap
+      this.env.history({ ...safety.record(q.raw), decision: yes ? 'allowed' : 'denied', ...(yes && (byItself || this.allowAll) && { auto: true }) });
+      if (yes && all === true && !this.auto) this.allowAll = true; // not where warnings must keep asking // after this step's own entry, which was a tap
       // A lock or a Stop while the engine was being checked turns a yes into a no.
       let sent = false; // what was really sent
       const taken = await this.env.engine.approve(this.runId, id, () => (sent = yes && this.running && this.env.present() === true));

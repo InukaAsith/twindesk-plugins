@@ -8,6 +8,7 @@ const { createEngine } = require('./lib/engine.js');
 const { listApps } = require('./lib/apps.js');
 const { Job } = require('./lib/job.js');
 const { createVoice, recording } = require('./lib/voice.js');
+const { createPrefs } = require('./lib/prefs.js');
 
 const START_ERRORS = {
   no_key: 'Add the OpenSkydive key on the Mac first.',
@@ -30,6 +31,7 @@ exports.activate = (ctx, deps = {}) => {
   const engine = createEngine({ port: () => settings().port, key: () => ctx.secret.get('key'), exec: deps.exec, timeout: deps.timeout });
   const appsNow = deps.listApps || listApps;
   const voice = createVoice(deps.voicePort ? { port: () => deps.voicePort } : {});
+  const prefs = createPrefs(() => ctx.dataDir());
   let hearing = false;
   let job = null, starting = false, model = null, keyNote = '';
 
@@ -85,8 +87,12 @@ exports.activate = (ctx, deps = {}) => {
       if ((await locked()) !== false) throw new Error('The Mac is locked, or this can’t be told. Unlock it first.');
       if (!present(device)) throw new Error('This phone is not connected.');
       let runId;
-      try { ({ runId } = await engine.start({ instruction, apps: apps.map((a) => a.id) })); } catch (e) { throw new Error(START_ERRORS[e.code] || START_ERRORS.bad_reply); }
-      job = new Job(env(device), { device, runId, apps, poll: deps.poll, wait: deps.wait, grace: deps.grace });
+      const chosen = apps.map((a) => a.id);
+      // Decided here, from the Mac's own list. Nothing the phone sends can switch it on.
+      const auto = prefs.quiet(device, chosen);
+      try { prefs.set(device, { picked: chosen }); } catch (e) { ctx.log('prefs:', e.code || 'failed'); }
+      try { ({ runId } = await engine.start({ instruction, apps: chosen })); } catch (e) { throw new Error(START_ERRORS[e.code] || START_ERRORS.bad_reply); }
+      job = new Job(env(device), { device, runId, apps, auto, poll: deps.poll, wait: deps.wait, grace: deps.grace });
       job.run();
       history({ kind: 'job', length: instruction.length, decision: 'started' });
       // Locked, switched off or gone while it started.
@@ -103,6 +109,19 @@ exports.activate = (ctx, deps = {}) => {
       return model;
     });
     phone.handle('start', start);
+    // Changed only by a tap on that phone's page; kept here, for that phone alone.
+    phone.handle('prefs', async (_args, device) => prefs.get(device));
+    phone.handle('auto', async (args, device) => {
+      if (!settings().on) throw new Error('Turn OpenSkydive Control on in TwinDesk on the Mac first.');
+      const known = (await appsNow()).some((a) => a.id === args.app);
+      const rest = prefs.get(device).auto.filter((id) => id !== args.app);
+      return prefs.set(device, { auto: known && args.on === true ? [...rest, args.app] : rest });
+    });
+    phone.handle('pick', async (args, device) => {
+      const ids = (await appsNow()).map((a) => a.id);
+      const picked = (Array.isArray(args.apps) ? args.apps : []).filter((id) => ids.includes(id)).slice(0, 8);
+      return prefs.set(device, { picked });
+    });
     // Talk: the phone's recording becomes words on this Mac. They go back to the phone to be read; nothing is started.
     phone.handle('voice', async () => ({ ready: !!settings().on && await voice.ready() }));
     phone.handle('hear', async (args) => {
@@ -123,7 +142,7 @@ exports.activate = (ctx, deps = {}) => {
       if (!job) return base;
       if (job.device !== device) return { ...base, busy: job.running };
       const q = job.question;
-      return { ...base, job: { state: job.state, why: job.why, text: job.text, steps: job.steps, refused: job.refused || '', allowingAll: job.allowAll, question: q ? { id: q.card.id, app: q.card.app, appId: q.card.appId, action: q.card.action, warning: q.card.warning } : null } };
+      return { ...base, job: { state: job.state, why: job.why, text: job.text, steps: job.steps, refused: job.refused || '', allowingAll: job.allowAll, auto: job.auto, question: q ? { id: q.card.id, app: q.card.app, appId: q.card.appId, action: q.card.action, warning: q.card.warning } : null } };
     });
   }
 

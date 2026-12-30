@@ -30,7 +30,6 @@
   </section>
 
   <section id="job" hidden>
-    <p class="warn card" id="allOn" hidden>Allowing every step without asking. Press Stop to end it.</p>
     <div class="card step" id="result" hidden>
       <svg class="icon" id="ok" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#1f9d55"/><rect x="9" y="9" width="21" height="21" rx="10.500" fill="#4cd97b" fill-opacity=".85" stroke="#fff" stroke-opacity=".6"/><path d="M14.500 19.500l3.500 3.500 6.500-7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <svg class="icon" id="bad" viewBox="0 0 32 32" aria-hidden="true" hidden><circle cx="13" cy="13" r="11" fill="#e5672f"/><rect x="9" y="9" width="21" height="21" rx="10.500" fill="#ffb340" fill-opacity=".88" stroke="#fff" stroke-opacity=".6"/><path d="M19.500 14v7M19.500 25v.100" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></svg>
@@ -47,7 +46,8 @@
       </div>
       <ol id="steps"></ol>
     </div>
-    <div class="bottom">
+    <div class="bottom" id="bar">
+      <p class="warn card" id="allOn" hidden></p>
       <button type="button" id="stop" class="wide danger">Stop</button>
       <button type="button" id="again" class="wide primary" hidden>New job</button>
     </div>
@@ -68,12 +68,13 @@
         <button type="button" id="pick" class="pill">Pick</button>
       </div>
       <div id="drawer" hidden>
-        <p class="muted">Apps it may touch (up to 8)</p>
+        <p class="muted">Apps it may touch (up to 8). With "Do without asking" on for every picked app, a job runs without asking.</p>
         <input type="search" id="find" aria-label="Find an app" placeholder="Find an app">
         <div id="apps"></div>
       </div>
     </div>
     <div class="bottom">
+      <p class="note" id="quiet" hidden>These apps run without asking. Steps with a warning still ask.</p>
       <p class="note">Screen text of picked apps goes to your AI model. It may cost money. <span id="model"></span></p>
       <button type="submit" class="wide primary" id="start">Start</button>
     </div>

@@ -1,1 +1,1 @@
-0.1.0: the first version of OpenSkydive Control. Needs OpenSkydive, installed separately. Allow one step, or the whole job. A Talk button that works with FluidVoice. A new phone page that looks like TwinDesk.
+0.1.0: the first version of OpenSkydive Control. Needs OpenSkydive, installed separately. Allow one step, or the whole job. A "Do without asking" switch for each app, off until you turn it on. A Talk button that works with FluidVoice. A new phone page that looks like TwinDesk.

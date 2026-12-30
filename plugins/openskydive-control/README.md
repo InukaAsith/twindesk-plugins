@@ -31,18 +31,38 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 1. On the phone: type or say the job (see Talk below), tap **Pick** for up to 8 apps, press Start.
 2. Before each click, typing, key press, scroll or app opening, the phone asks **Deny**, **Allow once** or **Allow all
    for this job**. **Reading the screen does not ask.**
+   Apps switched to **Do without asking** can skip this (see below).
 3. You see the steps and the answer. Stop ends the job. When it has ended, **New job** starts another.
 
 ![A step waiting for Allow or Deny](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/ask.png)
 
 ![A finished job](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/openskydive-control/done.png)
 
+## Do without asking
+
+In the app list (tap **Pick**), each app has a **Do without asking** switch. It is off until you tap it. The Mac keeps
+it, for each paired phone on its own, and remembers your last pick of apps.
+
+When **every** picked app is switched on, a job runs without asking:
+
+- Share screen's **Do it** starts the job at once, once. Otherwise the words only wait in the box for Start.
+- Start works as before, but steps are allowed by themselves.
+- The page says the job is running without asking, and Stop stays on screen.
+- Steps with a warning still ask. That includes all typing, because the plugin can't be sure a box is not a password
+  box. Refused steps stay refused.
+
+If one picked app is switched off, every step asks as before. **A misheard word can act in switched-on apps**, and
+**the warnings do not catch every risky step**: a plain click can send, delete or buy. Switch on only apps where a
+mistake would not hurt.
+
+**Do it** starting by itself needs a TwinDesk app on the phone that has this. An older one only fills the box.
+
 ## Talk (works with FluidVoice, optional)
 
 [FluidVoice](https://github.com/altic-dev/FluidVoice) is a free voice-to-text app for the Mac, installed separately.
 This plugin is not an official FluidVoice plugin. With FluidVoice's Local API turned on, the phone page has a **Talk**
-button: tap it, speak, tap again. The words appear in the job box for you to read and fix. **Talking never starts a
-job.** A recording is 45 seconds at most.
+button: tap it, speak, tap again. The words appear in the job box for you to read and fix. **The Talk button never
+starts a job.** A recording is 45 seconds at most.
 
 FluidVoice has no switch for its Local API on screen (checked in its code, 30 Dec 2026). Turn it on in Terminal, then
 quit FluidVoice and open it again:
@@ -80,6 +100,7 @@ To turn it off, run the same line with `false` and reopen FluidVoice.
 
 ## What it can't protect you from
 
+- **Do without asking.** A misheard word can act in switched-on apps, and the warnings do not catch every risky step.
 - **Allow all.** Text on the screen can steer the AI into something you did not want, such as sending or deleting,
   and you only see it after it happened. Use it for jobs and apps where that would not hurt.
 - **Other programs running as you.** They can read the same key with `launchctl`, and then use OpenSkydive without

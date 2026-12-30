@@ -284,7 +284,7 @@ test('a fake listener can’t put its own model name on the page', async (w) => 
 test('a new question can’t be allowed by the tap meant for the one before', async () => {
   const vm = require('vm');
   const els = {}, timers = [];
-  const el = () => ({ value: '', replaceChildren() {}, append() {} });
+  const el = () => ({ value: '', replaceChildren() {}, append() {}, addEventListener() {} });
   let show;
   const TwinDesk = { phone: null, onState: (fn) => { show = fn; }, call: async () => ({}) };
   vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), {
@@ -575,7 +575,7 @@ test('a job gets the longest OpenSkydive allows, so it can finish', async (w) =>
 test('allow all takes two taps on the phone', async () => {
   const vm = require('vm');
   const els = {}, calls = [];
-  const el = () => ({ value: '', textContent: '', replaceChildren() {}, append() {} });
+  const el = () => ({ value: '', textContent: '', replaceChildren() {}, append() {}, addEventListener() {} });
   let show;
   const TwinDesk = { phone: null, onState: (fn) => { show = fn; }, call: async (op, args) => { calls.push({ op, args }); return {}; } };
   vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), { TwinDesk, document: { getElementById: (id) => (els[id] ||= el()), createElement: el }, setTimeout: () => 0, clearTimeout() {} });
@@ -589,6 +589,101 @@ test('allow all takes two taps on the phone', async () => {
   await els.all.onclick();
   assert.equal(JSON.stringify(calls), JSON.stringify([{ op: 'answer', args: { id: 'a2', allow: true, all: true } }]));
 }, { bare: true });
+
+// ---- Do without asking: a switch per app, per phone, kept on the Mac ----
+const CALC = 'com.apple.calculator', EDIT = 'com.apple.TextEdit';
+const switchOn = (w, app = CALC, dev = 'ph1') => w.call(dev, 'auto', { app, on: true });
+async function begin(w, apps = [CALC]) {
+  await w.open('ph1');
+  await w.start('ph1', apps);
+}
+const asked = (w, id) => until(() => w.state('ph1')?.job?.question?.id === id, 'a question');
+
+test('without asking: off by default, so every step asks', async (w) => {
+  assert.deepEqual(await w.call('ph1', 'prefs'), { auto: [], picked: [] });
+  await begin(w);
+  await asked(w, w.engine.ask('click', { element: 1 }));
+  assert.equal(w.state('ph1').job.auto, false);
+  assert.equal(w.engine.approvals.length, 0);
+});
+
+test('without asking: every picked app switched on, so steps are allowed and history says so', async (w) => {
+  await switchOn(w);
+  await begin(w);
+  w.close('ph1');
+  for (const [name, args] of [['click', { element: 1 }], ['press_key', { key: 'Return' }]]) {
+    w.engine.ask(name, args);
+    await answered(w, w.engine.approvals.length + 1);
+  }
+  assert.deepEqual(w.engine.approvals.map((a) => a.allow), [true, true]);
+  assert.equal(w.asks().length, 0);
+  assert.equal(JSON.parse(w.history()).filter((h) => h.auto).length, 2);
+  await w.open('ph1');
+  await until(() => w.state('ph1')?.job?.auto === true, 'the page told');
+});
+
+test('without asking: one picked app switched off, so every step asks, whatever the phone says', async (w) => {
+  await switchOn(w);
+  await w.open('ph1');
+  await w.call('ph1', 'start', { instruction: 'x', apps: [CALC, EDIT], auto: true, allowAll: true });
+  await asked(w, w.engine.ask('click', { element: 1 }));
+  assert.equal(w.state('ph1').job.auto, false);
+  assert.equal(w.engine.approvals.length, 0);
+});
+
+test('without asking: a switch is for one phone only', async (w) => {
+  await switchOn(w, CALC, 'ph2');
+  assert.deepEqual((await w.call('ph1', 'prefs')).auto, []);
+  await begin(w);
+  await asked(w, w.engine.ask('click', { element: 1 }));
+  assert.equal(w.engine.approvals.length, 0);
+});
+
+test('without asking: only a clear true switches on, off works, unknown apps are not kept', async (w) => {
+  await w.call('ph1', 'auto', { app: CALC, on: 'yes' });
+  await w.call('ph1', 'auto', { app: 'com.apple.Terminal', on: true });
+  assert.deepEqual((await w.call('ph1', 'prefs')).auto, []);
+  await switchOn(w);
+  assert.deepEqual((await w.call('ph1', 'prefs')).auto, [CALC]);
+  await w.call('ph1', 'auto', { app: CALC, on: false });
+  assert.deepEqual((await w.call('ph1', 'prefs')).auto, []);
+});
+
+test('without asking: a step with a warning still asks, and Allow all can not be added to it', async (w) => {
+  await switchOn(w);
+  await begin(w);
+  const id = w.engine.ask('type_text', { text: 'one' });
+  await asked(w, id);
+  assert.equal(w.engine.approvals.length, 0);
+  await w.call('ph1', 'answer', { id, allow: true, all: true });
+  await answered(w);
+  const next = w.engine.ask('click', { description: 'the red button' });
+  await asked(w, next);
+  assert.equal(w.engine.approvals.length, 1);
+  assert.equal(w.state('ph1').job.allowingAll, false);
+});
+
+test('without asking: refused steps stay refused, and a locked Mac still stops', async (w) => {
+  await switchOn(w);
+  await begin(w);
+  w.engine.ask('type_text', { text: 'hunter2' }, { secure_field: true });
+  await answered(w);
+  w.engine.ask('click', { app: EDIT, element: 1 });
+  await answered(w, 2);
+  assert.deepEqual(w.engine.approvals.map((a) => a.allow), [false, false]);
+  w.locked = 'locked';
+  w.engine.ask('click', { element: 1 });
+  await ended(w);
+  assert.equal(w.engine.approvals.length, 2);
+});
+
+test('the last pick is kept on the Mac, for each phone', async (w) => {
+  await w.call('ph1', 'pick', { apps: [EDIT, 'no.such.app', 5] });
+  assert.deepEqual((await w.call('ph1', 'prefs')).picked, [EDIT]);
+  assert.deepEqual((await w.call('ph2', 'prefs')).picked, []);
+  await w.start();
+  assert.deepEqual((await w.call('ph1', 'prefs')).picked, [CALC]);
+});
 
 test('409: the engine is busy', async (w) => {
   w.engine.busy = true;
@@ -770,9 +865,9 @@ test('talk: FluidVoice is looked for on this Mac at its own port only', () => {
 }, { bare: true });
 
 // ---- the phone's page, with a made-up document and phone ----
-async function page({ record = true, speak = true, ready = true, hear = async () => ({ text: 'two plus two' }), apps = [], look, root } = {}) {
+async function page({ record = true, speak = true, ready = true, hear = async () => ({ text: 'two plus two' }), apps = [], auto = [], picked = [], look, root } = {}) {
   const els = {};
-  const el = () => ({ hidden: true, disabled: false, value: '', textContent: '', kids: [], replaceChildren(...k) { this.kids = k; }, append(...k) { this.kids.push(...k); } });
+  const el = () => ({ hidden: true, disabled: false, value: '', textContent: '', kids: [], on: {}, replaceChildren(...k) { this.kids = k; }, append(...k) { this.kids.push(...k); }, addEventListener(t, f) { this.on[t] = f; } });
   const calls = [];
   let onState, stopped;
   const phone = {
@@ -784,13 +879,14 @@ async function page({ record = true, speak = true, ready = true, hear = async ()
     phone, look, onState: (f) => { onState = f; },
     call: async (op, args) => {
       calls.push([op, args]);
-      return op === 'voice' ? { ready } : op === 'hear' ? hear() : op === 'apps' ? apps : {};
+      return op === 'voice' ? { ready } : op === 'hear' ? hear() : op === 'apps' ? apps : op === 'prefs' ? { auto, picked } : op === 'auto' ? { auto: args.on ? [args.app] : [] } : {};
     },
   };
   vm.runInNewContext(fs.readFileSync(path.join(SRC, 'ui/page.js'), 'utf8'), { TwinDesk, document: { documentElement: root, getElementById: (id) => (els[id] ||= el()), createElement: el }, setTimeout, clearTimeout, Set, String, Error });
   onState({ on: true, busy: false, job: null });
   await tick();
-  return { $: (id) => (els[id] ||= el()), state: (s) => onState({ on: true, busy: false, ...s }), calls, ops: () => calls.map((c) => c[0]) };
+  const doIt = async (words) => { const t = (els.task ||= el()); t.value = words; t.on.doit(); await tick(); };
+  return { doIt, $: (id) => (els[id] ||= el()), state: (s) => onState({ on: true, busy: false, ...s }), calls, ops: () => calls.map((c) => c[0]) };
 }
 
 test('page: Talk, then Stop, puts the words in the box and starts nothing', async () => {
@@ -837,7 +933,7 @@ test('page: Pick opens and closes the app list, and the row names the picked app
   p.$('pick').onclick();
   assert.equal(p.$('drawer').hidden, false);
   assert.equal(p.$('pick').textContent, 'Close');
-  for (const label of p.$('apps').kids) { const box = label.kids[0]; box.checked = true; box.onchange(); }
+  for (const row of p.$('apps').kids) { const box = row.kids[0].kids[0]; box.checked = true; box.onchange(); }
   assert.equal(p.$('picked').textContent, 'Calculator, TextEdit');
   p.$('pick').onclick();
   assert.equal(p.$('drawer').hidden, true);
@@ -899,6 +995,67 @@ test('page: follows the app’s light or dark and accent colour', async () => {
   await page({ root, look: { dark: true, accent: '#b5ead7' } });
   assert.equal(root.className, 'dark');
   assert.deepEqual(set, { '--accent': '#b5ead7', '--on-accent': '#10151c' });
+}, { bare: true });
+
+const CALCS = { apps: [{ id: 'a.calc', name: 'Calculator' }, { id: 'a.edit', name: 'TextEdit' }] };
+const starts = (p) => p.calls.filter((c) => c[0] === 'start');
+
+test('page: Do it with every picked app switched on starts once, and never again', async () => {
+  const p = await page({ ...CALCS, picked: ['a.calc'], auto: ['a.calc'] });
+  assert.equal(starts(p).length, 0, 'opening the page alone starts nothing');
+  await p.doIt('add two and two');
+  assert.equal(JSON.stringify(starts(p)), JSON.stringify([['start', { instruction: 'add two and two', apps: ['a.calc'] }]]));
+  p.state(job('running', { auto: true }));
+  p.state(job('done', { auto: true }));
+  p.$('again').onclick();
+  p.state({ job: null });
+  await tick();
+  assert.equal(starts(p).length, 1);
+}, { bare: true });
+
+test('page: Do it otherwise only fills the box', async () => {
+  for (const o of [{ picked: [], auto: ['a.calc'] }, { picked: ['a.calc'], auto: [] }, { picked: ['a.calc', 'a.edit'], auto: ['a.calc'] }]) {
+    const p = await page({ ...CALCS, ...o });
+    await p.doIt('add');
+    assert.equal(starts(p).length, 0, JSON.stringify(o));
+    assert.equal(p.$('task').value, 'add');
+  }
+}, { bare: true });
+
+test('page: Do it while a job runs starts nothing, then or later', async () => {
+  const p = await page({ ...CALCS, picked: ['a.calc'], auto: ['a.calc'] });
+  p.state(job('running'));
+  await p.doIt('add');
+  p.state(job('done'));
+  p.state({ job: null });
+  await tick();
+  assert.equal(starts(p).length, 0);
+}, { bare: true });
+
+test('page: the switch is off until tapped, and only a tap tells the Mac', async () => {
+  const p = await page({ ...CALCS, picked: ['a.calc'] });
+  const sw = () => p.$('apps').kids[0].kids[1].kids[1];
+  assert.equal(p.$('apps').kids[0].kids[1].kids[0], 'Do without asking');
+  assert.equal(sw().checked, false);
+  assert.equal(p.$('picked').textContent, 'Calculator');
+  assert.ok(!p.ops().includes('auto') && !p.ops().includes('pick'));
+  assert.equal(p.$('quiet').hidden, true);
+  const box = sw();
+  box.checked = true;
+  box.onchange();
+  await tick();
+  assert.equal(JSON.stringify(p.calls.filter((c) => c[0] === 'auto')), JSON.stringify([['auto', { app: 'a.calc', on: true }]]));
+  assert.equal(p.$('quiet').hidden, false);
+}, { bare: true });
+
+test('page: a job running without asking says so, keeps Stop and offers no Allow all', async () => {
+  const p = await page();
+  p.state(job('running', { auto: true, question: { id: 'a1', app: 'x', appId: 'x', action: 'x', warning: 'w' } }));
+  assert.equal(p.$('allOn').hidden, false);
+  assert.match(p.$('allOn').textContent, /without asking.*warning still ask/i);
+  assert.equal(p.$('sub').hidden, true);
+  assert.equal(p.$('stop').hidden, false);
+  assert.equal(p.$('all').hidden, true);
 }, { bare: true });
 
 (async () => {
