@@ -199,7 +199,7 @@ function draw() {
       : [button('go', devices, icon('pc'), el('span', 'w', el('span', 'one', `Play on ${p.name}`), el('span', 'one soft', all().length > 1 ? 'Tap to choose another computer' : 'Pick something to play')))]));
   }
   if ($('player').hidden) return;
-  if (!p.row) { $('player').hidden = true; return; }
+  if (!p.row) { if (!p.id) $('player').hidden = true; return; } // a song that has just begun has no name yet: it stays open
   P.dev.textContent = p.name; P.t.textContent = p.row.t; P.a.textContent = words(p.row.a, p.row.b); P.note.textContent = p.note || '';
   if (shownArt !== p.row.i) { shownArt = p.row.i; P.art.replaceChildren(art(p.row.c || p.row.v ? p.row.i : '', p.row.v ? 'film' : 'note', 'big', true)); }
   P.play.replaceChildren(icon(p.playing ? 'pause' : 'play', 'f')); P.play.setAttribute('aria-label', p.playing ? 'Pause' : 'Play');
