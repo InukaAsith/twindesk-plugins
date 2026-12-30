@@ -1,1 +1,1 @@
-- Now called Media Library. Your folders, playlists and downloads stay as they are.
+- **On your phone:** open Media Library under Plugins in TwinDesk on an Android phone, iPhone or iPad. Search and browse everything, choose which computer plays, control it, see what plays next, like songs and add them to playlists. The phone's app needs no update.

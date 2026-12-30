@@ -1,5 +1,5 @@
 // Media Library. GPL-3.0, see LICENSE.
-// The library for a phone (TwinDesk's app, its Library page): it has no files or lists of its own here, so the computer it
+// The library for a phone (the plugin's page there, phone/, or a Library page of the app itself): it has no files or lists of its own here, so the computer it
 // is connected to answers for the whole mesh: what there is, what plays where, and what to play.
 // It can play here too (an app from 3.5.1-library4 on): its own queue, the songs' bytes from this computer piece by piece.
 // Then it is one more player for this computer's page, controlled with the computers' own words: ctl, queue, all.
@@ -18,6 +18,7 @@
 const PHONE = new Set(['android', 'ios']);
 const isPhone = (d) => !!d && PHONE.has(d.os);
 const CALLS = new Set(['list', 'rows', 'groups', 'letters', 'home', 'fav', 'tree', 'info', 'listNew', 'listAdd', 'listRemove']);
+const PAGE = new Set(['lib', 'play', 'add', 'ctl', 'queue', 'move', 'pic']); // what the plugin's own page on a phone may ask (phone/index.html)
 const WATCH_MS = 70000; // it asks again each minute while its page or its controls are shown
 const TELL_MS = 300;
 const PIECE = 180000; // in base64 it fits one message
@@ -35,6 +36,10 @@ class Phones {
       if (!isPhone(ctx.peer.devices().find((d) => d.id === from))) throw new Error('unknown');
       return this.page(obj(a), from);
     });
+    if (ctx.phonePage) { // it may be used there: TwinDesk has seen to that
+      ctx.phonePage.handle('page', (a, from) => { a = obj(a); if (!PAGE.has(a.op)) throw new Error('unknown'); return this.page(a, from); });
+      ctx.phonePage.state((from) => (this.off ? null : this.view(null, from)));
+    }
     ctx.onStop(() => { this.off = true; this.eyes.clear(); this.own.clear(); this.open.clear(); });
   }
   sum() {
@@ -73,9 +78,11 @@ class Phones {
     return { me, moved, players, ...(same ? {} : { sum }) };
   }
   tell() {
-    if (this.off || this.soon || !this.eyes.size) return;
+    const page = this.ctx.phonePage;
+    if (this.off || this.soon || (!this.eyes.size && !(page && page.open().length))) return;
     this.soon = this.ctx.after(Math.max(0, TELL_MS - (Date.now() - this.last)), () => {
       this.soon = null; this.last = Date.now();
+      if (page) page.refresh();
       for (const [d, eye] of this.eyes) { if (eye.until < Date.now()) this.eyes.delete(d); else this.ctx.peer.send(d, 'players', this.view(eye, d)); }
     });
   }

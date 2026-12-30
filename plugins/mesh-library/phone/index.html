@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Media Library. GPL-3.0, see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:">
+<link rel="stylesheet" href="style.css">
+<title>Media Library</title>
+</head>
+<body>
+<header id="top">
+  <div id="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.500 10.500a6 6 0 1 1-12 0a6 6 0 1 1 12 0zM15 15l5 5"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search the library" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+  <nav id="tabs" role="tablist" aria-label="Library"></nav>
+</header>
+<main id="page" tabindex="-1"></main>
+<footer id="mini" hidden></footer>
+<section id="player" aria-label="What plays" hidden></section>
+<div id="shade" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" hidden></section>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

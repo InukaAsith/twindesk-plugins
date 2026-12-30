@@ -15,6 +15,8 @@
 - **Playlists**, the same on every computer.
 - **Videos** with a picture of each: films, series with their episodes in order, clips. They play in a window of their own, full screen if you
   like, with subtitles and the file's other languages, and go on where you left off, on any of your computers.
+- **On your phone**: open *Media Library* under Plugins in TwinDesk on Android, iPhone or iPad. Search and browse, choose which computer plays,
+  and control it.
 - **Downloads**: keep a song, an album, a video or a playlist here for when the other computer is off. The next songs to play are fetched ahead.
 - **Putting details right**: what the files don't say is guessed from the names of files and folders. Correct one song or many
   at once, or look up what is missing in [MusicBrainz](https://musicbrainz.org), covers too.
@@ -72,6 +74,7 @@ A folder on a cloud drive is a poor choice: reading its songs downloads part of 
 - A playlist, or the queue, holds 5,000 songs at most.
 - At most three videos at once are converted by one computer. Subtitles that are pictures (Blu-ray, DVD) aren't shown.
 - One computer plays its own queue: the same song in several rooms at once isn't possible.
+- The phone's page is for finding music and controlling what your computers play. It doesn't play on the phone itself.
 - Your home network, as far as TwinDesk's connection reaches.
 - The mouse and keyboard come first: on a slow Wi-Fi a big download takes longer, and a film in high quality may have to wait.
 

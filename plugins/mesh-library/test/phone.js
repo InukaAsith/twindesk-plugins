@@ -10,7 +10,9 @@ const { id3, sound } = require('./mp3.js');
 (async () => {
   const song = (dir, f, t, a, b, n) => put(path.join(tmp, dir, f), id3(3, 0, { TIT2: t, TPE1: a, TALB: b, TRCK: String(n) }), sound(6 + n, n));
   song('A', 'x/uno.mp3', 'Uno', 'Ana', 'Primero', 1); song('A', 'x/dos.mp3', 'Dos', 'Ana', 'Primero', 2); song('B', 'y/tres.mp3', 'Tres', 'Beto', 'Otro', 3);
-  const a = computer('a').start(), b = computer('b').start(); link('a', 'b');
+  // The plugin's own page on the phone (phone/): the same words, but only those the page needs.
+  const page = { ops: new Map(), told: 0, handle: (op, fn) => page.ops.set(op, fn), state: (fn) => { page.view = fn; }, refresh: () => { page.told++; }, open: () => ['p'] };
+  const a = computer('a', { phonePage: page }).start(), b = computer('b').start(); link('a', 'b');
   await a.lib('addFolder', path.join(tmp, 'A')); await b.lib('addFolder', path.join(tmp, 'B')); await a.songs(3); await b.songs(3);
 
   // The phone: only what the app does.
@@ -28,12 +30,18 @@ const { id3, sound } = require('./mp3.js');
   for (const call of ['addFolder', 'removeFolder', 'edit', 'file', 'scanAll', 'constructor']) await assert.rejects(ask('lib', { call, args: [] }), /unknown/, call);
   await assert.rejects(ask('toString'), /unknown/);
 
+  const own = (op, x = {}) => Promise.resolve().then(() => page.ops.get('page')({ ...x, op }, 'p'));
+  assert.deepStrictEqual((await own('lib', { call: 'list', args: [{ q: 'uno' }] })).rows.map((x) => x.t), ['Uno']); assert.strictEqual(page.view('p').sum.songs, 3);
+  for (const op of ['read', 'film', 'now', 'all', 'state', 'nothing']) await assert.rejects(own(op, { id: 'x' }), /unknown/, op);
+  await assert.rejects(own('lib', { call: 'addFolder', args: ['/'] }), /unknown/);
+
   // It plays on the other computer, and is told what goes on there.
   const tres = (await ask('lib', { call: 'list', args: [{ q: 'tres' }] })).rows[0].i;
   assert.deepStrictEqual(await ask('play', { dev: 'b', q: {}, from: tres }), { n: 3 });
   await until('told of it', () => heard.some((m) => { const x = m.players.find((y) => y.dev === 'b'); return x.playing && x.row && x.row.t === 'Tres' && x.n === 3; }));
   assert.ok(heard.every((m) => !m.sum), 'the numbers only when they change');
   assert.strictEqual((await ask('queue', { dev: 'b', at: 0 })).rows.length, 3);
+  await until('the page hears of it too', () => page.told > 0);
   await ask('ctl', { dev: 'b', do: 'pause' }); assert.strictEqual(b.state().players[0].playing, false);
   await ask('ctl', { dev: 'b', do: 'vol', to: 30 }); assert.strictEqual(b.state().players[0].vol, 30);
   await ask('ctl', { dev: 'b', do: 'resume' }); await ask('move', { from: 'b', to: 'a' });
