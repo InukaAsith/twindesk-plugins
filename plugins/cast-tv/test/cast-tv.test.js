@@ -480,6 +480,23 @@ async function run() {
     fs.rmSync(tmpCastDir, { recursive: true, force: true });
   }
 
+  // End-to-end check for macOS Local Network settings prompt when multicast fails.
+  let openedSettings = 0;
+  const hm = makeCtx({});
+  hm.ctx.system = { os: 'mac' };
+  start(hm.ctx, {
+    discover: async ({ log }) => { log('ssdp send 192.168.1.5: EHOSTUNREACH'); return []; },
+    discoverCast: async ({ log }) => { log('mdns send 192.168.1.5: EHOSTUNREACH'); return []; },
+    openLocalNetwork: async () => { openedSettings++; },
+  });
+  await hm.call('scan');
+  const tvRows = hm.draw().find((c) => c.title === 'TVs on your network').rows;
+  const permRow = tvRows.find((r) => r.label === 'Local Network permission needed');
+  assert.ok(permRow && permRow.button.op === 'openLocalNet', 'shows Open Settings prompt when multicast is blocked on macOS');
+  await hm.call('openLocalNet');
+  assert.strictEqual(openedSettings, 1, 'Open Settings invokes Local Network settings opener');
+  await hm.stop();
+
   console.log('cast-tv: ok');
 }
 

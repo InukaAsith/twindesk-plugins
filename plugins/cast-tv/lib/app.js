@@ -4,11 +4,14 @@
 // behind a random token, and polls playback only while actively casting and visible.
 'use strict';
 
+const { execFile } = require('child_process');
 const path = require('path');
 const { discover, isPrivateOrLocalIpv4 } = require('./ssdp.js');
 const { discoverCast, CastClient, CAST_PORT } = require('./cast.js');
 const { DlnaClient, formatTime, validateMediaUrl } = require('./dlna.js');
 const { MediaServer, mimeFor } = require('./media-server.js');
+
+const MAC_LOCAL_NET_URL = 'x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork';
 
 const POLL_MS = 2000;
 const LOOK_MS = 15000;
@@ -29,6 +32,10 @@ function start(ctx, deps = {}) {
   const runDiscoverCast = deps.discoverCast || discoverCast;
   const createClient = deps.createClient || ((device) => (device.kind === 'cast' ? new CastClient(device) : new DlnaClient(device)));
   const mediaServer = deps.mediaServer || new MediaServer();
+  const openLocalNetwork = deps.openLocalNetwork || (() => new Promise((resolve, reject) => {
+    execFile('/usr/bin/open', [MAC_LOCAL_NET_URL], (err) => (err ? reject(new Error('Couldn’t open System Settings.')) : resolve()));
+  }));
+  const isMac = Boolean(ctx.system && ctx.system.os === 'mac');
 
   const devices = new Map(); // id -> device
   let selectedId = '';
@@ -36,6 +43,7 @@ function start(ctx, deps = {}) {
   let mediaUrl = '';
   let manualHost = '';
   let scanning = false;
+  let multicastBlocked = false;
   let scanAbort = null;
   let note = '';
   let noteKind = '';
@@ -115,9 +123,16 @@ function start(ctx, deps = {}) {
       for (const d of [...dlnaFound, ...castFound]) devices.set(d.id, d);
       log(`scan done: dlna=${dlnaFound.length} cast=${castFound.length}${errs.length ? ` errs=${errs.length}` : ''}`);
       if (!selectedId && devices.size) selectedId = devices.keys().next().value;
-      if (devices.size) setNote(`Found ${devices.size} ${devices.size === 1 ? 'TV' : 'TVs'}.`, 'good');
-      else if (errs.some((m) => /EHOSTUNREACH|EPERM|EACCES/.test(m))) setNote('Local network multicast was blocked for TwinDesk. Allow TwinDesk in System Settings › Local Network, or add the TV by IP below.', 'warn');
-      else setNote('No DLNA or Google Cast TVs answered. Make sure the TV is on the same Wi-Fi network, or add a Google Cast TV by IP below.', 'warn');
+      if (devices.size) {
+        multicastBlocked = false;
+        setNote(`Found ${devices.size} ${devices.size === 1 ? 'TV' : 'TVs'}.`, 'good');
+      } else if (errs.some((m) => /EHOSTUNREACH|EPERM|EACCES/.test(m))) {
+        multicastBlocked = true;
+        setNote('Local network multicast was blocked for TwinDesk. Allow TwinDesk in System Settings › Local Network, or add the TV by IP below.', 'warn');
+      } else {
+        multicastBlocked = false;
+        setNote('No DLNA or Google Cast TVs answered. Make sure the TV is on the same Wi-Fi network, or add a Google Cast TV by IP below.', 'warn');
+      }
     } catch (e) {
       setNote(e.message || 'Discovery failed.', 'bad');
     } finally {
@@ -209,6 +224,11 @@ function start(ctx, deps = {}) {
   };
 
   ctx.handle('scan', findTvs);
+  ctx.handle('openLocalNet', async () => {
+    if (!isMac) throw new Error('Open System Settings › Privacy & Security › Local Network.');
+    await openLocalNetwork();
+    setNote('Toggle TwinDesk on under Local Network (off → on if already on), then restart TwinDesk.');
+  });
   ctx.handle('setManualHost', (args) => {
     manualHost = String((args && args.value) || '').trim();
     refresh();
@@ -423,6 +443,11 @@ function start(ctx, deps = {}) {
       title: 'TVs on your network',
       note: devList.length ? null : { kind: '', text: 'Press Find TVs to search for DLNA and Google Cast TVs and speakers.' },
       rows: [
+        ...(multicastBlocked && isMac ? [{
+          label: 'Local Network permission needed',
+          hint: 'Allow TwinDesk (or toggle it off and on), then restart TwinDesk and press Find TVs.',
+          button: { label: 'Open Settings', op: 'openLocalNet', primary: true },
+        }] : []),
         {
           label: scanning ? 'Searching…' : 'TV discovery',
           hint: 'One-shot SSDP (DLNA) and mDNS (Google Cast) search',
@@ -458,4 +483,4 @@ function start(ctx, deps = {}) {
   };
 }
 
-module.exports = { start, guessTitle };
+module.exports = { start, guessTitle, MAC_LOCAL_NET_URL };
