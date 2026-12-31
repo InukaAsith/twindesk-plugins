@@ -5,6 +5,7 @@
 
 const assert = require('assert');
 const dgram = require('dgram');
+const { EventEmitter } = require('events');
 const fs = require('fs');
 const http = require('http');
 const os = require('os');
@@ -12,6 +13,7 @@ const path = require('path');
 
 const ssdp = require('../lib/ssdp.js');
 const dlna = require('../lib/dlna.js');
+const cast = require('../lib/cast.js');
 const { MediaServer, mimeFor, pickLocalIp, parseRange } = require('../lib/media-server.js');
 const { start } = require('../lib/app.js');
 const M = require('../../../tools/plugin-model.js');
@@ -224,6 +226,7 @@ async function run() {
   const app = start(h.ctx, {
     mediaServer: new MediaServer({ bind: '127.0.0.1' }),
     discover: (opts) => ssdp.discover({ ...opts, addr: '127.0.0.1', port: udpPort, nets: () => ['127.0.0.1'], timeoutMs: 250 }),
+    discoverCast: async () => [],
   });
   try {
     await h.call('scan');
@@ -272,6 +275,204 @@ async function run() {
     await new Promise((r) => tvUdp.close(r));
     await new Promise((r) => tvHttp.close(r));
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  // 4. Google Cast: protobuf framing, mDNS response parsing, CastV2 client, and app integration.
+  const encoded = cast.encodeMessage({
+    sourceId: 'sender-0',
+    destinationId: 'receiver-0',
+    namespace: cast.NS_RECEIVER,
+    payloadUtf8: JSON.stringify({ type: 'GET_STATUS', requestId: 7 }),
+  });
+  assert.deepStrictEqual(cast.decodeMessage(encoded), {
+    protocolVersion: 0,
+    sourceId: 'sender-0',
+    destinationId: 'receiver-0',
+    namespace: cast.NS_RECEIVER,
+    payloadType: 0,
+    payloadUtf8: JSON.stringify({ type: 'GET_STATUS', requestId: 7 }),
+  });
+
+  // FrameReader handles split chunks and rejects oversized frames.
+  const framed = cast.frameMessage({
+    sourceId: 'a', destinationId: 'b', namespace: cast.NS_HEARTBEAT, payloadUtf8: '{"type":"PING"}',
+  });
+  const gotFrames = [];
+  const reader = new cast.FrameReader((m) => gotFrames.push(m), (e) => { throw e; });
+  reader.push(framed.subarray(0, 3));
+  reader.push(framed.subarray(3, 12));
+  reader.push(framed.subarray(12));
+  assert.strictEqual(gotFrames.length, 1);
+  assert.strictEqual(gotFrames[0].payloadUtf8, '{"type":"PING"}');
+  let frameErr = null;
+  const badLen = Buffer.alloc(4);
+  badLen.writeUInt32BE(10 * 1024 * 1024, 0);
+  new cast.FrameReader(() => {}, (e) => { frameErr = e; }).push(badLen);
+  assert.match(frameErr.message, /too large/);
+
+  // mDNS response parser: PTR, SRV, TXT, A, plus public-IP rejection.
+  const encName = (name) => Buffer.concat([...name.split('.').map((l) => Buffer.concat([Buffer.from([l.length]), Buffer.from(l)])), Buffer.from([0])]);
+  const makeRec = (name, type, rdata) => {
+    const h = Buffer.alloc(10);
+    h.writeUInt16BE(type, 0); h.writeUInt16BE(1, 2); h.writeUInt32BE(120, 4); h.writeUInt16BE(rdata.length, 8);
+    return Buffer.concat([encName(name), h, rdata]);
+  };
+  const makeMdnsPacket = (ipBytes) => {
+    const hdr = Buffer.alloc(12);
+    hdr.writeUInt16BE(4, 6); // ANCOUNT = 4
+    const inst = 'Bedroom-TV._googlecast._tcp.local';
+    const target = 'bedroom-tv.local';
+    const srvData = Buffer.concat([Buffer.from([0, 0, 0, 0, 0x1f, 0x49]), encName(target)]); // port 8009
+    const txtEntries = ['id=abc123', 'fn=Bedroom TV', 'md=Chromecast'].map((s) => Buffer.concat([Buffer.from([s.length]), Buffer.from(s)]));
+    return Buffer.concat([
+      hdr,
+      makeRec(cast.CAST_SERVICE, 12, encName(inst)),
+      makeRec(inst, 33, srvData),
+      makeRec(inst, 16, Buffer.concat(txtEntries)),
+      makeRec(target, 1, Buffer.from(ipBytes)),
+    ]);
+  };
+  const parsedCast = cast.parseMdnsResponse(makeMdnsPacket([192, 168, 1, 50]), '192.168.1.50');
+  assert.strictEqual(parsedCast.length, 1);
+  assert.deepStrictEqual(parsedCast[0], {
+    id: 'cast:abc123',
+    kind: 'cast',
+    name: 'Bedroom TV',
+    manufacturer: 'Google Cast',
+    model: 'Chromecast',
+    host: '192.168.1.50',
+    port: 8009,
+    renderingControl: true,
+  });
+  assert.deepStrictEqual(cast.parseMdnsResponse(makeMdnsPacket([8, 8, 8, 8]), '8.8.8.8'), [], 'rejects public Cast IP');
+
+  // Mock CastV2 TLS socket.
+  const castSent = [];
+  let castClosed = false;
+  let castVolume = 0.4;
+  let castMuted = false;
+  let castPlayerState = 'IDLE';
+  let castTime = 0;
+  let castLoadedUri = '';
+  let failNextLoad = false;
+
+  const makeMockCastSocket = () => {
+    const s = new EventEmitter();
+    s.destroyed = false;
+    s.destroy = () => { s.destroyed = true; castClosed = true; };
+    const reply = (src, ns, payload) => process.nextTick(() => {
+      if (!s.destroyed) s.emit('data', cast.frameMessage({ sourceId: src, destinationId: 'sender-0', namespace: ns, payloadUtf8: JSON.stringify(payload) }));
+    });
+    const inReader = new cast.FrameReader((m) => {
+      const payload = JSON.parse(m.payloadUtf8 || '{}');
+      castSent.push({ dest: m.destinationId, ns: m.namespace, payload });
+      if (m.namespace === cast.NS_HEARTBEAT && payload.type === 'PING') return reply('receiver-0', cast.NS_HEARTBEAT, { type: 'PONG' });
+      if (m.namespace === cast.NS_RECEIVER && payload.type === 'GET_STATUS') {
+        return reply('receiver-0', cast.NS_RECEIVER, {
+          type: 'RECEIVER_STATUS',
+          requestId: payload.requestId,
+          status: { applications: [], volume: { level: castVolume, muted: castMuted } },
+        });
+      }
+      if (m.namespace === cast.NS_RECEIVER && payload.type === 'LAUNCH') {
+        return reply('receiver-0', cast.NS_RECEIVER, {
+          type: 'RECEIVER_STATUS',
+          requestId: payload.requestId,
+          status: { applications: [{ appId: cast.DEFAULT_MEDIA_RECEIVER, sessionId: 'sess-1', transportId: 'app-1' }], volume: { level: castVolume, muted: castMuted } },
+        });
+      }
+      if (m.namespace === cast.NS_RECEIVER && payload.type === 'SET_VOLUME') {
+        if (typeof payload.volume.level === 'number') castVolume = payload.volume.level;
+        if (typeof payload.volume.muted === 'boolean') castMuted = payload.volume.muted;
+        return reply('receiver-0', cast.NS_RECEIVER, { type: 'RECEIVER_STATUS', requestId: payload.requestId, status: { volume: { level: castVolume, muted: castMuted } } });
+      }
+      if (m.namespace === cast.NS_MEDIA && payload.type === 'LOAD') {
+        if (failNextLoad) {
+          failNextLoad = false;
+          return reply('app-1', cast.NS_MEDIA, { type: 'LOAD_FAILED', requestId: payload.requestId, reason: 'UNSUPPORTED_CODEC' });
+        }
+        castLoadedUri = payload.media.contentId;
+        castPlayerState = 'PLAYING';
+        return reply('app-1', cast.NS_MEDIA, {
+          type: 'MEDIA_STATUS',
+          requestId: payload.requestId,
+          status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: 0, media: { contentId: castLoadedUri, duration: 300 } }],
+        });
+      }
+      if (m.namespace === cast.NS_MEDIA && payload.type === 'PAUSE') {
+        castPlayerState = 'PAUSED';
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime }] });
+      }
+      if (m.namespace === cast.NS_MEDIA && payload.type === 'PLAY') {
+        castPlayerState = 'PLAYING';
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime }] });
+      }
+      if (m.namespace === cast.NS_MEDIA && payload.type === 'SEEK') {
+        castTime = payload.currentTime;
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime }] });
+      }
+      if (m.namespace === cast.NS_MEDIA && payload.type === 'STOP') {
+        castPlayerState = 'IDLE';
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: 0 }] });
+      }
+      if (m.namespace === cast.NS_MEDIA && payload.type === 'GET_STATUS') {
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime, media: { contentId: castLoadedUri, duration: 300 } }] });
+      }
+    }, (e) => { throw e; });
+    s.write = (buf) => inReader.push(buf);
+    process.nextTick(() => {
+      s.emit('secureConnect');
+      reply('receiver-0', cast.NS_HEARTBEAT, { type: 'PING' }); // verify sender answers PING with PONG
+    });
+    return s;
+  };
+
+  // End-to-end app test with Google Cast device.
+  const tmpCastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cast-tv-gcast-'));
+  const castFile = path.join(tmpCastDir, 'clip.mp4');
+  fs.writeFileSync(castFile, 'cast-bytes-0123456789');
+  const hc = makeCtx({ picked: [castFile] });
+  const castApp = start(hc.ctx, {
+    mediaServer: new MediaServer({ bind: '127.0.0.1' }),
+    discover: async () => [],
+    discoverCast: async () => [{ id: 'cast:abc123', kind: 'cast', name: 'Bedroom TV', manufacturer: 'Google Cast', model: 'Chromecast', host: '127.0.0.1', port: 8009, renderingControl: true }],
+    createClient: (dev) => new cast.CastClient(dev, { connect: makeMockCastSocket, heartbeatMs: 60000 }),
+  });
+  try {
+    await hc.call('scan');
+    assert.strictEqual(castApp._debug().devices.length, 1);
+    assert.match(hc.draw()[1].rows.find((r) => r.label === 'Bedroom TV').value, /Google Cast/);
+
+    failNextLoad = true;
+    await assert.rejects(() => hc.call('pickFile'), /UNSUPPORTED_CODEC/);
+
+    await hc.call('pickFile');
+    assert.ok(castLoadedUri.startsWith('http://127.0.0.1:'));
+    const fetched = await httpGet(castLoadedUri, { headers: { Range: 'bytes=0-9' } });
+    assert.strictEqual(fetched.status, 206);
+    assert.strictEqual(fetched.body.toString(), 'cast-bytes');
+    assert.ok(castSent.some((x) => x.ns === cast.NS_HEARTBEAT && x.payload.type === 'PONG'), 'answered Cast PING with PONG');
+
+    await hc.call('toggle');
+    assert.strictEqual(castPlayerState, 'PAUSED');
+    await hc.call('toggle');
+    assert.strictEqual(castPlayerState, 'PLAYING');
+    await hc.call('seek', { value: 90 });
+    assert.strictEqual(castTime, 90);
+    await hc.call('volume', { value: 75 });
+    assert.strictEqual(Math.round(castVolume * 100), 75);
+    await hc.call('mute', { value: true });
+    assert.strictEqual(castMuted, true);
+
+    const stopUri = castLoadedUri;
+    await hc.call('stop');
+    assert.strictEqual(castPlayerState, 'IDLE');
+    assert.strictEqual(castClosed, true, 'Cast TLS socket closed on Stop');
+    await assert.rejects(() => httpGet(stopUri), 'media server stopped on Cast Stop');
+
+    await hc.stop();
+  } finally {
+    fs.rmSync(tmpCastDir, { recursive: true, force: true });
   }
 
   console.log('cast-tv: ok');

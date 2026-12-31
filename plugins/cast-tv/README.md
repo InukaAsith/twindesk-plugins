@@ -1,19 +1,18 @@
 # Cast to TV
 
-**Cast local videos, audio files, or direct media URLs to DLNA smart TVs and speakers on your local network — no TV app needed.**
+**Cast local videos, audio files, or direct media URLs to Google Cast and DLNA smart TVs and speakers on your local network — no TV app needed.**
 
 ## What you get
 
-- **No app on the TV.** Finds DLNA / UPnP MediaRenderer devices on your Wi-Fi via one-shot SSDP discovery.
+- **No app on the TV.** Finds **DLNA / UPnP** renderers (SSDP) and **Google Cast** devices (`_googlecast._tcp` mDNS + CastV2 Default Media Receiver) on your Wi-Fi.
 - **Native playback.** Serves the file you pick over a local HTTP Range server (seeking supported) behind a random per-cast token that is revoked as soon as you stop.
 - **Direct URLs too.** Paste an `http://` or `https://` media URL and cast it directly.
 - **Playback and volume controls.** Play, pause, stop, −15 s / +30 s, seek slider, volume, and mute right in TwinDesk.
 - **Zero idle cost.** Pure Node built-ins (no npm packages). Nothing runs on the network until you press **Find TVs** or **Cast**.
 
-## Limitations (v0.1.0)
+## Limitations (v0.2.0)
 
-- **DLNA first:** Google Cast (`_googlecast._tcp` / CastV2) is planned for the next slice.
-- **No transcoding:** TVs decode the stream natively, so playback depends on formats your TV supports (H.264/AAC MP4 works on nearly every TV).
+- **No transcoding:** TVs decode the stream natively, so playback depends on formats your TV supports (H.264/AAC MP4 works on nearly every TV; some MKV/AC-3/DTS files won't play on Chromecast).
 - **Desktop only:** TwinDesk plugins run on macOS, Windows, and Linux.
 
 ## Try it in TwinDesk

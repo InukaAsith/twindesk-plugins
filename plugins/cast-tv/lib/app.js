@@ -6,6 +6,7 @@
 
 const path = require('path');
 const { discover } = require('./ssdp.js');
+const { discoverCast, CastClient } = require('./cast.js');
 const { DlnaClient, formatTime, validateMediaUrl } = require('./dlna.js');
 const { MediaServer, mimeFor } = require('./media-server.js');
 
@@ -25,7 +26,8 @@ function guessTitle(rawUrl) {
 
 function start(ctx, deps = {}) {
   const runDiscover = deps.discover || discover;
-  const createClient = deps.createClient || ((device) => new DlnaClient(device));
+  const runDiscoverCast = deps.discoverCast || discoverCast;
+  const createClient = deps.createClient || ((device) => (device.kind === 'cast' ? new CastClient(device) : new DlnaClient(device)));
   const mediaServer = deps.mediaServer || new MediaServer();
 
   const devices = new Map(); // id -> device
@@ -93,23 +95,23 @@ function start(ctx, deps = {}) {
   async function findTvs() {
     if (scanning) return;
     scanning = true;
-    setNote('Looking for DLNA TVs on your network…');
+    setNote('Looking for DLNA and Google Cast TVs on your network…');
     scanAbort = new AbortController();
     const waitSec = Math.max(1, Math.min(8, Number(ctx.settings().timeout) || 3));
+    const onDevice = (d) => {
+      devices.set(d.id, d);
+      if (!selectedId) selectedId = d.id;
+      refresh();
+    };
     try {
-      const found = await runDiscover({
-        timeoutMs: waitSec * 1000,
-        signal: scanAbort.signal,
-        onDevice: (d) => {
-          devices.set(d.id, d);
-          if (!selectedId) selectedId = d.id;
-          refresh();
-        },
-      });
-      for (const d of found) devices.set(d.id, d);
+      const [dlnaFound, castFound] = await Promise.all([
+        runDiscover({ timeoutMs: waitSec * 1000, signal: scanAbort.signal, onDevice }),
+        runDiscoverCast({ timeoutMs: waitSec * 1000, signal: scanAbort.signal, onDevice }),
+      ]);
+      for (const d of [...dlnaFound, ...castFound]) devices.set(d.id, d);
       if (!selectedId && devices.size) selectedId = devices.keys().next().value;
       if (devices.size) setNote(`Found ${devices.size} ${devices.size === 1 ? 'TV' : 'TVs'}.`, 'good');
-      else setNote('No DLNA TVs answered. Make sure the TV is on the same Wi-Fi network.', 'warn');
+      else setNote('No DLNA or Google Cast TVs answered. Make sure the TV is on the same Wi-Fi network.', 'warn');
     } catch (e) {
       setNote(e.message || 'Discovery failed.', 'bad');
     } finally {
@@ -146,15 +148,18 @@ function start(ctx, deps = {}) {
     }
 
     const client = createClient(dev);
-    const oldToken = active ? active.token : '';
+    const prev = active;
+    const oldToken = prev ? prev.token : '';
     try {
       await client.load({ uri, title, mime });
     } catch (e) {
+      if (typeof client.close === 'function') client.close();
       if (token) mediaServer.revoke(token);
       if (!mediaServer.entries || mediaServer.entries.size === 0) await mediaServer.stop().catch(() => {});
       throw e;
     }
 
+    if (prev && prev.client && typeof prev.client.close === 'function') prev.client.close();
     if (oldToken) mediaServer.revoke(oldToken);
     let volume = 50;
     let muted = false;
@@ -186,6 +191,7 @@ function start(ctx, deps = {}) {
     stopPolling();
     active = null;
     try { await cur.client.stop(); } catch (_) { /* TV may already be off */ }
+    if (typeof cur.client.close === 'function') cur.client.close();
     if (cur.token) mediaServer.revoke(cur.token);
     await mediaServer.stop().catch(() => {});
     setNote('Stopped.');
@@ -275,6 +281,7 @@ function start(ctx, deps = {}) {
     stopLookWatch();
     if (scanAbort) scanAbort.abort();
     await releaseActiveToken();
+    if (active && active.client && typeof active.client.close === 'function') active.client.close();
     active = null;
     await mediaServer.stop().catch(() => {});
   });
@@ -369,18 +376,18 @@ function start(ctx, deps = {}) {
       return {
         label: d.name,
         hint: meta,
-        value: isSelected ? 'Selected' : 'DLNA',
+        value: isSelected ? `Selected · ${d.kind === 'cast' ? 'Google Cast' : 'DLNA'}` : (d.kind === 'cast' ? 'Google Cast' : 'DLNA'),
         kind: isSelected ? 'good' : '',
         buttons,
       };
     });
     cards.push({
       title: 'TVs on your network',
-      note: devList.length ? null : { kind: '', text: 'Press Find TVs to search for DLNA smart TVs and speakers.' },
+      note: devList.length ? null : { kind: '', text: 'Press Find TVs to search for DLNA and Google Cast TVs and speakers.' },
       rows: [
         {
-          label: scanning ? 'Searching…' : 'DLNA discovery',
-          hint: 'One-shot SSDP search on your local network',
+          label: scanning ? 'Searching…' : 'TV discovery',
+          hint: 'One-shot SSDP (DLNA) and mDNS (Google Cast) search',
           button: { label: scanning ? 'Searching…' : 'Find TVs', op: 'scan', primary: !devList.length },
         },
         ...deviceRows,
@@ -400,6 +407,7 @@ function start(ctx, deps = {}) {
       stopPolling();
       stopLookWatch();
       if (scanAbort) scanAbort.abort();
+      if (active && active.client && typeof active.client.close === 'function') active.client.close();
       mediaServer.stop().catch(() => {});
     },
     _debug: () => ({ devices: [...devices.values()], selectedId, active }),
