@@ -7,6 +7,9 @@ const fs = require('fs');
 const http = require('http');
 const os = require('os');
 const path = require('path');
+const { pipeline } = require('stream');
+
+const READ_CHUNK_BYTES = 1024 * 1024;
 
 const MIME = {
   '.mp4': 'video/mp4',
@@ -91,6 +94,8 @@ class MediaServer {
   async ensureStarted() {
     if (this.server) return this.port;
     const server = http.createServer((req, res) => this._handle(req, res));
+    server.keepAliveTimeout = 65000;
+    server.headersTimeout = 70000;
     await new Promise((resolve, reject) => {
       server.once('error', reject);
       server.listen(0, this.bind, () => {
@@ -131,6 +136,7 @@ class MediaServer {
     this.server = null;
     this.port = 0;
     if (!s) return;
+    if (typeof s.closeAllConnections === 'function') s.closeAllConnections();
     await new Promise((resolve) => s.close(() => resolve()));
   }
 
@@ -148,20 +154,23 @@ class MediaServer {
     const baseHeaders = {
       'Content-Type': entry.mime,
       'Accept-Ranges': 'bytes',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
       'transferMode.dlna.org': 'Streaming',
       'contentFeatures.dlna.org': 'DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000',
     };
+    const streamRange = (opts) => pipeline(fs.createReadStream(entry.path, { highWaterMark: READ_CHUNK_BYTES, ...opts }), res, () => {});
     const rangeHeader = req.headers.range;
     if (!rangeHeader) {
       res.writeHead(200, { ...baseHeaders, 'Content-Length': entry.size });
       if (req.method === 'HEAD') return res.end();
-      return fs.createReadStream(entry.path).on('error', () => res.destroy()).pipe(res);
+      return streamRange({});
     }
     const range = parseRange(rangeHeader, entry.size);
     if (!range) {
       res.writeHead(200, { ...baseHeaders, 'Content-Length': entry.size });
       if (req.method === 'HEAD') return res.end();
-      return fs.createReadStream(entry.path).on('error', () => res.destroy()).pipe(res);
+      return streamRange({});
     }
     if (range.invalid) {
       res.writeHead(416, { ...baseHeaders, 'Content-Range': `bytes */${entry.size}` });
@@ -173,9 +182,7 @@ class MediaServer {
       'Content-Length': range.end - range.start + 1,
     });
     if (req.method === 'HEAD') return res.end();
-    fs.createReadStream(entry.path, { start: range.start, end: range.end })
-      .on('error', () => res.destroy())
-      .pipe(res);
+    return streamRange({ start: range.start, end: range.end });
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "id": "cast-tv",
   "name": "Cast to TV",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Cast local video and audio files or direct media URLs to Google Cast and DLNA smart TVs and speakers on your local network, with playback and volume controls.",
   "author": "hardiksethi22",
   "license": "GPL-3.0",

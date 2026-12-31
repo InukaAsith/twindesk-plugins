@@ -13,7 +13,7 @@ const { MediaServer, mimeFor } = require('./media-server.js');
 
 const MAC_LOCAL_NET_URL = 'x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork';
 
-const POLL_MS = 2000;
+const POLL_MS = 5000;
 const LOOK_MS = 15000;
 const ACTIVE_STATES = new Set(['PLAYING', 'PAUSED_PLAYBACK', 'TRANSITIONING']);
 
@@ -49,6 +49,7 @@ function start(ctx, deps = {}) {
   let noteKind = '';
   let active = null; // { device, client, token, title, uri, state, position, duration, volume, muted }
   let pollStop = null;
+  let polling = false;
   let lookStop = null;
   let lookedAt = 0;
   let stopped = false;
@@ -70,7 +71,9 @@ function start(ctx, deps = {}) {
     pollStop = ctx.every(POLL_MS, async () => {
       if (!active || stopped) return stopPolling();
       if (lookedAt && Date.now() - lookedAt > LOOK_MS) return stopPolling();
+      if (polling) return;
       const cur = active;
+      polling = true;
       try {
         const [tr, pos] = await Promise.all([
           cur.client.transportInfo(),
@@ -88,6 +91,8 @@ function start(ctx, deps = {}) {
           noteKind = 'warn';
           refresh();
         }
+      } finally {
+        polling = false;
       }
     });
   };
