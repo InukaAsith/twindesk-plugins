@@ -263,7 +263,7 @@ function localIpv4s() {
   return out;
 }
 
-function discoverCast({ timeoutMs = 2500, addr = MDNS_ADDR, port = MDNS_PORT, nets = localIpv4s, onDevice = () => {}, signal } = {}) {
+function discoverCast({ timeoutMs = 2500, addr = MDNS_ADDR, port = MDNS_PORT, nets = localIpv4s, onDevice = () => {}, log = () => {}, signal } = {}) {
   return new Promise((resolve) => {
     const found = new Map();
     const sockets = [];
@@ -294,12 +294,12 @@ function discoverCast({ timeoutMs = 2500, addr = MDNS_ADDR, port = MDNS_PORT, ne
     const query = buildPtrQuery(CAST_SERVICE);
     const openListener = (bindPort) => {
       const s = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-      s.on('error', () => {});
+      s.on('error', (e) => log(`mdns listen ${bindPort}: ${e.code || e.message}`));
       s.on('message', onPacket);
       s.bind(bindPort, '0.0.0.0', () => {
         if (closed) return;
         if (bindPort === MDNS_PORT && addr === MDNS_ADDR) {
-          for (const ip of ifaces) try { s.addMembership(MDNS_ADDR, ip); } catch (_) { /* ignore */ }
+          for (const ip of ifaces) try { s.addMembership(MDNS_ADDR, ip); } catch (e) { log(`mdns join ${ip}: ${e.code || e.message}`); }
         }
       });
       sockets.push(s);
@@ -310,14 +310,16 @@ function discoverCast({ timeoutMs = 2500, addr = MDNS_ADDR, port = MDNS_PORT, ne
     const targets = ifaces.length ? ifaces : [''];
     for (const ip of targets) {
       const q = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-      q.on('error', () => {});
+      q.on('error', (e) => log(`mdns query ${ip || 'any'}: ${e.code || e.message}`));
       q.on('message', onPacket);
       q.bind(0, ip || '0.0.0.0', () => {
         if (closed) return;
         try {
           if (ip && addr === MDNS_ADDR) q.setMulticastInterface(ip);
-          q.send(query, port, addr);
-        } catch (_) { /* ignore */ }
+          q.send(query, port, addr, (e) => {
+            if (e) log(`mdns send ${ip || 'any'} -> ${addr}:${port}: ${e.code || e.message}`);
+          });
+        } catch (e) { log(`mdns send ${ip || 'any'}: ${e.code || e.message}`); }
       });
       sockets.push(q);
     }

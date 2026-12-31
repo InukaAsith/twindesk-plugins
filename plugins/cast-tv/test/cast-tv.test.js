@@ -443,6 +443,11 @@ async function run() {
     assert.strictEqual(castApp._debug().devices.length, 1);
     assert.match(hc.draw()[1].rows.find((r) => r.label === 'Bedroom TV').value, /Google Cast/);
 
+    await assert.rejects(() => hc.call('addCast', { host: '8.8.8.8' }), /local TV IPv4/);
+    await hc.call('addCast', { host: '127.0.0.1:8009' });
+    assert.strictEqual(castApp._debug().selectedId, 'cast:127.0.0.1:8009');
+    await hc.call('select', { id: 'cast:abc123' });
+
     failNextLoad = true;
     await assert.rejects(() => hc.call('pickFile'), /UNSUPPORTED_CODEC/);
 

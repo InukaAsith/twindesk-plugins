@@ -5,8 +5,8 @@
 'use strict';
 
 const path = require('path');
-const { discover } = require('./ssdp.js');
-const { discoverCast, CastClient } = require('./cast.js');
+const { discover, isPrivateOrLocalIpv4 } = require('./ssdp.js');
+const { discoverCast, CastClient, CAST_PORT } = require('./cast.js');
 const { DlnaClient, formatTime, validateMediaUrl } = require('./dlna.js');
 const { MediaServer, mimeFor } = require('./media-server.js');
 
@@ -34,6 +34,7 @@ function start(ctx, deps = {}) {
   let selectedId = '';
   let pickedFile = '';
   let mediaUrl = '';
+  let manualHost = '';
   let scanning = false;
   let scanAbort = null;
   let note = '';
@@ -44,6 +45,7 @@ function start(ctx, deps = {}) {
   let lookedAt = 0;
   let stopped = false;
 
+  const log = typeof ctx.log === 'function' ? (...a) => ctx.log(...a) : () => {};
   const refresh = () => { if (!stopped) ctx.ui.refresh(); };
   const setNote = (text, kind = '') => { note = text; noteKind = kind; refresh(); };
 
@@ -98,6 +100,8 @@ function start(ctx, deps = {}) {
     setNote('Looking for DLNA and Google Cast TVs on your network…');
     scanAbort = new AbortController();
     const waitSec = Math.max(1, Math.min(8, Number(ctx.settings().timeout) || 3));
+    const errs = [];
+    const onErr = (msg) => { errs.push(msg); log(msg); };
     const onDevice = (d) => {
       devices.set(d.id, d);
       if (!selectedId) selectedId = d.id;
@@ -105,13 +109,15 @@ function start(ctx, deps = {}) {
     };
     try {
       const [dlnaFound, castFound] = await Promise.all([
-        runDiscover({ timeoutMs: waitSec * 1000, signal: scanAbort.signal, onDevice }),
-        runDiscoverCast({ timeoutMs: waitSec * 1000, signal: scanAbort.signal, onDevice }),
+        runDiscover({ timeoutMs: waitSec * 1000, signal: scanAbort.signal, onDevice, log: onErr }),
+        runDiscoverCast({ timeoutMs: waitSec * 1000, signal: scanAbort.signal, onDevice, log: onErr }),
       ]);
       for (const d of [...dlnaFound, ...castFound]) devices.set(d.id, d);
+      log(`scan done: dlna=${dlnaFound.length} cast=${castFound.length}${errs.length ? ` errs=${errs.length}` : ''}`);
       if (!selectedId && devices.size) selectedId = devices.keys().next().value;
       if (devices.size) setNote(`Found ${devices.size} ${devices.size === 1 ? 'TV' : 'TVs'}.`, 'good');
-      else setNote('No DLNA or Google Cast TVs answered. Make sure the TV is on the same Wi-Fi network.', 'warn');
+      else if (errs.some((m) => /EHOSTUNREACH|EPERM|EACCES/.test(m))) setNote('Local network multicast was blocked for TwinDesk. Allow TwinDesk in System Settings › Local Network, or add the TV by IP below.', 'warn');
+      else setNote('No DLNA or Google Cast TVs answered. Make sure the TV is on the same Wi-Fi network, or add a Google Cast TV by IP below.', 'warn');
     } catch (e) {
       setNote(e.message || 'Discovery failed.', 'bad');
     } finally {
@@ -203,6 +209,38 @@ function start(ctx, deps = {}) {
   };
 
   ctx.handle('scan', findTvs);
+  ctx.handle('setManualHost', (args) => {
+    manualHost = String((args && args.value) || '').trim();
+    refresh();
+  });
+  ctx.handle('addCast', async (args) => {
+    const raw = String((args && args.host) || manualHost || '').trim();
+    const m = /^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{1,5}))?$/.exec(raw);
+    if (!m || !isPrivateOrLocalIpv4(m[1])) throw new Error('Enter a local TV IPv4 address (for example 192.168.1.50).');
+    const host = m[1];
+    const port = m[2] ? Number(m[2]) : CAST_PORT;
+    if (port < 1 || port > 65535) throw new Error('Enter a valid port between 1 and 65535.');
+    const dev = {
+      id: `cast:${host}:${port}`,
+      kind: 'cast',
+      name: `Google Cast (${host})`,
+      manufacturer: 'Google Cast',
+      model: '',
+      host,
+      port,
+      renderingControl: true,
+    };
+    const probe = createClient(dev);
+    try {
+      await probe.volume();
+    } finally {
+      if (typeof probe.close === 'function') probe.close();
+    }
+    manualHost = raw;
+    devices.set(dev.id, dev);
+    selectedId = dev.id;
+    setNote(`Connected to ${dev.name}.`, 'good');
+  });
   ctx.handle('select', (args) => {
     const dev = targetDevice(args && args.id);
     setNote(`Selected ${dev.name}.`);
@@ -389,6 +427,12 @@ function start(ctx, deps = {}) {
           label: scanning ? 'Searching…' : 'TV discovery',
           hint: 'One-shot SSDP (DLNA) and mDNS (Google Cast) search',
           button: { label: scanning ? 'Searching…' : 'Find TVs', op: 'scan', primary: !devList.length },
+        },
+        {
+          label: 'Google Cast IP',
+          hint: 'Fallback if multicast discovery is blocked (default port 8009)',
+          input: { op: 'setManualHost', value: manualHost, placeholder: '192.168.1.50', max: 40 },
+          button: { label: 'Add TV', op: 'addCast' },
         },
         ...deviceRows,
         { setting: 'timeout' },

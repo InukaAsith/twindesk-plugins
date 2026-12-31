@@ -144,7 +144,7 @@ function localIpv4s() {
 }
 
 // One-shot SSDP M-SEARCH. Sends nothing outside the discovery window and closes its socket when done.
-function discover({ timeoutMs = 2500, addr = SSDP_ADDR, port = SSDP_PORT, nets = localIpv4s, fetch = fetchXml, onDevice = () => {}, signal } = {}) {
+function discover({ timeoutMs = 2500, addr = SSDP_ADDR, port = SSDP_PORT, nets = localIpv4s, fetch = fetchXml, onDevice = () => {}, log = () => {}, signal } = {}) {
   return new Promise((resolve) => {
     const found = new Map();
     const seenLoc = new Set();
@@ -170,7 +170,7 @@ function discover({ timeoutMs = 2500, addr = SSDP_ADDR, port = SSDP_PORT, nets =
     } catch (_) {
       return finish();
     }
-    sock.on('error', () => finish());
+    sock.on('error', (e) => { log(`ssdp: ${e.code || e.message}`); finish(); });
     sock.on('message', (buf) => {
       const h = parseHeaders(buf.toString('utf8'));
       const loc = h.location;
@@ -199,7 +199,7 @@ function discover({ timeoutMs = 2500, addr = SSDP_ADDR, port = SSDP_PORT, nets =
             `ST: ${st}`,
             '', '',
           ].join('\r\n'));
-          try { sock.send(msg, port, addr); } catch (_) { /* ignore interface errors */ }
+          try { sock.send(msg, port, addr, (e) => { if (e) log(`ssdp send ${iface || 'any'}: ${e.code || e.message}`); }); } catch (e) { log(`ssdp send ${iface || 'any'}: ${e.code || e.message}`); }
         }
       };
       const ifaces = nets();
