@@ -352,6 +352,7 @@ async function run() {
   let castVolume = 0.4;
   let castMuted = false;
   let castPlayerState = 'IDLE';
+  let castSessionId = 42;
   let castTime = 0;
   let castLoadedUri = '';
   let failNextLoad = false;
@@ -400,23 +401,26 @@ async function run() {
         });
       }
       if (m.namespace === cast.NS_MEDIA && payload.type === 'PAUSE') {
+        if (payload.mediaSessionId !== castSessionId) {
+          return reply('app-1', cast.NS_MEDIA, { type: 'INVALID_REQUEST', requestId: payload.requestId, reason: 'INVALID_MEDIA_SESSION_ID' });
+        }
         castPlayerState = 'PAUSED';
-        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime }] });
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: castSessionId, playerState: castPlayerState, currentTime: castTime }] });
       }
       if (m.namespace === cast.NS_MEDIA && payload.type === 'PLAY') {
         castPlayerState = 'PLAYING';
-        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime }] });
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: castSessionId, playerState: castPlayerState, currentTime: castTime }] });
       }
       if (m.namespace === cast.NS_MEDIA && payload.type === 'SEEK') {
         castTime = payload.currentTime;
-        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime }] });
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: castSessionId, playerState: castPlayerState, currentTime: castTime }] });
       }
       if (m.namespace === cast.NS_MEDIA && payload.type === 'STOP') {
         castPlayerState = 'IDLE';
-        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: 0 }] });
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: castSessionId, playerState: castPlayerState, currentTime: 0 }] });
       }
       if (m.namespace === cast.NS_MEDIA && payload.type === 'GET_STATUS') {
-        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: [{ mediaSessionId: 42, playerState: castPlayerState, currentTime: castTime, media: { contentId: castLoadedUri, duration: 300 } }] });
+        return reply('app-1', cast.NS_MEDIA, { type: 'MEDIA_STATUS', requestId: payload.requestId, status: castPlayerState === 'IDLE' ? [] : [{ mediaSessionId: castSessionId, playerState: castPlayerState, currentTime: castTime, media: { contentId: castLoadedUri, duration: 300 } }] });
       }
     }, (e) => { throw e; });
     s.write = (buf) => inReader.push(buf);
@@ -458,6 +462,8 @@ async function run() {
     assert.strictEqual(fetched.body.toString(), 'cast-bytes');
     assert.ok(castSent.some((x) => x.ns === cast.NS_HEARTBEAT && x.payload.type === 'PONG'), 'answered Cast PING with PONG');
 
+    // Stale mediaSessionId refreshes via GET_STATUS and retries once.
+    castSessionId = 99;
     await hc.call('toggle');
     assert.strictEqual(castPlayerState, 'PAUSED');
     await hc.call('toggle');

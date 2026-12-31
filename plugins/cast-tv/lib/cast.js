@@ -468,7 +468,12 @@ class CastClient {
 
   _noteMediaStatus(list) {
     const cur = list[0];
-    if (!cur) return;
+    if (!cur) {
+      this.mediaSessionId = null;
+      this.lastMedia.state = 'STOPPED';
+      this.lastMedia.position = 0;
+      return;
+    }
     if (cur.mediaSessionId != null) this.mediaSessionId = cur.mediaSessionId;
     this.lastMedia.state = mapPlayerState(cur.playerState);
     if (typeof cur.currentTime === 'number') this.lastMedia.position = Math.max(0, Math.floor(cur.currentTime));
@@ -505,6 +510,7 @@ class CastClient {
       app = lApps.find((a) => a.appId === DEFAULT_MEDIA_RECEIVER && a.transportId);
     }
     if (!app) throw new Error('Couldn’t launch the media receiver on the TV.');
+    if (app.transportId !== this.mediaTransportId) this.mediaSessionId = null;
     this.receiverSessionId = app.sessionId || '';
     this.mediaTransportId = app.transportId;
     if (!this.connectedTargets.has(this.mediaTransportId)) {
@@ -529,14 +535,22 @@ class CastClient {
     if (Array.isArray(res.status)) this._noteMediaStatus(res.status);
   }
 
-  async _mediaCmd(payload) {
+  async _mediaCmd(payload, retried = false) {
     await this._ensureReceiverApp();
     if (this.mediaSessionId == null) {
       const st = await this._request(this.mediaTransportId, NS_MEDIA, { type: 'GET_STATUS' });
       if (Array.isArray(st.status)) this._noteMediaStatus(st.status);
     }
-    if (this.mediaSessionId == null) throw new Error('Nothing is loaded on the TV.');
-    return this._request(this.mediaTransportId, NS_MEDIA, { ...payload, mediaSessionId: this.mediaSessionId });
+    if (this.mediaSessionId == null) throw new Error('Nothing is playing on the TV right now.');
+    try {
+      return await this._request(this.mediaTransportId, NS_MEDIA, { ...payload, mediaSessionId: this.mediaSessionId });
+    } catch (e) {
+      if (!retried && /INVALID_MEDIA_SESSION_ID/.test(e.message)) {
+        this.mediaSessionId = null;
+        return this._mediaCmd(payload, true);
+      }
+      throw e;
+    }
   }
 
   async play() { await this._mediaCmd({ type: 'PLAY' }); }
@@ -547,7 +561,11 @@ class CastClient {
     if (!this.sock || this.sock.destroyed) return;
     try {
       if (this.mediaTransportId && this.mediaSessionId != null) {
-        await this._request(this.mediaTransportId, NS_MEDIA, { type: 'STOP', mediaSessionId: this.mediaSessionId });
+        try {
+          await this._request(this.mediaTransportId, NS_MEDIA, { type: 'STOP', mediaSessionId: this.mediaSessionId });
+        } catch (e) {
+          if (!/INVALID_MEDIA_SESSION_ID/.test(e.message)) throw e;
+        }
       } else if (this.receiverSessionId) {
         await this._request(RECEIVER_ID, NS_RECEIVER, { type: 'STOP', sessionId: this.receiverSessionId });
       }
