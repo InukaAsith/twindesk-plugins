@@ -2227,9 +2227,14 @@ const HEAR = {
     if (tucked !== m.tucked) { tucked = m.tucked; if (!m.inside) go(home()); } // put away or back since it was fetched
     if (!m.inside) return;
     inside = true; clear(); face.watch(true); face.wake();
-    if (m.bar) { mode = ''; go('bar'); } else if (mode !== 'rest') go('rest');
+    if (m.card) { // all of it opens from the small card, or a pop-up does
+      go('peek'); if (gpages().includes(m.card.gp)) { gp = m.card.gp; go('peek'); }
+    } else if (m.bar) { mode = ''; go('bar'); } else if (mode !== 'rest') go('rest');
     for (const k of Object.keys(m.v || {})) { move.v[k] = m.v[k]; move.speed[k] = m.speed[k]; } // on from there
-    if (m.how === 'bar') { face.feel('happy', 900); if (L.peek) { look(); go('peek'); } else open(); } else if (m.how === 'wheel') point(); else if (m.how !== 'files') by(m.how);
+    if (m.how === 'bar') { face.feel('happy', 900); if (L.peek) { look(); go('peek'); } else open(); } else if (m.how === 'wheel') point(); else if (m.card && m.card.row && m.how) { // a line of it was clicked
+      const { row: id, news: which } = m.card.row;
+      if (which && unseen.has(which)) openNews(unseen.get(which)); else if (id.startsWith('d-')) { want = 'one'; wantId = id.slice(2); open('devices'); } else open(id === 'next' ? 'today' : id === 'rezume' ? 'rezume' : id.startsWith('g-') ? 'shelf' : '');
+    } else if (m.how && m.how !== 'files') by(m.how);
     // The pointer may have left in between, and nobody said so.
     const at2 = heard; setTimeout(() => { if (heard === at2 && inside && mode !== 'rest') leave(); }, 4000);
   },

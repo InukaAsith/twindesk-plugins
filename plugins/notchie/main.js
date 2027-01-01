@@ -57,8 +57,8 @@ exports.activate = (ctx) => {
   const shelf = new Shelf(path.join(ctx.dataDir(), 'shelf.json'));
   let up = false; // its page is there: as it starts it is told everything, so nothing before that but news
   const say = (m) => {
-    if (isle) isle.hear(m);
-    if (drawn) { if (NEEDS.has(m.t)) call(m); else if (page && page.up) page.win.send(m); } else if (win && (up || m.t === 'pop')) win.send(m);
+    if (isle && (m.t !== 'card' || (drawn && isle.cards() && !covered))) isle.hear(m);
+    if (drawn) { if (m.t === 'card' && isle.cards() && !covered) return; if (NEEDS.has(m.t)) call(m); else if (page && page.up) page.win.send(m); } else if (win && (up || m.t === 'pop')) win.send(m);
     if (m.t === 'shelf') sayInfo();
   };
   const tell = (e) => { ctx.log(e.message); say({ t: 'pop', pop: { kind: 'note', title: e.message } }); };
@@ -166,7 +166,7 @@ exports.activate = (ctx) => {
   let under = null; // the drawn one, a moment longer
   const suits = () => !!isle && !G.widget(s) && !material() && !['glass', 'dynamic', 'mica', 'acrylic'].includes(s.theme) && !(notch && style() === 'notch') && !(s.lyrics && s.restLyrics) && !wayland.kind;
   const isle = !ctx.window.draws ? null : new Island({
-    shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(),
+    shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
     fetch: () => fetch(), give: () => { fetch(); give(); },
     cursor: () => { try { return require('electron').screen.getCursorScreenPoint(); } catch (_) { return null; } },
     pixels: (url) => require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize({ width: 20, height: 20 }).toBitmap(),
@@ -198,7 +198,7 @@ exports.activate = (ctx) => {
   function give() {
     if (!drawn || !page || !page.up || !(isle.want || calls.length)) return;
     const p = page, old = win;
-    p.win.send({ t: 'take', how: isle.want, inside: isle.inside || isle.want === 'click', bar: isle.mode === 'bar', tucked: isle.tucked, ...isle.going2 });
+    p.win.send({ t: 'take', how: isle.want, inside: isle.inside || isle.want === 'click', bar: isle.mode === 'bar', tucked: isle.tucked, card: isle.onCard, ...isle.going2 });
     for (const m of calls) p.win.send(m);
     calls = []; page = null; drawn = false; up = true;
     win = p.win; frame = null; over = null; hadShape = null; cutTo = null;

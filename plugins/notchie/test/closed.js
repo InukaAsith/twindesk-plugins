@@ -49,6 +49,28 @@ const [W, H] = [588, 436];
   for (const style of ['island', 'notch', 'spot']) for (const place of places) for (const narrow of [true, false]) for (const clock of ['off', 'round', 'time', 'date']) for (const now of nows) await check({ style, narrow: narrow && !place.aside, clock, ...(place.aside ? { ...place } : { ...place, narrow }) }, now, 'looks');
   for (const face of ['none', 'cat']) for (const right of ['bars', 'pause', 'dots']) for (const now of nows) await check({ face, right }, now, 'sides');
   for (const more of [{ q: 0.66, k: 0.68 }, { wider: 180, taller: 140 }, { wider: 40, taller: 50 }]) for (const now of nows) await check(more, now, 'sizes');
+  // The small card: which pages it has, its size and where the cover and the face are, and every word on it.
+  const N = (id, app, title) => ({ kind: 'notify', id, app, title, text: 'Shall I wait for you at the station?' }), { Island } = require('../lib/island.js'), Card = require('../lib/card.js');
+  const going = [{ id: 'g', out: false, name: 'a.zip', to: 'Pixel', files: 1, part: 0.4, speed: 1, left: 25, stop: true }], phone = [{ id: 'p', phone: true, name: 'Pixel 9', battery: 62, charging: true, connected: true }], soon = [{ title: 'Stand-up', at: Date.now() + 25.2 * 60000, end: Date.now() + 55 * 60000 }, { title: 'b', at: 0 }];
+  const cards = [{}, { glance: soon }, { glance: [{ title: 'Milk', at: 0, task: true }] }, { pops: [N('a', 'WhatsApp', 'Ada')] }, { pops: [N('a', 'Mail', 'Ada'), N('b', 'Calendar', 'Dinner')], music: SONG }, { music: SONG }, { music: { ...SONG, art: '', playing: false } }, { focus: { kind: 'focus', left: 600000, whole: 1500000, running: false } }, { focus: { kind: 'watch', left: 65000, whole: 0, running: false } }, { going }, { going, devices: phone, offer: { title: 'Read', app: 'Chrome' } }];
+  let c2 = 0;
+  for (const look of [{}, { hours: '12' }, { face: 'none' }, { private: true }, { cardLive: false, cardNews: false }]) for (const now of cards) {
+    const L = { ...LOOK, cardNews: true, cardLive: true, ...look }, msgs = [{ t: 'rezume', offer: now.offer || null }, { t: 'devices', devices: now.devices || [], came: ['p'] }, { t: 'glance', list: now.glance || [] }, { t: 'shelf', count: 0, items: [] }, { t: 'focus', focus: now.focus || null }, { t: 'going', going: now.going || [] }, { t: 'look', look: L }, { t: 'music', music: now.music || null, places: [], on: '', level: null }];
+    await say(...msgs);
+    const i = new Island({ size: () => ({ w: W, h: H }), cursor: () => null, ...Object.fromEntries(['shape', 'away', 'told', 'fetch', 'give', 'unplay', 'move', 'play', 'glance', 'look'].map((k) => [k, () => {}])) });
+    for (const m of msgs) i.hear(m);
+    for (const p of now.pops || []) i.hear({ t: 'pop', pop: p });
+    i.open({ draw() {}, image() {} }, { w: W, h: H }); i.inside = true; i.card();
+    const count = await page.evaluate((pops) => { unseen.clear(); for (const p of pops) unseen.set(p.id, p); newsLeft(); mode = 'rest'; inside = true; go('peek'); return gpages().length; }, now.pops || []);
+    for (let k = 0; k < count; k++) {
+      const theirs = await page.evaluate((k2) => { gp = gpages()[k2]; go('peek'); drawGlance(); const s = cardSize(), on = document.getElementById(`gp-${gp}`), words = []; const walk = (n) => { if (n.nodeType === 3) { if (n.data.trim()) words.push(n.data); } else if (n.id !== 'g-hello') n.childNodes.forEach(walk); }; walk(on); return { gp, pages: gpages(), size: s, spots: spots('peek', s[0], s[1]), words }; }, k);
+      i.gp = theirs.gp; i.go('peek');
+      const s = i.size('peek'), words = Card.page(i, i.gp, s[0], s[1], { icon: () => ({}), picture: () => ({}), at: 0, hover: '', bg: '' }).items.flatMap((x) => (x.in && x.seen === undefined ? x.in : [x])).filter((x) => x.text).map((x) => x.text), drop = (o) => { if (!o.spots[0][3]) o.spots[0].length = 0; o.words.sort(); return JSON.parse(JSON.stringify(o, (_k, v) => (typeof v === 'number' ? Math.round(v * 1e3) / 1e3 : v))); };
+      assert.deepStrictEqual(drop({ gp: i.gp, pages: Card.pages(i), size: s, spots: i.spots('peek', s[0], s[1]), words }), drop(theirs), `a card: ${JSON.stringify(look)} ${Object.keys(now)}`);
+      c2++;
+    }
+    i.close();
+  }
   // eslint-disable-next-line no-undef
   assert.strictEqual(await page.evaluate(() => APPS.map(String).join('\n')), APPS.map(String).join('\n'), 'the signs');
   // Fetched while it was put away, and taken over as it comes back: it is back. And the other way round.
@@ -63,5 +85,5 @@ const [W, H] = [588, 436];
   assert.deepStrictEqual(errors, []);
   if (process.env.SHOTS) fs.mkdirSync(process.env.SHOTS, { recursive: true });
   await b.close();
-  console.log(`closed: ${n} looks the same with the page and without`);
+  console.log(`closed: ${n} looks and ${c2} small cards the same with the page and without`);
 })().catch((e) => { console.error(e.message.slice(0, 1500)); process.exit(1); });

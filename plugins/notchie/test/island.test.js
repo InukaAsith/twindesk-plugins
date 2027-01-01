@@ -9,13 +9,13 @@ const fs = require('fs');
 const path = require('path');
 const { Island } = require('../lib/island.js');
 
-const LOOK = { style: 'island', narrow: true, place: 'top', moves: false, k: 1, aside: false, mid: 0, flat: {}, back: '', q: 1, under: 0, theme: 'black', paint: { colour: '#202020', clear: 0 }, accent: '#7cc4ff', motion: 'none', open: 'click', peek: 'hover', wait: 200, edge: 100, waves: true, face: 'notchie', looks: true, blink: false, sleep: false, acts: false, shift: false, dance: 'off', frames: 'smooth', saver: true, away: false, right: 'bars', titles: true, private: false, tuck: true, clock: 'off', hours: '24', wider: 100, taller: 100, calm: false, tucked: false, wear: [], live: false, pending: true };
+const LOOK = { style: 'island', narrow: true, place: 'top', moves: false, k: 1, aside: false, mid: 0, flat: {}, back: '', q: 1, under: 0, theme: 'black', paint: { colour: '#202020', clear: 0 }, accent: '#7cc4ff', motion: 'none', open: 'click', peek: 'hover', wait: 200, edge: 100, waves: true, face: 'notchie', looks: true, blink: false, sleep: false, acts: false, shift: false, dance: 'off', frames: 'smooth', saver: true, away: false, right: 'bars', titles: true, private: false, tuck: true, clock: 'off', hours: '24', wider: 100, taller: 100, calm: false, tucked: false, wear: [], live: false, pending: true, tabs: ['music'], cardNews: true, cardLive: true, wheel: true };
 const SONG = { title: 'Morning light', playing: true, art: '' };
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const mid = { x: 294, y: 20 };
 function one(look = {}) {
   const did = [], win = { last: null, images: {}, draw(l) { this.last = l; }, image(n, d) { this.images[n] = d; } };
-  const i = new Island(Object.fromEntries([['size', () => ({ w: 588, h: 436 })], ['cursor', () => i.cursor], ...['shape', 'away', 'told', 'fetch', 'give', 'unplay', 'move'].map((k) => [k, (...a) => did.push([k, ...a])])]));
+  const i = new Island(Object.fromEntries([['size', () => ({ w: 588, h: 436 })], ['cursor', () => i.cursor], ...['shape', 'away', 'told', 'fetch', 'give', 'unplay', 'move', 'play', 'skip', 'glance', 'look'].map((k) => [k, (...a) => did.push([k, ...a])])]));
   i.hear({ t: 'look', look: { ...LOOK, ...look } });
   i.open(win, { w: 588, h: 436 });
   const all = (l = win.last) => l.flatMap((x) => [x, ...(x.in ? all(x.in) : []), ...(x.reel ? x.reel.flatMap(all) : [])]);
@@ -56,21 +56,17 @@ test('a song, the time, the timer, a file on its way, what waits unread', async 
   o.end();
 });
 
-test('the pointer: the page is fetched as it comes, and asked as something is to open', async () => {
-  const o = one();
+test('the pointer, without the small card: the page is fetched as it comes, and asked as all of it is to open', async () => {
+  const o = one({ peek: '', open: 'hover', wait: 90 });
   await wait(30);
   o.i.on({ type: 'enter', ...mid });
   assert.deepStrictEqual(o.names().filter((x) => x !== 'shape'), ['fetch']);
   o.i.on({ type: 'leave' }); await wait(130);
   assert.ok(!o.names().includes('give'), 'only passed by');
   o.i.on({ type: 'move', ...mid }); await wait(130);
-  assert.ok(o.names().includes('give')); assert.strictEqual(o.i.want, 'hover'); assert.ok(o.i.move.to.w > 200, 'it grows already');
+  assert.ok(o.names().includes('give')); assert.strictEqual(o.i.want, 'hover'); assert.ok(o.i.move.to.w > 400, 'it grows already');
   o.i.on({ type: 'leave' }); await wait(30);
   assert.strictEqual(o.i.want, ''); assert.strictEqual(o.i.move.to.w, 60, 'and goes back');
-  o.i.on({ type: 'down', button: 0, ...mid }); o.i.on({ type: 'up', button: 0, ...mid });
-  assert.strictEqual(o.i.want, 'click');
-  o.i.on({ type: 'leave' });
-  assert.strictEqual(o.i.want, 'click', 'a click counts');
   o.end();
   const p = one({ peek: '', open: 'hold' });
   p.i.on({ type: 'down', button: 0, ...mid }); p.i.on({ type: 'up', button: 0, ...mid });
@@ -78,6 +74,72 @@ test('the pointer: the page is fetched as it comes, and asked as something is to
   p.i.on({ type: 'down', button: 0, ...mid }); await wait(240);
   assert.strictEqual(p.i.want, 'hold');
   p.end();
+});
+
+// A place on the card, from its own left top corner.
+const on = (o, x, y) => { const [l, t] = o.i.corner(o.i.v.w, o.i.v.h); return { x: l + x, y: t + y }; };
+const click = (o, x, y, button = 0) => { o.i.on({ type: 'move', ...on(o, x, y) }); o.i.on({ type: 'down', button, ...on(o, x, y) }); o.i.on({ type: 'up', button, ...on(o, x, y) }); };
+
+test('the small card: no page for it; a click on it opens all of it', async () => {
+  const o = one();
+  await wait(30);
+  o.i.on({ type: 'enter', ...mid }); await wait(150);
+  assert.strictEqual(o.i.mode, 'peek'); assert.ok(o.names().includes('glance')); assert.ok(!o.names().includes('fetch') && !o.names().includes('give'));
+  assert.match(o.texts()[0], /^\d\d:\d\d$/); assert.deepStrictEqual([o.i.move.to.w, o.i.move.to.h], [206, 72]);
+  o.i.hear({ t: 'glance', list: [{ title: 'Dinner', at: Date.now() + 10 * 60000 }, { title: 'b' }] }); await wait(30);
+  assert.ok(o.texts().includes('Dinner') && o.texts().includes('In 10 min, 1 more today')); assert.deepStrictEqual([o.i.move.to.w, o.i.move.to.h], [270, 122]);
+  o.i.on({ type: 'leave' }); await wait(230);
+  assert.strictEqual(o.i.mode, 'rest'); assert.ok(!o.names().includes('fetch'), 'looked at and left: still no page');
+  o.i.on({ type: 'enter', ...mid }); await wait(150);
+  click(o, 100, 20);
+  assert.deepStrictEqual([o.i.want, o.i.onCard], ['click', { gp: 'home', row: null }]); assert.ok(o.names().includes('fetch') && o.names().includes('give')); assert.ok(o.i.move.to.w > 400, 'it grows at once');
+  o.i.on({ type: 'leave' });
+  assert.strictEqual(o.i.want, 'click', 'a click counts');
+  o.end();
+});
+
+test('the small card: the song, what is unread, and from page to page', async () => {
+  const o = one();
+  o.i.hear({ t: 'music', music: { ...SONG, artist: 'The Larks' } });
+  for (const id of ['a', 'b']) o.i.hear({ t: 'pop', pop: { kind: 'notify', id, app: 'Mail', title: `From ${id}`, text: 'x' } });
+  await wait(30);
+  o.i.on({ type: 'enter', ...mid }); await wait(160);
+  assert.strictEqual(o.i.gp, 'home'); assert.ok(o.texts().includes('From a') && o.texts().includes('From b'));
+  const at = (k) => { const { box: [x, y, w, h] } = o.i.hits.find((z) => z.key === k); return [x + w / 2, y + h / 2]; };
+  click(o, ...at('notifb'), 2); await wait(30);
+  assert.ok(!o.texts().includes('From b'), 'the right button: read');
+  o.i.on({ type: 'wheel', dx: 0, dy: 100, ...on(o, 100, 20) }); await wait(30);
+  assert.strictEqual(o.i.gp, 'music'); assert.ok(o.texts().includes('The Larks'));
+  click(o, ...at('play')); click(o, ...at('x'));
+  assert.ok(o.names().includes('play') && o.names().includes('unplay') && !o.names().includes('give'), 'its buttons open nothing');
+  await wait(260);
+  for (let k = 0; k < 4; k++) o.i.on({ type: 'wheel', dx: 30, dy: 0, ...on(o, 100, 20) });
+  assert.deepStrictEqual(o.did.filter((x) => x[0] === 'skip'), [['skip', 'next']], 'swiped: once');
+  await wait(260); o.i.on({ type: 'wheel', dx: 0, dy: -100, ...on(o, 100, 20) }); await wait(30);
+  click(o, ...at('notifa'));
+  assert.deepStrictEqual(o.i.onCard, { gp: 'home', row: { row: 'notif', news: 'a' } }); assert.ok(o.names().includes('give'));
+  o.end();
+});
+
+test('the small card: what only its page has is left to that', async () => {
+  for (const [look, m] of [[{ cardShelf: true, tabs: ['shelf'] }, { t: 'shelf', count: 2 }], [{ lyrics: true }, { t: 'music', music: SONG }]]) {
+    const o = one(look); o.i.hear(m); await wait(30);
+    o.i.on({ type: 'enter', ...mid }); await wait(130);
+    assert.ok(o.names().includes('fetch') && o.names().includes('give') && o.i.mode === 'rest'); assert.strictEqual(o.i.want, 'hover');
+    o.end();
+  }
+});
+
+test('the small card: a title too long for it goes there and back; how wide it is the window says', async () => {
+  const o = one({ motion: 'quick' }), asked = [];
+  o.win.measure = async (l) => { asked.push(...l); return l.map((x) => (x.text === 'Long' ? 500 : 50)); };
+  o.i.hear({ t: 'music', music: { ...SONG, title: 'Long', artist: 'x' } }); await wait(30);
+  o.i.on({ type: 'enter', ...mid }); await wait(200);
+  assert.ok(asked.some((x) => x.text === 'Long' && x.size === 14 && x.weight === 600));
+  const where = () => o.all().find((x) => x.text === 'Long').box[0], a = where();
+  o.i.move.waves.find((x) => x.name === 'slide').at -= 4000; await wait(60);
+  assert.ok(a > 10 && where() < a - 40, `${a} ${where()}`);
+  o.end();
 });
 
 test('put away with the right button, and back from the edge', async () => {
@@ -92,7 +154,7 @@ test('put away with the right button, and back from the edge', async () => {
   o.i.on({ type: 'leave' }); o.i.on({ type: 'move', x: 294, y: 1 }); await wait(90);
   assert.strictEqual(o.i.mode, 'bar');
   await wait(130);
-  assert.strictEqual(o.i.want, 'bar'); assert.deepStrictEqual(o.did.filter((x) => x[0] === 'away').pop(), ['away', false]);
+  assert.strictEqual(o.i.mode, 'peek', 'the bar is full: the small card'); assert.deepStrictEqual(o.did.filter((x) => x[0] === 'away').pop(), ['away', false]);
   o.end();
   const s = one();
   s.i.hear({ t: 'music', music: SONG });
@@ -137,16 +199,18 @@ test('main.js: no page at rest, one as it is needed, and none again', { skip: !t
     await twin.tick(200);
     assert.strictEqual(now(), 'drawn');
     const isle = made[0];
-    // A click: the page is fetched, and has it once it is there. The drawn one stays till it has painted.
-    isle.tell('pointer', { type: 'enter', x: isle.o.width / 2, y: 15 });
+    // The pointer on it and the small card: still none. A click: the page is fetched, and has it once it is there. The drawn one stays till it has painted.
+    isle.tell('pointer', { type: 'enter', x: isle.o.width / 2, y: 15 }); await twin.tick(300);
+    assert.strictEqual(now(), 'drawn');
+    isle.tell('pointer', { type: 'down', button: 0, x: isle.o.width / 2, y: 15 });
     assert.strictEqual(now(), 'drawn,page');
     const page = made[1];
     assert.ok(!page.got.length, 'told nothing before it is there');
-    isle.tell('pointer', { type: 'down', button: 0, x: isle.o.width / 2, y: 15 }); isle.tell('pointer', { type: 'up', button: 0, x: isle.o.width / 2, y: 15 });
+    isle.tell('pointer', { type: 'up', button: 0, x: isle.o.width / 2, y: 15 });
     page.tell('message', { t: 'shape', r: { w: 60, h: 40 } }); page.tell('message', { t: 'ready' });
     const said = page.got.map((m) => m.t);
     assert.ok(said[0] === 'wait' && said.includes('look') && said.includes('music') && said.at(-1) === 'take', said.join());
-    assert.deepStrictEqual([page.got.at(-1).how, page.got.at(-1).inside, page.got.at(-1).tucked], ['click', true, false]);
+    assert.deepStrictEqual([page.got.at(-1).how, page.got.at(-1).inside, page.got.at(-1).tucked, page.got.at(-1).card], ['click', true, false, { gp: 'home', row: null }]);
     assert.strictEqual(now(), 'drawn,page');
     page.tell('message', { t: 'here' }); await twin.tick(90);
     assert.strictEqual(now(), 'page');

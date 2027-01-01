@@ -74,8 +74,8 @@ function spots(x, m, w, h) {
   return [a, f];
 }
 // What the pointer finds of it, from the edge: the gap too, so the very edge of the screen counts.
-function reach(x, m) {
-  const { L } = x, [w, h] = size(x, m);
+function reach(x, m, as = size(x, m)) {
+  const { L } = x, [w, h] = as;
   if (m === 'away') return L.aside || L.back ? { w: 3, h: calls(L) } : { w: calls(L), h: 3 };
   if (L.aside) return { w: w + gap(L), h: h + 2 * RIM(L) };
   const ear = L.style === 'notch' ? 12 : 0, middle = !/left$|right$/.test(L.place);
