@@ -158,7 +158,7 @@ exports.activate = (ctx) => {
   const state = () => { sayCell(); sayMusic(); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
 
   // ---- closed without a page (lib/island.js), where TwinDesk draws it: the page is fetched as it is needed and goes again after ----
-  const NEEDS = new Set(['pop', 'song', 'toggle', 'card', 'loud', 'carry']);
+  const NEEDS = new Set(['toggle', 'card', 'carry']);
   let drawn = false; // what shows has no page
   let page = null; // one on its way, or that waits unseen: {win, up, r, to}
   let calls = []; // what it is told first
@@ -166,21 +166,17 @@ exports.activate = (ctx) => {
   let under = null; // the drawn one, a moment longer
   const suits = () => !!isle && !G.widget(s) && !material() && !['glass', 'dynamic', 'mica', 'acrylic'].includes(s.theme) && !(notch && style() === 'notch') && !(s.lyrics && s.restLyrics) && !wayland.kind;
   const isle = !ctx.window.draws ? null : new Island({
-    shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
+    shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), send: (t, o) => { Promise.resolve(got({ ...o, t })).catch(tell); }, glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
     fetch: () => fetch(), give: () => { fetch(); give(); },
     cursor: () => { try { return require('electron').screen.getCursorScreenPoint(); } catch (_) { return null; } },
     pixels: (url) => require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize({ width: 20, height: 20 }).toBitmap(),
     move: (m) => moveTo({ ...m, x: at.x + m.dx, y: at.y + m.dy }),
   });
-  // Something the closed one doesn't show. In full screen, or while TwinDesk's own pill is there, only a call does.
+  // Something the closed one doesn't show.
   function call(m) {
-    const rings = m.t === 'pop' && m.pop.kind === 'call';
-    if (['pop', 'song', 'loud'].includes(m.t) && tucked && !rings) return;
     if (m.t === 'carry' && m.at !== 'start' && !calls.length) return;
-    if (m.t === 'song') calls = calls.filter((x) => x.t !== 'song');
     calls.push(m); if (calls.length > 8) calls.shift();
-    if (!rings && covered) return;
-    if (!rings && stepped && m.t !== 'toggle' && m.t !== 'card') return;
+    if (covered) return;
     fetch(); give();
   }
   function fetch() {
@@ -198,7 +194,8 @@ exports.activate = (ctx) => {
   function give() {
     if (!drawn || !page || !page.up || !(isle.want || calls.length)) return;
     const p = page, old = win;
-    p.win.send({ t: 'take', how: isle.want, inside: isle.inside || isle.want === 'click', bar: isle.mode === 'bar', tucked: isle.tucked, card: isle.onCard, ...isle.going2 });
+    const card = isle.onCard, waiting = isle.line2(isle.want === 'click' || calls.some((m) => m.t === 'toggle'));
+    p.win.send({ t: 'take', how: isle.want, inside: isle.inside || isle.want === 'click', bar: isle.mode === 'bar', tucked: isle.tucked, card, waiting, ...isle.going2 });
     for (const m of calls) p.win.send(m);
     calls = []; page = null; drawn = false; up = true;
     win = p.win; frame = null; over = null; hadShape = null; cutTo = null;
@@ -439,7 +436,6 @@ exports.activate = (ctx) => {
     const d = displays.find((x) => x.primary), here = at && d && (G.displayOf(displays, s) || {}).id === d.id;
     stepped = !!here && capsules.on && at.place === 'top';
     say({ t: 'step', on: stepped });
-    if (!stepped && drawn && calls.length) { fetch(); give(); }
   }
   const NOTICE_MS = 150; // its window is there by then
 

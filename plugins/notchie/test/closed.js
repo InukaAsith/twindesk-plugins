@@ -71,6 +71,39 @@ const [W, H] = [588, 436];
     }
     i.close();
   }
+  // The pop-ups: their size, where the cover and the face are, every word, and where the words and the buttons are.
+  const Pops = require('../lib/pops.js'), LONG = 'The train leaves at 10:20 from the second platform. Shall I wait for you at the station, or do we meet inside where it is warm and there is coffee?';
+  const pops = [{ kind: 'song' }, { kind: 'volume' }, { kind: 'hello' }, { kind: 'answer' }, { kind: 'kept', n: 3 }, { kind: 'going', id: 'g' }, { kind: 'arrived', title: 'a.zip', name: 'Pixel', id: 'z', can: ['open', 'show'] }, { kind: 'arrived', title: 'a.zip', out: true }, { kind: 'failed', title: 'a.zip' }, { kind: 'sent', n: 1, name: 'Pixel' }, { kind: 'note', title: 'A word' }, { kind: 'here', title: 'Pixel', phone: true, level: 62 }, { kind: 'blue', on: true, audio: true, title: 'Buds' }, { kind: 'gone', title: 'Pixel' }, { kind: 'charge', level: 40 }, { kind: 'unplugged', level: 90 }, { kind: 'low', level: 12 }, { kind: 'files', n: 1, one: true, title: 'b.pdf', name: 'Pixel' }, { kind: 'rezume', title: 'Read', app: 'Chrome' }, { kind: 'call', title: 'Ada', text: 'Mobile', id: 'c' }, { kind: 'break', minutes: 5 }, { kind: 'back' }, { kind: 'meeting', title: 'Stand-up', minutes: 5, join: 'https://x.y' }, { kind: 'meeting', title: 'Stand-up', minutes: 1 },
+    { kind: 'notify', id: 'n', app: 'WhatsApp', title: 'Ada', text: 'Hi' }, { kind: 'notify', id: 'n', app: 'Mail', title: 'Ada', text: LONG }, { kind: 'notify', id: 'n', app: 'WhatsApp', title: 'Ada', text: LONG, reply: true }, { kind: 'notify', id: 'n', app: 'Mail', title: 'Ada', text: 'Hi', actions: [{ i: 0, label: 'Archive' }, { i: 1, label: 'Mark as read' }] }];
+  const same = (a, b2) => Math.abs(a - b2) <= 1.1;
+  let c3 = 0;
+  for (const look of [{}, { face: 'none' }, { private: true }, { popReply: false }]) for (const p of pops) {
+    const L = { ...LOOK, tabs: ['music', 'notifs'], stay: 60, ...look }, sound = { level: 0.6, muted: false, outputs: [] }, what = `a pop-up: ${JSON.stringify(look)} ${JSON.stringify(p)}`;
+    await page.evaluate(() => { clearTimeout(popTimer); pop = null; waiting = []; unseen.clear(); mode = 'rest'; inside = false; });
+    await say({ t: 'focus', focus: null }, { t: 'look', look: L }, { t: 'sound', sound }, { t: 'going', going }, { t: 'music', music: SONG, places: [], on: '', level: null }, { t: 'pop', pop: p });
+    const theirs = await page.evaluate(() => { const s = size('pop'), box = (e) => { const r = e.getBoundingClientRect(), o = document.getElementById('pill').getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height]; }; move.hold(false); move.set({ w: s[0], h: s[1] }, true); return { size: s, spots: spots('pop', s[0], s[1]), title: document.getElementById('pop-title').textContent, text: document.getElementById('pop-text').textContent }; });
+    await page.waitForTimeout(40);
+    Object.assign(theirs, await page.evaluate(() => { const o = document.getElementById('pill').getBoundingClientRect(), box = (e) => { const r = e.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height]; }, seen = (e) => e.getClientRects().length; return { at: box(document.getElementById('pop-title')), buttons: [...document.querySelectorAll('#pop-buttons .btn, #pop-reply .btn')].filter(seen).map((e) => [e.textContent, ...box(e)]), reply: [...document.querySelectorAll('#pop-reply input')].filter(seen).map(box)[0] }; }));
+    const i = new Island({ size: () => ({ w: W, h: H }), cursor: () => null, pixels: () => null, ...Object.fromEntries(['shape', 'away', 'told', 'fetch', 'give', 'unplay', 'move', 'play', 'glance', 'look', 'send'].map((k) => [k, () => {}])) });
+    for (const m of [{ t: 'look', look: L }, { t: 'sound', sound }, { t: 'going', going }, { t: 'music', music: SONG }]) i.hear(m);
+    let asked = 0;
+    i.open({ draw() {}, image() {}, measure: (l) => { asked++; return page.evaluate((z) => z.map((t) => { const e = document.createElement('span'); e.style.cssText = `position:absolute;white-space:pre;font-size:${t.size}px;font-weight:${t.weight}`; e.textContent = t.text; document.body.append(e); const w = e.getBoundingClientRect().width; e.remove(); return w; }), l); } }, { w: W, h: H });
+    i.hear({ t: 'pop', pop: p });
+    assert.ok(i.pop, what);
+    const of = { icon: () => ({}), picture: () => ({}), accent: '#7cc4ff', hover: '', meter: 1 };
+    let s, got;
+    for (let k = 0; k < 6; k++) { s = i.size('pop'); got = Pops.page(i, s[0], s[1], of); await new Promise((ok) => { setTimeout(ok, 1); }); while (i.asked) await new Promise((ok) => { setTimeout(ok, 4); }); }
+    const words = got.items.filter((x) => x.text).sort((x, y) => (y.size === 13 && y.weight === 600) - (x.size === 13 && x.weight === 600)), a = i.spots('pop', s[0], s[1]), cut = (o) => { const [x, f] = JSON.parse(JSON.stringify(o)); if (!x[3]) x.length = 0; if (!f[3]) f.length = 0; return [x, f]; };
+    assert.deepStrictEqual([s, cut(a)], [theirs.size, cut(theirs.spots)], what);
+    assert.strictEqual(words[0].text, theirs.title, what);
+    assert.ok(same(words[0].box[0], theirs.at[0]) && same(words[0].box[1], theirs.at[1]) && same(words[0].box[2], theirs.at[2]), `${what}\n${words[0].box}\n${theirs.at}`);
+    if (i.pop.level !== true) assert.ok(`${theirs.text.replace(/\s+/g, ' ')}`.startsWith(words.slice(1, 3).filter((x) => x.size === 12 && x.weight === 400).map((x) => x.text).join(' ').slice(0, theirs.text.length)), `${what}\n${words.map((x) => x.text).join('|')}`);
+    const mine = got.hits.filter((x) => x.go.b);
+    assert.strictEqual(mine.length, theirs.buttons.length, what);
+    for (const b2 of theirs.buttons) assert.ok(mine.some((x) => x.box.every((v, k) => same(v, b2[k + 1]))), `${what}\n${JSON.stringify(theirs.buttons)}\n${JSON.stringify(mine.map((x) => x.box))}`);
+    if (theirs.reply) assert.ok(same(got.items.find((x) => x.round === 16).box[1], theirs.reply[1]) && same(got.items.find((x) => x.round === 16).box[2], theirs.reply[2]), what);
+    i.close(); c3++;
+  }
   // eslint-disable-next-line no-undef
   assert.strictEqual(await page.evaluate(() => APPS.map(String).join('\n')), APPS.map(String).join('\n'), 'the signs');
   // Fetched while it was put away, and taken over as it comes back: it is back. And the other way round.
@@ -85,5 +118,5 @@ const [W, H] = [588, 436];
   assert.deepStrictEqual(errors, []);
   if (process.env.SHOTS) fs.mkdirSync(process.env.SHOTS, { recursive: true });
   await b.close();
-  console.log(`closed: ${n} looks and ${c2} small cards the same with the page and without`);
+  console.log(`closed: ${n} looks, ${c2} small cards and ${c3} pop-ups the same with the page and without`);
 })().catch((e) => { console.error(e.message.slice(0, 1500)); process.exit(1); });

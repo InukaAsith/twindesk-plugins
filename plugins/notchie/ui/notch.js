@@ -2224,14 +2224,19 @@ const HEAR = {
   take: (m) => {
     $('wrap').style.visibility = '';
     requestAnimationFrame(() => requestAnimationFrame(() => send('here')));
+    for (const p of m.waiting || []) if (NEWS[p.kind] && waiting.length < 7) waiting.push(p);
+    if (waiting.length) setTimeout(popShow);
     if (tucked !== m.tucked) { tucked = m.tucked; if (!m.inside) go(home()); } // put away or back since it was fetched
     if (!m.inside) return;
     inside = true; clear(); face.watch(true); face.wake();
-    if (m.card) { // all of it opens from the small card, or a pop-up does
+    const o = m.card && m.card.opens;
+    if (o) { if (mode !== 'rest') go('rest'); } else if (m.card) { // all of it opens from the small card
       go('peek'); if (gpages().includes(m.card.gp)) { gp = m.card.gp; go('peek'); }
     } else if (m.bar) { mode = ''; go('bar'); } else if (mode !== 'rest') go('rest');
     for (const k of Object.keys(m.v || {})) { move.v[k] = m.v[k]; move.speed[k] = m.speed[k]; } // on from there
-    if (m.how === 'bar') { face.feel('happy', 900); if (L.peek) { look(); go('peek'); } else open(); } else if (m.how === 'wheel') point(); else if (m.card && m.card.row && m.how) { // a line of it was clicked
+    if (o && o.reply) { popNow(o.reply); const box = $('pop-box'); if (box) { type(true); box.focus(); } } else if (o) { // from a pop-up: what it is about, or an answer to it
+      if (o.tab === 'notifs') told = o.id || ''; open(o.tab); if (o.tab === 'notifs') saw();
+    } else if (m.how === 'bar') { face.feel('happy', 900); if (L.peek) { look(); go('peek'); } else open(); } else if (m.how === 'wheel') point(); else if (m.card && m.card.row && m.how) { // a line of it was clicked
       const { row: id, news: which } = m.card.row;
       if (which && unseen.has(which)) openNews(unseen.get(which)); else if (id.startsWith('d-')) { want = 'one'; wantId = id.slice(2); open('devices'); } else open(id === 'next' ? 'today' : id === 'rezume' ? 'rezume' : id.startsWith('g-') ? 'shelf' : '');
     } else if (m.how && m.how !== 'files') by(m.how);

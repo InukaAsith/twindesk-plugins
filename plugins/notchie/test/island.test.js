@@ -13,9 +13,10 @@ const LOOK = { style: 'island', narrow: true, place: 'top', moves: false, k: 1, 
 const SONG = { title: 'Morning light', playing: true, art: '' };
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const mid = { x: 294, y: 20 };
+const overWith = (o) => { o.i.waiting = []; o.i.popOff(); o.i.go(o.i.home()); }; // the news has been shown
 function one(look = {}) {
   const did = [], win = { last: null, images: {}, draw(l) { this.last = l; }, image(n, d) { this.images[n] = d; } };
-  const i = new Island(Object.fromEntries([['size', () => ({ w: 588, h: 436 })], ['cursor', () => i.cursor], ...['shape', 'away', 'told', 'fetch', 'give', 'unplay', 'move', 'play', 'skip', 'glance', 'look'].map((k) => [k, (...a) => did.push([k, ...a])])]));
+  const i = new Island(Object.fromEntries([['size', () => ({ w: 588, h: 436 })], ['cursor', () => i.cursor], ...['shape', 'away', 'told', 'fetch', 'give', 'unplay', 'move', 'play', 'skip', 'glance', 'look', 'send'].map((k) => [k, (...a) => did.push([k, ...a])])]));
   i.hear({ t: 'look', look: { ...LOOK, ...look } });
   i.open(win, { w: 588, h: 436 });
   const all = (l = win.last) => l.flatMap((x) => [x, ...(x.in ? all(x.in) : []), ...(x.reel ? x.reel.flatMap(all) : [])]);
@@ -48,7 +49,7 @@ test('a song, the time, the timer, a file on its way, what waits unread', async 
   assert.match(o.texts()[0], /^\d\d:\d\d$/);
   o.i.hear({ t: 'look', look: LOOK });
   for (const id of ['a', 'b']) o.i.hear({ t: 'pop', pop: { kind: 'notify', id, device: 'p', app: 'Mail', title: 'x' } });
-  await wait(30);
+  assert.strictEqual(o.i.mode, 'pop'); overWith(o); await wait(30);
   assert.deepStrictEqual(o.texts(), ['2']);
   assert.deepStrictEqual(o.did.filter((x) => x[0] === 'told').pop()[1].map((x) => x.id), ['a', 'b']);
   o.i.hear({ t: 'unseen', gone: ['a', 'b'] }); await wait(30);
@@ -102,7 +103,7 @@ test('the small card: the song, what is unread, and from page to page', async ()
   const o = one();
   o.i.hear({ t: 'music', music: { ...SONG, artist: 'The Larks' } });
   for (const id of ['a', 'b']) o.i.hear({ t: 'pop', pop: { kind: 'notify', id, app: 'Mail', title: `From ${id}`, text: 'x' } });
-  await wait(30);
+  overWith(o); await wait(30);
   o.i.on({ type: 'enter', ...mid }); await wait(160);
   assert.strictEqual(o.i.gp, 'home'); assert.ok(o.texts().includes('From a') && o.texts().includes('From b'));
   const at = (k) => { const { box: [x, y, w, h] } = o.i.hits.find((z) => z.key === k); return [x + w / 2, y + h / 2]; };
@@ -139,6 +140,45 @@ test('the small card: a title too long for it goes there and back; how wide it i
   const where = () => o.all().find((x) => x.text === 'Long').box[0], a = where();
   o.i.move.waves.find((x) => x.name === 'slide').at -= 4000; await wait(60);
   assert.ok(a > 10 && where() < a - 40, `${a} ${where()}`);
+  o.end();
+});
+
+const press = (o, x, y, button = 0) => click(o, x, y, button);
+const middle = (o, k) => { const { box: [x, y, w, h] } = o.i.hits.find((z) => z.key === k); return [x + w / 2, y + h / 2]; };
+test('news: drawn without the page, one after the other; a call first, its buttons, and what it is about opens', async () => {
+  const o = one({ stay: 0.3, tabs: ['music', 'notifs'] }), N = (id, more) => ({ t: 'pop', pop: { kind: 'notify', id, app: 'Mail', title: `From ${id}`, text: 'Hello', ...more } });
+  o.i.hear({ t: 'pop', pop: { kind: 'note', title: 'One' } }); o.i.hear({ t: 'pop', pop: { kind: 'sent', n: 2, name: 'Pixel' } }); await wait(30);
+  assert.deepStrictEqual([o.texts(), o.i.move.to.w, o.i.move.to.h], [['One'], 312, 64]);
+  await wait(330); assert.deepStrictEqual(o.texts(), ['On the way to Pixel', '2 files']);
+  o.i.hear({ t: 'pop', pop: { kind: 'call', id: 'c', title: 'Ada', text: 'Mobile' } }); await wait(30);
+  assert.ok(o.texts().includes('Ada') && o.texts().includes('Decline'), 'at once');
+  press(o, ...middle(o, 'b0')); await wait(1260); // (under the pointer it stays a little longer)
+  assert.deepStrictEqual(o.did.filter((x) => x[0] === 'send').pop(), ['send', 'call', { a: 'answer', id: 'c' }]); assert.strictEqual(o.i.mode, 'rest');
+  o.i.on({ type: 'leave' });
+  o.i.hear({ t: 'pop', pop: { kind: 'call', id: 'd', title: 'Bo' } }); o.i.hear({ t: 'unpop', kind: 'call' }); await wait(30); assert.strictEqual(o.i.mode, 'rest', 'it stopped ringing');
+  o.i.hear(N('a')); await wait(30); assert.ok(!o.names().includes('fetch') && !o.names().includes('give'), 'no page for any of it');
+  press(o, 100, 30);
+  assert.deepStrictEqual(o.i.onCard.opens, { tab: 'notifs', id: 'a' }); assert.ok(o.names().includes('give'));
+  o.end();
+});
+test('news: an app fills the screen, put away, the right button, and an answer', async () => {
+  const o = one({ stay: 5, popReply: true }), N = (id, more) => ({ t: 'pop', pop: { kind: 'notify', id, device: 'p', app: 'Mail', title: `From ${id}`, text: 'Hello', ...more } });
+  o.i.hear({ t: 'full', on: true }); o.i.hear(N('a')); await wait(20); assert.strictEqual(o.i.mode, 'rest');
+  o.i.hear({ t: 'full', on: false }); await wait(20); assert.ok(o.texts().includes('From a'), 'after it');
+  press(o, 100, 30, 2); await wait(20); assert.strictEqual(o.i.mode, 'rest'); assert.ok(!o.i.unseen.size, 'read');
+  o.i.hear(N('b', { actions: [{ i: 3, label: 'Archive' }] })); await wait(20); press(o, ...middle(o, 'a0'));
+  assert.deepStrictEqual(o.did.filter((x) => x[0] === 'send').pop(), ['send', 'alert', { a: 'act', id: 'b', device: 'p', i: 3 }]);
+  await wait(1560); assert.strictEqual(o.i.mode, 'rest'); o.i.on({ type: 'leave' });
+  o.i.hear(N('c', { reply: true })); await wait(20); press(o, ...middle(o, 'reply'));
+  assert.strictEqual(o.i.onCard.opens.reply.id, 'c', 'typed in the page'); assert.ok(o.names().includes('give'));
+  overWith(o); o.i.hear({ t: 'tuckit' }); o.i.hear(N('e')); await wait(20); assert.ok(!o.i.pop, 'put away: nothing');
+  o.end();
+});
+test('the wheel: the volume, without the page', async () => {
+  const o = one({ peek: '' });
+  o.i.hear({ t: 'sound', sound: { level: 0.5, muted: false } });
+  o.i.on({ type: 'wheel', dx: 0, dy: 100, ...mid }); await wait(20);
+  assert.deepStrictEqual(o.did.filter((x) => x[0] === 'send').pop(), ['send', 'sound', { level: 0.46, muted: false }]); assert.ok(o.texts().includes('Volume 46%') && !o.names().includes('give'));
   o.end();
 });
 
@@ -189,7 +229,7 @@ const twin = (() => { try { return require('./fake.js'); } catch (e) { if (!/TWI
 test('main.js: no page at rest, one as it is needed, and none again', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
   const made = [], d = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1080 } };
   const open = global.notchieOpens = (o) => {
-    const on = {}, w = { o, got: [], closed: false, shapes: [], on: (n, f) => { (on[n] ||= []).push(f); return () => {}; }, tell: (n, x) => { for (const f of on[n] || []) f(x); }, close() { w.closed = true; w.tell('closed'); }, send: (m) => { w.got.push(m); return true; }, draw() {}, image() {}, show() {}, hide() {}, shape: (r) => { w.shapes.push(r); return true; }, place() {}, keyboard() {}, taskbar() {}, material() {}, clickThrough() {} };
+    const on = {}, w = { o, got: [], closed: false, shapes: [], on: (n, f) => { (on[n] ||= []).push(f); return () => {}; }, tell: (n, x) => { for (const f of on[n] || []) f(x); }, close() { w.closed = true; w.tell('closed'); }, send: (m) => { w.got.push(m); return true; }, draw(l) { w.last = l; }, image() {}, show() {}, hide() {}, shape: (r) => { w.shapes.push(r); return true; }, place() {}, keyboard() {}, taskbar() {}, material() {}, clickThrough() {} };
     made.push(w); return w;
   };
   const w = twin.setup({ windows: () => ({ open, displays: async () => [d], stop() {} }) }), main = path.join(w.dir, 'plugins/notchie/main.js'), now = () => made.filter((x) => !x.closed).map((x) => (x.o.draw ? 'drawn' : 'page')).join();
@@ -216,12 +256,10 @@ test('main.js: no page at rest, one as it is needed, and none again', { skip: !t
     assert.strictEqual(now(), 'page');
     page.tell('message', { t: 'done', at: {} }); await twin.tick(300);
     assert.strictEqual(now(), 'drawn', 'closed for a while: no page');
-    // News: the page shows it. Put away: nothing does.
+    // News: drawn too.
     await twin.tick(4000); // (what TwinDesk says as it starts isn't news)
     w.notice({ id: 'n1', app: 'mail', appName: 'Mail', title: 'Hi', text: 'There' }); await twin.tick(300);
-    assert.strictEqual(now(), 'drawn,page');
-    made.at(-1).tell('message', { t: 'ready' }); made.at(-1).tell('message', { t: 'here' }); await twin.tick(90);
-    assert.ok(made.at(-1).got.some((m) => m.t === 'pop' && m.pop.title === 'Hi')); assert.strictEqual(now(), 'page');
+    assert.strictEqual(now(), 'drawn'); assert.ok(JSON.stringify(made.at(-1).last).includes('"Hi"'));
     // A look the window can't draw by itself: the page, as ever.
     await w.host.setSettings('notchie', { theme: 'glass' }); await twin.tick(100);
     made.at(-1).tell('message', { t: 'done', at: {} }); await twin.tick(100);
