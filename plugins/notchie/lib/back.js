@@ -8,8 +8,10 @@ const { execFile } = require('child_process');
 
 const AGAIN_MS = [3000, 10000, 30000, 60000]; // a taskbar that is only just starting may not take it yet
 const FAR = -20000; // not hidden: Windows would play its opening each time it came back
-const windows = () => { try { return typeof require('electron').BaseWindow === 'function'; } catch (_) { return true; } }; // not in TwinDesk 4: Notchie draws its Mica by itself there (a test has no Electron at all)
-const real = () => process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22621 && windows(); // Windows 11 22H2
+// TwinDesk 4 does all of it itself (win.material, win.taskbar); there is no BaseWindow there (a test has no Electron at all).
+const four = (ctx) => typeof ((ctx && ctx.window) || {}).materials === 'function';
+const windows = () => { try { return typeof require('electron').BaseWindow === 'function'; } catch (_) { return true; } };
+const real = (ctx) => (four(ctx) ? ctx.window.materials().length > 0 : process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22621 && windows()); // Windows 11 22H2
 
 // While Start is open Windows lifts the taskbar over every app's window, those that are always on top too; only a window that belongs
 // to the taskbar goes up with it. No part of Electron can say that of another program's window, so Windows is asked once, by a
@@ -117,6 +119,35 @@ class Back {
   drop() { clearInterval(this.fading); clearTimeout(this.later); this.tries = 0; for (const x of [this.pane, this.root]) if (x && !x.isDestroyed()) x.destroy(); this.pane = this.root = this.w = null; this.barNow = ''; this.held = false; }
 }
 
+// The same in TwinDesk 4, where the window is TwinDesk's (ctx.window.open) and what stands behind it too.
+class Back4 {
+  constructor(ctx) { this.ctx = ctx; this.kind = ''; this.w = null; this.at = null; this.bar = ''; }
+  own(w) { this.w = w; this.at = null; this.held = false; if (this.bar) this._belong(); if (this.kind) this._say(); }
+  onBar(bar) { if (bar !== this.bar) { this.bar = bar; this._belong(); } }
+  _belong() { if (this.w && !!this.bar !== !!this.held) { this.held = !!this.bar; this.w.taskbar(this.held); } }
+  _say() { if (this.w) this.w.material(this.kind, this.at && { x: this.at.x, y: this.at.y, width: this.at.w, height: this.at.h }); }
+  use(kind) { if (!real(this.ctx)) kind = ''; if (kind !== this.kind) { this.kind = kind; this._say(); } }
+  put(r) { this.at = r; if (this.kind) this._say(); }
+  again() { /* it goes along with the window */ }
+  up() { /* and it belongs to the taskbar */ }
+  drop() { this.w = null; this.at = null; this.held = false; }
+}
+
+// reg.exe's list of the graphics cards → [{vendorId, driverVersion}]
+function cards(text) {
+  const all = new Map();
+  let key = '';
+  for (const l of text.split(/\r?\n/)) {
+    if (/^HKEY/i.test(l)) { key = l.trim(); continue; }
+    const m = /^\s+(MatchingDeviceId|DriverVersion)\s+REG_SZ\s+(.+?)\s*$/i.exec(l);
+    if (!m || !/\\\d{4}$/.test(key)) continue;
+    const c = all.get(key) || {};
+    if (/^d/i.test(m[1])) c.driverVersion = m[2]; else c.vendorId = parseInt((/ven_([0-9a-f]{4})/i.exec(m[2]) || [])[1], 16);
+    all.set(key, c);
+  }
+  return [...all.values()].filter((c) => c.vendorId);
+}
+
 // May the screen be looked at without asking the person anything?
 const may = (wayland) => (process.platform === 'darwin' ? require('electron').systemPreferences.getMediaAccessStatus('screen') === 'granted' : process.platform !== 'linux' || !wayland);
 // What the screen shows at r ({x, y, width, height} on display d), in its points: a data: URL. Kept nowhere.
@@ -131,4 +162,4 @@ async function look(d, r) {
   return { url: `data:image/jpeg;base64,${i.crop(c).toJPEG(82).toString('base64')}`, x: c.x / k - r.x, y: c.y / k - r.y, width: c.width / k, height: c.height / k };
 }
 
-module.exports = { Back, real, may, look };
+module.exports = { Back, Back4, cards, four, real, may, look };

@@ -1,1 +1,2 @@
-- **For TwinDesk 4:** its settings have TwinDesk's own look there too, and Mica is drawn by Notchie itself.
+- **For TwinDesk 4:** Windows' own Mica and Acrylic behind it, over the taskbar while Start is open, Apple's glass, a word when a Bluetooth device connects, and out of the way of TwinDesk's own pop-ups.
+- Its settings have TwinDesk's own look there too.

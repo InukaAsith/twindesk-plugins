@@ -178,22 +178,27 @@ exports.activate = (ctx) => {
   // Windows gives an app's window a button on the taskbar whenever it thinks it should; one that belongs to another, which never
   // shows, gets none.
   const windows = () => { try { return require('electron').BrowserWindow.getAllWindows(); } catch (_) { return []; } };
-  const back = new Back.Back(ctx.log);
+  const four = Back.four(ctx), back = four ? new Back.Back4(ctx) : new Back.Back(ctx.log);
   function own(w, mine) {
-    if (!w) return;
-    back.own(w);
-    if (apple.can) w.on('move', () => { if (frame === w) putApple(); }); mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === w) back.drop(); });
+    if (!w && !four) return;
+    const its = four ? mine : w;
+    back.own(its);
+    if (apple.can && w) w.on('move', () => { if (frame === w) putApple(); }); mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); if (w) w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === its) back.drop(); });
   }
   // Windows' own material, where it is wanted and there is one.
-  const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
+  const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real(ctx) && !(notch && style() === 'notch') ? k : ''; };
   // Liquid glass: what is behind it, looked at as it rests, as the pointer comes and as another app comes to the front.
   const glassy = () => (G.widget(s) ? kind() === 'mac' : ['glass', 'dynamic'].includes(s.theme));
+  // TwinDesk 4 doesn't say which graphics there are: Windows' own list of them does.
+  const graphics = async () => Back.cards((await Promise.all(['MatchingDeviceId', 'DriverVersion'].map((v) => new Promise((ok) => {
+    require('child_process').execFile('reg.exe', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}', '/s', '/v', v], { windowsHide: true, timeout: 5000, maxBuffer: 4 << 20 }, (e, out) => ok(String(out || '')));
+  })))).join('\n'));
   // Intel's drivers from before 2022 (27.x and older) take Windows down with them now and then (video errors 0x113, 0x116). With one of
   // those nothing stands behind Notchie, the screen isn't looked at, and nothing is drawn again and again.
   async function driver() {
     if (os !== 'win') return;
     try {
-      const { gpuDevice: l = [] } = await require('electron').app.getGPUInfo('basic'), d = l.find((x) => x.vendorId === 0x8086), others = l.some((x) => [0x10de, 0x1002].includes(x.vendorId)), [major] = String((d && d.driverVersion) || '99').split('.').map(Number);
+      const l = four ? await graphics() : (await require('electron').app.getGPUInfo('basic')).gpuDevice || [], d = l.find((x) => x.vendorId === 0x8086), others = l.some((x) => [0x10de, 0x1002].includes(x.vendorId)), [major] = String((d && d.driverVersion) || '99').split('.').map(Number);
       careful = !!d && !others && major < 30;
       if (careful) { ctx.log(`graphics driver ${d.driverVersion}: from before 2022, so without effects`); back.use(material()); say(look()); ctx.refresh(); }
     } catch (_) { /* not told */ }
@@ -202,10 +207,10 @@ exports.activate = (ctx) => {
   const apple = new AppleGlass({ log: ctx.log, platform: os === 'mac' ? process.platform : '', changed: () => { say(look()); putApple(); } });
   const wantsApple = () => apple.can && glassy() && (G.widget(s) || s.theme === 'glass' || !Back.may(''));
   const useApple = () => { if (wantsApple()) apple.start(); else apple.stop(); return apple.ready; };
-  let appleAt = null;
+  let appleAt = null, held = null; // held: where it is while it is dragged
   function putApple(m = appleAt) {
     appleAt = m;
-    const w = frame && !frame.isDestroyed() && !covered && m && m.r && frame.getBounds(), r = m && m.r;
+    const its = four ? held || at : frame && !frame.isDestroyed() && frame.getBounds(), w = its && win && !covered && m && m.r && its, r = m && m.r;
     apple.put(w && [r.x, r.y, r.w, r.h, m.round].every(Number.isFinite) && r.w > 0 && r.h > 0 ? { x: w.x + r.x, y: w.y + r.y, w: r.w, h: r.h, r: m.round, f: [0, 1, 2, 3].map((i) => (m.flat && m.flat[i] ? 1 : 0)), dark: !m.light } : null);
   }
   let grabbing = false;
@@ -232,7 +237,7 @@ exports.activate = (ctx) => {
     if (want) raising = ctx.every(1000, () => { back.up(); }); else { raising(); raising = null; }
   }
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
-  const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
+  const wayland = new Wayland({ log: ctx.log, pid: (four && ctx.window.pid()) || process.pid, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
   const reopen = () => open().catch((e) => ctx.log(`window: ${e.message}`));
   let cutTo = null, dpr = 0, frame = null, over = null, dragged = false;
   // Wayland cuts no window: there it is as big as what shows of it, and what is under the rest can be clicked. The desktop sizes and
@@ -259,7 +264,7 @@ exports.activate = (ctx) => {
     win.shape(c);
   };
   // To its place, without closing it.
-  const settle = () => { where(); if (!win) return; if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); back.again(); say(look()); };
+  const settle = () => { where(); if (!win) return; if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); back.again(); if (four) putApple(); say(look()); };
   let hadShape = null, grabSoon = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
@@ -282,7 +287,8 @@ exports.activate = (ctx) => {
     if (wayland.kind) { if (!m.end || !wayland.moves || !Number.isFinite(m.dx) || !Number.isFinite(m.dy)) return; m = { ...m, x: at.x + m.dx * wayland.factor, y: at.y + m.dy * wayland.factor }; } // it knows only how far it was dragged
     const widget = G.widget(s); // it goes along its bar
     dragged = !m.end;
-    if (!m.end) { win.place({ at: { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) } }); back.again(); return; }
+    held = m.end ? null : { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) };
+    if (held) { win.place({ at: held }); back.again(); if (four) putApple(); return; }
     const r = { x: m.x + m.px, y: m.y + m.py, width: m.w, height: m.h }, cx = r.x + r.width / 2, cy = r.y + r.height / 2;
     const d = displays.find((x) => cx >= x.x && cx < x.x + x.width && cy >= x.y && cy < x.y + x.height) || G.displayOf(displays, s);
     if (!d) return;
@@ -340,7 +346,7 @@ exports.activate = (ctx) => {
 
   // ---- Bluetooth devices that connect or leave. One that TwinDesk is connected to as well says so itself ----
   const windowOf = () => { try { return require('electron').BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && /notchie\/ui\/notch\.html/.test(w.webContents.getURL())) || null; } catch (_) { return null; } };
-  const blue = new Blue({ os, log: ctx.log, window: windowOf, read: async () => (await ctx.computer.bluetooth.get()).devices, said: (d) => {
+  const blue = new Blue({ os, log: ctx.log, window: windowOf, told: ctx.computer.onDevices, read: async () => (await ctx.computer.bluetooth.get()).devices, said: (d) => {
     if (d.audio) readSound().catch(() => {});
     if (shown === 'devices') readBluetooth().catch(() => {});
     if (devices.list().some((x) => x.connected && x.name === d.name) || Date.now() < quiet) return;
@@ -352,7 +358,7 @@ exports.activate = (ctx) => {
   const useSystem = () => { if (s.sysNotify && System.on(os)) system.start(); else system.stop(); };
 
   // ---- TwinDesk's own pill at the top (Notifications › Pop-ups): what it shows isn't shown twice, and Notchie makes way for it ----
-  const capsules = new Capsules(() => step());
+  const capsules = new Capsules(() => step(), ctx);
   function step() {
     const d = displays.find((x) => x.primary), here = at && d && (G.displayOf(displays, s) || {}).id === d.id;
     say({ t: 'step', on: !!here && capsules.on && at.place === 'top' });
@@ -743,7 +749,7 @@ exports.activate = (ctx) => {
 
   // ---- its page in TwinDesk: ui/settings.html, from lib/pages.js ----
   const pages = () => require('./lib/pages.js').pages({
-    s, os, real11: Back.real(), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
+    s, os, real11: Back.real(ctx), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
     full: ctx.events.why('computer.fullscreen'), room: (() => { const d = G.displayOf(displays, s); return d && !G.widget(s) ? G.room(d, s, notch, os) : null; })(),
     calendar: { link: calendar.link, says: calendarSays }, key: ask.key, keys, whyKeys, KEYS: KEYS(), careful, layout, tabs: TABS, titleOf, PAGES, shared: !!notes.there(), catalog: () => board.catalog(),
   });
