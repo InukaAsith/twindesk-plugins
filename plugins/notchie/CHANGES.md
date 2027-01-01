@@ -1,2 +1,1 @@
-- **The glass works on every Windows computer:** without the graphics card, with an old Intel driver and after the graphics restart (sleep, a new driver, a remote desktop) it was a flat colour. Notchie then draws the same glass by itself.
-- With an old Intel driver the glass shows your wallpaper, as such drivers can crash Windows when the screen is looked at.
+- **For TwinDesk 4:** its settings have TwinDesk's own look there too, and Mica is drawn by Notchie itself.

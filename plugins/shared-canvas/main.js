@@ -177,7 +177,7 @@ exports.activate = (ctx) => {
   ctx.state(() => state(false));
 
   // ---- only for the page on this computer ----
-  ctx.handle('theme', () => Theme.of(ctx.log));
+  ctx.handle('theme', () => Theme.of(ctx));
   // A finished picture or file of the board, in parts: copied, or saved in this plugin's folder and shown there.
   const outs = new Map();
   ctx.handle('out', async (a) => {

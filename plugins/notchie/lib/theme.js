@@ -20,7 +20,11 @@ const read = (names) => {
   for (const e of document.querySelectorAll('.plugin-sheet > .hint')) if (e.offsetParent && !e.dataset.notchie) { e.dataset.notchie = '1'; e.style.visibility = 'hidden'; }
   return out;
 };
-async function of(windows, log = () => {}) {
+// TwinDesk 4 says it itself (ctx.look); in TwinDesk 3 it is asked in the window the page is in.
+const four = (d) => { const { card: c, btn: b } = d.as; return { ...d, card: { background: c.bg, border: c.border, radius: c.r, shadow: c.sh }, btn: { background: b.bg, border: b.border, radius: b.r, color: b.fg, shadow: b.sh } }; };
+async function of(windows, ctx) {
+  const { log } = ctx;
+  if (ctx.look) return ctx.look().then((d) => (d ? four(d) : null), () => null);
   try {
     for (const w of windows) {
       const v = w.contentView && w.contentView.children.find((x) => x.webContents && /notchie\/ui\/settings\.html/.test(x.webContents.getURL()));

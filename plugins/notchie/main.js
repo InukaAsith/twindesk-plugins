@@ -750,7 +750,7 @@ exports.activate = (ctx) => {
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());
   // Its page stands on TwinDesk's own background, in the colours TwinDesk has now (its style, a theme): only read, from its window.
-  ctx.handle('theme', () => Theme.of(windows(), ctx.log));
+  ctx.handle('theme', () => Theme.of(windows(), ctx));
   ctx.handle('set', ({ key, value }) => {
     if (Widget.DEF.has(key)) {
       if (!extra.set(key, value)) return;

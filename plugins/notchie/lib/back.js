@@ -8,7 +8,8 @@ const { execFile } = require('child_process');
 
 const AGAIN_MS = [3000, 10000, 30000, 60000]; // a taskbar that is only just starting may not take it yet
 const FAR = -20000; // not hidden: Windows would play its opening each time it came back
-const real = () => process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22621; // Windows 11 22H2
+const windows = () => { try { return typeof require('electron').BaseWindow === 'function'; } catch (_) { return true; } }; // not in TwinDesk 4: Notchie draws its Mica by itself there (a test has no Electron at all)
+const real = () => process.platform === 'win32' && Number(os.release().split('.')[2]) >= 22621 && windows(); // Windows 11 22H2
 
 // While Start is open Windows lifts the taskbar over every app's window, those that are always on top too; only a window that belongs
 // to the taskbar goes up with it. No part of Electron can say that of another program's window, so Windows is asked once, by a
