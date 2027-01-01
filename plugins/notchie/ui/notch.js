@@ -496,6 +496,11 @@ function mat(b) {
 const wantsGlass = () => !L.real && (widget() ? L.kind === 'mac' : ['glass', 'dynamic'].includes(L.theme));
 function wantShot(old = 1500) { if (L && wantsGlass() && !document.hidden && performance.now() - glassAt > old) { glassAt = performance.now(); send('grab'); } }
 function clearGlass() { shotAt = kept = null; bright = null; body.classList.remove('shot', 'lens'); }
+// Blurred where the web view has no blur for a canvas (Safari's, and Linux's): laid over itself many times, a little further each time, as a bell's curve would.
+function softly(y, c, w, h, by) {
+  const once = (from, dx, dy) => { const o = document.createElement('canvas'), z = o.getContext('2d'), n = Math.ceil(by * 2.2), step = Math.max(1, by / 4); o.width = w; o.height = h; let all = 0; for (let d = -n; d <= n; d += step) { const k = Math.exp(-d * d / (2 * by * by)); all += k; z.globalAlpha = k / all; z.drawImage(from, d * dx, d * dy); } return o; };
+  y.drawImage(c, 0, 0); y.drawImage(once(once(c, 1, 0), 0, 1), 0, 0);
+}
 // The picture of what is behind: blurred once, here. Where Notchie itself was in it, what is beside it is drawn over.
 async function drawGlass(m) {
   const i = new Image(); i.src = m.url;
@@ -517,7 +522,7 @@ async function drawGlass(m) {
   for (let k = 0; k < at.length; k += 16) n += at[k] * 0.3 + at[k + 1] * 0.59 + at[k + 2] * 0.11;
   n /= at.length / 16;
   kept = { c, x: m.x, y: m.y, w: m.w, h: m.h };
-  const blurred = (n2) => { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = w; o.height = h; y.filter = `blur(${n2}px)`; y.drawImage(c, 0, 0); return o; };
+  const blurred = (n2) => { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = w; o.height = h; if (y.filter !== undefined) { y.filter = `blur(${n2}px)`; y.drawImage(c, 0, 0); } else if (n2 < 1) y.drawImage(c, 0, 0); else softly(y, c, w, h, n2); return o; };
   body.classList.toggle('lens', lens.picture(blurred(0.3), blurred(9 * K), L.plain));
   if (!lens.has) for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
   if (L.apple) { shotAt = null; body.classList.remove('shot', 'lens'); } else { shotAt = { x: m.x, y: m.y, w: m.w, h: m.h }; body.classList.add('shot'); }

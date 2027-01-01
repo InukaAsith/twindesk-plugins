@@ -187,6 +187,29 @@ test('lyrics: the line that is sung, on the closed shape and on the small card',
   assert.ok(!o.texts().includes('Second')); assert.ok(!o.names().includes('fetch'));
   o.end();
 });
+test("what it is made of: Windows' own material stands behind it only while it is still", async () => {
+  const o = one({ theme: 'mica', real: 'mica', light: false, sysLight: false, veil: 20, motion: 'smooth', glass: 40 }), mats = () => o.did.filter((x) => x[1] === 'mat').map((x) => x[2].r), back = () => o.all().find((x) => x.box && x.round !== undefined && x.seen === 1 && typeof x.fill === 'string').fill;
+  await wait(900); const at = mats().pop(); assert.ok(at && Math.round(at.w) === 60 && Math.round(at.h) === 34, JSON.stringify(at)); assert.strictEqual(back(), '#1c1c1c33');
+  const n = mats().length; o.i.hear({ t: 'mat' }); await wait(30); assert.strictEqual(mats().length, n + 1, 'said again as it is asked');
+  o.i.hear({ t: 'music', music: SONG }); await wait(130); assert.deepStrictEqual([mats().pop(), back()], [null, '#1c1c1c'], 'a plain colour as it grows');
+  await wait(900); assert.ok(mats().pop().w > 60); assert.strictEqual(back(), '#1c1c1c33');
+  o.end();
+});
+test('glass: black while closed, a lens over what is behind it once open, light or dark as that is', async () => {
+  let light = 220; const look = { theme: 'glass', shut: 'black', glass: 40, level: 20, tone: 'auto', light: false, glassTint: '#24283a' }, o = one(look);
+  o.i.does.light = () => light; const lens = () => o.all().find((x) => x.lens), shot = { t: 'glass', whole: false, url: 'data:image/png;base64,AAAA', x: -40, y: -40, w: 668, h: 516 };
+  await wait(30); assert.ok(o.did.some((x) => x[1] === 'grab')); assert.ok(!lens());
+  o.i.hear(shot); await wait(20);
+  assert.strictEqual(o.win.images.behind, shot.url); assert.ok(!lens(), 'closed it is black'); assert.strictEqual(o.i.fg, '#ffffff');
+  o.i.on({ type: 'enter', ...mid }); await wait(150);
+  const l = lens(); assert.ok(l && l.mend && l.box[2] > 150); assert.ok(Math.abs(l.of[0] + 40 + o.i.corner(l.box[2], l.box[3])[0]) < 1, 'the picture stays where it is'); assert.strictEqual(o.i.fg, '#141416', 'dark words over a light window');
+  o.win.images.behind = 'kept'; o.i.hear(shot); assert.strictEqual(o.win.images.behind, 'kept', 'not with itself in it');
+  o.i.on({ type: 'leave' }); await wait(200); assert.strictEqual(o.i.fg, '#ffffff');
+  light = 20; o.i.hear({ t: 'look', look: { ...LOOK, ...look, theme: 'dynamic', shut: 'glass' } }); o.i.hear(shot); await wait(30);
+  assert.ok(lens() && lens().melt, 'closed as glass too');
+  o.i.hear({ t: 'look', look: { ...LOOK } }); await wait(20); assert.ok(!lens() && o.win.images.behind === null, 'and the picture goes');
+  o.end();
+});
 test('the wheel: the volume, without the page', async () => {
   const o = one({ peek: '' });
   o.i.hear({ t: 'sound', sound: { level: 0.5, muted: false } });

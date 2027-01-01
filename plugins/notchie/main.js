@@ -164,12 +164,21 @@ exports.activate = (ctx) => {
   let calls = []; // what it is told first
   let stepped = false;
   let under = null; // the drawn one, a moment longer
-  const suits = () => !!isle && !G.widget(s) && !material() && !['glass', 'dynamic', 'mica', 'acrylic'].includes(s.theme) && !(notch && style() === 'notch') && !wayland.kind;
+  const suits = () => !!isle && !G.widget(s) && (ctx.window.lens || !['glass', 'dynamic'].includes(s.theme)) && !(notch && style() === 'notch') && !wayland.kind;
   const isle = !ctx.window.draws ? null : new Island({
     shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), send: (t, o) => { Promise.resolve(got({ ...o, t })).catch(tell); }, glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
     fetch: () => fetch(), give: () => { fetch(); give(); },
     cursor: () => { try { return require('electron').screen.getCursorScreenPoint(); } catch (_) { return null; } },
     pixels: (url) => require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize({ width: 20, height: 20 }).toBitmap(),
+    // How light a picture is at these parts of it, 0 to 255.
+    light: (url, parts) => {
+      const i = require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')), { width: w, height: h } = i.getSize(); let n = 0, all = 0;
+      for (const [x, y, pw, ph] of parts) {
+        const l = Math.min(w - 2, Math.max(0, Math.round(x * w))), t = Math.min(h - 2, Math.max(0, Math.round(y * h))), b = i.crop({ x: l, y: t, width: Math.max(1, Math.min(w - l, Math.round(pw * w))), height: Math.max(1, Math.min(h - t, Math.round(ph * h))) }).resize({ width: 12, height: 12 }).toBitmap();
+        for (let k = 0; k + 3 < b.length; k += 4) { n += b[k] * 0.11 + b[k + 1] * 0.59 + b[k + 2] * 0.3; all++; }
+      }
+      return all ? n / all : null;
+    },
     move: (m) => moveTo({ ...m, x: at.x + m.dx, y: at.y + m.dy }),
   });
   // Something the closed one doesn't show.
@@ -183,7 +192,7 @@ exports.activate = (ctx) => {
     if (!drawn || page || !at) return;
     const mine = ctx.window.open({ html: 'ui/notch.html', at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false }), p = page = { win: mine, up: false, r: null, to: null };
     mine.shape({ x: 0, y: 0, width: 1, height: 1 }); if (os === 'mac') mine.clickThrough(true);
-    mine.on('message', (m) => { if (page !== p) { if (win === mine) Promise.resolve(got(m)).catch(tell); return; } if (m && m.t === 'ready') { p.up = true; mine.send({ t: 'wait' }); all(); mine.send({ t: 'step', on: stepped }); mine.send({ t: 'left', list: [...isle.unseen.values()] }); give(); } else if (m && m.t === 'shape') { p.r = m.r; p.to = m.to; } });
+    mine.on('message', (m) => { if (page !== p) { if (win === mine) Promise.resolve(got(m)).catch(tell); return; } if (m && m.t === 'ready') { p.up = true; mine.send({ t: 'wait' }); all(); if (lastGlass) mine.send(lastGlass); mine.send({ t: 'step', on: stepped }); mine.send({ t: 'left', list: [...isle.unseen.values()] }); give(); } else if (m && m.t === 'shape') { p.r = m.r; p.to = m.to; } });
     mine.on('closed', () => { if (page === p) page = null; });
     idlePage();
   }
@@ -196,6 +205,7 @@ exports.activate = (ctx) => {
     const p = page, old = win;
     const card = isle.onCard, waiting = isle.leftNews(isle.want === 'click' || calls.some((m) => m.t === 'toggle'));
     p.win.send({ t: 'take', how: isle.want, inside: isle.inside || isle.want === 'click', bar: isle.mode === 'bar', tucked: isle.tucked, card, waiting, ...isle.going2 });
+    if (material() || glassy()) p.win.send({ t: 'mat' });
     for (const m of calls) p.win.send(m);
     calls = []; page = null; drawn = false; up = true;
     win = p.win; frame = null; over = null; hadShape = null; cutTo = null;
@@ -286,7 +296,7 @@ exports.activate = (ctx) => {
     const its = four ? held || at : frame && !frame.isDestroyed() && frame.getBounds(), w = its && win && !covered && m && m.r && its, r = m && m.r;
     apple.put(w && [r.x, r.y, r.w, r.h, m.round].every(Number.isFinite) && r.w > 0 && r.h > 0 ? { x: w.x + r.x, y: w.y + r.y, w: r.w, h: r.h, r: m.round, f: [0, 1, 2, 3].map((i) => (m.flat && m.flat[i] ? 1 : 0)), dark: !m.light } : null);
   }
-  let grabbing = false;
+  let grabbing = false, lastGlass = null; // lastGlass: for a page on its way
   async function grab() {
     const d = G.displayOf(displays, s), M = 40;
     if (!glassy() || grabbing || covered || !d || !at) return;
@@ -297,7 +307,7 @@ exports.activate = (ctx) => {
       const k = G.scale(s), r = { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M };
       let g = may ? await Back.look(d, r).catch((e) => { ctx.log(`glass: ${e.message}`); return null; }) : null;
       if (!g && os !== 'mac') g = await Bar.wall(d, r, os);
-      if (g && glassy()) say({ t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
+      if (g && glassy()) say(lastGlass = { t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
     } catch (e) { ctx.log(`glass: ${e.message}`); } finally { grabbing = false; }
   }
   // Clicked, the taskbar comes in front of what is on it and stays there: while Notchie is on it, it is put on top again once a

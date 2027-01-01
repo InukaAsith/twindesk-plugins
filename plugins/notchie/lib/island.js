@@ -12,10 +12,10 @@ const { tree, items } = require('./svg.js');
 const C = require('./closed.js');
 const Card = require('./card.js');
 const Pops = require('./pops.js');
+const { Stuff } = require('./stuff.js');
 const { sign, hsl } = require('./signs.js');
 
 const MOTION = { bouncy: [300, 22], smooth: [230, 29], quick: [720, 50], none: [0, 0] };
-const COLOURS = { black: '#000000', graphite: '#26262b', white: '#ffffff', plum: '#2b1738', ocean: '#0b2a3f' };
 const WAVES = [[5, 13, 7, 11], [11, 6, 14, 5]];
 const SOON = 2200; // a notification shows this long when more are waiting
 const SLIP_MS = 1000, RIGHT_MS = 420, OLD_MS = 10000;
@@ -110,13 +110,13 @@ class Island {
     Object.assign(this, { offer: null, devs: [], came: [], glance: null, count: 0, gp: 'home', row: null, greeting: false, hover: '', hits: [], from: null, wides: new Map(), asks: [], asked: false, way: 0, side: false, scrolled: [0, 0], lastWheel: 0, turned: 0, by: 0 });
     Object.assign(this, { pop: null, waiting: [], hush: false, full: false, sound: null, replied: false, louder: 0, loudAt: 0 });
     Object.assign(this, { words: null, asked2: '', line: '', lineAt: '', past: 0, came2: 1 });
-    this.face = new Drawn(() => this.redraw());
+    this.face = new Drawn(() => this.redraw()); this.stuff = new Stuff(this);
     this.move = new Springs({ w: 96, h: 32, r: 16, ax: 0, ay: 0, as: 0.3, fx: 0, fy: 16, fs: 0.6, on: 0, rest: 0, art: 0, face: 0, title: 0, bar: 0, card: 0, pop: 0, press: 1 }, (v) => { this.v = v; this.redraw(); }, (k) => {
       const [s, d] = this.motion(); return !s ? [0, 0] : k === 'h' || k === 'fy' ? [s * 0.86, d * 0.9] : ['on', 'rest', 'art', 'face', 'title', 'bar', 'card', 'pop', 'press'].includes(k) ? [520, 46] : [s, d];
     });
     this.v = this.move.v;
     this.move.fine = { w: 0.15, h: 0.15, r: 0.15, ax: 0.1, ay: 0.1, fx: 0.1, fy: 0.1, on: 0.01, rest: 0.01, art: 0.01, face: 0.01, title: 0.01, bar: 0.01, card: 0.01, pop: 0.01 };
-    this.move.still = () => { if (!this.win || !this.mode) return; if (this.grown) return; const r = this.reach(this.mode); if (!this.cut || this.cut.w !== r.w || this.cut.h !== r.h) { this.cut = r; this.does.shape(r); } };
+    this.move.still = () => { if (!this.win || !this.mode) return; if (this.stuff.kind !== 'plain') this.redraw(); if (this.mode === 'rest') this.stuff.want(4000); if (this.grown) return; const r = this.reach(this.mode); if (!this.cut || this.cut.w !== r.w || this.cut.h !== r.h) { this.cut = r; this.does.shape(r); } };
     this.move.hold(true);
   }
   motion() { return MOTION[this.L ? this.L.motion : 'smooth'] || MOTION.smooth; }
@@ -160,6 +160,7 @@ class Island {
   // ---- its window comes and goes; what it was told stays ----
   open(win, { w, h }, still) {
     Object.assign(this, { win, w: w / this.L.k, h: h / this.L.k, mode: '', inside: false, want: '', press: false, holding: false, cut: null, grown: null, pictures: {}, titled: false, asks: [], asked: false, hover: '', greeting: false, pop: null, hush: false });
+    this.stuff.again(); this.stuff.clear(); this.stuff.want(0);
     this.move.hold(false);
     this.face.set({ ...this.L, still: !this.motion()[0] });
     this.go(this.home());
@@ -181,13 +182,11 @@ class Island {
         const first = !this.L, given = this.given = m.look;
         this.L = !this.plugged && given.away ? { ...given, face: 'none' } : given;
         if (first) this.tucked = given.tucked;
-        const hex = given.theme === 'custom' ? given.paint.colour : COLOURS[given.theme] || '#000000', [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), clear = given.paint ? given.paint.clear : 0;
-        this.bg = clear ? hex + Math.round(255 * (1 - clear / 100)).toString(16).padStart(2, '0') : hex;
-        this.pale = this.face.pale = (r * 299 + g * 587 + b * 114) / 1000 > 150;
-        this.fg = this.face.fg = this.pale ? '#141416' : '#ffffff'; this.key = this.pale ? '#00000014' : '#ffffff21';
+        this.stuff.look(this.L); this.dress();
         if (!this.win) return;
         this.w = this.does.size().w / this.L.k; this.h = this.does.size().h / this.L.k;
         this.face.set({ ...this.L, still: !this.motion()[0] });
+        if (!this.stuff.shot) this.stuff.want(0);
         if (!this.grown) this.go(this.tucking || this.mode === 'bar' || this.mode === 'pop' || (this.mode === 'peek' && this.L.peek) ? this.mode : this.home());
         return;
       }
@@ -212,6 +211,9 @@ class Island {
       case 'card': if (!this.win) return; this.untuck(); if (this.mode === 'peek') { this.inside = false; this.go(this.home()); return; } this.card(); this.after('leave', 6000, () => { if (!this.inside) this.settle(); }); return;
       case 'sound': this.sound = m.sound; this.face.setPhones(!!m.sound.phones); if (this.pop && this.pop.kind === 'volume') { Object.assign(this.pop, Pops.says(this, this.pop)); this.redraw(); } return;
       case 'lyrics': this.words = m; if (m.lines === null) this.asked2 = ''; this.sing(); if (this.win && ['rest', 'peek'].includes(this.mode) && !this.grown && !this.tucking) this.go(this.mode); return;
+      case 'glass': return this.stuff.seen(m);
+      case 'front': if (this.mode === 'rest') this.stuff.want(1000); return;
+      case 'mat': this.stuff.again(); return this.redraw();
       case 'pop': return this.told(m.pop);
       case 'song': if (this.music && !this.inside) this.told({ kind: 'song' }); return;
       case 'loud': if (this.sound && this.sound.level !== null && !this.tucked) this.popNow({ kind: 'volume' }); return;
@@ -300,7 +302,7 @@ class Island {
   home() { return (this.tucked || this.stepped || this.L.style === 'hidden' || (this.idle && ['', 'away', 'bar'].includes(this.mode))) && !this.inside ? 'away' : 'rest'; }
   go(m) {
     const from = this.mode, { L } = this;
-    this.mode = m; this.grown = null; if (m !== 'pop') this.hits = [];
+    this.mode = m; this.stuff.turn(); this.dress(); this.grown = null; if (m !== 'pop') this.hits = [];
     if (m !== 'peek') this.ungreet(); else if (from !== 'peek') { this.gp = Card.first(this); this.from = null; this.hello(); } else if (!Card.pages(this).includes(this.gp)) { this.gp = Card.first(this); this.ungreet(); } else if (this.greeting && Card.homeRows(this).length) this.ungreet();
     this.turns();
     const [w, h, r] = this.size(m), [a, f] = this.spots(m, w, h), need = this.reach(m), rest = m === 'rest';
@@ -447,7 +449,7 @@ class Island {
   get going2() { const of = (o) => Object.fromEntries(['w', 'h', 'r', 'ax', 'ay', 'as', 'fx', 'fy', 'fs'].map((k) => [k, o[k]])); return { v: of(this.move.v), speed: of(this.move.speed) }; }
   enter() {
     if (this.inside || this.tucking || this.near || this.hidden) return;
-    this.inside = true;
+    this.inside = true; this.stuff.want(2500);
     if (this.mode === 'pop' && this.pop && this.pop.kind === 'notify') this.saw(this.pop.id);
     this.face.watch(true); this.stop('hover', 'leave', 'hold'); this.face.wake(true);
     if (this.mode === 'away') {
@@ -583,6 +585,8 @@ class Island {
 
   // ---- the drawing ----
   // Its left top corner, that wide and high.
+  // The colours of what is on it.
+  dress() { const { bg, pale, fg, key } = this.stuff; Object.assign(this, { bg, pale, fg, key }); Object.assign(this.face, { pale, fg }); }
   corner(w, h) {
     const { L } = this, g = C.gap(L), side = C.besides(L);
     return [L.place.endsWith('left') ? side : L.place.endsWith('right') ? this.w - side - w : (this.w - w) / 2, L.aside ? C.asideTop(this, h) : L.place.startsWith('bottom') ? this.h - g - h : g];
@@ -590,14 +594,14 @@ class Island {
   redraw() { if (!this.win || this.sent || !this.mode) return; this.sent = setTimeout(() => { this.sent = 0; if (this.win && this.mode && !this.hidden) this.win.draw(this.list()); }, 2); }
   picture(name, url) { if (this.pictures[name] === url) return; this.pictures[name] = url; this.win.image(name, url || null); }
   list() {
-    const { L, v, bg, mode } = this, W = this.w, H = this.h, low = L.place.startsWith('bottom'), notch = L.style === 'notch', r = Math.max(0, v.r), w = Math.max(1, v.w), h = Math.max(1, v.h);
+    const { L, v, mode } = this, W = this.w, H = this.h, low = L.place.startsWith('bottom'), notch = L.style === 'notch', r = Math.max(0, v.r), w = Math.max(1, v.w), h = Math.max(1, v.h);
     const beside = L.aside ? L.place : L.back && mode !== 'rest' ? L.back : '';
     // The system gives a pointer only to a part that isn't quite empty.
     const edge = { box: beside ? [beside === 'left' ? 0 : W - 40, 0, 40, H] : [0, low ? H - 40 : 0, W, 40], fill: '#00000003' };
-    if (v.on <= 0.01 || (v.gone || 0) >= 1) return [{ in: [edge], at: [L.k, 0, 0, L.k, 0, 0] }];
+    if (v.on <= 0.01 || (v.gone || 0) >= 1) { if (this.stuff.kind === 'real') this.stuff.stand(); return [{ in: [edge], at: [L.k, 0, 0, L.k, 0, 0] }]; }
     const fl = L.flat.left, fr = L.flat.right;
-    const round = !notch ? r : L.aside ? (L.place === 'left' ? [0, r, r, 0] : [r, 0, 0, r]) : [low && !fl ? r : 0, low && !fr ? r : 0, !low && !fr ? r : 0, !low && !fl ? r : 0], shape = { box: [0, 0, w, h], round };
-    const ears = !notch ? [] : L.aside ? ((m) => [{ path: 'M12 0 H0 V-12 C0 -4 4 0 12 0 Z', fill: bg, at: [m, 0, 0, 1, m < 0 ? w : 0, 0] }, { path: 'M12 0 H0 V12 C0 4 4 0 12 0 Z', fill: bg, at: [m, 0, 0, 1, m < 0 ? w : 0, h] }])(L.place === 'right' ? -1 : 1)
+    const real = this.stuff.kind === 'real', round = !notch ? r : real ? (!low && !L.aside ? [0, 0, r, r] : r) : L.aside ? (L.place === 'left' ? [0, r, r, 0] : [r, 0, 0, r]) : [low && !fl ? r : 0, low && !fr ? r : 0, !low && !fr ? r : 0, !low && !fl ? r : 0], shape = { box: [0, 0, w, h], round };
+    const { items: back, ears: bg } = this.stuff.under(shape, w, h, r, ...this.corner(w, h)), ears = !notch || !bg ? [] : L.aside ? ((m) => [{ path: 'M12 0 H0 V-12 C0 -4 4 0 12 0 Z', fill: bg, at: [m, 0, 0, 1, m < 0 ? w : 0, 0] }, { path: 'M12 0 H0 V12 C0 4 4 0 12 0 Z', fill: bg, at: [m, 0, 0, 1, m < 0 ? w : 0, h] }])(L.place === 'right' ? -1 : 1)
       : [!fl && { path: 'M0 12 V0 H-12 C-4 0 0 4 0 12 Z', fill: bg, at: [1, 0, 0, low ? -1 : 1, 0, low ? h : 0] }, !fr && { path: 'M0 12 V0 H12 C4 0 0 4 0 12 Z', fill: bg, at: [1, 0, 0, low ? -1 : 1, w, low ? h : 0] }].filter(Boolean);
     const inside = [];
     if (v.art > 0.01 && this.music && this.music.art) { if (this.art !== this.music.art) { this.art = this.music.art; this.artSize = measured(this.art); this.song = ''; try { this.song = C.lively(this.does.pixels(this.art) || []); } catch (_) { /* the accent, then */ } } this.picture('art', this.art); inside.push({ ...cover('art', this.artSize, 84, 18.5), at: [v.as, 0, 0, v.as, v.ax, v.ay], seen: Math.min(1, v.art) }); } else if (!this.music) this.picture('art', '');
@@ -612,11 +616,11 @@ class Island {
     // The hop into the edge, and the press: round its middle.
     const g = v.gone || 0, e = g < 0.3 ? g / 0.3 : ((g - 0.3) / 0.7) ** 2, way = (beside ? beside === 'right' : low) ? -1 : 1, far = !g ? 0 : way * (g < 0.3 ? 7 * e : 7 - 97 * e), thin = !g ? 1 : g < 0.3 ? 1 + 0.07 * e : 1.07 - 0.72 * e, long = !g ? 1 : g < 0.3 ? 1 - 0.1 * e : 0.9 + 0.4 * e;
     const sx = v.press * (beside ? long : thin), sy = v.press * (beside ? thin : long), [x, y] = this.corner(w, h), dx = beside ? far : 0, dy = beside ? 0 : far;
-    return [{ in: [edge, { in: [...ears, { ...shape, fill: bg }, { in: inside, clip: shape }], at: [sx, 0, 0, sy, x + dx + w / 2 * (1 - sx), y + dy + h / 2 * (1 - sy)], seen: Math.min(1, v.on) }], at: [L.k, 0, 0, L.k, 0, 0] }];
+    return [{ in: [edge, { in: [...ears, ...back, { in: inside, clip: shape }], at: [sx, 0, 0, sy, x + dx + w / 2 * (1 - sx), y + dy + h / 2 * (1 - sy)], seen: Math.min(1, v.on) }], at: [L.k, 0, 0, L.k, 0, 0] }];
   }
   of(v) {
     const { bg, fg, key, pale } = this;
-    return { icon, fg, key, pale, bg, accent: this.L.accent, soft: pale ? '#1414169e' : '#ffffff9e', line: pale ? '#0000001f' : '#ffffff1a', hover: this.hover, at: v.way || 0, runs: !!this.motion()[0], meter: this.metered === undefined ? 1 : this.metered, picture: (name, url, n, round) => { this.picture(name, url); return cover(name, measured(url), n, round); } };
+    return { icon, fg, key, pale, bg, accent: this.L.accent, soft: pale ? '#1414169e' : '#ffffff9e', line: this.stuff.line, hover: this.hover, at: v.way || 0, runs: !!this.motion()[0], meter: this.metered === undefined ? 1 : this.metered, picture: (name, url, n, round) => { this.picture(name, url); return cover(name, measured(url), n, round); } };
   }
   popped2(w, h) { const { items: l, hits } = Pops.page(this, w, h, this.of(this.v)); this.hits = hits; return l; }
   // The small card, under the cover and the face.
