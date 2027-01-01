@@ -1,7 +1,7 @@
 // TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
 // How big the closed shape is and what is where on it: put away, its bar at the edge, and at rest. The same as the page has it
 // (ui/notch.js: size, spots, reach…), for the window that has no page (lib/island.js). test/closed.js holds the two together.
-// x: {L (main.js look()), music, stale, focus, going, pend (an icon waits there), titled, turn, w, h (the window, in the page's px)}
+// x: {L (main.js look()), music, sings (its words are known), stale, focus, going, pend (an icon waits there), titled, turn, w, h (the window, in the page's px)}
 'use strict';
 
 const gone = (x) => x.going.length > 0;
@@ -12,6 +12,8 @@ const rounded = (x) => x.L.clock === 'round' && x.L.style !== 'spot' && x.L.face
 const clocked = (x) => timed(x) && x.L.style !== 'spot' && free(x);
 const dated = (x) => !x.L.aside && clocked(x) && x.L.clock === 'date';
 const bare = (x) => !!(song(x) && !x.music.art);
+// The line that is sung, beside the cover from one end to the other.
+const lined = (x) => !!(x.L.restLyrics && x.L.lyrics && !x.L.private && !x.L.aside && x.L.style !== 'spot' && x.music && x.music.playing && !gone(x) && x.sings);
 const shares = (x) => !!(x.L.narrow && x.L.face !== 'none' && song(x) && x.L.right === 'bars' && !gone(x));
 const faced = (x) => !shares(x) || !x.music.playing || x.turn;
 function sides(x) {
@@ -40,6 +42,7 @@ function size(x, m) {
   const { L } = x, face = L.face !== 'none';
   if (m === 'away') return L.aside ? [24, 120, 12] : [120, 24, 12];
   if (m === 'bar') return face ? [92, 48, 21] : [84, 22, 11];
+  if (lined(x)) return [L.lineWide * L.q, (L.style === 'notch' ? 32 : 34) * L.q * Math.max(1, (L.taller || 100) / 100), (L.style === 'notch' ? 13 : 17) * L.q];
   const at = resting(x), W = (L.wider || 100) / 100, H = (L.taller || 100) / 100;
   if (L.aside) {
     const [w, h, r] = at;
@@ -59,8 +62,9 @@ function spots(x, m, w, h) {
     f = [0, h / 2 - 1.5 * q, 0.9 * q, face];
     if (s) { a = spot ? [5 * q, 5 * q, 26 * q / 84, 1] : [8 * q, (h - 22 * q) / 2, 22 * q / 84, 1]; if (spot) f[3] = 0; }
     if (L.narrow && !spot && (!free(x) || clocked(x))) { const { by, wing } = sides(x); f = [by === 'right' ? w / 2 - wing * q / 2 : -w / 2 + (by === 'cover' ? 46 : wing - 19) * q, h / 2 - 1.5 * q, 0.85 * q, face]; if (!faced(x)) { f[2] = 0.4; f[3] = 0; } }
+    if (lined(x)) { f[3] = 0; a = [8 * q, (h - 22 * q) / 2, 22 * q / 84, 1]; }
     if (clocked(x)) f[0] = w / 2 - 21 * q;
-    if (x.pend && !L.aside) {
+    if (x.pend && !L.aside && !lined(x)) {
       if (spot) { f[3] = 0; a[3] = 0; } else if (!s) { if (clocked(x)) f[0] -= 30 * q; else if (free(x)) f[0] = -w / 2 + 25 * q; else if (!L.narrow) f[0] -= 12 * q; } else if (L.narrow) f[3] = 0;
     }
     if (L.aside && !spot) {
@@ -98,4 +102,4 @@ function lively(d) {
   return `#${best.map((x) => Math.round(Math.min(255, x * up)).toString(16).padStart(2, '0')).join('')}`;
 }
 
-module.exports = { lively, song, free, bare, shares, faced, timed, clocked, dated, rounded, size, spots, reach, gap, besides, calls, asideTop, RIM };
+module.exports = { lined, lively, song, free, bare, shares, faced, timed, clocked, dated, rounded, size, spots, reach, gap, besides, calls, asideTop, RIM };

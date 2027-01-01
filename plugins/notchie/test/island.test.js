@@ -123,7 +123,7 @@ test('the small card: the song, what is unread, and from page to page', async ()
 });
 
 test('the small card: what only its page has is left to that', async () => {
-  for (const [look, m] of [[{ cardShelf: true, tabs: ['shelf'] }, { t: 'shelf', count: 2 }], [{ lyrics: true }, { t: 'music', music: SONG }]]) {
+  for (const [look, m] of [[{ cardShelf: true, tabs: ['shelf'] }, { t: 'shelf', count: 2 }]]) {
     const o = one(look); o.i.hear(m); await wait(30);
     o.i.on({ type: 'enter', ...mid }); await wait(130);
     assert.ok(o.names().includes('fetch') && o.names().includes('give') && o.i.mode === 'rest'); assert.strictEqual(o.i.want, 'hover');
@@ -172,6 +172,19 @@ test('news: an app fills the screen, put away, the right button, and an answer',
   o.i.hear(N('c', { reply: true })); await wait(20); press(o, ...middle(o, 'reply'));
   assert.strictEqual(o.i.onCard.opens.reply.id, 'c', 'typed in the page'); assert.ok(o.names().includes('give'));
   overWith(o); o.i.hear({ t: 'tuckit' }); o.i.hear(N('e')); await wait(20); assert.ok(!o.i.pop, 'put away: nothing');
+  o.end();
+});
+test('lyrics: the line that is sung, on the closed shape and on the small card', async () => {
+  const o = one({ lyrics: true, restLyrics: true, lineWide: 300 }), lines = [{ at: 0, text: 'First' }, { at: 10.3, text: 'Second' }, { at: 60, text: 'Third' }];
+  o.i.hear({ t: 'music', music: { ...SONG, artist: 'The Larks', position: 10, duration: 200, ago: 0 } }); await wait(20);
+  assert.ok(o.did.some((x) => x[0] === 'send' && x[1] === 'lyrics'), 'its words are asked for');
+  o.i.hear({ t: 'lyrics', song: 'Morning light/The Larks', lines }); await wait(20);
+  assert.deepStrictEqual([o.texts(), o.i.move.to.w], [['First'], 300]);
+  await wait(200); assert.deepStrictEqual(o.texts(), ['Second'], 'the next one, as it is sung');
+  o.i.on({ type: 'enter', ...mid }); await wait(150); assert.ok(o.i.mode === 'peek' && o.texts().includes('Second'));
+  o.i.on({ type: 'leave' }); await wait(220);
+  o.i.hear({ t: 'music', music: { ...SONG, artist: 'The Larks', playing: false, position: 11, duration: 200, ago: 0 } }); await wait(20);
+  assert.ok(!o.texts().includes('Second')); assert.ok(!o.names().includes('fetch'));
   o.end();
 });
 test('the wheel: the volume, without the page', async () => {

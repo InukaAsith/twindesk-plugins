@@ -109,6 +109,7 @@ class Island {
     Object.assign(this, { inside: false, want: '', near: false, tucking: 0, press: false, barAt: 0, barMs: 0, holding: false, cut: null, sent: 0, t: {}, art: '', artSize: [1, 1], grown: null, sizes: {} });
     Object.assign(this, { offer: null, devs: [], came: [], glance: null, count: 0, gp: 'home', row: null, greeting: false, hover: '', hits: [], from: null, wides: new Map(), asks: [], asked: false, way: 0, side: false, scrolled: [0, 0], lastWheel: 0, turned: 0, by: 0 });
     Object.assign(this, { pop: null, waiting: [], hush: false, full: false, sound: null, replied: false, louder: 0, loudAt: 0 });
+    Object.assign(this, { words: null, asked2: '', line: '', lineAt: '', past: 0, came2: 1 });
     this.face = new Drawn(() => this.redraw());
     this.move = new Springs({ w: 96, h: 32, r: 16, ax: 0, ay: 0, as: 0.3, fx: 0, fy: 16, fs: 0.6, on: 0, rest: 0, art: 0, face: 0, title: 0, bar: 0, card: 0, pop: 0, press: 1 }, (v) => { this.v = v; this.redraw(); }, (k) => {
       const [s, d] = this.motion(); return !s ? [0, 0] : k === 'h' || k === 'fy' ? [s * 0.86, d * 0.9] : ['on', 'rest', 'art', 'face', 'title', 'bar', 'card', 'pop', 'press'].includes(k) ? [520, 46] : [s, d];
@@ -150,7 +151,7 @@ class Island {
       this.asks = this.asks.filter((x) => !l.includes(x));
     }
     this.asked = false;
-    if (this.win === win && ['peek', 'pop'].includes(this.mode) && !this.grown) this.go(this.mode);
+    if (this.win === win && (['peek', 'pop'].includes(this.mode) || (this.mode === 'rest' && C.lined(this))) && !this.grown && !this.tucking) this.go(this.mode);
   }
   // One timer of each name.
   after(name, ms, fn) { clearTimeout(this.t[name]); this.t[name] = setTimeout(() => { this.t[name] = 0; fn(); }, ms); }
@@ -192,11 +193,12 @@ class Island {
       }
       case 'music': {
         const old = this.music, had = C.song(this);
-        this.music = m.music && { ...m.music };
+        this.music = m.music && { ...m.music, heard: now() - (m.music.ago || 0) };
         if (!this.music || this.music.playing) { this.stop('stale'); this.stale = false; } else if (!this.stale && !this.t.stale) this.after('stale', OLD_MS, () => { this.stale = true; this.again(); });
         if (!this.win || !this.L) return;
         const changed = !had !== !C.song(this) || !old !== !this.music || (old && this.music && (old.art !== this.music.art || old.playing !== this.music.playing || old.title !== this.music.title));
         if (changed) { this.again(); this.titles(); if (this.mode === 'peek' && old && !this.music) this.does.glance(); }
+        this.sing();
         const plays = !!(this.music && this.music.playing);
         if (plays !== this.face.music) { this.face.setMusic(plays); if (plays) this.face.wake(); }
         return;
@@ -209,6 +211,7 @@ class Island {
       case 'shelf': this.count = m.count; return undefined;
       case 'card': if (!this.win) return; this.untuck(); if (this.mode === 'peek') { this.inside = false; this.go(this.home()); return; } this.card(); this.after('leave', 6000, () => { if (!this.inside) this.settle(); }); return;
       case 'sound': this.sound = m.sound; this.face.setPhones(!!m.sound.phones); if (this.pop && this.pop.kind === 'volume') { Object.assign(this.pop, Pops.says(this, this.pop)); this.redraw(); } return;
+      case 'lyrics': this.words = m; if (m.lines === null) this.asked2 = ''; this.sing(); if (this.win && ['rest', 'peek'].includes(this.mode) && !this.grown && !this.tucking) this.go(this.mode); return;
       case 'pop': return this.told(m.pop);
       case 'song': if (this.music && !this.inside) this.told({ kind: 'song' }); return;
       case 'loud': if (this.sound && this.sound.level !== null && !this.tucked) this.popNow({ kind: 'volume' }); return;
@@ -228,11 +231,11 @@ class Island {
   told(p) {
     if (p.kind === 'notify') { this.unseen.delete(p.id); this.unseen.set(p.id, p); if (this.unseen.size > 30) this.unseen.delete(this.unseen.keys().next().value); this.news(); }
     if (!this.win || !this.L || !Pops.knows(p) || (this.tucked && p.kind !== 'call')) return;
-    if (p.kind === 'notify' && this.full) { this.line(p); return; }
+    if (p.kind === 'notify' && this.full) { this.queue(p); return; }
     if (p.kind === 'call') { this.popNow(p); return; }
     if (p.kind === 'notify') {
       if (this.pop && this.pop.kind === 'notify' && this.pop.id === p.id) { this.waiting.unshift(p); this.pop = null; this.popShow(); return; }
-      this.line(p);
+      this.queue(p);
       if (this.pop && this.pop.kind === 'notify' && !this.inside) this.after('pop', Math.max(0, SOON - (Date.now() - this.pop.since)), () => this.popNext());
       this.popShow();
       return;
@@ -242,7 +245,7 @@ class Island {
     this.popShow();
   }
   // In line for its turn: the same one again takes its own place, and of many the newest stay.
-  line(p) {
+  queue(p) {
     this.waiting = this.waiting.filter((x) => x.kind !== 'notify' || x.id !== p.id);
     if (this.waiting.length > 5) { const old = this.waiting.findIndex((x) => x.kind === 'notify'); if (old < 0) return; this.waiting.splice(old, 1); }
     this.waiting.push(p);
@@ -283,7 +286,7 @@ class Island {
   }
   popOff() { this.pop = null; this.hush = false; this.stop('pop', 'hush', 'meter'); }
   // For the page: what shows or waits goes on there. opens: something of it is to open, so only what was sent is still news.
-  line2(opens) { const l = this.waiting; this.waiting = []; return opens ? l.filter((x) => x.kind === 'notify') : [...(this.pop ? [this.pop] : []), ...l].map(({ buttons, ...p }) => p); }
+  leftNews(opens) { const l = this.waiting; this.waiting = []; return opens ? l.filter((x) => x.kind === 'notify') : [...(this.pop ? [this.pop] : []), ...l].map(({ buttons, ...p }) => p); }
   keep(ids) { for (const id of [...this.unseen.keys()]) if (!ids.includes(id)) this.unseen.delete(id); }
   news() { if (this.win) { this.does.told([...this.unseen.values()].map((p) => ({ id: p.id, device: p.device || '' }))); this.again(); } }
   saw(id) { if (this.unseen.delete(id)) this.news(); }
@@ -309,7 +312,33 @@ class Island {
     const calm = L.calm && ['rest', 'away'].includes(m);
     this.face.where(m !== 'bar', this.saving || calm, false, false);
     this.face.show(m !== 'away' && !this.hidden && f[3] > 0);
-    this.titles(); this.tick(); this.slipping(); this.slide(); this.redraw();
+    this.titles(); this.tick(); this.slipping(); this.slide(); this.sing(); this.redraw();
+  }
+
+  // ---- live lyrics: a timer for the next line only, and only while it is looked at (ui/notch.js sing()) ----
+  get songOf() { return this.music ? `${this.music.title}/${this.music.artist}` : ''; }
+  get sings() { const { words } = this; return !!(this.L.lyrics && this.music && words && words.song === this.songOf && words.lines && words.lines.length && Number.isFinite(this.music.position)); }
+  sing() {
+    this.stop('sung');
+    const { L, music } = this, looked = this.win && music && L && L.lyrics && ((this.mode === 'peek' && this.gp === 'music') || (this.mode === 'rest' && L.restLyrics && music.playing));
+    if (!looked || this.grown) { this.line = ''; return; }
+    if (this.asked2 !== this.songOf) { this.asked2 = this.songOf; this.does.send('lyrics', {}); }
+    if (!this.sings || this.hidden) { this.line = ''; return; }
+    const at = Math.min(music.duration || Infinity, music.position + (music.playing ? (now() - music.heard) / 1000 : 0)) + 0.15, all = this.words.lines, i = all.findLastIndex((x) => x.at <= at), next = all[i + 1], had = this.line;
+    this.line = i < 0 ? '' : all[i].text;
+    if (this.mode === 'rest' && C.lined(this)) this.passing(`${i}${this.songOf}`, next ? next.at - at : 4);
+    if (had !== this.line) this.redraw();
+    if (music.playing && next) this.after('sung', Math.max(60, (next.at - at) * 1000), () => this.sing());
+  }
+  // One that is too long for the closed shape goes past while it is sung.
+  passing(key, secs) {
+    const over = this.wide(this.line || '♪', 12.5, 600) - (this.L.lineWide - 48);
+    if (this.lineAt === key && this.longer === over) return;
+    const fresh = this.lineAt !== key;
+    Object.assign(this, { lineAt: key, longer: over, past: 0 }); this.move.calm('past');
+    if (!this.motion()[0] || this.saving) return;
+    if (fresh) { this.came2 = 0; this.move.wave('came', 200, (_t, _v, k) => { this.came2 = k; }); this.after('came', 220, () => { this.came2 = 1; this.redraw(); }); }
+    if (over > 0) { const ms = Math.max(900, Math.min(12, secs) * 1000); this.move.wave('past', ms, (_t, _v, k) => { this.past = Math.min(1, Math.max(0, (k - 0.15) / 0.75)); }); this.after('past', ms + 20, () => { this.past = 1; this.redraw(); }); }
   }
 
   // ---- the small card ----
@@ -357,7 +386,7 @@ class Island {
   widen(on) { if (this.titled === on) return; this.titled = on; if (this.mode === 'rest') this.go('rest'); }
   titles() {
     const { L, music } = this;
-    if (!L.titles || L.private || !music || !music.playing || this.mode !== 'rest' || this.inside || L.style === 'spot' || L.aside || L.narrow || L.calm || this.saving || this.hidden) { if (!L.narrow || this.mode !== 'rest' || this.inside) { this.stop('title'); this.titled = false; } this.titleOf = ''; return; }
+    if (!L.titles || L.private || !music || !music.playing || this.mode !== 'rest' || this.inside || C.lined(this) || L.style === 'spot' || L.aside || L.narrow || L.calm || this.saving || this.hidden) { if (!L.narrow || this.mode !== 'rest' || this.inside) { this.stop('title'); this.titled = false; } this.titleOf = ''; return; }
     if (this.titleOf === music.title && this.t.title) return;
     this.titleOf = music.title;
     this.after('title', 40000, () => { this.widen(true); this.after('title', 5000, () => { this.widen(false); this.titleOf = ''; this.titles(); }); });
@@ -616,10 +645,18 @@ class Island {
       out.push({ at: [1, 0, 0, 1, mid[0] - 8.5, mid[1] - 8], in: turns ? [{ reel: WAVES.map(one), ms: 1000, name: 'wave' }] : one(WAVES[0]) });
     } else if (!hides && kind === 'pause') out.push(icon(plays ? 'pause' : 'play', mid[0] - 7, mid[1] - 7, 14, this.fg, true));
     else if (!hides && kind === 'dots') for (let i = -1; i < 2; i++) out.push({ circle: [mid[0] + i * 7, mid[1], 1.75], fill: this.fg, seen: 0.85 });
-    if (!spot && C.bare(this) && !C.timed(this)) out.push(icon('music', L.aside ? w / 2 - 7 : 13, L.aside ? 11 : h / 2 - 7, 14, L.accent));
+    if (C.lined(this)) {
+      const right = w - (this.pend ? 38 : 12), line = { text: this.line || '♪', size: 12.5, weight: 600, fill: this.fg, align: 'middle', seen: this.came2 }, over = this.longer > 0;
+      if (!over) out.length = 0, out.push({ ...line, box: [36, 0, right - 36, h] }); else { // its ends fade
+        const one = { ...line, align: 'left', box: [36 - this.past * this.longer, 0, this.longer + L.lineWide - 48 + 4, h] }, cut = (l, r, seen) => ({ in: [one], clip: { box: [l, 0, r - l, h] }, seen });
+        out.length = 0;
+        for (let k = 0; k < 5; k++) out.push(cut(36 + k * 2, 38 + k * 2, (k + 0.5) / 5), cut(right - 10 + k * 2, right - 8 + k * 2, 1 - (k + 0.5) / 5));
+        out.push(cut(46, right - 10, 1));
+      }
+    } else if (!spot && C.bare(this) && !C.timed(this)) out.push(icon('music', L.aside ? w / 2 - 7 : 13, L.aside ? 11 : h / 2 - 7, 14, L.accent));
     const left = focus && this.left, says = spot ? '' : song ? (C.bare(this) && C.timed(this) ? this.hm(Date.now()) : '') : going[0] ? `${Math.round(going[0].part * 100)}%` : focus ? `${focus.kind === 'watch' ? Math.floor(left / 60000) : Math.ceil(left / 60000)}m`
       : C.clocked(this) ? [C.dated(this) && new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }), this.hm(Date.now())].filter(Boolean).join('  ') : '';
-    if (says) out.push(L.aside ? { text: says, box: [0, 9, w, 15], size: 10.5, weight: 600, fill: L.accent, align: 'middle' } : { text: says, box: [12, 0, w, h], size: 11.5, weight: 600, fill: L.accent });
+    if (says && !C.lined(this)) out.push(L.aside ? { text: says, box: [0, 9, w, 15], size: 10.5, weight: 600, fill: L.accent, align: 'middle' } : { text: says, box: [12, 0, w, h], size: 11.5, weight: 600, fill: L.accent });
     if (this.v.title > 0.01 && music) out.push({ text: music.title, box: [34, 0, Math.max(0, w - 70), h], size: 12, weight: 600, fill: this.fg, align: 'middle', seen: Math.min(1, this.v.title) });
     if (this.pend) {
       const p = this.newest, x = L.aside || spot ? w / 2 - 9.5 : w - 29, y = L.aside ? h - 28.5 : h / 2 - 9.5, at = [1, 0, 0, 1, x, y], n = this.unseen.size, pic = /^data:image\/(png|jpe?g|webp)/.test(p.icon2 || '') ? p.icon2 : '';

@@ -164,7 +164,7 @@ exports.activate = (ctx) => {
   let calls = []; // what it is told first
   let stepped = false;
   let under = null; // the drawn one, a moment longer
-  const suits = () => !!isle && !G.widget(s) && !material() && !['glass', 'dynamic', 'mica', 'acrylic'].includes(s.theme) && !(notch && style() === 'notch') && !(s.lyrics && s.restLyrics) && !wayland.kind;
+  const suits = () => !!isle && !G.widget(s) && !material() && !['glass', 'dynamic', 'mica', 'acrylic'].includes(s.theme) && !(notch && style() === 'notch') && !wayland.kind;
   const isle = !ctx.window.draws ? null : new Island({
     shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), send: (t, o) => { Promise.resolve(got({ ...o, t })).catch(tell); }, glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
     fetch: () => fetch(), give: () => { fetch(); give(); },
@@ -194,7 +194,7 @@ exports.activate = (ctx) => {
   function give() {
     if (!drawn || !page || !page.up || !(isle.want || calls.length)) return;
     const p = page, old = win;
-    const card = isle.onCard, waiting = isle.line2(isle.want === 'click' || calls.some((m) => m.t === 'toggle'));
+    const card = isle.onCard, waiting = isle.leftNews(isle.want === 'click' || calls.some((m) => m.t === 'toggle'));
     p.win.send({ t: 'take', how: isle.want, inside: isle.inside || isle.want === 'click', bar: isle.mode === 'bar', tucked: isle.tucked, card, waiting, ...isle.going2 });
     for (const m of calls) p.win.send(m);
     calls = []; page = null; drawn = false; up = true;

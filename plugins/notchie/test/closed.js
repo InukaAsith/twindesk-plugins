@@ -34,8 +34,8 @@ const [W, H] = [588, 436];
     const L = { ...LOOK, ...look };
     await say({ t: 'focus', focus: now.focus || null }, { t: 'going', going: now.going || [] }, { t: 'look', look: L }, { t: 'music', music: now.music || null, places: [], on: '', level: null });
     // eslint-disable-next-line no-undef
-    const page2 = await page.evaluate(({ pend, turn: t }) => { unseen.clear(); if (pend) unseen.set('a', { id: 'a', app: 'Mail', title: 'x' }); turn = t; stale = false; const of = (m) => { const s = size(m); return { size: s, spots: spots(m, s[0], s[1]), reach: reach(m) }; }; return { rest: of('rest'), bar: of('bar'), away: of('away'), gap: gap(), besides: besides(), top: L.aside ? asideTop(size('rest')[1]) : 0 }; }, { pend: !!now.pend, turn: !!now.turn });
-    const x = { L, music: now.music || null, stale: false, focus: now.focus || null, going: now.going || [], pend: !!now.pend, titled: false, turn: !!now.turn, w: W / L.k, h: H / L.k };
+    const page2 = await page.evaluate(({ pend, turn: t, words: w2 }) => { words = w2 || null; unseen.clear(); if (pend) unseen.set('a', { id: 'a', app: 'Mail', title: 'x' }); turn = t; stale = false; const of = (m) => { const s = size(m); return { size: s, spots: spots(m, s[0], s[1]), reach: reach(m) }; }; return { rest: of('rest'), bar: of('bar'), away: of('away'), gap: gap(), besides: besides(), top: L.aside ? asideTop(size('rest')[1]) : 0 }; }, { pend: !!now.pend, turn: !!now.turn, words: now.words || null });
+    const x = { sings: !!now.words, L, music: now.music || null, stale: false, focus: now.focus || null, going: now.going || [], pend: !!now.pend, titled: false, turn: !!now.turn, w: W / L.k, h: H / L.k };
     for (const m of ['rest', 'bar', 'away']) {
       const s = C.size(x, m), mine = { size: s, spots: C.spots(x, m, s[0], s[1]), reach: C.reach(x, m) }, round = (o) => JSON.parse(JSON.stringify(o, (_k, v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v)));
       const drop = (o) => { for (const p of o.spots) if (!p[3]) p.length = 0; return o; }; // where it isn't seen is no matter
@@ -49,6 +49,9 @@ const [W, H] = [588, 436];
   for (const style of ['island', 'notch', 'spot']) for (const place of places) for (const narrow of [true, false]) for (const clock of ['off', 'round', 'time', 'date']) for (const now of nows) await check({ style, narrow: narrow && !place.aside, clock, ...(place.aside ? { ...place } : { ...place, narrow }) }, now, 'looks');
   for (const face of ['none', 'cat']) for (const right of ['bars', 'pause', 'dots']) for (const now of nows) await check({ face, right }, now, 'sides');
   for (const more of [{ q: 0.66, k: 0.68 }, { wider: 180, taller: 140 }, { wider: 40, taller: 50 }]) for (const now of nows) await check(more, now, 'sizes');
+  const sung = { song: 'Morning light/The Larks', lines: [{ at: 1, text: 'One' }, { at: 15, text: 'Two' }] };
+  for (const more of [{}, { style: 'notch' }, { style: 'spot' }, { private: true }, { taller: 140 }, { q: 0.8, k: 0.8 }, { place: 'left', aside: true, narrow: false, mid: 200, flat: { left: true } }]) for (const now of [{ music: SONG, words: sung }, { music: SONG, words: sung, pend: true }, { music: { ...SONG, playing: false }, words: sung }]) await check({ lyrics: true, ...more }, now, 'lyrics');
+  await page.evaluate(() => { words = null; });
   // The small card: which pages it has, its size and where the cover and the face are, and every word on it.
   const N = (id, app, title) => ({ kind: 'notify', id, app, title, text: 'Shall I wait for you at the station?' }), { Island } = require('../lib/island.js'), Card = require('../lib/card.js');
   const going = [{ id: 'g', out: false, name: 'a.zip', to: 'Pixel', files: 1, part: 0.4, speed: 1, left: 25, stop: true }], phone = [{ id: 'p', phone: true, name: 'Pixel 9', battery: 62, charging: true, connected: true }], soon = [{ title: 'Stand-up', at: Date.now() + 25.2 * 60000, end: Date.now() + 55 * 60000 }, { title: 'b', at: 0 }];

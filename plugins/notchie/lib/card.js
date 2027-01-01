@@ -1,7 +1,7 @@
 // TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
 // The small card without a page: its pages, sizes, what is on them and what a click there does. The same as the page has it (ui/notch.js:
-// gpages, firstPage, cardSize, drawGlance…), for lib/island.js; test/closed.js holds the two together. The shelf's page and the
-// line that is sung need the real page (can()).
+// gpages, firstPage, cardSize, drawGlance…), for lib/island.js; test/closed.js holds the two together. The shelf's page
+// needs the real one (can()).
 // x: {L, music, focus, left, going, unseen, offer, devs, came, glance, count, gp, greeting, wide(text, size, weight, even), …}
 'use strict';
 
@@ -11,7 +11,7 @@ const { sign, hsl } = require('./signs.js');
 const GP = ['home', 'music', 'focus', 'live'];
 const HOURS = { 24: { hourCycle: 'h23' }, 12: { hour12: true } };
 const HUE = { going: 44, rezume: 250, clock: 12, devices: 152 };
-const can = (x) => !(x.L.cardShelf && x.count && x.L.tabs.includes('shelf')) && !(x.L.lyrics && x.music);
+const can = (x) => !(x.L.cardShelf && x.count && x.L.tabs.includes('shelf'));
 
 const hm = (x, t) => new Date(t).toLocaleTimeString([], { hour: x.L.hours === '12' ? 'numeric' : '2-digit', minute: '2-digit', ...HOURS[x.L.hours] });
 const dateOf = (t) => new Date(t).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
@@ -96,7 +96,7 @@ function page(x, gp, w, h, of) {
     }
     if (x.greeting) out.push(text(greet(), [0, 0, w - 20, 70], 16, of.fg, { weight: 600, align: 'right' }));
   } else if (gp === 'music' && x.music) {
-    const m = x.music, name = titled(x), by = x.L.private ? '' : [m.artist, m.from && `on ${m.from}`].filter(Boolean).join(', ') || m.app || '', over = x.wide(name, 14, 600), low = h - d, y = low - 26 - 19, runs = over > 242;
+    const m = x.music, name = titled(x), by = x.L.private ? '' : [m.artist, m.from && `on ${m.from}`].filter(Boolean).join(', ') || m.app || '', line = x.L.private ? '' : x.line, over = x.wide(name, 14, 600), low = h - d, y = low - 26 - 19, runs = over > 242;
     out.push({ circle: [w - 29, 29, 17], fill: of.key }, of.icon(m.playing ? 'pause' : 'play', w - 36.5, 21.5, 15, of.fg, true));
     if (of.hover === 'x') out.push({ circle: [w - 66, 29, 13], fill: of.key });
     out.push(of.icon('x', w - 72.5, 22.5, 13, of.hover === 'x' ? of.fg : of.soft));
@@ -108,7 +108,7 @@ function page(x, gp, w, h, of) {
       cut(14, from, 1);
       for (let k = 0; k < 8; k++) cut(from + (k * (right - from)) / 8, from + ((k + 1) * (right - from)) / 8, 1 - (k + 0.5) / 8);
     } else out.push(title);
-    out.push(text(by, [14, low - 9 - 16, w - 28, 16], 12, of.soft, { align: 'middle' }));
+    out.push(text(line || by, [14, low - 9 - 16, w - 28, 16], 12, of.soft, { align: 'middle' }));
     hits.push({ key: 'play', box: [w - 46, 12, 34, 34], go: 'play' }, { key: 'x', box: [w - 79, 16, 26, 26], go: 'x' });
   } else if (gp === 'focus' && x.focus) {
     const f = x.focus, { left } = x, watch = f.kind === 'watch', part = watch ? (left % 60000) / 60000 : left / f.whole, whole = 2 * Math.PI * 52, k = 64 / 120;
