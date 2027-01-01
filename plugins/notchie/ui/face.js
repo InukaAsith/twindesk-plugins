@@ -4,6 +4,10 @@
 // still: asleep, or not to be seen, nothing runs and no timer waits.
 'use strict';
 
+// Without a page there are no frames to wait for (lib/island.js): a timer does.
+const nextFrame = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(() => fn(performance.now()), 16));
+const noFrame = (id) => (typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame(id) : clearTimeout(id));
+
 // ---- springs ----
 class Springs {
   // of: {name: value}; draw(values); feel(name) → [stiffness, damping]
@@ -16,14 +20,14 @@ class Springs {
   // For ms, fn(seconds, values, how far 0–1) moves the values it is given, on top of the springs.
   wave(name, ms, fn) { this.waves = this.waves.filter((w) => w.name !== name); this.waves.push({ name, ms, fn, at: performance.now() }); this.go(); }
   calm(name) { this.waves = this.waves.filter((w) => name && w.name !== name); }
-  go() { if (!this.frame && !this.held) { this.last = performance.now(); this.frame = requestAnimationFrame((t) => this._step(t)); } }
+  go() { if (!this.frame && !this.held) { this.last = performance.now(); this.frame = nextFrame((t) => this._step(t)); } }
   // least: ms between two drawings, for what needn't follow the display. A timer waits, not frames: those cost as much as drawing.
   _next(now) {
     const ms = this.least ? this.least(this) : 0;
     this.last = now;
-    if (ms) { this.frame = -1; this.timer = setTimeout(() => { this.frame = requestAnimationFrame((t) => this._step(t)); }, ms - 8); } else this.frame = requestAnimationFrame((t) => this._step(t));
+    if (ms) { this.frame = -1; this.timer = setTimeout(() => { this.frame = nextFrame((t) => this._step(t)); }, ms - 8); } else this.frame = nextFrame((t) => this._step(t));
   }
-  hold(yes) { this.held = yes; if (yes) { cancelAnimationFrame(this.frame); clearTimeout(this.timer); this.frame = 0; this.waves = []; } else this.go(); }
+  hold(yes) { this.held = yes; if (yes) { noFrame(this.frame); clearTimeout(this.timer); this.frame = 0; this.waves = []; } else this.go(); }
   _step(now) {
     this.frame = 0;
     let dt = Math.min(0.07, Math.max(0.001, (now - this.last) / 1000)), moving = false;
@@ -235,6 +239,13 @@ class Face {
     for (const [p, k, x] of parts(kindOf(this.kind), fitted(v, this.o.wear))) { const n = this.at[p], key = `${p}/${k}`; if (n && this.was[key] !== x) { this.was[key] = x; n.setAttribute(k, x); } }
   }
 
+  _made(svg) {
+    this.el.innerHTML = svg;
+    this.strip = document.createElement('i'); this.strip.className = 'pictures'; this.el.append(this.strip); this.drawn = {};
+    this.at = Object.fromEntries([...this.el.querySelectorAll('[data-p]')].map((n) => [n.dataset.p, n]));
+    this.was = {};
+  }
+
   // Its own tab is where it lives, drawn as smoothly as can be. Beside the song it is awake too; in every other tab it does nothing by itself.
   get idle() { return !this.home && !(this.lively && !this.saving) && (!this.small || this.saving); }
   get hp() { return this.phones || (this.o.wear || []).includes('phones') ? 1 : 0; }
@@ -246,10 +257,7 @@ class Face {
     SongBeat.pace(PACE[o.frames] || 83);
     if (o.face !== this.kind) {
       this.kind = o.face;
-      this.el.innerHTML = this.kind === 'none' ? '' : draw('f');
-      this.strip = document.createElement('i'); this.strip.className = 'pictures'; this.el.append(this.strip); this.drawn = {};
-      this.at = Object.fromEntries([...this.el.querySelectorAll('[data-p]')].map((n) => [n.dataset.p, n]));
-      this.was = {};
+      this._made(this.kind === 'none' ? '' : draw('f'));
       this.turn += 1;
       this.springs.set({ ...target(this.kind, this.base), hp: this.hp }, true);
       this.dressed = '';
@@ -522,4 +530,4 @@ class Face {
   setPhones(on) { if (this.phones === on) return; this.phones = on; if (this.on) { this.springs.set({ hp: this.hp }); this.act(on ? 'phones' : 'bare'); } }
 }
 
-if (typeof module !== 'undefined') module.exports = { WEAR, KINDS, MOODS, BASE, picture, parts, target, Springs };
+if (typeof module !== 'undefined') module.exports = { Face, draw, MOVES, TWICE, COAT, kindOf, fitted, worn, WEAR, KINDS, MOODS, BASE, picture, parts, target, Springs };

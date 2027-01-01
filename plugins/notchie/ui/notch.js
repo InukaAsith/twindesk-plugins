@@ -308,6 +308,7 @@ function go(m) {
   const [w, h, r] = size(m), [a, f] = spots(m, w, h);
   roomTo(reach(m)); // room first; cut closer once it is still (move.still)
   body.dataset.mode = m; dress();
+  if (m === 'peek' || m === 'tray') wasAt[m] = { w, h, r, ax: a[0], ay: a[1], as: a[2], fx: f[0], fy: f[1], fs: f[2], art: a[3], face: f[3], music: !!song() };
   body.classList.toggle('pend', pend());
   body.classList.toggle('lined', m === 'rest' && lined()); body.classList.toggle('beside', tab === 'music' && beside());
   body.classList.toggle('away', m === 'away');
@@ -341,6 +342,7 @@ function go(m) {
   if (L.lyrics) { askWords(); sing(); }
   tick();
   slipping();
+  doneSoon();
 }
 // On battery nothing moves by itself: only what you do, and news. (The page is told when the plug goes in or out.)
 let plugged = true, asGiven = null, battery = null, hasBattery = false; // battery: the browser's, which makes one up where there is none
@@ -367,6 +369,15 @@ function slipping() {
     if (real() || !motion()[0]) { go('away'); return; }
     gone(() => { if (idle() && !inside) go('away'); else { seenAgain(); body.classList.remove('going'); go('rest'); } });
   }, SLIP_MS);
+}
+// TwinDesk 4 draws the closed shape without a page (lib/island.js): closed for a while, this one isn't needed any more.
+const DONE_MS = 30000;
+let doneBy = 0;
+const wasAt = {}; // how the small card and the menu were last: that one begins to grow before its page is here
+const isDone = () => !!(L && L.isle && ['rest', 'away'].includes(mode) && !inside && !pop && !waiting.length && !tucking && !typing && !(moving && moving.on) && !full);
+function doneSoon() {
+  if (!isDone()) { clearTimeout(doneBy); doneBy = 0; return; }
+  doneBy ||= setTimeout(() => { doneBy = 0; if (isDone()) send('done', { at: wasAt }); }, DONE_MS);
 }
 // The hop into the edge, then what comes after it.
 function gone(then) {
@@ -599,7 +610,7 @@ function leave() {
   cancelAnimationFrame(looked); looked = 0;
   face.look(0, 0);
   if (mode === 'bar') { leaving = setTimeout(() => { if (!inside && mode === 'bar') go('away'); }, 280); return undefined; }
-  leaving = setTimeout(() => { if (!inside && mode !== 'drop' && mode !== 'carry') { if (pop) popNext(1500); else settle(); } }, mode === 'tray' ? 260 : 180);
+  leaving = setTimeout(() => { if (!inside && mode !== 'drop' && mode !== 'carry') { if (pop) popNext(1500); else { settle(); doneSoon(); } } }, mode === 'tray' ? 260 : 180);
   return undefined;
 }
 // On it: on the shape it has, or is on its way to. While it closes its window is still as large as it was open; a pointer
@@ -621,7 +632,8 @@ let touching = false;
 const touch = (on) => { if (touching === on) return; touching = on; if (L && L.mac) send('touch'); };
 document.documentElement.addEventListener('mouseenter', (e) => { if (onIt(e)) { touch(true); enter(); } });
 document.documentElement.addEventListener('mouseleave', () => { near = false; touch(false); leave(); });
-let looked = 0, lookAt = 0;
+let looked = 0, lookAt = 0, heard = 0; // heard: how often the pointer was
+for (const e of ['mouseenter', 'mousemove', 'mouseleave', 'dragover']) document.documentElement.addEventListener(e, () => { heard++; }, true);
 document.addEventListener('mousemove', (e) => {
   dragOut = false;
   const on = onIt(e);
@@ -2205,6 +2217,21 @@ const HEAR = {
     if (!L) return;
     if (!full) { popShow(); return; }
     if (pop && pop.kind === 'notify') { clearTimeout(popTimer); waiting.unshift(pop); pop = null; body.classList.remove('hush'); if (mode === 'pop') go(home()); }
+  },
+  // Fetched for the one that has no page (lib/island.js): unseen till it is its turn, then on from what that one shows.
+  wait: () => { $('wrap').style.visibility = 'hidden'; },
+  left: (m) => { for (const p of m.list) unseen.set(p.id, p); newsLeft(); },
+  take: (m) => {
+    $('wrap').style.visibility = '';
+    requestAnimationFrame(() => requestAnimationFrame(() => send('here')));
+    if (tucked !== m.tucked) { tucked = m.tucked; if (!m.inside) go(home()); } // put away or back since it was fetched
+    if (!m.inside) return;
+    inside = true; clear(); face.watch(true); face.wake();
+    if (m.bar) { mode = ''; go('bar'); } else if (mode !== 'rest') go('rest');
+    for (const k of Object.keys(m.v || {})) { move.v[k] = m.v[k]; move.speed[k] = m.speed[k]; } // on from there
+    if (m.how === 'bar') { face.feel('happy', 900); if (L.peek) { look(); go('peek'); } else open(); } else if (m.how === 'wheel') point(); else if (m.how !== 'files') by(m.how);
+    // The pointer may have left in between, and nobody said so.
+    const at2 = heard; setTimeout(() => { if (heard === at2 && inside && mode !== 'rest') leave(); }, 4000);
   },
   unseen: (m) => { for (const id of m.gone) unseen.delete(id); newsLeft(); },
   unpop: (m) => { waiting = waiting.filter((x) => x.kind !== m.kind); if (pop && pop.kind === m.kind) popNext(); },
