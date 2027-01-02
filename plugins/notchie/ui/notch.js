@@ -888,7 +888,7 @@ $('tray').addEventListener('wheel', (e) => {
 }, { passive: true });
 
 // ---- the keyboard, only while something is typed here: a click elsewhere, or Escape, gives it back ----
-let typing = false;
+let typing = false, fieldBy = 0;
 function type(on) { if (typing === on) return; typing = on; send('keyboard', { on }); }
 for (const id of ['note', 'find', 'add', 'ask', 'f-min']) {
   $(id).addEventListener('pointerdown', () => type(true));
@@ -2240,7 +2240,16 @@ const HEAR = {
     } else if (m.bar) { mode = ''; go('bar'); } else if (mode !== 'rest') go('rest');
     for (const k of Object.keys(m.v || {})) { move.v[k] = m.v[k]; move.speed[k] = m.speed[k]; } // on from there
     if (o && o.reply) { popNow(o.reply); const box = $('pop-box'); if (box) { type(true); box.focus(); } } else if (o) { // from a pop-up: what it is about, or an answer to it
-      if (o.tab === 'notifs') told = o.id || ''; open(o.tab); if (o.tab === 'notifs') saw();
+      if (o.tab === 'notifs') told = o.id || ''; if (o.part) { want = o.part; wantId = o.one; } open(o.tab); if (o.tab === 'notifs') saw();
+      if (o.day) { dayOn = o.day; drawToday(); }
+      // What is typed there goes on in its field, once that is there.
+      const field = () => {
+        const x = o.edit && ((day && day.tasks) || []).find((z) => z.id === o.edit), b = o.edit && !x ? null : $(o.box);
+        if (!b || mode !== 'tray') return false;
+        if (x) { editing = x.id; b.value = [x.time, x.text].filter(Boolean).join(' '); drawToday(); }
+        type(true); b.focus(); return true;
+      };
+      clearInterval(fieldBy); if (o.box && !L.private && !field()) { let n = 0; fieldBy = setInterval(() => { if (field() || ++n > 30) clearInterval(fieldBy); }, 60); }
     } else if (m.how === 'bar') { face.feel('happy', 900); if (L.peek) { look(); go('peek'); } else open(); } else if (m.how === 'wheel') point(); else if (m.card && m.card.row && m.how) { // a line of it was clicked
       const { row: id, news: which } = m.card.row;
       if (which && unseen.has(which)) openNews(unseen.get(which)); else if (id.startsWith('d-')) { want = 'one'; wantId = id.slice(2); open('devices'); } else open(id === 'next' ? 'today' : id === 'rezume' ? 'rezume' : id.startsWith('g-') ? 'shelf' : '');

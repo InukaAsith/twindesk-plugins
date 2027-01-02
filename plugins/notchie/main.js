@@ -152,7 +152,7 @@ exports.activate = (ctx) => {
   const sayCell = () => {
     if (s.ring !== 'battery') return;
     if (cell !== null) { say({ t: 'battery', has: cell }); return; }
-    ctx.events.now('computer.battery').then((x) => { cell = !!x; say({ t: 'battery', has: cell }); }).catch(() => {});
+    ctx.events.now('computer.battery').then((x) => { cell = !!x; say({ t: 'battery', has: cell, now: x || null }); }).catch(() => {});
   };
   const all = () => { say(look()); sayInfo(); state(); };
   const state = () => { sayCell(); sayMusic(); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
@@ -166,7 +166,7 @@ exports.activate = (ctx) => {
   let under = null; // the drawn one, a moment longer
   const suits = () => !!isle && !G.widget(s) && (ctx.window.lens || !['glass', 'dynamic'].includes(s.theme)) && !(notch && style() === 'notch') && !wayland.kind;
   const isle = !ctx.window.draws ? null : new Island({
-    shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), send: (t, o) => { Promise.resolve(got({ ...o, t })).catch(tell); }, glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
+    shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), photo: (id, device) => photo(id, device), shelved: (id) => small(id), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), send: (t, o) => { Promise.resolve(got({ ...o, t })).catch(tell); }, glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
     fetch: () => fetch(), give: () => { fetch(); give(); },
     cursor: () => { try { return require('electron').screen.getCursorScreenPoint(); } catch (_) { return null; } },
     pixels: (url) => require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize({ width: 20, height: 20 }).toBitmap(),
@@ -183,6 +183,7 @@ exports.activate = (ctx) => {
   });
   // Something the closed one doesn't show.
   function call(m) {
+    if (m.t === 'toggle' && !covered && isle.toggle(m)) return;
     if (m.t === 'carry' && m.at !== 'start' && !calls.length) return;
     calls.push(m); if (calls.length > 8) calls.shift();
     if (covered) return;
@@ -629,6 +630,7 @@ exports.activate = (ctx) => {
     if (id === 'notifs' || id === 'home') alerts();
     if (id === 'home') { glance(); say({ t: 'devices', devices: devices.list() }); say({ t: 'rezume', offer: rezume(), on: rezumeOn() }); }
     if (id) sayCells();
+    if (id && isle) sayCell();
     if (id === 'note') sayNote();
     if (layout.find(id)) { board.open(); if (board.has('media', 'volume')) readSound().catch(() => {}); if (board.has('event')) glance(); if (board.has('devices')) say({ t: 'devices', devices: devices.list() }); } else board.close();
     if (id === 'today') readCalendar(600000); // (its page asks for its days)
@@ -732,8 +734,14 @@ exports.activate = (ctx) => {
     }
   }
   ctx.handle('picture', ({ id }) => shelf.picture(id));
+  // The same, 80 points small, where there is no page to make it so.
+  const small = async (id) => {
+    const url = await shelf.picture(id), img = url && require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')), { width, height } = img ? img.getSize() : {};
+    return width ? img.resize(width < height ? { width: 80 } : { height: 80 }).toDataURL() : '';
+  };
   // The picture a notification came with, when its card is drawn.
-  ctx.handle('photo', ({ id, device }) => { if (s.private) return ''; if (!device) return system.photo(String(id)); const N = ctx.phone.notifications; return N.picture ? N.picture(String(id), String(device)) : ''; }); // (none before 3.5.2)
+  const photo = (id, device) => { if (s.private) return ''; if (!device) return system.photo(String(id)); const N = ctx.phone.notifications; return N.picture ? N.picture(String(id), String(device)) : ''; };
+  ctx.handle('photo', ({ id, device }) => photo(id, device)); // (none before 3.5.2)
 
   // ---- the focus timer: one timer, for its end; the page counts while someone looks ----
   const focusView = () => (focus && focus.kind === 'watch' ? { ...focus, left: focus.since ? Date.now() - focus.since : focus.left, running: !!focus.since } : focus ? { ...focus, left: focus.ends ? Math.max(0, focus.ends - Date.now()) : focus.left, running: !!focus.ends } : null);
@@ -805,6 +813,7 @@ exports.activate = (ctx) => {
       if (wants('notif') && !s.private) ends.push(ctx.events.on('notification', () => ctx.after(0, sayInfo)));
     }
     if (s.popBlue && !tucked && ctx.computer.can().bluetooth) blue.start(); else blue.stop();
+    if (isle) ends.push(ctx.events.on('computer.battery', (x) => { if (shown) say({ t: 'battery', has: !!x, now: x || null }); }));
     if (isle && s.battery !== 'same') { const plug = (x) => isle.plug(!x || !!x.charging || x.level >= 100); ends.push(ctx.events.on('computer.battery', plug)); ctx.events.now('computer.battery').then(plug).catch(() => {}); }
     if (tucked) return; // put away it hears of nothing but calls, and an app in full screen
     if (s.popSend) ends.push(ctx.events.on('transfers', () => ctx.after(0, transfers)));

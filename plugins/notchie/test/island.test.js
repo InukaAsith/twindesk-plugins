@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { Island } = require('../lib/island.js');
 
-const LOOK = { style: 'island', narrow: true, place: 'top', moves: false, k: 1, aside: false, mid: 0, flat: {}, back: '', q: 1, under: 0, theme: 'black', paint: { colour: '#202020', clear: 0 }, accent: '#7cc4ff', motion: 'none', open: 'click', peek: 'hover', wait: 200, edge: 100, waves: true, face: 'notchie', looks: true, blink: false, sleep: false, acts: false, shift: false, dance: 'off', frames: 'smooth', saver: true, away: false, right: 'bars', titles: true, private: false, tuck: true, clock: 'off', hours: '24', wider: 100, taller: 100, calm: false, tucked: false, wear: [], live: false, pending: true, tabs: ['music'], cardNews: true, cardLive: true, wheel: true };
+const LOOK = { style: 'island', narrow: true, place: 'top', moves: false, k: 1, aside: false, mid: 0, flat: {}, back: '', q: 1, under: 0, theme: 'black', paint: { colour: '#202020', clear: 0 }, accent: '#7cc4ff', motion: 'none', open: 'click', peek: 'hover', wait: 200, edge: 100, waves: true, face: 'notchie', looks: true, blink: false, sleep: false, acts: false, shift: false, dance: 'off', frames: 'smooth', saver: true, away: false, right: 'bars', titles: true, private: false, tuck: true, clock: 'off', hours: '24', wider: 100, taller: 100, calm: false, tucked: false, wear: [], live: false, pending: true, tabs: ['music', 'note'], last: 'note', layout: { pages: [], names: {}, icons: {}, parts: { music: { order: ['time', 'lyrics', 'keys', 'loud'], off: [] }, today: { order: ['events', 'month'], off: [] }, windows: { order: ['apps', 'desks'], off: [] } } }, cardNews: true, cardLive: true, wheel: true };
 const SONG = { title: 'Morning light', playing: true, art: '' };
 const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 const mid = { x: 294, y: 20 };
@@ -158,7 +158,7 @@ test('news: drawn without the page, one after the other; a call first, its butto
   o.i.hear({ t: 'pop', pop: { kind: 'call', id: 'd', title: 'Bo' } }); o.i.hear({ t: 'unpop', kind: 'call' }); await wait(30); assert.strictEqual(o.i.mode, 'rest', 'it stopped ringing');
   o.i.hear(N('a')); await wait(30); assert.ok(!o.names().includes('fetch') && !o.names().includes('give'), 'no page for any of it');
   press(o, 100, 30);
-  assert.deepStrictEqual(o.i.onCard.opens, { tab: 'notifs', id: 'a' }); assert.ok(o.names().includes('give'));
+  assert.deepStrictEqual([o.i.mode, o.i.menu.tab, o.i.menu.told, o.names().includes('give')], ['tray', 'notifs', 'a', false], 'its page is drawn too');
   o.end();
 });
 test('news: an app fills the screen, put away, the right button, and an answer', async () => {
@@ -262,6 +262,43 @@ test('dragged, where it may be', async () => {
 });
 
 const twin = (() => { try { return require('./fake.js'); } catch (e) { if (!/TWINDESK_APP/.test(e.message)) throw e; return null; } })();
+test('the menu: drawn, with no page; its tabs, its sliders, and one that is typed in goes to the page', async () => {
+  const o = one({ tabs: ['music', 'focus', 'today', 'note'], last: 'music', peek: '', minutes: { focus: 25, rest: 5 }, topClock: true, tabColors: true, ring: 'off', week: 'mon' }), { i } = o, { menu } = i, sends = (t) => o.did.filter((x) => x[0] === 'send' && x[1] === t).map((x) => x[2]);
+  const at = (key) => { const { box } = menu.hits.find((z) => z.key === key), [x, y] = i.corner(i.v.w, i.v.h); return [x + box[0] + box[2] / 2, y + box[1] + box[3] / 2]; }, click = async (key) => { const [x, y] = at(key); for (const type of ['move', 'down', 'up']) i.on({ type, button: 0, x, y }); await wait(20); };
+  i.hear({ t: 'music', music: { ...SONG, artist: 'The Larks', position: 10, duration: 200, ago: 0, can: {} } }); i.hear({ t: 'sound', sound: { level: 0.5, muted: false, outputs: [] } }); await wait(20);
+  press(o, 20, 17); await wait(40);
+  assert.deepStrictEqual([i.mode, menu.tab, sends('tab')], ['tray', 'music', [{ id: 'music' }]]); assert.ok(o.texts().includes('The Larks'));
+  // A slider goes where it is pulled, and is said as it goes.
+  const [x, y] = at('volume'); i.on({ type: 'down', button: 0, x, y }); i.on({ type: 'move', x: x + 5000, y }); i.on({ type: 'up', button: 0, x: x + 5000, y });
+  assert.strictEqual(sends('sound').pop().level, 1);
+  await click('tab focus'); assert.strictEqual(menu.tab, 'focus'); await click('min 50'); assert.deepStrictEqual(sends('focus').pop(), { a: 'start', minutes: 50 });
+  i.hear({ t: 'focus', focus: { kind: 'focus', running: true, left: 3000000, whole: 3000000 } }); await wait(20); assert.ok(o.texts().includes('Focusing') && o.texts().includes('50:00'));
+  // The wheel over the icons: the next one.
+  const [wx, wy] = at('tab focus'); i.on({ type: 'wheel', dx: 0, dy: 60, x: wx, y: wy }); await wait(20); assert.strictEqual(menu.tab, 'today');
+  const day = menu.dayKey(Date.now()); i.hear({ t: 'today', events: [], tasks: [{ id: 't', text: 'Buy milk', day, time: '', done: false }], linked: true, why: '' }); await wait(20);
+  await click('t0 tick'); assert.deepStrictEqual(sends('task').pop(), { a: 'done', id: 't', on: true });
+  assert.ok(!o.names().includes('give') && !o.names().includes('fetch'), 'no page for any of it');
+  await click('t0 name'); assert.deepStrictEqual([i.onCard.opens, !!i.grown], [{ tab: 'today', box: 'add', day, edit: 't' }, true]); assert.ok(o.names().includes('give'));
+  o.end();
+  // Left, it closes and says so.
+  const p = one({ tabs: ['music', 'note'], last: 'music', peek: '' }); press(p, 20, 17); await wait(30); assert.strictEqual(p.i.mode, 'tray');
+  p.i.on({ type: 'leave' }); await wait(400); assert.strictEqual(p.i.mode, 'rest'); assert.deepStrictEqual(p.did.filter((z) => z[1] === 'tab').pop(), ['send', 'tab', { id: '' }]);
+  p.end();
+});
+test('the menu: a window that is held goes where it is let go; files are pulled out; the right button clears', async () => {
+  const o = one({ tabs: ['windows', 'shelf', 'notifs', 'note'], last: 'windows', peek: '' }), { i } = o, { menu } = i, sends = (t) => o.did.filter((x) => x[0] === 'send' && x[1] === t).map((x) => x[2]), at = (key) => { const { box } = menu.hits.find((z) => z.key === key), [x, y] = i.corner(i.v.w, i.v.h); return { x: x + box[0] + box[2] / 2, y: y + box[1] + box[3] / 2 }; };
+  press(o, 20, 17); await wait(20);
+  i.hear({ t: 'windows', board: { displays: [{ id: 'd', width: 1600, height: 900, primary: true }], desktops: [], apps: [{ name: 'Mail', icon: '', windows: [{ id: 7, title: 'Inbox', display: 'd', x: 0, y: 0, width: 1, height: 1 }] }] } }); await wait(20);
+  const p = at('app 7'); i.on({ type: 'down', button: 0, ...p }); i.on({ type: 'move', x: p.x + 9, y: p.y }); await wait(20);
+  const [[l, t, w, h], [cx, cy]] = [menu.grab.screens[0].box, i.corner(i.v.w, i.v.h)], to = { x: cx + l + w * 0.1, y: cy + t + h / 2 };
+  i.on({ type: 'move', ...to }); await wait(20); i.on({ type: 'up', button: 0, ...to });
+  assert.deepStrictEqual(sends('window').pop(), { a: 'snap', id: 7, display: 'd', part: [0, 0, 0.5, 1] });
+  menu.show('shelf'); i.hear({ t: 'shelf', count: 1, items: [{ id: '/a', name: 'a.txt', ext: 'TXT' }] }); await wait(20);
+  const f = at('f0'); i.on({ type: 'down', button: 0, ...f }); i.on({ type: 'move', x: f.x + 9, y: f.y }); assert.deepStrictEqual(sends('drag').pop(), { ids: ['/a'] });
+  menu.show('notifs'); i.hear({ t: 'notifs', icons: {}, phones: 1, list: [{ id: 'n', device: 'p', app: 'x', appName: 'X', title: 'Hi', text: 'You', at: Date.now(), from: '', reply: true, actions: [] }] }); await wait(20);
+  const n = at('n0 head'); for (const type of ['move', 'down', 'up']) i.on({ type, button: 2, ...n }); assert.deepStrictEqual(sends('alert').pop(), { a: 'dismiss', id: 'n', device: 'p' });
+  o.end();
+});
 test('main.js: no page at rest, one as it is needed, and none again', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
   const made = [], d = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1080 } };
   const open = global.notchieOpens = (o) => {
@@ -270,6 +307,7 @@ test('main.js: no page at rest, one as it is needed, and none again', { skip: !t
   };
   const w = twin.setup({ windows: () => ({ open, displays: async () => [d], stop() {} }) }), main = path.join(w.dir, 'plugins/notchie/main.js'), now = () => made.filter((x) => !x.closed).map((x) => (x.o.draw ? 'drawn' : 'page')).join();
   fs.writeFileSync(main, fs.readFileSync(main, 'utf8').replace('exports.activate = (ctx) => {', 'exports.activate = (ctx3) => { const ctx = Object.create(ctx3, { window: { value: { ...ctx3.window, draws: true, open: global.notchieOpens } } });'));
+  fs.writeFileSync(path.join(w.dir, 'data/notchie/tab.txt'), 'note'); // (a page that is typed in, where a click opens it)
   try {
     assert.ok(w.host.run('notchie').ok, w.logs.join('\n'));
     await twin.tick(200);
@@ -295,7 +333,13 @@ test('main.js: no page at rest, one as it is needed, and none again', { skip: !t
     // News: drawn too.
     await twin.tick(4000); // (what TwinDesk says as it starts isn't news)
     w.notice({ id: 'n1', app: 'mail', appName: 'Mail', title: 'Hi', text: 'There' }); await twin.tick(300);
-    assert.strictEqual(now(), 'drawn'); assert.ok(JSON.stringify(made.at(-1).last).includes('"Hi"'));
+    const last = made.at(-1); assert.strictEqual(now(), 'drawn'); assert.ok(JSON.stringify(last.last).includes('"Hi"'));
+    // What it is about opens without a page too, and closes again.
+    for (const type of ['enter', 'down', 'up']) last.tell('pointer', { type, button: 0, x: last.o.width / 2 - 60, y: 30 });
+    await twin.tick(300);
+    assert.strictEqual(now(), 'drawn'); assert.ok(JSON.stringify(last.last).includes('"Notifications"'));
+    last.tell('pointer', { type: 'leave' }); await twin.tick(700);
+    assert.ok(!JSON.stringify(last.last).includes('"Notifications"'));
     // A look the window can't draw by itself: the page, as ever.
     await w.host.setSettings('notchie', { theme: 'glass' }); await twin.tick(100);
     made.at(-1).tell('message', { t: 'done', at: {} }); await twin.tick(100);

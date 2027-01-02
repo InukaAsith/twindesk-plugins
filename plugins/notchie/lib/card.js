@@ -126,13 +126,17 @@ function dots(x, w, h, of) {
   return l.map((k) => { const on = k === x.gp, n = on ? 15 : 5, i = { box: [at, h - 12, n, 5], round: 2.5, fill: of.fg, seen: on ? 1 : 0.28 }; at += n + 4; return i; });
 }
 // The light of the cover, round it.
-function glow(x, a, w, h, of) {
-  if (!x.L.glow || x.gp !== 'music' || !x.music || !x.music.art) return [];
-  const c = (/^#.{6}$/.test(x.song || '') ? x.song : x.L.accent).slice(0, 7), gx = a[0] + 42 * a[2], gy = a[1] + 42 * a[2], far = Math.hypot(Math.max(gx, w - gx), Math.max(gy, h - gy)), veil = (n) => c + Math.round(255 * n / 100).toString(16).padStart(2, '0');
+function glow(x, a, w, h, of, gp = x.gp) {
+  if (!x.L.glow || gp !== 'music' || !x.music || !x.music.art) return [];
+  const c = (/^#.{6}$/.test(x.song || '') ? x.song : of.accent || x.L.accent).slice(0, 7), gx = a[0] + 42 * a[2], gy = a[1] + 42 * a[2], far = Math.hypot(Math.max(gx, w - gx), Math.max(gy, h - gy)), veil = (n) => c + Math.round(255 * n / 100).toString(16).padStart(2, '0');
   const out = [{ box: [0, 0, w, h], fill: { round: [gx, gy, far], stops: [[0, veil(17)], [0.32, veil(9)], [0.68, veil(5)], [1, veil(3)]] } }];
   if (x.L.style === 'notch' && !x.L.aside && /^#.{6}$/.test(of.bg)) { const low = x.L.place.startsWith('bottom'); out.push({ box: [0, 0, w, h], fill: { line: [0, low ? h : 0, 0, low ? h - 80 : 80], stops: [[0, of.bg], [1, `${of.bg}00`]] } }); } // none of it at the edge
   return out;
 }
 function reach(x) { return C.reach(x, 'peek', size(x)); }
 
-module.exports = { can, pages, first, size, spots, reach, page, dots, glow, unread, homeRows, liveRows, greet, titled };
+// Where a line of it leads, and where all of it does.
+const to = (go) => { const { row: id, news } = go || {}; return !id ? '' : news ? 'notifs' : id.startsWith('d-') ? 'devices' : id === 'next' ? 'today' : id === 'rezume' ? 'rezume' : id.startsWith('g-') ? 'shelf' : ''; };
+const tab = (x) => ({ music: 'music', focus: 'focus', live: x.going.length ? 'shelf' : x.offer ? 'rezume' : 'devices' })[x.gp] || (!unread(x).length && x.L.tabs.includes('home') ? 'home' : '');
+
+module.exports = { to, tab, hm, dateOf, timed, clock, nextIn, can, pages, first, size, spots, reach, page, dots, glow, unread, homeRows, liveRows, greet, titled };

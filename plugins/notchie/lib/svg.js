@@ -50,7 +50,7 @@ function item(n, css, of) {
   const seen = n.a.opacity === undefined ? 1 : Number(n.a.opacity);
   if (!(seen > 0) || n.tag === 'defs') return null;
   const st = { ...of };
-  for (const k of STYLE) if (n.a[k] !== undefined) st[k] = n.a[k];
+  for (const k of STYLE) if (n.a[k] !== undefined) st[k] = /^#\w{3,4}$/.test(n.a[k]) ? n.a[k].replace(/\w/g, '$&$&') : n.a[k];
   Object.assign(st, css(n.a.class || '', n));
   const at = matrix(n.a.transform), more = { ...(at && { at }), ...(seen < 1 && { seen }) };
   if (n.in.length) { const l = n.in.map((x) => item(x, css, st)).filter(Boolean); return l.length ? { in: l, ...more } : null; }
