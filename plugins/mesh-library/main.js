@@ -13,7 +13,6 @@
 const fs = require('fs');
 const path = require('path');
 const { Worker } = require('worker_threads');
-const Theme = require('./theme.js');
 const { Player } = require('./lib/player.js');
 const { Bytes } = require('./lib/bytes.js');
 const { Keep } = require('./lib/keep.js');
@@ -188,7 +187,7 @@ ctx.peer.on('news', (a) => lib('answer', 'news', a));
   const players = () => [{ dev: me, name: String(ctx.system.name() || 'This computer'), ...player.state() }, ...devs().map((d) => { const o = others.get(d.id); return { dev: d.id, name: d.name || ctx.deviceName(d.id), ...(o ? { ...o, pos: o.playing && !o.wait ? Math.min(o.len || 1e9, o.pos + (Date.now() - o.at) / 1000) : o.pos } : { n: 0 }) }; }), ...phones.players()];
   const there = (dev) => { if (!devs().some((d) => d.id === dev) && !phones.has(dev)) throw new Error('That computer isn’t connected.'); return dev; };
   const ctl = (dev, a) => (dev === me ? player.run(a) : ctx.peer.ask(there(dev), 'ctl', a, 15000));
-  ctx.handle('theme', () => Theme.of(ctx));
+  ctx.handle('theme', () => ctx.look().catch(() => null));
   ctx.handle('lib', async (a) => {
     a = obj(a);
     if (!CALLS.has(a.call) || !Array.isArray(a.args)) throw new Error('unknown');

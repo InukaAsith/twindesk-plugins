@@ -1,0 +1,37 @@
+{
+  "id": "cast-tv",
+  "name": "Cast to TV",
+  "version": "1.0.0",
+  "description": "Play videos and music of this computer, or a link, on Google Cast and DLNA TVs and speakers on your network, and control them from TwinDesk. The TV needs no app.",
+  "author": "hardiksethi22",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/cast-tv",
+  "engines": { "api": 1, "twindesk": ">=4.0.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["net", "files"],
+  "contributes": {
+    "pages": [
+      {
+        "id": "main",
+        "title": "Cast to TV",
+        "desc": "Your videos and music on a TV or speaker",
+        "icon": {
+          "line": "M12 16h40a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H34 M8 28v-8a4 4 0 0 1 4-4 M8 48h.01 M8 39a9 9 0 0 1 9 9 M8 30a18 18 0 0 1 18 18"
+        },
+        "color": "#ff6b35"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "timeout",
+      "type": "number",
+      "label": "How long to look, in seconds",
+      "hint": "Some TVs take longer to answer",
+      "default": 3,
+      "min": 1,
+      "max": 8
+    }
+  ]
+}

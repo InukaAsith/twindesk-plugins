@@ -1,0 +1,44 @@
+{
+  "id": "trackpad-edges",
+  "name": "Trackpad edges",
+  "version": "1.0.0",
+  "description": "Slide one finger along an edge of your trackpad to change the volume, the brightness, the light under the keys, the microphone, or to move through a song or film.",
+  "author": "inukaasith",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/trackpad-edges",
+  "engines": { "api": 1, "twindesk": ">=4.0.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["trackpad", "computer", "window"],
+  "contributes": {
+    "pages": [
+      {
+        "id": "main",
+        "title": "Trackpad edges",
+        "desc": "Volume, brightness and more at the edges of your trackpad",
+        "icon": { "line": "M14 12h36a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6zM46 22v20M41 27l5-5 5 5M41 37l5 5 5-5" },
+        "color": "#5b8cff"
+      }
+    ]
+  },
+  "settings": [
+    { "key": "left", "type": "choice", "label": "Left edge", "default": "brightness", "options": [
+      { "value": "none", "label": "Nothing" }, { "value": "volume", "label": "Volume" }, { "value": "brightness", "label": "Brightness" }, { "value": "keys", "label": "Keyboard light" },
+      { "value": "mic", "label": "Microphone" }, { "value": "seek", "label": "Seek" }, { "value": "track", "label": "Next and previous" } ] },
+    { "key": "right", "type": "choice", "label": "Right edge", "default": "volume", "options": [
+      { "value": "none", "label": "Nothing" }, { "value": "volume", "label": "Volume" }, { "value": "brightness", "label": "Brightness" }, { "value": "keys", "label": "Keyboard light" },
+      { "value": "mic", "label": "Microphone" }, { "value": "seek", "label": "Seek" }, { "value": "track", "label": "Next and previous" } ] },
+    { "key": "top", "type": "choice", "label": "Top edge", "default": "seek", "options": [
+      { "value": "none", "label": "Nothing" }, { "value": "volume", "label": "Volume" }, { "value": "brightness", "label": "Brightness" }, { "value": "keys", "label": "Keyboard light" },
+      { "value": "mic", "label": "Microphone" }, { "value": "seek", "label": "Seek" }, { "value": "track", "label": "Next and previous" } ] },
+    { "key": "bottom", "type": "choice", "label": "Bottom edge", "default": "none", "options": [
+      { "value": "none", "label": "Nothing" }, { "value": "volume", "label": "Volume" }, { "value": "brightness", "label": "Brightness" }, { "value": "keys", "label": "Keyboard light" },
+      { "value": "mic", "label": "Microphone" }, { "value": "seek", "label": "Seek" }, { "value": "track", "label": "Next and previous" } ] },
+    { "key": "width", "type": "choice", "label": "Width of the edges", "hint": "Wider is easier to hit, and easier to hit by mistake", "default": "0.06", "options": [
+      { "value": "0.04", "label": "Narrow" }, { "value": "0.06", "label": "Normal" }, { "value": "0.1", "label": "Wide" } ] },
+    { "key": "speed", "type": "choice", "label": "Speed", "hint": "How much one slide changes", "default": "1", "options": [
+      { "value": "0.5", "label": "Slow" }, { "value": "1", "label": "Normal" }, { "value": "1.8", "label": "Fast" } ] },
+    { "key": "flip", "type": "bool", "label": "Other way round", "hint": "Down and left make it more", "default": false },
+    { "key": "show", "type": "bool", "label": "Show the level on the screen", "default": true }
+  ]
+}

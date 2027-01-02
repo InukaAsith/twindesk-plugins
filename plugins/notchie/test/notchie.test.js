@@ -449,29 +449,15 @@ test('what the Widget is made of: the Dock, a colour, and the person’s own cho
   assert.ok(keys(view({ place: 'manual' }, 'island'), 'position').includes('lock') && keys(view({ widgetAt: 'manual' }, 'widget'), 'position').includes('lock'), 'a place of one’s own can be locked');
 });
 
-test('a taskbar that doesn’t take it at first is asked again, and no more once it is closed', { skip: process.platform !== 'win32' }, async () => {
-  const cp = require('child_process'), real = cp.execFile, file = require.resolve('../lib/back.js');
-  let asked = 0; const said = ['no', 'ok 0'];
-  cp.execFile = (_f, _a, _o, done) => { asked++; setImmediate(() => done(null, said.shift() || 'no')); };
-  delete require.cache[file];
-  try {
-    { // TwinDesk 4 does it all: what it is told, and what of it reaches a window that opens again
-      const { Back4, real, cards } = require('../lib/back.js'), { Capsules } = require('../lib/capsules.js'), told = [], w = () => ({ material: (k, r) => told.push([k, r]), taskbar: (on) => told.push(on) }), ctx = { window: { materials: () => ['mica'], pill: (fn) => { if (!fn) return true; ctx.say = fn; return () => { ctx.say = null; }; } } };
-      const b4 = new Back4(ctx); assert.ok(real(ctx) && !real({ window: { materials: () => [] } }));
-      b4.use('mica'); b4.onBar('main'); assert.deepStrictEqual(told, [], 'no window yet'); b4.own(w()); assert.deepStrictEqual(told.splice(0), [true, ['mica', null]]);
-      b4.put({ x: 1, y: 2, w: 30, h: 4 }); b4.onBar(''); b4.use(''); b4.put(null); assert.deepStrictEqual(told.splice(0), [['mica', { x: 1, y: 2, width: 30, height: 4 }], false, ['', { x: 1, y: 2, width: 30, height: 4 }]]);
-      b4.drop(); b4.onBar('2'); assert.deepStrictEqual(told, [], 'gone');
-      const K = 'HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000';
-      assert.deepStrictEqual(cards(`${K}\r\n    MatchingDeviceId    REG_SZ    PCI\\VEN_8086&DEV_5916\r\n\r\nEnd of search: 1 match(es) found.\r\n${K}\r\n    DriverVersion    REG_SZ    27.20.100.8681\r\n`), [{ vendorId: 0x8086, driverVersion: '27.20.100.8681' }]);
-      let n = 0; const c4 = new Capsules(() => { n++; }, ctx); assert.ok(c4.on); ctx.say(false); assert.ok(!c4.on && n === 1); c4.stop(); assert.strictEqual(ctx.say, null);
-    }
-    const { Back } = require('../lib/back.js'), win = () => ({ isDestroyed: () => false, destroy() {}, setParentWindow() {}, moveTop() {}, getNativeWindowHandle: () => Buffer.alloc(8), isWindowMessageHooked: () => true });
-    const b = new Back(); b._make = win; b.own(win()); b.onBar('main'); await b.belongs;
-    assert.deepStrictEqual([asked, b.held], [1, false]);
-    await new Promise((r) => { setTimeout(r, 3300); }); await b.belongs;
-    assert.deepStrictEqual([asked, b.held], [2, true]);
-    said.push('no'); b.barNow = ''; b._belong(); await b.belongs; b.drop(); await new Promise((r) => { setTimeout(r, 3300); }); assert.strictEqual(asked, 3);
-  } finally { cp.execFile = real; delete require.cache[file]; }
+test('What is behind it is TwinDesk’s: what it is told, and what of it reaches a window that opens again', () => {
+  const { Back, real, cards } = require('../lib/back.js'), { Capsules } = require('../lib/capsules.js'), told = [], w = () => ({ material: (k, r) => told.push([k, r]), taskbar: (on) => told.push(on) }), ctx = { window: { materials: () => ['mica'], pill: (fn) => { if (!fn) return true; ctx.say = fn; return () => { ctx.say = null; }; } } };
+  const b4 = new Back(ctx); assert.ok(real(ctx) && !real({ window: { materials: () => [] } }));
+  b4.use('mica'); b4.onBar('main'); assert.deepStrictEqual(told, [], 'no window yet'); b4.own(w()); assert.deepStrictEqual(told.splice(0), [true, ['mica', null]]);
+  b4.put({ x: 1, y: 2, w: 30, h: 4 }); b4.onBar(''); b4.use(''); b4.put(null); assert.deepStrictEqual(told.splice(0), [['mica', { x: 1, y: 2, width: 30, height: 4 }], false, ['', { x: 1, y: 2, width: 30, height: 4 }]]);
+  b4.drop(); b4.onBar('2'); assert.deepStrictEqual(told, [], 'gone');
+  const K = 'HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000';
+  assert.deepStrictEqual(cards(`${K}\r\n    MatchingDeviceId    REG_SZ    PCI\\VEN_8086&DEV_5916\r\n\r\nEnd of search: 1 match(es) found.\r\n${K}\r\n    DriverVersion    REG_SZ    27.20.100.8681\r\n`), [{ vendorId: 0x8086, driverVersion: '27.20.100.8681' }]);
+  let n = 0; const c4 = new Capsules(() => { n++; }, ctx); assert.ok(c4.on); ctx.say(false); assert.ok(!c4.on && n === 1); c4.stop(); assert.strictEqual(ctx.say, null);
 });
 
 test('the pages: their order, names and parts, and a page of one’s own, kept and checked', () => {

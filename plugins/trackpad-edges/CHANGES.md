@@ -1,0 +1,1 @@
+- The first version: volume, brightness, keyboard light, microphone, seek, and next or previous at each edge of the trackpad.

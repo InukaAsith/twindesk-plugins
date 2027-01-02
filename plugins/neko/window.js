@@ -1,6 +1,6 @@
 // TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
-// Neko's window in TwinDesk 4: TwinDesk's own (ctx.window), the same on every system, with no other program. It takes what the
-// programs in helper/ take and says what they say, so the rest of Neko doesn't know which one draws the cat:
+// Neko's window: TwinDesk's own (ctx.window), the same on every system. It takes what the program in helper/ (Wayland) takes and
+// says what it says, so the rest of Neko doesn't know which one draws the cat:
 //   in:  cfg {sheet, scale, speed, level: top|desktop} | show {x, y} | hide | chase | stay | goto {x, y, side, id} | quit
 //   out: ready {screens} | cfgd {size} | cur {x, y} | screens {screens} | arrived {id} | error {msg}
 // The cat is moved 30 times a second while it walks, and its picture changes 10 times a second, as in the original Neko. At rest
@@ -34,9 +34,8 @@ function dirOf(dx, dy, dist) {
   return d || 'E';
 }
 
-// TwinDesk 4 has it. On Wayland only the program in helper/ may put a window anywhere and see the pointer (through X11 and KWin).
-const can = (ctx) => !!(ctx.window && typeof ctx.window.materials === 'function')
-  && !(ctx.system.os === 'linux' && (process.env.XDG_SESSION_TYPE === 'wayland' || process.env.WAYLAND_DISPLAY));
+// On Wayland only the program in helper/ may put a window anywhere and see the pointer (through X11 and KWin).
+const can = (ctx) => !(ctx.system.os === 'linux' && (process.env.XDG_SESSION_TYPE === 'wayland' || process.env.WAYLAND_DISPLAY));
 
 class Cat extends EventEmitter {
   constructor(ctx, random = Math.random) {

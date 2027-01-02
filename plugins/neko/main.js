@@ -1,10 +1,9 @@
 // TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
 // Neko: a pixel cat that chases the pointer, and follows it from one computer's screen to the next.
 //
-// In TwinDesk 4 the cat is drawn in a window of TwinDesk's own (window.js).
-// Before it, and on a Wayland desktop, each computer runs a small helper window (helper/) that draws the cat and reports the pointer: PowerShell on
-// Windows, osascript on the Mac, python3 with GTK on Linux (on KDE Plasma's Wayland a small KWin script tells it
-// where the pointer is). The plugin works out which computer has the pointer now (the one where it moves), learns
+// The cat is drawn in a window of TwinDesk's own (window.js). On a Wayland desktop, where no window can be put anywhere, python3
+// with GTK draws it through X11 and reports the pointer (helper/neko-linux.py; on KDE Plasma a small KWin script tells it where
+// the pointer is). The plugin works out which computer has the pointer now (the one where it moves), learns
 // where the pointer leaves one computer's desktop and comes in on the next (the edges), and walks the cat there:
 // to the edge the pointer left by, a scratch at the wall, then it comes in at the edge the pointer came in on, on
 // the next computer.
@@ -43,23 +42,10 @@ exports._setZoomMs = (ms) => { zoomMs = ms || ZOOM_MS; };
 
 function defaultSpawn(ctx) {
   if (drawn.can(ctx)) return new drawn.Cat(ctx);
-  const opts = { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true };
-  if (ctx.system.os === 'win') {
-    const src = path.join(ctx.dir, 'helper', 'neko-win.cs').replace(/'/g, "''");
-    const cmd = "$ErrorActionPreference='Stop'; Add-Type -TypeDefinition ([IO.File]::ReadAllText('" + src + "')) "
-      + '-ReferencedAssemblies System.Windows.Forms,System.Drawing; [TwinDeskNeko.CatForm]::Run()';
-    return spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', cmd], opts);
-  }
-  if (ctx.system.os === 'mac') {
-    return spawn('/usr/bin/osascript', ['-l', 'JavaScript', path.join(ctx.dir, 'helper', 'neko-mac.js')], opts);
-  }
-  if (ctx.system.os === 'linux') {
-    // Drawn through X11 (Xwayland on a Wayland desktop): the only way a window can be put anywhere on the screen.
-    const env = Object.assign({}, process.env, { GDK_BACKEND: 'x11', PYTHONUNBUFFERED: '1' });
-    if (!env.DISPLAY) env.DISPLAY = ':0';
-    return spawn('python3', ['-I', path.join(ctx.dir, 'helper', 'neko-linux.py')], Object.assign(opts, { env }));
-  }
-  return null;
+  // Drawn through X11 (Xwayland on a Wayland desktop): the only way a window can be put anywhere on the screen.
+  const env = Object.assign({}, process.env, { GDK_BACKEND: 'x11', PYTHONUNBUFFERED: '1' });
+  if (!env.DISPLAY) env.DISPLAY = ':0';
+  return spawn('python3', ['-I', path.join(ctx.dir, 'helper', 'neko-linux.py')], { stdio: ['pipe', 'pipe', 'pipe'], env });
 }
 
 let spawnHelper = defaultSpawn;

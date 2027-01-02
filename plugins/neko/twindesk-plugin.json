@@ -1,14 +1,14 @@
 {
   "id": "neko",
   "name": "Neko",
-  "version": "1.8.0",
-  "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. TwinDesk 4 draws it by itself; before that a small program does: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
+  "version": "1.9.0",
+  "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. On a Wayland desktop it needs python3 with GTK 3.",
   "author": "icariantk",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko",
   "engines": {
     "api": 1,
-    "twindesk": ">=3.4.0"
+    "twindesk": ">=4.0.0"
   },
   "platforms": [
     "win",
@@ -18,10 +18,8 @@
   "main": "main.js",
   "needs": [
     "peer",
+    "window",
     "exec"
-  ],
-  "wants": [
-    "window"
   ],
   "contributes": {
     "pages": [{ "id": "main", "title": "Neko", "desc": "A cat that chases your pointer across your computers.", "icon": {"fill": "M14 11h3v3h-3zM44 11h3v3h-3zM11 14h3v3h-3zM17 14h3v3h-3zM41 14h3v3h-3zM47 14h3v3h-3zM11 17h3v3h-3zM20 17h3v3h-3zM38 17h3v3h-3zM47 17h3v3h-3zM11 20h3v3h-3zM23 20h15v3h-15zM47 20h3v3h-3zM11 23h3v3h-3zM47 23h3v3h-3zM8 26h3v3h-3zM20 26h3v3h-3zM38 26h3v3h-3zM50 26h3v3h-3zM8 29h3v3h-3zM20 29h3v3h-3zM38 29h3v3h-3zM50 29h3v3h-3zM8 32h3v3h-3zM50 32h3v3h-3zM11 35h3v3h-3zM26 35h3v3h-3zM32 35h3v3h-3zM47 35h3v3h-3zM14 38h6v3h-6zM41 38h6v3h-6zM14 41h3v3h-3zM44 41h3v3h-3zM11 44h3v3h-3zM23 44h3v3h-3zM35 44h3v3h-3zM47 44h3v3h-3zM11 47h3v3h-3zM23 47h3v3h-3zM35 47h3v3h-3zM47 47h9v3h-9zM11 50h3v3h-3zM23 50h3v3h-3zM35 50h3v3h-3zM53 50h3v3h-3zM14 53h39v3h-39z"}, "color": "#ff6f9c" }]

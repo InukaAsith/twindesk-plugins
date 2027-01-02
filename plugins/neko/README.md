@@ -14,7 +14,7 @@
 
 ## Install
 
-In TwinDesk 3.4 or later: Plugins › Browse, then Install. Restart TwinDesk to finish. Install it on each computer the cat should visit.
+In TwinDesk 4 or later: Plugins › Browse, then Install. Restart TwinDesk to finish. Install it on each computer the cat should visit.
 
 ## Pictures
 
@@ -30,20 +30,19 @@ In TwinDesk 3.4 or later: Plugins › Browse, then Install. Restart TwinDesk to 
 
 ## How it works
 
-In TwinDesk 4 the cat is a small window of TwinDesk's own. In TwinDesk 3, and on a Wayland desktop, it is drawn from the readable
-files in `helper/`: PowerShell on Windows, `osascript` on the Mac, and `python3` with GTK 3 on Linux. Nothing is downloaded, and
-nothing goes to the internet.
+The cat is a small window of TwinDesk's own. On a Wayland desktop it is drawn by the readable file in `helper/`, with `python3` and
+GTK 3. Nothing is downloaded, and nothing goes to the internet.
 
 ## Limits
 
 - On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.
-- In TwinDesk 3, and on Wayland, Linux needs `python3` with GTK 3.
+- On Wayland it needs `python3` with GTK 3.
 
 ## Permissions
 
 - **Other computers**: the cat's place, its look and the paths between your screens.
-- **Open its own windows**: the cat, in TwinDesk 4.
-- **Run programs**: the window that draws the cat, in TwinDesk 3 and on Wayland.
+- **Open its own windows**: the cat.
+- **Run programs**: the window that draws the cat on Wayland.
 
 ## Credits
 

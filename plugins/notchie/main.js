@@ -209,8 +209,8 @@ exports.activate = (ctx) => {
     if (material() || glassy()) p.win.send({ t: 'mat' });
     for (const m of calls) p.win.send(m);
     calls = []; page = null; drawn = false; up = true;
-    win = p.win; frame = null; over = null; hadShape = null; cutTo = null;
-    watchPage(p.win, true); own(null, p.win); isle.close();
+    win = p.win; over = null; hadShape = null; cutTo = null;
+    watchPage(p.win, true); own(p.win); isle.close();
     shape(p.r, p.to);
     under = old; ctx.after(2000, () => old.close()); // there till the page has painted ('here')
   }
@@ -237,9 +237,8 @@ exports.activate = (ctx) => {
   function openWindow(bare) {
     const d = G.displayOf(displays, s);
     up = false; drawn = bare;
-    const had = windows(), mine = win = ctx.window.open({ ...(bare ? { draw: true } : { html: 'ui/notch.html' }), at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
-    frame = windows().find((w) => !had.includes(w)) || null;
-    own(frame, mine); free(); over = null;
+    const mine = win = ctx.window.open({ ...(bare ? { draw: true } : { html: 'ui/notch.html' }), at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
+    own(mine); over = null;
     cutTo = { x: 0, y: 0, width: 1, height: 1 }; // nothing of it until its page says what shows
     if (!mine.shape(cutTo)) touch();
     if (covered) mine.hide();
@@ -259,21 +258,16 @@ exports.activate = (ctx) => {
     // Not closed by us: it comes back.
     mine.on('closed', () => { if (win !== mine) return; win = null; ctx.after(2000, () => { if (!win) reopen(); }); });
   }
-  // Windows gives an app's window a button on the taskbar whenever it thinks it should; one that belongs to another, which never
-  // shows, gets none.
-  const windows = () => { try { return require('electron').BrowserWindow.getAllWindows(); } catch (_) { return []; } };
-  const four = Back.four(ctx), back = four ? new Back.Back4(ctx) : new Back.Back(ctx.log);
-  function own(w, mine) {
-    if (!w && !four) return;
-    const its = four ? mine : w;
-    back.own(its);
-    if (apple.can && w) w.on('move', () => { if (frame === w) putApple(); }); mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); if (w) w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === its) back.drop(); });
+  const back = new Back.Back(ctx);
+  function own(mine) {
+    back.own(mine);
+    mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === mine) back.drop(); });
   }
   // Windows' own material, where it is wanted and there is one.
   const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real(ctx) && !(notch && style() === 'notch') ? k : ''; };
   // Liquid glass: what is behind it, looked at as it rests, as the pointer comes and as another app comes to the front.
   const glassy = () => (G.widget(s) ? kind() === 'mac' : ['glass', 'dynamic'].includes(s.theme));
-  // TwinDesk 4 doesn't say which graphics there are: Windows' own list of them does.
+  // Which graphics there are, from Windows' own list of them.
   const graphics = async () => Back.cards((await Promise.all(['MatchingDeviceId', 'DriverVersion'].map((v) => new Promise((ok) => {
     require('child_process').execFile('reg.exe', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}', '/s', '/v', v], { windowsHide: true, timeout: 5000, maxBuffer: 4 << 20 }, (e, out) => ok(String(out || '')));
   })))).join('\n'));
@@ -282,7 +276,7 @@ exports.activate = (ctx) => {
   async function driver() {
     if (os !== 'win') return;
     try {
-      const l = four ? await graphics() : (await require('electron').app.getGPUInfo('basic')).gpuDevice || [], d = l.find((x) => x.vendorId === 0x8086), others = l.some((x) => [0x10de, 0x1002].includes(x.vendorId)), [major] = String((d && d.driverVersion) || '99').split('.').map(Number);
+      const l = await graphics(), d = l.find((x) => x.vendorId === 0x8086), others = l.some((x) => [0x10de, 0x1002].includes(x.vendorId)), [major] = String((d && d.driverVersion) || '99').split('.').map(Number);
       careful = !!d && !others && major < 30;
       if (careful) { ctx.log(`graphics driver ${d.driverVersion}: from before 2022, so without effects`); back.use(material()); say(look()); ctx.refresh(); }
     } catch (_) { /* not told */ }
@@ -294,7 +288,7 @@ exports.activate = (ctx) => {
   let appleAt = null, held = null; // held: where it is while it is dragged
   function putApple(m = appleAt) {
     appleAt = m;
-    const its = four ? held || at : frame && !frame.isDestroyed() && frame.getBounds(), w = its && win && !covered && m && m.r && its, r = m && m.r;
+    const its = held || at, w = its && win && !covered && m && m.r && its, r = m && m.r;
     apple.put(w && [r.x, r.y, r.w, r.h, m.round].every(Number.isFinite) && r.w > 0 && r.h > 0 ? { x: w.x + r.x, y: w.y + r.y, w: r.w, h: r.h, r: m.round, f: [0, 1, 2, 3].map((i) => (m.flat && m.flat[i] ? 1 : 0)), dark: !m.light } : null);
   }
   let grabbing = false, lastGlass = null; // lastGlass: for a page on its way
@@ -311,23 +305,12 @@ exports.activate = (ctx) => {
       if (g && glassy()) say(lastGlass = { t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
     } catch (e) { ctx.log(`glass: ${e.message}`); } finally { grabbing = false; }
   }
-  // Clicked, the taskbar comes in front of what is on it and stays there: while Notchie is on it, it is put on top again once a
-  // second (16 millionths of one). Nothing is drawn for that.
-  let raising = null;
-  function keepUp() {
-    const want = os === 'win' && (G.widget(s) || s.taskbar === 'over');
-    back.onBar(want ? (G.displayOf(displays, s) || {}).id || 'main' : '');
-    if (want === !!raising) return;
-    if (want) raising = ctx.every(1000, () => { back.up(); }); else { raising(); raising = null; }
-  }
+  // On the taskbar its window belongs to that, and stays over it.
+  function keepUp() { back.onBar(os === 'win' && (G.widget(s) || s.taskbar === 'over') ? (G.displayOf(displays, s) || {}).id || 'main' : ''); }
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
-  const wayland = new Wayland({ log: ctx.log, pid: (four && ctx.window.pid()) || process.pid, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
+  const wayland = new Wayland({ log: ctx.log, pid: ctx.window.pid() || process.pid, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
   const reopen = () => open().catch((e) => ctx.log(`window: ${e.message}`));
-  let cutTo = null, dpr = 0, frame = null, over = null, dragged = false;
-  // Wayland cuts no window: there it is as big as what shows of it, and what is under the rest can be clicked. The desktop sizes and
-  // moves it in one go; sized by us and then moved by the desktop, it would show beside its place in between. A window of a fixed size
-  // refuses that, so it may have any (and still can't be sized by hand).
-  const free = () => { if (wayland.moves && frame && !frame.isDestroyed()) { frame.setMinimumSize(1, 1); frame.setMaximumSize(4000, 3000); } };
+  let cutTo = null, dpr = 0, over = null, dragged = false;
   // A Mac cuts none either: there it is never sized, and takes the pointer only where Notchie is. Its page says when the pointer comes
   // or goes; looked at now and then too, as nobody hears of a pointer that brings files.
   function touch() {
@@ -344,11 +327,11 @@ exports.activate = (ctx) => {
     hadShape = r;
     const c = cutTo = r && G.cut(s, r, notch, at);
     if (os === 'mac') { if (!r && to) cutTo = G.cut(s, to, notch, at); touch(); return; }
-    if (wayland.moves) { const r2 = placed(); if (!frame) win.place({ width: r2.width, height: r2.height }); wayland.put(r2); return; }
+    if (wayland.moves) { const r2 = placed(); win.place({ width: r2.width, height: r2.height }); wayland.put(r2); return; }
     win.shape(c);
   };
   // To its place, without closing it.
-  const settle = () => { where(); if (!win) return; noPage(); if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); back.again(); if (four) putApple(); say(look()); };
+  const settle = () => { where(); if (!win) return; noPage(); if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); putApple(); say(look()); };
   let hadShape = null, grabSoon = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
@@ -361,7 +344,7 @@ exports.activate = (ctx) => {
   }
   // As the displays change TwinDesk gives its windows the size they opened with: on Wayland to the one it has once more.
   if (wayland.moves) try {
-    const { screen } = require('electron'), again = () => ctx.after(400, () => { if (win) { free(); check().then(() => shape(hadShape)).catch(() => {}); } }), all2 = ['display-added', 'display-removed', 'display-metrics-changed'];
+    const { screen } = require('electron'), again = () => ctx.after(400, () => { if (win) { check().then(() => shape(hadShape)).catch(() => {}); } }), all2 = ['display-added', 'display-removed', 'display-metrics-changed'];
     for (const e of all2) screen.on(e, again);
     ctx.onStop(() => { for (const e of all2) screen.off(e, again); });
   } catch (_) { /* a test without a window */ }
@@ -372,7 +355,7 @@ exports.activate = (ctx) => {
     const widget = G.widget(s); // it goes along its bar
     dragged = !m.end;
     held = m.end ? null : { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) };
-    if (held) { win.place({ at: held }); back.again(); if (four) putApple(); return; }
+    if (held) { win.place({ at: held }); putApple(); return; }
     const r = { x: m.x + m.px, y: m.y + m.py, width: m.w, height: m.h }, cx = r.x + r.width / 2, cy = r.y + r.height / 2;
     const d = displays.find((x) => cx >= x.x && cx < x.x + x.width && cy >= x.y && cy < x.y + x.height) || G.displayOf(displays, s);
     if (!d) return;
@@ -670,8 +653,6 @@ exports.activate = (ctx) => {
       case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
       case 'ready': {
         up = true; all(); say({ t: 'full', on: covered });
-        const w = frame, mine = win; // some Linux graphics never say a hidden window is ready to show: then it is shown all the same
-        if (os === 'linux') ctx.after(1200, () => { if (win === mine && w && !w.isDestroyed() && !w.isVisible() && !covered) mine.show(); });
         return step();
       }
       case 'shape': return shape(m.r, m.to);
@@ -852,7 +833,7 @@ exports.activate = (ctx) => {
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());
   // Its page stands on TwinDesk's own background, in the colours TwinDesk has now (its style, a theme): only read, from its window.
-  ctx.handle('theme', () => Theme.of(windows(), ctx));
+  ctx.handle('theme', () => Theme.of(ctx));
   ctx.handle('set', ({ key, value }) => {
     if (Widget.DEF.has(key)) {
       if (!extra.set(key, value)) return;
@@ -908,7 +889,7 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { watch([]); notes.close(); board.close(); capsules.stop(); ask.clear(); music.stop(); apple.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); Theme.leave(windows()); });
+  ctx.onStop(() => { watch([]); notes.close(); board.close(); capsules.stop(); ask.clear(); music.stop(); apple.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); });
   for (const g of Object.values(KEYS())) for (const id of Object.keys(g)) if (keys[id]) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));

@@ -131,7 +131,7 @@ It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar
 
 ## Install
 
-In TwinDesk 3.4.2 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+In TwinDesk 4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
 
 ## Good to know
 

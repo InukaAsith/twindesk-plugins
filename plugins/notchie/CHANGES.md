@@ -1,4 +1,2 @@
-- **Lighter in TwinDesk 4:** TwinDesk draws Notchie itself, with no web page running for it: closed, as the small card, every pop-up, and all of the menu. Open, TwinDesk takes about a quarter of the memory it did. That goes for Liquid glass, Dynamic glass, Mica, Acrylic and live lyrics too.
-- Only where you type is there still a page: Note, Ask, Clipboard, a new task, a focus time of your own and an answer to a message. So it is while a file is held over Notchie. It goes again half a minute after it closes. In a MacBook's own notch the page stays as it was.
-- The number beside an icon that waits unread is no longer cut off.
-- **For TwinDesk 4, from 2.4.3:** Windows' own Mica and Acrylic behind it, over the taskbar while Start is open, Apple's glass, a word when a Bluetooth device connects, and out of the way of TwinDesk's own pop-ups.
+- **For TwinDesk 4 only,** without the code for older ones. An older TwinDesk keeps the version it has.
+- Over the taskbar, Notchie no longer wakes up once a second: its window belongs to the taskbar.

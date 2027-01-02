@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>OpenSkydive Control</title>
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+  <header>
+    <h1 id="title">OpenSkydive</h1>
+    <p id="sub">Tell your Mac what to do.</p>
+  </header>
+  <p id="error" role="alert"></p>
+  <p class="card" id="off" hidden>OpenSkydive Control is off. Turn it on in TwinDesk on the Mac.</p>
+  <p class="card" id="busy" hidden>Another phone is running a job.</p>
+
+  <section id="ask" class="card" hidden aria-live="assertive" aria-label="Allow this step?">
+    <div class="step">
+      <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="21" height="21" rx="7" fill="#7b5cf0"/><path d="M13 12l17 6.500-7.200 2.300-2.800 7.200z" fill="#c9b8ff" fill-opacity=".92" stroke="#fff" stroke-opacity=".7"/></svg>
+      <div>
+        <p id="askAction"></p>
+        <p class="muted"><span id="askApp"></span> <span class="small" id="askId"></span></p>
+      </div>
+    </div>
+    <p class="warn" id="askWarn" hidden></p>
+    <div class="pair"><button type="button" id="deny">Deny</button><button type="button" id="allow" class="primary">Allow once</button></div>
+    <button type="button" id="all" class="link">Allow all for this job</button>
+  </section>
+
+  <section id="job" hidden>
+    <div class="card step" id="result" hidden>
+      <svg class="icon" id="ok" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="#1f9d55"/><rect x="9" y="9" width="21" height="21" rx="10.500" fill="#4cd97b" fill-opacity=".85" stroke="#fff" stroke-opacity=".6"/><path d="M14.500 19.500l3.500 3.500 6.500-7" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="icon" id="bad" viewBox="0 0 32 32" aria-hidden="true" hidden><circle cx="13" cy="13" r="11" fill="#e5672f"/><rect x="9" y="9" width="21" height="21" rx="10.500" fill="#ffb340" fill-opacity=".88" stroke="#fff" stroke-opacity=".6"/><path d="M19.500 14v7M19.500 25v.100" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></svg>
+      <div>
+        <p id="why"></p>
+        <p id="answer"></p>
+      </div>
+    </div>
+    <div class="card list" id="stepsCard" hidden>
+      <div class="item">
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="20" height="22" rx="6" fill="#0d8f8a"/><rect x="9" y="8" width="20" height="21" rx="6" fill="#4fd6c8" fill-opacity=".85" stroke="#fff" stroke-opacity=".6"/><path d="M14 14h10M14 19h10M14 24h6" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg>
+        <div class="grow"><b>Steps</b> <span class="muted" id="count"></span></div>
+        <button type="button" id="show" class="pill">Show</button>
+      </div>
+      <ol id="steps"></ol>
+    </div>
+    <div class="bottom" id="bar">
+      <p class="warn card" id="allOn" hidden></p>
+      <button type="button" id="stop" class="wide danger">Stop</button>
+      <button type="button" id="again" class="wide primary" hidden>New job</button>
+    </div>
+  </section>
+
+  <form id="new" hidden>
+    <div class="card"><textarea id="task" rows="4" maxlength="4000" aria-label="What should your Mac do?" placeholder="What should your Mac do?"></textarea></div>
+    <div class="card list">
+      <div class="item" id="talkRow">
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="19" r="11" fill="#d93a63"/><rect x="13" y="3" width="13" height="19" rx="6.500" fill="#ff8fab" fill-opacity=".88" stroke="#fff" stroke-opacity=".7"/><path d="M10 16a9.500 9.500 0 0 0 19 0M19.500 26v4" fill="none" stroke="#f0567f" stroke-width="2.400" stroke-linecap="round"/></svg>
+        <div class="grow"><b>Talk</b><span class="muted">Speak the job</span></div>
+        <button type="button" id="talk" class="pill" hidden>Talk</button>
+        <button type="button" id="voice" class="pill" hidden>Speak</button>
+      </div>
+      <p id="heard" class="heard" aria-live="polite" hidden></p>
+      <div class="item">
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="17" height="17" rx="5" fill="#2468d8"/><rect x="12" y="12" width="17" height="17" rx="5" fill="#6fb6ff" fill-opacity=".85" stroke="#fff" stroke-opacity=".7"/><g fill="#fff"><circle cx="17.500" cy="17.500" r="2"/><circle cx="23.500" cy="17.500" r="2"/><circle cx="17.500" cy="23.500" r="2"/><circle cx="23.500" cy="23.500" r="2"/></g></svg>
+        <div class="grow"><b>Apps</b><span class="muted" id="picked">None picked</span></div>
+        <button type="button" id="pick" class="pill">Pick</button>
+      </div>
+      <div id="drawer" hidden>
+        <p class="muted">Apps it may touch (up to 8). With "Do without asking" on for every picked app, a job types and clicks without asking. It can press Send or Delete by mistake, and that may not be undone.</p>
+        <input type="search" id="find" aria-label="Find an app" placeholder="Find an app">
+        <div id="apps"></div>
+      </div>
+    </div>
+    <div class="bottom">
+      <p class="note" id="quiet" hidden>These apps run without asking. It can press Send or Delete by mistake.</p>
+      <p class="note">Screen text of picked apps goes to your AI model. It may cost money. <span id="model"></span></p>
+      <button type="submit" class="wide primary" id="start">Start</button>
+    </div>
+  </form>
+
+  <script src="page.js"></script>
+</body>
+</html>
