@@ -1,2 +1,2 @@
-- **For TwinDesk 4 only,** without the code for older ones. An older TwinDesk keeps the version it has.
-- Over the taskbar, Notchie no longer wakes up once a second: its window belongs to the taskbar.
+- Fixed Notchie drifting right and gradually clipping on Windows scaling displays.
+- Fixed Notchie hiding on the desktop or with maximized apps when the Windows taskbar auto-hides.

@@ -589,3 +589,31 @@ test('The glass without the graphics card: the picture bends at the rim, the tin
   assert.ok(Math.abs(clear(100, 60) - 100) <= 1, 'the middle is as it is'); assert.ok(clear(3, 60) > 30 && clear(196, 60) < 170, 'the rim shows what is further in');
   assert.strictEqual(red(100, 60), 255); assert.deepStrictEqual([melt(100, 20), Math.abs(melt(100, 119) - clear(100, 119)) < 3], [0, true]);
 });
+
+test('Windows fullscreen watcher tracks transitions and window/display coordinates without leaking processes', () => {
+  const { FullWatch, SCRIPT } = require('../lib/full.js'), { EventEmitter } = require('events');
+  assert.match(SCRIPT(1234), /IsFullscreen/);
+  const procs = [], seen = [];
+  const fw = new FullWatch({
+    spawn: () => {
+      const c = new EventEmitter();
+      c.killed = false;
+      c.stdout = new EventEmitter();
+      c.stderr = new EventEmitter();
+      c.stdin = { writable: true, sent: [], write(v) { this.sent.push(v); }, end() { this.writable = false; } };
+      c.kill = () => { c.killed = true; };
+      procs.push(c);
+      return c;
+    },
+  });
+  fw.setDisplay({ x: 100, y: 0, width: 500, height: 300 });
+  const unwatch = fw.watch((on) => seen.push(on));
+  assert.strictEqual(procs.length, 1);
+  assert.deepStrictEqual(procs[0].stdin.sent, ['pt:350,150\n']);
+  procs[0].stdout.emit('data', '0\n0\n1\n1\n0\n');
+  assert.deepStrictEqual(seen, [false, true, false]);
+  fw.setWindow({ isDestroyed: () => false, getNativeWindowHandle: () => Buffer.from([0x39, 0x30, 0, 0]) });
+  assert.ok(procs[0].stdin.sent.includes('12345\n'));
+  unwatch();
+  assert.strictEqual(procs[0].killed, true);
+});
