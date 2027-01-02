@@ -1,0 +1,38 @@
+{
+  "id": "cast-tv",
+  "name": "Cast to TV",
+  "version": "0.2.4",
+  "description": "Cast local video and audio files or direct media URLs to Google Cast and DLNA smart TVs and speakers on your local network, with playback and volume controls.",
+  "author": "hardiksethi22",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/cast-tv",
+  "engines": { "api": 1, "twindesk": ">=3.4.0" },
+  "platforms": ["mac", "win", "linux"],
+  "main": "main.js",
+  "needs": ["net", "files"],
+  "wants": ["notify", "exec"],
+  "contributes": {
+    "pages": [
+      {
+        "id": "main",
+        "title": "Cast to TV",
+        "desc": "Cast videos, audio and URLs to Google Cast and DLNA TVs",
+        "icon": {
+          "line": "M12 16h40a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H34 M8 28v-8a4 4 0 0 1 4-4 M8 48h.01 M8 39a9 9 0 0 1 9 9 M8 30a18 18 0 0 1 18 18"
+        },
+        "color": "#ff6b35"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "timeout",
+      "type": "number",
+      "label": "Discovery wait (seconds)",
+      "hint": "How long to wait for TVs to answer when you press Find TVs",
+      "default": 3,
+      "min": 1,
+      "max": 8
+    }
+  ]
+}
