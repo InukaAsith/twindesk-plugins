@@ -24,6 +24,7 @@ const Back = require('./lib/back.js');
 const { AppleGlass } = require('./lib/apple-glass.js');
 const Theme = require('./lib/theme.js');
 const { Capsules } = require('./lib/capsules.js');
+const { FullWatch } = require('./lib/full.js');
 const { Layout } = require('./lib/layout.js');
 const { Board } = require('./lib/board.js');
 const { Notes } = require('./lib/notes.js');
@@ -238,7 +239,7 @@ exports.activate = (ctx) => {
     const d = G.displayOf(displays, s);
     up = false; drawn = bare;
     const mine = win = ctx.window.open({ ...(bare ? { draw: true } : { html: 'ui/notch.html' }), at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
-    own(mine); over = null;
+    own(mine); fullWatch.setDisplay(at); over = null;
     cutTo = { x: 0, y: 0, width: 1, height: 1 }; // nothing of it until its page says what shows
     if (!mine.shape(cutTo)) touch();
     if (covered) mine.hide();
@@ -259,6 +260,7 @@ exports.activate = (ctx) => {
     mine.on('closed', () => { if (win !== mine) return; win = null; ctx.after(2000, () => { if (!win) reopen(); }); });
   }
   const back = new Back.Back(ctx);
+  const fullWatch = new FullWatch(ctx.log);
   function own(mine) {
     back.own(mine);
     mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === mine) back.drop(); });
@@ -328,10 +330,11 @@ exports.activate = (ctx) => {
     const c = cutTo = r && G.cut(s, r, notch, at);
     if (os === 'mac') { if (!r && to) cutTo = G.cut(s, to, notch, at); touch(); return; }
     if (wayland.moves) { const r2 = placed(); win.place({ width: r2.width, height: r2.height }); wayland.put(r2); return; }
-    win.shape(c);
+    // Keep a non-null shape object on Windows so PluginWindows skips setBounds(getBounds()), which drifts width rightward at fractional DPI.
+    win.shape(c || { x: 0, y: 0, width: at.width, height: at.height });
   };
   // To its place, without closing it.
-  const settle = () => { where(); if (!win) return; noPage(); if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); putApple(); say(look()); };
+  const settle = () => { where(); if (!win) return; noPage(); if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); shape(hadShape); fullWatch.setDisplay(at); putApple(); say(look()); };
   let hadShape = null, grabSoon = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
@@ -785,8 +788,11 @@ exports.activate = (ctx) => {
     }
     if (stopAsking) { stopAsking(); stopAsking = null; }
     if (going.length) { going = []; say({ t: 'going', going }); }
-    if (s.full && !ctx.events.why('computer.fullscreen')) ends.push(ctx.events.on('computer.fullscreen', ({ on }) => { covered = on; if (win) { if (on) win.hide(); else win.show(); } if (drawn) { if (on) noPage(); isle.hide(on); } say({ t: 'full', on }); if (!on && drawn && calls.length) { fetch(); give(); } }));
-    else if (covered) { covered = false; if (win) win.show(); if (drawn) isle.hide(false); say({ t: 'full', on: false }); }
+    const setCovered = (on) => { on = !!on; if (covered === on) return; covered = on; if (win) { if (on) win.hide(); else win.show(); } if (drawn) { if (on) noPage(); isle.hide(on); } say({ t: 'full', on }); if (!on && drawn && calls.length) { fetch(); give(); } };
+    if (s.full && !ctx.events.why('computer.fullscreen')) {
+      if (os === 'win') ends.push(fullWatch.watch(setCovered));
+      else ends.push(ctx.events.on('computer.fullscreen', ({ on }) => setCovered(on)));
+    } else if (covered) setCovered(false);
     if (glassy() && !ctx.events.why('app.front')) ends.push(ctx.events.on('app.front', (x) => { if (!x.device) ctx.after(500, () => say({ t: 'front' })); }));
     if (G.widget(s)) {
       if (wants('device')) for (const n of ['device.connected', 'device.disconnected', 'battery']) ends.push(ctx.events.on(n, () => ctx.after(0, sayInfo)));
@@ -889,7 +895,7 @@ exports.activate = (ctx) => {
     if (changed(['clips', 'private'])) sayClips();
     ctx.refresh();
   });
-  ctx.onStop(() => { watch([]); notes.close(); board.close(); capsules.stop(); ask.clear(); music.stop(); apple.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); });
+  ctx.onStop(() => { watch([]); notes.close(); board.close(); capsules.stop(); fullWatch.stop(); ask.clear(); music.stop(); apple.stop(); system.stop(); wayland.stop(); blue.stop(); back.drop(); });
   for (const g of Object.values(KEYS())) for (const id of Object.keys(g)) if (keys[id]) setKey(id);
   ask.key = String(ctx.secret.get('gemini') || '');
   useCalendar(String(ctx.secret.get('calendar') || ''));
