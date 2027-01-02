@@ -311,7 +311,7 @@ exports.activate = (ctx) => {
   });
   const arg = (a) => (a && typeof a === 'object' ? a : {});
 
-  ctx.handle('theme', () => Theme.of(ctx.log));
+  ctx.handle('theme', () => Theme.of(ctx));
   // What the page here may ask for, and what a phone's may (TwinDesk 3.6): who is the phone's name.
   const both = (op, fn) => {
     ctx.handle(op, (a) => fn(arg(a), ''));

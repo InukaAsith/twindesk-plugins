@@ -308,6 +308,7 @@ function go(m) {
   const [w, h, r] = size(m), [a, f] = spots(m, w, h);
   roomTo(reach(m)); // room first; cut closer once it is still (move.still)
   body.dataset.mode = m; dress();
+  if (m === 'peek' || m === 'tray') wasAt[m] = { w, h, r, ax: a[0], ay: a[1], as: a[2], fx: f[0], fy: f[1], fs: f[2], art: a[3], face: f[3], music: !!song() };
   body.classList.toggle('pend', pend());
   body.classList.toggle('lined', m === 'rest' && lined()); body.classList.toggle('beside', tab === 'music' && beside());
   body.classList.toggle('away', m === 'away');
@@ -341,6 +342,7 @@ function go(m) {
   if (L.lyrics) { askWords(); sing(); }
   tick();
   slipping();
+  doneSoon();
 }
 // On battery nothing moves by itself: only what you do, and news. (The page is told when the plug goes in or out.)
 let plugged = true, asGiven = null, battery = null, hasBattery = false; // battery: the browser's, which makes one up where there is none
@@ -367,6 +369,15 @@ function slipping() {
     if (real() || !motion()[0]) { go('away'); return; }
     gone(() => { if (idle() && !inside) go('away'); else { seenAgain(); body.classList.remove('going'); go('rest'); } });
   }, SLIP_MS);
+}
+// TwinDesk 4 draws the closed shape without a page (lib/island.js): closed for a while, this one isn't needed any more.
+const DONE_MS = 30000;
+let doneBy = 0;
+const wasAt = {}; // how the small card and the menu were last: that one begins to grow before its page is here
+const isDone = () => !!(L && L.isle && ['rest', 'away'].includes(mode) && !inside && !pop && !waiting.length && !tucking && !typing && !(moving && moving.on) && !full);
+function doneSoon() {
+  if (!isDone()) { clearTimeout(doneBy); doneBy = 0; return; }
+  doneBy ||= setTimeout(() => { doneBy = 0; if (isDone()) send('done', { at: wasAt }); }, DONE_MS);
 }
 // The hop into the edge, then what comes after it.
 function gone(then) {
@@ -485,6 +496,11 @@ function mat(b) {
 const wantsGlass = () => !L.real && (widget() ? L.kind === 'mac' : ['glass', 'dynamic'].includes(L.theme));
 function wantShot(old = 1500) { if (L && wantsGlass() && !document.hidden && performance.now() - glassAt > old) { glassAt = performance.now(); send('grab'); } }
 function clearGlass() { shotAt = kept = null; bright = null; body.classList.remove('shot', 'lens'); }
+// Blurred where the web view has no blur for a canvas (Safari's, and Linux's): laid over itself many times, a little further each time, as a bell's curve would.
+function softly(y, c, w, h, by) {
+  const once = (from, dx, dy) => { const o = document.createElement('canvas'), z = o.getContext('2d'), n = Math.ceil(by * 2.2), step = Math.max(1, by / 4); o.width = w; o.height = h; let all = 0; for (let d = -n; d <= n; d += step) { const k = Math.exp(-d * d / (2 * by * by)); all += k; z.globalAlpha = k / all; z.drawImage(from, d * dx, d * dy); } return o; };
+  y.drawImage(c, 0, 0); y.drawImage(once(once(c, 1, 0), 0, 1), 0, 0);
+}
 // The picture of what is behind: blurred once, here. Where Notchie itself was in it, what is beside it is drawn over.
 async function drawGlass(m) {
   const i = new Image(); i.src = m.url;
@@ -506,7 +522,7 @@ async function drawGlass(m) {
   for (let k = 0; k < at.length; k += 16) n += at[k] * 0.3 + at[k + 1] * 0.59 + at[k + 2] * 0.11;
   n /= at.length / 16;
   kept = { c, x: m.x, y: m.y, w: m.w, h: m.h };
-  const blurred = (n2) => { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = w; o.height = h; y.filter = `blur(${n2}px)`; y.drawImage(c, 0, 0); return o; };
+  const blurred = (n2) => { const o = document.createElement('canvas'), y = o.getContext('2d'); o.width = w; o.height = h; if (y.filter !== undefined) { y.filter = `blur(${n2}px)`; y.drawImage(c, 0, 0); } else if (n2 < 1) y.drawImage(c, 0, 0); else softly(y, c, w, h, n2); return o; };
   body.classList.toggle('lens', lens.picture(blurred(0.3), blurred(9 * K), L.plain));
   if (!lens.has) for (const [id, blur] of [['glass', 7], ['bent', 1.6]]) { const o = $(id), y = o.getContext('2d'); o.width = w; o.height = h; o.style.width = `${m.w}px`; o.style.height = `${m.h}px`; y.filter = `blur(${blur}px) saturate(1.5)`; y.drawImage(c, 0, 0); }
   if (L.apple) { shotAt = null; body.classList.remove('shot', 'lens'); } else { shotAt = { x: m.x, y: m.y, w: m.w, h: m.h }; body.classList.add('shot'); }
@@ -599,7 +615,7 @@ function leave() {
   cancelAnimationFrame(looked); looked = 0;
   face.look(0, 0);
   if (mode === 'bar') { leaving = setTimeout(() => { if (!inside && mode === 'bar') go('away'); }, 280); return undefined; }
-  leaving = setTimeout(() => { if (!inside && mode !== 'drop' && mode !== 'carry') { if (pop) popNext(1500); else settle(); } }, mode === 'tray' ? 260 : 180);
+  leaving = setTimeout(() => { if (!inside && mode !== 'drop' && mode !== 'carry') { if (pop) popNext(1500); else { settle(); doneSoon(); } } }, mode === 'tray' ? 260 : 180);
   return undefined;
 }
 // On it: on the shape it has, or is on its way to. While it closes its window is still as large as it was open; a pointer
@@ -621,7 +637,8 @@ let touching = false;
 const touch = (on) => { if (touching === on) return; touching = on; if (L && L.mac) send('touch'); };
 document.documentElement.addEventListener('mouseenter', (e) => { if (onIt(e)) { touch(true); enter(); } });
 document.documentElement.addEventListener('mouseleave', () => { near = false; touch(false); leave(); });
-let looked = 0, lookAt = 0;
+let looked = 0, lookAt = 0, heard = 0; // heard: how often the pointer was
+for (const e of ['mouseenter', 'mousemove', 'mouseleave', 'dragover']) document.documentElement.addEventListener(e, () => { heard++; }, true);
 document.addEventListener('mousemove', (e) => {
   dragOut = false;
   const on = onIt(e);
@@ -871,7 +888,7 @@ $('tray').addEventListener('wheel', (e) => {
 }, { passive: true });
 
 // ---- the keyboard, only while something is typed here: a click elsewhere, or Escape, gives it back ----
-let typing = false;
+let typing = false, fieldBy = 0;
 function type(on) { if (typing === on) return; typing = on; send('keyboard', { on }); }
 for (const id of ['note', 'find', 'add', 'ask', 'f-min']) {
   $(id).addEventListener('pointerdown', () => type(true));
@@ -2205,6 +2222,41 @@ const HEAR = {
     if (!L) return;
     if (!full) { popShow(); return; }
     if (pop && pop.kind === 'notify') { clearTimeout(popTimer); waiting.unshift(pop); pop = null; body.classList.remove('hush'); if (mode === 'pop') go(home()); }
+  },
+  // Fetched for the one that has no page (lib/island.js): unseen till it is its turn, then on from what that one shows.
+  wait: () => { $('wrap').style.visibility = 'hidden'; },
+  left: (m) => { for (const p of m.list) unseen.set(p.id, p); newsLeft(); },
+  take: (m) => {
+    $('wrap').style.visibility = '';
+    requestAnimationFrame(() => requestAnimationFrame(() => send('here')));
+    for (const p of m.waiting || []) if (NEWS[p.kind] && waiting.length < 7) waiting.push(p);
+    if (waiting.length) setTimeout(popShow);
+    if (tucked !== m.tucked) { tucked = m.tucked; if (!m.inside) go(home()); } // put away or back since it was fetched
+    if (!m.inside) return;
+    inside = true; clear(); face.watch(true); face.wake();
+    const o = m.card && m.card.opens;
+    if (o) { if (mode !== 'rest') go('rest'); } else if (m.card) { // all of it opens from the small card
+      go('peek'); if (gpages().includes(m.card.gp)) { gp = m.card.gp; go('peek'); }
+    } else if (m.bar) { mode = ''; go('bar'); } else if (mode !== 'rest') go('rest');
+    for (const k of Object.keys(m.v || {})) { move.v[k] = m.v[k]; move.speed[k] = m.speed[k]; } // on from there
+    if (o && o.reply) { popNow(o.reply); const box = $('pop-box'); if (box) { type(true); box.focus(); } } else if (o) { // from a pop-up: what it is about, or an answer to it
+      if (o.tab === 'notifs') told = o.id || ''; if (o.part) { want = o.part; wantId = o.one; } open(o.tab); if (o.tab === 'notifs') saw();
+      if (o.was && mode === 'tray') { const now = reach('tray', true); if (o.was.w > now.w || o.was.h > now.h) { roomy = { w: Math.max(o.was.w, now.w), h: Math.max(o.was.h, now.h) }; roomTo(roomy); } }
+      if (o.day) { dayOn = o.day; drawToday(); }
+      // What is typed there goes on in its field, once that is there.
+      const field = () => {
+        const x = o.edit && ((day && day.tasks) || []).find((z) => z.id === o.edit), b = o.edit && !x ? null : $(o.box);
+        if (!b || mode !== 'tray') return false;
+        if (x) { editing = x.id; b.value = [x.time, x.text].filter(Boolean).join(' '); drawToday(); }
+        type(true); b.focus(); return true;
+      };
+      clearInterval(fieldBy); if (o.box && !L.private && !field()) { let n = 0; fieldBy = setInterval(() => { if (field() || ++n > 30) clearInterval(fieldBy); }, 60); }
+    } else if (m.how === 'bar') { face.feel('happy', 900); if (L.peek) { look(); go('peek'); } else open(); } else if (m.how === 'wheel') point(); else if (m.card && m.card.row && m.how) { // a line of it was clicked
+      const { row: id, news: which } = m.card.row;
+      if (which && unseen.has(which)) openNews(unseen.get(which)); else if (id.startsWith('d-')) { want = 'one'; wantId = id.slice(2); open('devices'); } else open(id === 'next' ? 'today' : id === 'rezume' ? 'rezume' : id.startsWith('g-') ? 'shelf' : '');
+    } else if (m.how && m.how !== 'files') by(m.how);
+    // The pointer may have left in between, and nobody said so.
+    const at2 = heard; setTimeout(() => { if (heard === at2 && inside && mode !== 'rest') leave(); }, 4000);
   },
   unseen: (m) => { for (const id of m.gone) unseen.delete(id); newsLeft(); },
   unpop: (m) => { waiting = waiting.filter((x) => x.kind !== m.kind); if (pop && pop.kind === m.kind) popNext(); },

@@ -27,6 +27,7 @@ const { Capsules } = require('./lib/capsules.js');
 const { Layout } = require('./lib/layout.js');
 const { Board } = require('./lib/board.js');
 const { Notes } = require('./lib/notes.js');
+const { Island } = require('./lib/island.js');
 
 const TABS = ['home', 'music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
 const PAGES = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
@@ -55,7 +56,11 @@ exports.activate = (ctx) => {
   let quiet = Date.now() + 4000; // what TwinDesk says as it starts isn't news
   const shelf = new Shelf(path.join(ctx.dataDir(), 'shelf.json'));
   let up = false; // its page is there: as it starts it is told everything, so nothing before that but news
-  const say = (m) => { if (win && (up || m.t === 'pop')) win.send(m); if (m.t === 'shelf') sayInfo(); };
+  const say = (m) => {
+    if (isle && (m.t !== 'card' || (drawn && isle.cards() && !covered))) isle.hear(m);
+    if (drawn) { if (m.t === 'card' && isle.cards() && !covered) return; if (NEEDS.has(m.t)) call(m); else if (page && page.up) page.win.send(m); } else if (win && (up || m.t === 'pop')) win.send(m);
+    if (m.t === 'shelf') sayInfo();
+  };
   const tell = (e) => { ctx.log(e.message); say({ t: 'pop', pop: { kind: 'note', title: e.message } }); };
 
   // ---- what its page draws ----
@@ -85,7 +90,7 @@ exports.activate = (ctx) => {
     // The page is drawn k times as big, a Mac's notch is not.
     return { t: 'look', look: { plain: careful, apple: useApple(), style: style(), narrow: s.width === 'narrow' && !(notch && own) && !widget && !G.aside(s), place: G.place(s), custom: custom(), moves: custom() && !s.lock, k,
      aside: G.aside(s), mid: at && at.mid !== null ? px(at.mid) : 0, flat: (at && at.flat) || {}, back: (at && at.back) || '', bar: widget ? { size: px(widget.size), side: px(widget.side), gap: px(G.BESIDE), px: widget.size, w: Object.fromEntries(Widget.OPTIONS.map((x) => [x.key, s[x.key]])) } : null, match: s.wPanel === 'taskbar' ? dim.bar || (dim.light ? '#f3f3f3' : '#222122') : s.wPanel === 'solid' ? s.wBack : '', glass: s.glass, level: s.level, shut: s.shut, shutColour: s.shutColour, veil: s.veil, glassTint: s.glassTint, tone: s.tone, real: material(), sysLight: dim.app, kind: kind(), light: s.tone === 'auto' ? (G.widget(s) ? dim.light : dim.app) : s.tone === 'light', locked: s.lock, paint: { colour: s.back, clear: s.clear, desktop: wantsDesktop() ? dim.desktop : '', screen: d && at ? { w: px(d.width), h: px(d.height), x: px(at.x - d.x), y: px(at.y - d.y) } : null },
-      q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', sized: wayland.moves && !!frame, tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello, layout: layout.look() } };
+      q: G.rest(s), notch: notch && own ? { width: notch.width / k, height: notch.height / k } : null, under: notch && !own ? notch.height / k : 0, theme, accent, motion, open: opening(), wait, edge, waves, devicesMedia, wheel, face, looks, blink, sleep, acts, shift, dance, frames, saver: battery !== 'same', away: battery === 'hide', right, lyrics, titles, stay, private: s.private, windows: canWindows(), mac: ctx.system.os === 'mac', sized: wayland.moves && !!frame, tabs: tabs(), minutes: { focus: s.focus, rest: s.rest }, tuck, desks, clock, ring, hours, week, topClock, tabColors, wider, taller, peek: s.peek !== 'tray' && s.peekOpen, last: lastTab, calm: alive === 'off', tucked, wear, live: show === 'live', high: high === 'lock' ? trayHigh : 0, beside: lyricsLook === 'beside', restLyrics, lineWide, glow: glow && !s.private, popReply, pending, notchLine, cardNews, cardLive, cardShelf, hello, layout: layout.look(), isle: suits() } };
   };
   // Without animations each of them is off, whatever is picked; with an old graphics driver only what is drawn again and again.
   const calmed = () => ({ ...s, ...(careful ? { waves: false, frames: 'saver' } : {}), ...(s.still ? { motion: 'none', alive: 'off', waves: false, blink: false, acts: false, shift: false, dance: 'off', look: false, titles: false, frames: 'saver' } : {}) });
@@ -147,10 +152,75 @@ exports.activate = (ctx) => {
   const sayCell = () => {
     if (s.ring !== 'battery') return;
     if (cell !== null) { say({ t: 'battery', has: cell }); return; }
-    ctx.events.now('computer.battery').then((x) => { cell = !!x; say({ t: 'battery', has: cell }); }).catch(() => {});
+    ctx.events.now('computer.battery').then((x) => { cell = !!x; say({ t: 'battery', has: cell, now: x || null }); }).catch(() => {});
   };
   const all = () => { say(look()); sayInfo(); state(); };
   const state = () => { sayCell(); sayMusic(); say({ t: 'shelf', count: shelf.size }); say({ t: 'rezume', offer: rezume() }); say({ t: 'focus', focus: focusView() }); };
+
+  // ---- closed without a page (lib/island.js), where TwinDesk draws it: the page is fetched as it is needed and goes again after ----
+  const NEEDS = new Set(['toggle', 'card', 'carry']);
+  let drawn = false; // what shows has no page
+  let page = null; // one on its way, or that waits unseen: {win, up, r, to}
+  let calls = []; // what it is told first
+  let stepped = false;
+  let under = null; // the drawn one, a moment longer
+  const suits = () => !!isle && !G.widget(s) && (ctx.window.lens || !['glass', 'dynamic'].includes(s.theme)) && !(notch && style() === 'notch') && !wayland.kind;
+  const isle = !ctx.window.draws ? null : new Island({
+    shape: (r, to) => { if (drawn) shape(r, to); }, size: () => ({ w: at.width, h: at.height }), away: (on) => away(on), told: (l) => watch(l), unplay: () => music.dismiss(), photo: (id, device) => photo(id, device), shelved: (id) => small(id), play: () => music.act('toggle', { pos: 0 }), skip: (a) => music.act(a, { pos: 0 }), look: () => music.look(), send: (t, o) => { Promise.resolve(got({ ...o, t })).catch(tell); }, glance: () => { Promise.resolve(got({ t: 'glance' })).catch(tell); },
+    fetch: () => fetch(), give: () => { fetch(); give(); },
+    cursor: () => { try { return require('electron').screen.getCursorScreenPoint(); } catch (_) { return null; } },
+    pixels: (url) => require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')).resize({ width: 20, height: 20 }).toBitmap(),
+    // How light a picture is at these parts of it, 0 to 255.
+    light: (url, parts) => {
+      const i = require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')), { width: w, height: h } = i.getSize(); let n = 0, all = 0;
+      for (const [x, y, pw, ph] of parts) {
+        const l = Math.min(w - 2, Math.max(0, Math.round(x * w))), t = Math.min(h - 2, Math.max(0, Math.round(y * h))), b = i.crop({ x: l, y: t, width: Math.max(1, Math.min(w - l, Math.round(pw * w))), height: Math.max(1, Math.min(h - t, Math.round(ph * h))) }).resize({ width: 12, height: 12 }).toBitmap();
+        for (let k = 0; k + 3 < b.length; k += 4) { n += b[k] * 0.11 + b[k + 1] * 0.59 + b[k + 2] * 0.3; all++; }
+      }
+      return all ? n / all : null;
+    },
+    move: (m) => moveTo({ ...m, x: at.x + m.dx, y: at.y + m.dy }),
+  });
+  // Something the closed one doesn't show.
+  function call(m) {
+    if (m.t === 'toggle' && !covered && isle.toggle(m)) return;
+    if (m.t === 'carry' && m.at !== 'start' && !calls.length) return;
+    calls.push(m); if (calls.length > 8) calls.shift();
+    if (covered) return;
+    fetch(); give();
+  }
+  function fetch() {
+    if (!drawn || page || !at) return;
+    const mine = ctx.window.open({ html: 'ui/notch.html', at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false }), p = page = { win: mine, up: false, r: null, to: null };
+    mine.shape({ x: 0, y: 0, width: 1, height: 1 }); if (os === 'mac') mine.clickThrough(true);
+    mine.on('message', (m) => { if (page !== p) { if (win === mine) Promise.resolve(got(m)).catch(tell); return; } if (m && m.t === 'ready') { p.up = true; mine.send({ t: 'wait' }); all(); if (lastGlass) mine.send(lastGlass); mine.send({ t: 'step', on: stepped }); mine.send({ t: 'left', list: [...isle.unseen.values()] }); give(); } else if (m && m.t === 'shape') { p.r = m.r; p.to = m.to; } });
+    mine.on('closed', () => { if (page === p) page = null; });
+    idlePage();
+  }
+  // Not wanted after all.
+  let dropPage = null;
+  function idlePage() { if (dropPage) dropPage(); dropPage = ctx.after(30000, () => { dropPage = null; if (page) { if (isle.inside) { idlePage(); return; } noPage(); } }); }
+  function noPage() { const p = page; page = null; if (p) p.win.close(); }
+  function give() {
+    if (!drawn || !page || !page.up || !(isle.want || calls.length)) return;
+    const p = page, old = win;
+    const card = isle.onCard, waiting = isle.leftNews(isle.want === 'click' || calls.some((m) => m.t === 'toggle'));
+    p.win.send({ t: 'take', how: isle.want, inside: isle.inside || isle.want === 'click', bar: isle.mode === 'bar', tucked: isle.tucked, card, waiting, ...isle.going2 });
+    if (material() || glassy()) p.win.send({ t: 'mat' });
+    for (const m of calls) p.win.send(m);
+    calls = []; page = null; drawn = false; up = true;
+    win = p.win; frame = null; over = null; hadShape = null; cutTo = null;
+    watchPage(p.win, true); own(null, p.win); isle.close();
+    shape(p.r, p.to);
+    under = old; ctx.after(2000, () => old.close()); // there till the page has painted ('here')
+  }
+  // Closed for a while: the page goes, and what it showed is drawn again without one.
+  function toIsle() {
+    if (!suits() || drawn || !win || covered || shown) return;
+    const old = win;
+    openWindow(true);
+    ctx.after(250, () => old.close());
+  }
 
   // ---- the window ----
   const where = () => { const d = G.displayOf(displays, s); s.facts = bars; s.bar = d && G.widget(s) ? G.bar(d, s, os) : null; notch = G.notchOf(d, s); at = d ? G.spot(d, s, notch, os) : { ...G.full(s, notch), place: G.place(s), plain: true, x: 0, y: 0 }; return d; };
@@ -160,40 +230,59 @@ exports.activate = (ctx) => {
     displays = await ctx.window.displays();
     const d = where();
     const old = win;
-    win = null;
-    if (old) old.close();
-    up = false;
-    const had = windows(), mine = win = ctx.window.open({ html: 'ui/notch.html', at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
+    win = null; noPage();
+    if (old) { old.close(); if (drawn) isle.close(); }
+    openWindow(suits());
+  }
+  function openWindow(bare) {
+    const d = G.displayOf(displays, s);
+    up = false; drawn = bare;
+    const had = windows(), mine = win = ctx.window.open({ ...(bare ? { draw: true } : { html: 'ui/notch.html' }), at: spot(), display: d ? d.id : undefined, width: at.width, height: at.height, over: true, transparent: true, focusable: false, focus: false });
     frame = windows().find((w) => !had.includes(w)) || null;
     own(frame, mine); free(); over = null;
-    mine.on('message', (m) => { if (win === mine) Promise.resolve(got(m)).catch(tell); });
+    cutTo = { x: 0, y: 0, width: 1, height: 1 }; // nothing of it until its page says what shows
+    if (!mine.shape(cutTo)) touch();
+    if (covered) mine.hide();
+    if (!bare) { watchPage(mine); return; }
+    mine.on('pointer', (e) => { if (win === mine && drawn) isle.on(e); });
+    mine.on('drop', (paths) => { if (win === mine) dropped(paths); });
+    mine.on('shown', () => { if (win === mine) blue.hook(); });
+    mine.on('closed', () => { if (win !== mine) return; win = null; isle.close(); noPage(); ctx.after(2000, () => { if (!win) reopen(); }); });
+    isle.hear(look());
+    isle.open(mine, { w: at.width, h: at.height });
+    state(); step();
+  }
+  function watchPage(mine, heard) {
+    if (!heard) mine.on('message', (m) => { if (win === mine) Promise.resolve(got(m)).catch(tell); });
     mine.on('drop', dropped);
     mine.on('shown', () => { if (win !== mine) return; wayland.settle(placed); blue.hook(); });
     // Not closed by us: it comes back.
     mine.on('closed', () => { if (win !== mine) return; win = null; ctx.after(2000, () => { if (!win) reopen(); }); });
-    cutTo = { x: 0, y: 0, width: 1, height: 1 }; // nothing of it until its page says what shows
-    if (!mine.shape(cutTo)) touch();
-    if (covered) mine.hide();
   }
   // Windows gives an app's window a button on the taskbar whenever it thinks it should; one that belongs to another, which never
   // shows, gets none.
   const windows = () => { try { return require('electron').BrowserWindow.getAllWindows(); } catch (_) { return []; } };
-  const back = new Back.Back(ctx.log);
+  const four = Back.four(ctx), back = four ? new Back.Back4(ctx) : new Back.Back(ctx.log);
   function own(w, mine) {
-    if (!w) return;
-    back.own(w);
-    if (apple.can) w.on('move', () => { if (frame === w) putApple(); }); mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === w) back.drop(); });
+    if (!w && !four) return;
+    const its = four ? mine : w;
+    back.own(its);
+    if (apple.can && w) w.on('move', () => { if (frame === w) putApple(); }); mine.on('hidden', () => { back.put(null); apple.put(null); }); mine.on('shown', () => { putApple(); if (w) w.moveTop(); back.again(); say({ t: 'mat' }); }); mine.on('closed', () => { if (back.w === its) back.drop(); });
   }
   // Windows' own material, where it is wanted and there is one.
-  const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real() && !(notch && style() === 'notch') ? k : ''; };
+  const material = () => { if (careful) return ''; const k = G.widget(s) ? (kind() === 'windows' && ['acrylic', 'mica'].includes(s.wPanel) ? s.wPanel : '') : ['acrylic', 'mica'].includes(s.theme) ? s.theme : ''; return Back.real(ctx) && !(notch && style() === 'notch') ? k : ''; };
   // Liquid glass: what is behind it, looked at as it rests, as the pointer comes and as another app comes to the front.
   const glassy = () => (G.widget(s) ? kind() === 'mac' : ['glass', 'dynamic'].includes(s.theme));
+  // TwinDesk 4 doesn't say which graphics there are: Windows' own list of them does.
+  const graphics = async () => Back.cards((await Promise.all(['MatchingDeviceId', 'DriverVersion'].map((v) => new Promise((ok) => {
+    require('child_process').execFile('reg.exe', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}', '/s', '/v', v], { windowsHide: true, timeout: 5000, maxBuffer: 4 << 20 }, (e, out) => ok(String(out || '')));
+  })))).join('\n'));
   // Intel's drivers from before 2022 (27.x and older) take Windows down with them now and then (video errors 0x113, 0x116). With one of
   // those nothing stands behind Notchie, the screen isn't looked at, and nothing is drawn again and again.
   async function driver() {
     if (os !== 'win') return;
     try {
-      const { gpuDevice: l = [] } = await require('electron').app.getGPUInfo('basic'), d = l.find((x) => x.vendorId === 0x8086), others = l.some((x) => [0x10de, 0x1002].includes(x.vendorId)), [major] = String((d && d.driverVersion) || '99').split('.').map(Number);
+      const l = four ? await graphics() : (await require('electron').app.getGPUInfo('basic')).gpuDevice || [], d = l.find((x) => x.vendorId === 0x8086), others = l.some((x) => [0x10de, 0x1002].includes(x.vendorId)), [major] = String((d && d.driverVersion) || '99').split('.').map(Number);
       careful = !!d && !others && major < 30;
       if (careful) { ctx.log(`graphics driver ${d.driverVersion}: from before 2022, so without effects`); back.use(material()); say(look()); ctx.refresh(); }
     } catch (_) { /* not told */ }
@@ -202,13 +291,13 @@ exports.activate = (ctx) => {
   const apple = new AppleGlass({ log: ctx.log, platform: os === 'mac' ? process.platform : '', changed: () => { say(look()); putApple(); } });
   const wantsApple = () => apple.can && glassy() && (G.widget(s) || s.theme === 'glass' || !Back.may(''));
   const useApple = () => { if (wantsApple()) apple.start(); else apple.stop(); return apple.ready; };
-  let appleAt = null;
+  let appleAt = null, held = null; // held: where it is while it is dragged
   function putApple(m = appleAt) {
     appleAt = m;
-    const w = frame && !frame.isDestroyed() && !covered && m && m.r && frame.getBounds(), r = m && m.r;
+    const its = four ? held || at : frame && !frame.isDestroyed() && frame.getBounds(), w = its && win && !covered && m && m.r && its, r = m && m.r;
     apple.put(w && [r.x, r.y, r.w, r.h, m.round].every(Number.isFinite) && r.w > 0 && r.h > 0 ? { x: w.x + r.x, y: w.y + r.y, w: r.w, h: r.h, r: m.round, f: [0, 1, 2, 3].map((i) => (m.flat && m.flat[i] ? 1 : 0)), dark: !m.light } : null);
   }
-  let grabbing = false;
+  let grabbing = false, lastGlass = null; // lastGlass: for a page on its way
   async function grab() {
     const d = G.displayOf(displays, s), M = 40;
     if (!glassy() || grabbing || covered || !d || !at) return;
@@ -219,7 +308,7 @@ exports.activate = (ctx) => {
       const k = G.scale(s), r = { x: at.x - d.x - M, y: at.y - d.y - M, width: at.width + 2 * M, height: at.height + 2 * M };
       let g = may ? await Back.look(d, r).catch((e) => { ctx.log(`glass: ${e.message}`); return null; }) : null;
       if (!g && os !== 'mac') g = await Bar.wall(d, r, os);
-      if (g && glassy()) say({ t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
+      if (g && glassy()) say(lastGlass = { t: 'glass', whole: !!g.wall, url: g.url, x: (g.x - M) / k, y: (g.y - M) / k, w: g.width / k, h: g.height / k });
     } catch (e) { ctx.log(`glass: ${e.message}`); } finally { grabbing = false; }
   }
   // Clicked, the taskbar comes in front of what is on it and stays there: while Notchie is on it, it is put on top again once a
@@ -232,7 +321,7 @@ exports.activate = (ctx) => {
     if (want) raising = ctx.every(1000, () => { back.up(); }); else { raising(); raising = null; }
   }
   // Wayland: the desktop is asked to put the window where it belongs, as it shows and as its place changes.
-  const wayland = new Wayland({ log: ctx.log, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
+  const wayland = new Wayland({ log: ctx.log, pid: (four && ctx.window.pid()) || process.pid, platform: os === 'linux' ? 'linux' : os, x11: process.argv.some((a) => /^--ozone-platform(-hint)?=x11$/.test(a)) });
   const reopen = () => open().catch((e) => ctx.log(`window: ${e.message}`));
   let cutTo = null, dpr = 0, frame = null, over = null, dragged = false;
   // Wayland cuts no window: there it is as big as what shows of it, and what is under the rest can be clicked. The desktop sizes and
@@ -259,7 +348,7 @@ exports.activate = (ctx) => {
     win.shape(c);
   };
   // To its place, without closing it.
-  const settle = () => { where(); if (!win) return; if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); back.again(); say(look()); };
+  const settle = () => { where(); if (!win) return; noPage(); if (wayland.moves) { shape(hadShape); keepUp(); say(look()); return; } win.place({ at: spot(), display: (G.displayOf(displays, s) || {}).id, width: at.width, height: at.height }); keepUp(); if (cutTo) shape(hadShape); back.again(); if (four) putApple(); say(look()); };
   let hadShape = null, grabSoon = null;
   // The displays, looked at as the menu opens: another resolution, or a taskbar somewhere else.
   async function check() {
@@ -282,7 +371,8 @@ exports.activate = (ctx) => {
     if (wayland.kind) { if (!m.end || !wayland.moves || !Number.isFinite(m.dx) || !Number.isFinite(m.dy)) return; m = { ...m, x: at.x + m.dx * wayland.factor, y: at.y + m.dy * wayland.factor }; } // it knows only how far it was dragged
     const widget = G.widget(s); // it goes along its bar
     dragged = !m.end;
-    if (!m.end) { win.place({ at: { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) } }); back.again(); return; }
+    held = m.end ? null : { x: Math.round(m.x), y: widget ? at.y : Math.round(m.y) };
+    if (held) { win.place({ at: held }); back.again(); if (four) putApple(); return; }
     const r = { x: m.x + m.px, y: m.y + m.py, width: m.w, height: m.h }, cx = r.x + r.width / 2, cy = r.y + r.height / 2;
     const d = displays.find((x) => cx >= x.x && cx < x.x + x.width && cy >= x.y && cy < x.y + x.height) || G.displayOf(displays, s);
     if (!d) return;
@@ -340,7 +430,7 @@ exports.activate = (ctx) => {
 
   // ---- Bluetooth devices that connect or leave. One that TwinDesk is connected to as well says so itself ----
   const windowOf = () => { try { return require('electron').BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && /notchie\/ui\/notch\.html/.test(w.webContents.getURL())) || null; } catch (_) { return null; } };
-  const blue = new Blue({ os, log: ctx.log, window: windowOf, read: async () => (await ctx.computer.bluetooth.get()).devices, said: (d) => {
+  const blue = new Blue({ os, log: ctx.log, window: windowOf, told: ctx.computer.onDevices, read: async () => (await ctx.computer.bluetooth.get()).devices, said: (d) => {
     if (d.audio) readSound().catch(() => {});
     if (shown === 'devices') readBluetooth().catch(() => {});
     if (devices.list().some((x) => x.connected && x.name === d.name) || Date.now() < quiet) return;
@@ -352,10 +442,11 @@ exports.activate = (ctx) => {
   const useSystem = () => { if (s.sysNotify && System.on(os)) system.start(); else system.stop(); };
 
   // ---- TwinDesk's own pill at the top (Notifications › Pop-ups): what it shows isn't shown twice, and Notchie makes way for it ----
-  const capsules = new Capsules(() => step());
+  const capsules = new Capsules(() => step(), ctx);
   function step() {
     const d = displays.find((x) => x.primary), here = at && d && (G.displayOf(displays, s) || {}).id === d.id;
-    say({ t: 'step', on: !!here && capsules.on && at.place === 'top' });
+    stepped = !!here && capsules.on && at.place === 'top';
+    say({ t: 'step', on: stepped });
   }
   const NOTICE_MS = 150; // its window is there by then
 
@@ -539,6 +630,7 @@ exports.activate = (ctx) => {
     if (id === 'notifs' || id === 'home') alerts();
     if (id === 'home') { glance(); say({ t: 'devices', devices: devices.list() }); say({ t: 'rezume', offer: rezume(), on: rezumeOn() }); }
     if (id) sayCells();
+    if (id && isle) sayCell();
     if (id === 'note') sayNote();
     if (layout.find(id)) { board.open(); if (board.has('media', 'volume')) readSound().catch(() => {}); if (board.has('event')) glance(); if (board.has('devices')) say({ t: 'devices', devices: devices.list() }); } else board.close();
     if (id === 'today') readCalendar(600000); // (its page asks for its days)
@@ -583,6 +675,8 @@ exports.activate = (ctx) => {
         return step();
       }
       case 'shape': return shape(m.r, m.to);
+      case 'here': if (under) { const w = under; under = null; ctx.after(60, () => w.close()); } return undefined;
+      case 'done': if (isle && m.at) isle.sizes = m.at; return toIsle();
       case 'touch': return touch();
       case 'tuck': return away(m.on === true);
       case 'mat': back.put(m.r && [m.r.x, m.r.y, m.r.w, m.r.h].every(Number.isFinite) ? m.r : null); return undefined;
@@ -621,7 +715,7 @@ exports.activate = (ctx) => {
       case 'focus': return timer(m.a, Number(m.minutes));
       case 'output': await ctx.computer.sound.output(String(m.id)); return readSound();
       case 'bluetooth': return connectBlue(String(m.id), m.on === true, String(m.name || ''));
-      case 'pending': return watch(Array.isArray(m.list) ? m.list.slice(0, 40) : []);
+      case 'pending': if (isle && Array.isArray(m.list)) isle.keep(m.list.map((x) => String(x.id))); return watch(Array.isArray(m.list) ? m.list.slice(0, 40) : []);
       case 'press': { const why = await board.run(String(m.page), String(m.item)); if (why) tell(new Error(why)); return undefined; }
       case 'bright': return board.bright(m.level, m.id);
       case 'window': return window(m);
@@ -640,8 +734,14 @@ exports.activate = (ctx) => {
     }
   }
   ctx.handle('picture', ({ id }) => shelf.picture(id));
+  // The same, 80 points small, where there is no page to make it so.
+  const small = async (id) => {
+    const url = await shelf.picture(id), img = url && require('electron').nativeImage.createFromBuffer(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')), { width, height } = img ? img.getSize() : {};
+    return width ? img.resize(width < height ? { width: 80 } : { height: 80 }).toDataURL() : '';
+  };
   // The picture a notification came with, when its card is drawn.
-  ctx.handle('photo', ({ id, device }) => { if (s.private) return ''; if (!device) return system.photo(String(id)); const N = ctx.phone.notifications; return N.picture ? N.picture(String(id), String(device)) : ''; }); // (none before 3.5.2)
+  const photo = (id, device) => { if (s.private) return ''; if (!device) return system.photo(String(id)); const N = ctx.phone.notifications; return N.picture ? N.picture(String(id), String(device)) : ''; };
+  ctx.handle('photo', ({ id, device }) => photo(id, device)); // (none before 3.5.2)
 
   // ---- the focus timer: one timer, for its end; the page counts while someone looks ----
   const focusView = () => (focus && focus.kind === 'watch' ? { ...focus, left: focus.since ? Date.now() - focus.since : focus.left, running: !!focus.since } : focus ? { ...focus, left: focus.ends ? Math.max(0, focus.ends - Date.now()) : focus.left, running: !!focus.ends } : null);
@@ -704,8 +804,8 @@ exports.activate = (ctx) => {
     }
     if (stopAsking) { stopAsking(); stopAsking = null; }
     if (going.length) { going = []; say({ t: 'going', going }); }
-    if (s.full && !ctx.events.why('computer.fullscreen')) ends.push(ctx.events.on('computer.fullscreen', ({ on }) => { covered = on; if (win) { if (on) win.hide(); else win.show(); } say({ t: 'full', on }); }));
-    else if (covered) { covered = false; if (win) win.show(); say({ t: 'full', on: false }); }
+    if (s.full && !ctx.events.why('computer.fullscreen')) ends.push(ctx.events.on('computer.fullscreen', ({ on }) => { covered = on; if (win) { if (on) win.hide(); else win.show(); } if (drawn) { if (on) noPage(); isle.hide(on); } say({ t: 'full', on }); if (!on && drawn && calls.length) { fetch(); give(); } }));
+    else if (covered) { covered = false; if (win) win.show(); if (drawn) isle.hide(false); say({ t: 'full', on: false }); }
     if (glassy() && !ctx.events.why('app.front')) ends.push(ctx.events.on('app.front', (x) => { if (!x.device) ctx.after(500, () => say({ t: 'front' })); }));
     if (G.widget(s)) {
       if (wants('device')) for (const n of ['device.connected', 'device.disconnected', 'battery']) ends.push(ctx.events.on(n, () => ctx.after(0, sayInfo)));
@@ -713,6 +813,8 @@ exports.activate = (ctx) => {
       if (wants('notif') && !s.private) ends.push(ctx.events.on('notification', () => ctx.after(0, sayInfo)));
     }
     if (s.popBlue && !tucked && ctx.computer.can().bluetooth) blue.start(); else blue.stop();
+    if (isle) ends.push(ctx.events.on('computer.battery', (x) => { if (shown) say({ t: 'battery', has: !!x, now: x || null }); }));
+    if (isle && s.battery !== 'same') { const plug = (x) => isle.plug(!x || !!x.charging || x.level >= 100); ends.push(ctx.events.on('computer.battery', plug)); ctx.events.now('computer.battery').then(plug).catch(() => {}); }
     if (tucked) return; // put away it hears of nothing but calls, and an app in full screen
     if (s.popSend) ends.push(ctx.events.on('transfers', () => ctx.after(0, transfers)));
     if (s.popFile) ends.push(pop('popFile', 'file.received', (x) => { lastGot = x.paths.length === 1 ? x.paths[0] : ''; return { kind: 'files', one: !!lastGot, n: x.count, name: ctx.deviceName(x.device), title: lastGot ? path.basename(lastGot) : '' }; }));
@@ -743,14 +845,14 @@ exports.activate = (ctx) => {
 
   // ---- its page in TwinDesk: ui/settings.html, from lib/pages.js ----
   const pages = () => require('./lib/pages.js').pages({
-    s, os, real11: Back.real(), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
+    s, os, real11: Back.real(ctx), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
     full: ctx.events.why('computer.fullscreen'), room: (() => { const d = G.displayOf(displays, s); return d && !G.widget(s) ? G.room(d, s, notch, os) : null; })(),
     calendar: { link: calendar.link, says: calendarSays }, key: ask.key, keys, whyKeys, KEYS: KEYS(), careful, layout, tabs: TABS, titleOf, PAGES, shared: !!notes.there(), catalog: () => board.catalog(),
   });
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());
   // Its page stands on TwinDesk's own background, in the colours TwinDesk has now (its style, a theme): only read, from its window.
-  ctx.handle('theme', () => Theme.of(windows(), ctx.log));
+  ctx.handle('theme', () => Theme.of(windows(), ctx));
   ctx.handle('set', ({ key, value }) => {
     if (Widget.DEF.has(key)) {
       if (!extra.set(key, value)) return;
@@ -795,6 +897,7 @@ exports.activate = (ctx) => {
     if (changed(['style', 'theme', 'widget'])) readDesktop().catch(() => {});
     keepUp();
     back.use(material());
+    if (drawn && !suits()) reopen();
     // One look, after the last change: grab() drops a call while it looks, and a slider makes many.
     if (glassy() && (resized || changed(['style', 'theme', 'widget', 'place', 'display']))) { if (grabSoon) grabSoon(); grabSoon = ctx.after(300, grab); }
     if (changed(['style', 'private', 'sysNotify', 'theme', 'widget'])) { listen(); followInfo(); sayInfo(); }

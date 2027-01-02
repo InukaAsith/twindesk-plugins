@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Neko</title>
+<style>html, body { margin: 0; overflow: hidden; background: transparent; } #cat { position: absolute; left: 0; top: 0; background-repeat: no-repeat; image-rendering: pixelated; }</style>
+<div id="cat"></div>
+<script>
+  // Neko’s picture: one frame of its sheet (8 × 4). window.js says which.
+  const cat = document.getElementById('cat').style;
+  let size = 48;
+  TwinDesk.onMessage((m) => {
+    if (m.sheet) {
+      size = m.size;
+      cat.width = cat.height = size + 'px';
+      cat.backgroundSize = 8 * size + 'px ' + 4 * size + 'px';
+      cat.backgroundImage = 'url(' + m.sheet + ')';
+    }
+    if (m.at) cat.backgroundPosition = -m.at[0] * size + 'px ' + -m.at[1] * size + 'px';
+  });
+</script>

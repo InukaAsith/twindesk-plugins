@@ -1,7 +1,7 @@
 {
   "id": "shared-canvas",
   "name": "Shared canvas",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A whiteboard shared by your computers. Draw, write and mark up images on one, and see it on the others as you do.",
   "author": "Inuka Asith",
   "license": "GPL-3.0",

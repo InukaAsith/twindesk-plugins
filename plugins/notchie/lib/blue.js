@@ -27,6 +27,7 @@ class Blue {
   // Its window, a new one each time Notchie opens.
   hook() {
     if (!this.on || this.os !== 'win') return;
+    if (this.told) { if (!this.off) this.off = this.told(() => this.heard()); return; } // TwinDesk 4 says so itself
     const w = this.window();
     if (!w || w === this.hooked) return;
     this.hooked = w;
@@ -50,6 +51,8 @@ class Blue {
     this.on = false; this.known = null; this._clear();
     if (this.hooked && !this.hooked.isDestroyed()) this.hooked.unhookWindowMessage(WM_DEVICECHANGE);
     this.hooked = null;
+    if (this.off) this.off();
+    this.off = null;
     if (this.proc) this.proc.kill();
     this.proc = null;
   }

@@ -353,7 +353,7 @@ body.still #bar i { transition-duration: var(--bar) !important; }
 .lefty #peek:not(.news) #glance { left: 84px; } .lefty:not([data-tab="music"]):not([data-tab="notchie"]) #now { left: 80px; } .lefty.faced:not([data-tab="music"]):not([data-tab="notchie"]) #time { right: 24px; }
 /* what came and wasn't looked at: its app on the closed shape and on the small card */
 #rest-news { position: absolute; display: grid; place-items: center; } #rest-news[hidden] { display: none; } #rest-news .app-sign { width: 19px; height: 19px; border-radius: 6px; font-size: 11px; }
-#rest-news em { position: absolute; right: -6px; top: -4px; min-width: 12px; height: 12px; padding: 0 2px; box-sizing: border-box; border-radius: 9px; background: #ff5a52; color: #fff; font: 700 8.5px/12px system-ui, sans-serif; text-align: center; }
+#rest-news em { position: absolute; right: calc(50% - 15.5px); top: calc(50% - 13.5px); min-width: 12px; height: 12px; padding: 0 2px; box-sizing: border-box; border-radius: 9px; background: #ff5a52; color: #fff; font: 700 8.5px/12px system-ui, sans-serif; text-align: center; }
 #rest-news { right: 10px; top: 0; bottom: 0; } .s-spot #rest-news { left: 0; right: 0; } body.aside #rest-news { top: auto; bottom: 9px; left: 0; right: 0; height: 20px; justify-items: center; } .pend.lined:not(.cut) #rest-line { right: 38px; } .lined #rest > #rest-news:not([hidden]) { display: grid !important; } body.s-widget #rest-news { display: none; }
 /* the right button, held: it fills fast, then Notchie goes */
 body.holding #bar { opacity: 1; z-index: 5; bottom: 4px; height: 3px; } body.holding #bar i { transform: none; transition: transform var(--bar) linear !important; }

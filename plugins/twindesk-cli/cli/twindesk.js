@@ -49,6 +49,8 @@ async function open(quick) {
   }
   const app = appOf(info);
   if (!app) throw need('TwinDesk isn’t where it was. Start it once, then try again');
+  // The first TwinDesk 4 came without the code for it.
+  if (!fs.existsSync(path.join(app, 'shared', 'plugin-services.js'))) throw need('This needs TwinDesk running. Start it with: twindesk start --hidden');
   return new Files({ userData: USER, dir: DIR, app, system: info.system, info });
 }
 

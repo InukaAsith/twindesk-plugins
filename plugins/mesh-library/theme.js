@@ -1,6 +1,6 @@
 // Media Library. GPL-3.0, see LICENSE.
 // The page in TwinDesk's own look: it stands on TwinDesk's background, in the colours TwinDesk has now, whatever its style or theme.
-// Only read, from the window the page is in. Where that can't be read, the page keeps its own light and dark, as the system.
+// Only read: TwinDesk 4 says how it looks (ctx.look); TwinDesk 3 is asked in the window the page is in. Where that can't be read, the page keeps its own light and dark, as the system.
 'use strict';
 
 const NAMES = ['--text', '--muted', '--line', '--control', '--accent', '--accent-text', '--content', '--bad', '--good', '--warn'];
@@ -17,7 +17,9 @@ const read = (names) => {
   probe.remove();
   return out;
 };
-async function of(log = () => {}) {
+async function of(ctx) {
+  if (ctx.look) return ctx.look().catch(() => null);
+  const { log } = ctx;
   let windows = [];
   try { windows = require('electron').BrowserWindow.getAllWindows(); } catch (_) { return null; } // a test without windows
   try {
