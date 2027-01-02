@@ -1,1 +1,1 @@
-- In TwinDesk 4 its page has TwinDesk's own look.
+- In TwinDesk 4 on Linux and the Mac, films that have to be converted play.

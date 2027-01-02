@@ -107,8 +107,15 @@ async function films() {
   assert.ok(![...a.logs, ...b.logs].some((x) => /stopped:|TypeError|undefined/.test(x)), [...a.logs, ...b.logs].join('\n'));
 }
 
+// How much is loaded ahead, as its window counts it. WebKit says 0 to Infinity before the film's header is read.
+function loaded() {
+  const line = /^  const ahead = (.+);$/m.exec(fs.readFileSync(path.join(__dirname, '../ui/film.js'), 'utf8'))[1];
+  const ahead = (readyState, currentTime, ...r) => new Function('v', `return (${line})()`)({ readyState, currentTime, buffered: { length: r.length, start: (i) => r[i][0], end: (i) => r[i][1] } }); // eslint-disable-line no-new-func
+  assert.deepStrictEqual([ahead(0, 0, [0, Infinity]), ahead(1, 0, [0, 12]), ahead(4, 5, [0, 3], [4, 12]), ahead(4, 20, [0, 12]), ahead(0, 0)], [0, 12, 7, 0, 0]);
+}
+
 (async () => {
-  names();
+  names(); loaded();
   const t = await V.tools();
   if (t.ffmpeg && t.ffprobe) await films(); else console.log('(without ffmpeg here: names and subtitles only)');
   fs.rmSync(tmp, { recursive: true, force: true });

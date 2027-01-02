@@ -9,6 +9,11 @@ const { Install } = require('./install.js');
 
 // What starts TwinDesk, and what runs the command: the same program, except where TwinDesk's own file moves around.
 function programs(system, app, env = process.env) {
+  // TwinDesk 4: the command runs in its engine, which is this program; its window is what starts it, as it starts itself again.
+  if (env.TWINDESK_SHELL) {
+    const args = [...(env.TWINDESK_SHELL_APP ? [`--app=${env.TWINDESK_SHELL_APP}`] : []), ...(env.TWINDESK_SHELL_ENGINE ? [`--engine=${env.TWINDESK_SHELL_ENGINE}`] : [])];
+    return { start: (system === 'linux' && (env.TWINDESK_BIN || env.APPIMAGE)) || env.TWINDESK_SHELL, args, exe: process.execPath };
+  }
   const dev = process.defaultApp && process.argv[1] ? [path.resolve(process.argv[1])] : [];
   let start = process.execPath;
   if (system === 'win') { try { start = require(path.join(app, 'windows', 'storepkg.js')).launcher(); } catch (_) { /* a test's app */ } }
@@ -17,11 +22,19 @@ function programs(system, app, env = process.env) {
   return { start, args: dev, exe: system === 'win' && env.PORTABLE_EXECUTABLE_FILE ? process.execPath : start };
 }
 
+// TwinDesk's own code, for the settings files when it isn't running: the folder of the module that loaded this one. In
+// TwinDesk 4 none did: beside its window's program, or where that was told.
+function code(loader, env = process.env) {
+  if (!env.TWINDESK_SHELL) return loader ? path.dirname(path.dirname(loader)) : '';
+  const at = path.dirname(env.TWINDESK_SHELL);
+  return [env.TWINDESK_SHELL_APP && path.dirname(env.TWINDESK_SHELL_APP), path.join(at, 'resources', 'app'), path.join(at, '..', 'Resources', 'app'), path.join(at, 'app')]
+    .find((d) => d && fs.existsSync(path.join(d, 'shared', 'plugin-control.js'))) || '';
+}
+
 exports.activate = (ctx) => {
   const dir = ctx.dataDir();
   const system = ctx.system.os;
-  // TwinDesk's own code, for the settings files when it isn't running: the folder of the module that loaded this one.
-  const app = module.parent && module.parent.filename ? path.dirname(path.dirname(module.parent.filename)) : '';
+  const app = code(module.parent && module.parent.filename);
   const p = programs(system, app);
   const install = new Install({ system, dir, exe: p.exe, script: path.join(__dirname, 'cli', 'twindesk.js') });
   let server = null, trouble = '';
@@ -73,3 +86,4 @@ exports.activate = (ctx) => {
   }
 };
 exports.programs = programs;
+exports.code = code;
