@@ -1,10 +1,52 @@
 {
   "format": 1,
-  "serial": 41,
+  "serial": 42,
   "plugins": [
     {
       "id": "notchie",
       "versions": [
+        {
+          "version": "2.8.0",
+          "src": "3a2b1d2bbdd237a92be8078d750a7d824e4645f0e68384ec6df30806a4deca4e",
+          "twindesk": ">=4.0.0",
+          "api": 1,
+          "must": [
+            "window",
+            "events",
+            "computer",
+            "phone",
+            "control",
+            "files",
+            "open",
+            "peer"
+          ],
+          "needs": [
+            "window",
+            "events",
+            "computer",
+            "phone",
+            "control",
+            "files",
+            "open",
+            "peer",
+            "net",
+            "shortcuts",
+            "clipboard",
+            "exec",
+            "actions"
+          ],
+          "notes": "- **For TwinDesk 4 only,** without the code for older ones. An older TwinDesk keeps the version it has.\n- Over the taskbar, Notchie no longer wakes up once a second: its window belongs to the taskbar.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/notchie-2.8.0/notchie-2.8.0.tdplugin",
+              "sha256": "e5d8b410f463d2e3f46e6b207f8e256392d0a90d3134afecff32a06d62c170af",
+              "size": 298754
+            }
+          ],
+          "date": "2027-01-02"
+        },
         {
           "version": "2.7.0",
           "src": "48b3d49ba0abb4e3912e7400a82c08be3faaf36ba42f48935b0c2c7a0915bbbb",
@@ -1063,7 +1105,7 @@
         }
       ],
       "about": "It rests as a notch, a dynamic island, a small spot, or a widget in your taskbar or beside your Dock. Click it, and scroll to go from page to page.\n\n## Point at it\n\n- **What matters now.** Unread notifications beside the time, the song, a timer, transfers and ReZume, or the files on your shelf. Scroll to go\n  from one to the next. What is empty isn’t there.\n- **Nothing on?** A greeting, then the time and Notchie.\n- Unread notifications leave a small icon on the closed shape until you look.\n\n- **Dynamic glass** (Appearance › Type › Background): solid black at the edge of the screen, as a notch is, melting into clear glass below. *Glass level* sets how far the black reaches.\n\n## In your taskbar, or by your Dock\n\n- **Widget** is one of the types to pick. It looks like what your system has itself: part of the Windows taskbar, a glass tile beside\n  the macOS Dock, or an item of a GNOME or KDE Plasma panel. Every style can be used on every system.\n- **It says what you want.** The song that plays, and otherwise a connected device with its battery, your next event, the date or time,\n  the battery, CPU and memory, the latest notification, the file shelf, your own text, or several in turn.\n- Or choose each line yourself. One or two lines or only its icon, text size and width, corners, media buttons, light or dark, and what a click opens.\n- Point at it and it grows where it is, in your taskbar’s own colour, or in Acrylic or Mica.\n- Left, right, or dragged anywhere along the bar.\n\n## Or at the side\n\n- At the left or right side of the screen it stands upright, and opens as a side pane.\n\n## Windows and desktops\n\n- **Your apps in a row**, as when you switch apps, each with its windows. Click one to go there, minimize or close it.\n- **Snapping.** Drag a window onto the small picture of your screens and it goes there: halves, quarters, thirds or all of it.\n- **Your desktops** as small pictures. Click one to go there, or drop a window on it. On Windows you can also hold any window by its\n  title bar, bring it to Notchie and let go on a desktop, once you turn that on.\n\n## Your phone and other computers\n\n- **Device control.** Click a device for its own page: mirror its screen, use it with your keyboard and mouse, ring or lock it, send it what\n  you copied, switch its Wi-Fi, torch or Do Not Disturb, and show this screen on it.\n\n- **Sound and Bluetooth.** Beside Devices: the output device, the volume of each app, and your Bluetooth devices.\n- **Messages and notifications.** They show as they come, with the app’s icon and a box to reply in. They stay on their own page, where you can reply, use their buttons, see one app only or clear them. A picture that came with one shows small on its card, and whole when you open it.\n- **Calls and news.** Answer or decline a call. See the charger, Bluetooth and other devices connect. See files that arrive and devices that come and go.\n- **ReZume.** Go on with what you had open on the other device.\n- **This computer’s notifications** too, once you turn that on (Windows and Linux). On Windows, Notchie uses a local notification picture as the icon. If there is none, it looks up the app’s logo on this computer.\n\n- **Batteries.** Click the ring beside the date for those of your phones and computers. On a computer without a battery it is your phone’s.\n\n## Files\n\n- **A file shelf.** Drop files onto it to keep them at hand, then drag them out, send them to a device, or use AirDrop on a Mac and\n  Share on Windows. It shows how far a transfer is, with Cancel, and opens what arrived.\n\n## Music\n\n- Cover, controls, the place in the song, volume and sound output, for this computer and your phone.\n- **Lyrics.** Beside the song, line by line. Click a line to go there. Closed, Notchie shows the line that is sung.\n- Closed, it shows the cover, Notchie and a small sound wave, all at once or in turns. Paused for a while, they go. Scroll on it to\n  change the volume.\n- Only this computer’s music: the button at the top right of the page leaves out the connected devices.\n\n## Your day\n\n- **Today.** A to-do list, the month, and the events of a calendar link you add, with a reminder and a button to join. Type 14:00\n  with a task and it has a time.\n- **Focus timer** with breaks and your own times, and a stopwatch. The date, the time and a laptop’s battery stand at the top.\n\n## Notes, copies and Gemini\n\n- **Notes.** As many small ones as you like. With the [Shared notepad](https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/shared-notepad) plugin they are the same on all your computers. **Clipboard:** search the last texts you copied, once you turn that on.\n\n- **Ask.** Google’s Gemini with your own API key: ask, look something up on the web or translate. What you type there goes to Google,\n  only when you press Enter. Without a key it isn’t there.\n\n## And Notchie\n\n- A face that dances to your music with spins and flips, gets bored, sleeps in a nightcap and is shocked by the charger. Click it for\n  its own page, where you can pet it and dress it up. Click it again for a kiss or a tap back. Not too often: it gets cross.\n- You can switch any of that off, or all of Notchie: everything else stays.\n\n## Make it yours\n\n- A dynamic island, a notch, a widget, a small spot, or nothing at all until your pointer waits at the edge.\n- At the top or bottom: left, middle or right; at the left or right side; moved from there with sliders, or dragged to any place, which can be locked. Beside the taskbar or over it.\n- Its background: a colour, as see-through as you like, Acrylic, Mica, Liquid glass in the system’s colours, or the colour of your taskbar or of what is beside it, with one click.\n- Five sizes, from Micro to Large, its own width and height, and a colour for each tab or your own accent everywhere.\n- On a Mac with a notch it fits around it in every size, with Notchie beside it, or under it as an island.\n- With nothing going on: Notchie, the time, or only a small round. Its animations can be turned off.\n- It opens with a click, a hold or by pointing. Pick its colour and animation too.\n- **Widgets.** A page with the Deck’s widgets and actions, and as many more as you like: sliders for volume and brightness, CPU and memory, app volumes, batteries, apps, websites, shortcuts and more. In Settings › Pages you drag the pages and widgets to where you want them, on a picture of the menu.\n- Every page can be moved, renamed or left out, and so can what is on it.\n- Your own keyboard shortcuts for every page, for Devices, Sound and Bluetooth, for each connected device, and for music, notes and the timer.\n- One height for every page, no animations at all, or only there while something is live: music, a timer, a transfer, a call or news.\n- Privacy mode hides titles, messages, events and copies while others see your screen.\n- Point at it for the small card. A click opens the full menu at what it shows. What opens each (a click, the pointer or a hold) is in its settings, and the small card can be off.\n- Right click puts away what is there: a notification counts as read, or the song goes. With nothing there, or held for a moment, Notchie slips into the edge, where it draws nothing and hears of nothing but calls. Rest the pointer at the\n  middle of that edge and the small card or the full menu opens. On a Mac it looks out of the notch as it comes, or without Notchie a line fills round it.\n\n## Good to know\n\n- **Light on your computer.** Resting takes next to no processor time, and it dances in ready-made pictures. Its window takes some\n  memory, about 30 to 75 MB.\n- **Kind to your battery.** Off the charger it only moves when you use it or something happens. You can hide it then too.\n- **Private.** No account and no server of ours. Only what you turn on goes out: Ask sends your questions to Google. Live lyrics, off until you turn it on, asks [LRCLIB](https://lrclib.net) for the words, with\n  the song’s title, artist, album and length. Your calendar link is asked for its events. Copies are kept in memory only.\n- **Other computers** need only TwinDesk for their battery, volume, screen and ring. Their music shows when Notchie is installed there too.\n- **Headphones** appear when music starts or its tab opens, from the name of the sound device.\n- **Mica and Acrylic** are Windows 11’s own, and Windows draws them. Elsewhere, Mica is a tiny picture of your wallpaper, made once.\n- **Liquid glass** on macOS 26 and later is Apple’s own, behind Notchie: nobody looks at the screen for it. Elsewhere it is made from one\n  small look at the screen where Notchie is: as it rests, as your pointer comes, and as another app comes to the front. That picture stays\n  in memory, is never saved or sent, and is only taken with a glass background or the macOS style. **Dynamic glass** is made that way on a\n  Mac too if TwinDesk has Screen Recording, and has Apple’s glass in it if not. On Wayland, and on Windows\n  with an Intel driver from before 2022, both show your wallpaper.\n- Beside the Dock its place is worked out from what the Dock has in it. If it isn’t quite right, drag it.\n- Hiding behind an app in full screen works on Windows. On Linux, covers that are web links aren’t shown, and there is no Share.\n- On Wayland it takes its place on KDE Plasma, Sway and Hyprland. GNOME lets no app do that: use an X11 session there.\n\nThe songs, files, people and devices in the pictures are made up.",
-      "downloads": 1063,
+      "downloads": 1106,
       "featured": true
     },
     {
@@ -1116,7 +1158,7 @@
       ],
       "about": "## What you get\n\n- **Drag, press, play.** Put a control on the picture and press the key for it.\n- **Start from a layout** for shooters, MOBAs, racing or platformers.\n- **More than taps.** Movement stick, mouse aim, free look, swipes, zoom, skill pads and small scripts.\n- **Each game keeps its own keys**, for the phone held sideways and upright.\n- **Share them.** A layout is one readable file.\n\n## In detail\n\nPlay phone games with this computer's keyboard, mouse or controller: they become touches in TwinDesk's windows of your phone's screen and apps.\n\n**Some online games don't allow key mapping and may ban accounts for it. Check the game's rules first.** This plugin does nothing to hide itself from games.\n\n## Setup\n\n1. Open the phone's screen or an app here. Press the controller button at the top of that window.\n2. Start with an empty scheme or a general one (shooter, MOBA, racing, platformer). Drag controls onto the picture and press a key for each. Right click for more.\n3. Save and close. The scheme now belongs to that app and plays whenever it opens. Apps without one are untouched.\n\n`` ` `` (left of 1) switches between playing and typing. Settings are in Camera & Controller › Controller.\n\n## Controls\n\nTap spot, repeated tap, D-pad, aim/pan/shoot, free look, swipe, zoom, rotate, MOBA movement and skill pad, edge scroll, scroll, and script (touch, wait and key steps only). Keys, up to three together, mouse buttons, the wheel, and a controller's buttons and sticks can be used.\n\n## Files\n\nA scheme is one readable JSON file (`\"format\": \"twindesk-keymap\", \"version\": 1`) with its own controls for a sideways and an upright picture. Places are 0 to 1 of the picture, lengths parts of its shorter side. Files are checked in full before they are used. NectarLink's profiles can be imported too. Export saves to Downloads.\n\n## Limits\n\n- Several fingers at once need wireless debugging or the USB cable to an Android phone. Any other connection, and an iPhone, holds one.\n- No tilt: it is a sensor, and touches can't imitate it.\n- TwinDesk can't tell when a text field opens on the phone, so switching to typing is your key press.\n- Text is in English.",
       "featured": true,
-      "downloads": 514
+      "downloads": 543
     },
     {
       "id": "localsend",
@@ -1194,7 +1236,7 @@
         }
       ],
       "about": "## What you get\n\n- **Reach devices without TwinDesk.** Phones, tablets and computers that have the free LocalSend app.\n- **Files, folders and text**, to one device or several at once.\n- **You are asked first.** See who sends what, and leave out the files you don’t want.\n- **Favourites and a PIN** for the devices you trust and the ones you don’t.\n- **No app on the other side?** Share a link that opens in a browser.\n- **Stays on your network.** Nothing goes over the internet.\n\n## In detail\n\nSends files, folders and text to devices on your network that run [LocalSend](https://localsend.org), and receives\nthem, without the LocalSend app on this computer. Works on Windows, Mac and Linux, one-to-one and in Multi-device.\nIt isn't made by LocalSend's authors: it speaks their [protocol](https://github.com/localsend/protocol), v2.2 and v1,\nwritten from the specification.\n\n## Use\n\nThe LocalSend page is in the sidebar.\n\n- **Send**: choose files, a folder or a text, switch on one or more devices, Send. A device that isn't listed: Search,\n  or add its address under Favourites.\n- **Receive**: off at first. Switch on *Receive files and text*. A window asks before files are saved and lets you leave\n  some out. They go where TwinDesk puts received files, or in a folder you choose. A text is just shown.\n- **PIN**: others have to write it first. Five wrong ones from a device, or 20 in all, and it has to wait five minutes.\n- **Favourites**: a device's key is remembered. If it changes, nothing is sent until you say it's right. *Save its files\n  without asking* is for favourites only, and its key is checked at its address each time.\n- **Share with a browser**: a link and a PIN for a device without LocalSend. Not encrypted, and it ends after 30 minutes.\n\n## If a device isn't found\n\n- A firewall: this computer needs TCP port 53317 (or the one the page shows) and UDP port 53317 open for private networks.\n  The plugin says so and never changes the firewall.\n- Guest and some public networks keep devices apart.\n- With the LocalSend app open on the same computer its port is taken: the next free one is used, and the page says so.\n\n## What it does on the network\n\nNothing until the page is open, receiving is on, or a link is shared. Then one HTTPS port and one UDP socket, both closed\nabout 15 seconds after the page is left with receiving off. It announces this computer three times within two seconds\nwhen it starts and at Search, not again unless the network changes. Only Search asks every address (at most 254 for each network).\nNever the internet.\n\n## Limits\n\n- Someone's name proves nothing on this protocol: accept what you expect. Devices with encryption switched off are\n  marked, and can't be saved from without asking.\n- At most 5000 files at once. Links in folders are left out. Another device's *Share via link* isn't opened here: use a browser.\n- Hashes are checked when the sender gives them; this plugin doesn't send them.\n- Texts received are kept until TwinDesk closes. The history has the last 50 transfers.\n\n## Files\n\n`lib/proto.js` what others say, checked, and safe names. `lib/server.js` receiving. `lib/save.js` files on the disk. `lib/send.js`\nsending. `lib/discovery.js` finding devices. `lib/client.js` connections checked by key. `lib/cert.js` this computer's\ncertificate. `lib/share.js` the browser link. `lib/app.js` the page and what is on when. `ui/request.html` the question.\n\nTests, on 127.0.0.1 only: `TWINDESK_APP=<TwinDesk source> node test/receive.js` and `test/send.js`.",
-      "downloads": 620
+      "downloads": 650
     },
     {
       "id": "crossing-animations",
@@ -1271,7 +1313,7 @@
         }
       ],
       "about": "## What you get\n\n- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.\n- **Your colour, size and speed.** Multicolour at first, or the system's accent colour, one of six, or any colour you like, and a second one with it.\n- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.\n- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.\n\n## Use it\n\nMouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.\nThe last swatch under Colour and Second colour takes any colour.\n*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.\n- With animations turned off in Windows or macOS, none is shown.",
-      "downloads": 559
+      "downloads": 586
     },
     {
       "id": "ai-agents",
@@ -1359,7 +1401,7 @@
         }
       ],
       "about": "## What you get\n\n- **Your phone, for your agent.** It can look up a message, find a contact, save a photo or send a file, from the chat you already have open.\n- **You decide each thing.** Every permission is Off, Ask or Allow, for all devices or one.\n- **It asks before it acts.** A window shows the exact text, number or file. No answer means no.\n- **You see everything.** A sign with Stop shows while an agent works, and Activity lists what each one did.\n- **Off until you turn it on**, and only programs on this computer can reach it.\n\n## In detail\n\nLets AI agents on this computer (Claude Code, Claude Desktop, Cursor, Codex, VS Code and any other that speaks MCP) use\nyour phones, your computers and TwinDesk, as far as you allow each one.\n\n## Set it up\n\n1. On the AI agents page, switch on *Let AI agents use TwinDesk*.\n2. Under *Add an agent*, type a name. Its page opens, with the setup for each agent to copy. The key in it is shown for\n   15 minutes; after that, make a new one.\n3. Or *Let an agent ask to be added*: its setup has no key. The agent shows a code, and you compare it with TwinDesk's window.\n\n## What an agent may do\n\nEach permission is Off, Ask or Allow, for every device or one. At first an agent only sees which devices are connected;\neverything else asks or is off. An agent can be paused, removed, given an end date, or kept to some devices and folders.\n\n- The question shows the whole text, number, path or value. No answer in time is a no. Three no's in 10 minutes pause the agent.\n- Calls, deleting, scripts, keys, typing and opening things ask every time. Sending a text, a reply or a file, locking,\n  other actions and settings ask at least once, even on Allow.\n- One-time codes and links next to them are hidden, unless you allow them. It's a guess from the text and can miss one.\n- What other people wrote is marked as theirs. That helps an agent, but the question is what protects you: read it.\n- *Activity* keeps who did what, without its content. A small sign with Stop shows while an agent works.\n\n## How it works\n\nAn MCP server on 127.0.0.1 only: version 2026-07-28 and the ones with `initialize` back to 2024-11-05, over HTTP or with\n`bridge.js` over stdio (run by TwinDesk's own program). It runs only while switched on with an agent there. Only a key's hash is kept,\nsealed by the system where it can. Requests from web pages, wrong keys, over 1 MB or over 120 a minute are refused.\n\n## Limits\n\n- What an agent reads goes to the company that runs it.\n- TwinDesk's own switches come first: Messages off there is off here. iPhones share no messages, calls, contacts or notifications.\n- A program running as you could read an agent's key from that agent's settings, or the port's key from TwinDesk's folder.\n- Many agents give up after 60 seconds, so a question waits 50. Longer: raise both.\n- Agents on other computers can't connect.",
-      "downloads": 507
+      "downloads": 536
     },
     {
       "id": "automations",
@@ -1485,7 +1527,7 @@
         }
       ],
       "about": "## What you get\n\n- **Start from a ready-made one.** Lock when you walk away, mute for a call, copy sign-in codes, and nine more.\n- **Many things can start one.** Calls, messages, notifications, files, battery, Wi-Fi, the app in front, a time or a shortcut.\n- **Do several steps.** Run actions, ask you, wait, repeat, send, copy, or choose between steps.\n- **Try it first.** Test runs the steps with made-up values, and History says why a run did nothing.\n- **Costs nothing while off**, and watches only what your automations use.\n\n## In detail\n\n\"When this happens, do this\", for your computers and phones. A page in TwinDesk's sidebar.\n\n- **When**: a device connects, leaves, is nearby or no longer is; a call rings, starts or ends; a text message or a\n  notification, from someone or some app, or with some text; a file arrives, by name or type; battery levels and\n  charging, of a phone or this computer; locked, unlocked, nobody there; Wi-Fi networks; the app in front; something\n  copied; media starts or stops; mouse and keyboard move to another device; a time on chosen days; every few minutes; a\n  keyboard shortcut. Several in one automation, and Run now.\n- **Only if**: time of day, days, which device, connected, battery, app in front, Wi-Fi network, locked, a value or\n  variable. All of them, or any.\n- **Do**: the Deck's actions and the phone's, notifications, questions and lists to choose from, wait, if and otherwise,\n  repeat, variables, copy, open a link, send files, text messages and replies, calls, a TwinDesk setting, another\n  automation, a web address. Values of what started it go into text as `{sender}`, `{text}`, `{file}` and so on.\n\n**Setup**: Ready-made has twelve to start from. They are added switched off. New automation makes one of your own. Test does\nits steps at once, with made-up values. History says why a run did nothing or failed.\n\n## Limits\n\n- Calls, Messages and Notifications have to be on in TwinDesk for what needs them; the list says when one is off.\n- On Wayland nothing tells which app is in front, and no app gets global shortcuts. The page says so.\n- A battery, Wi-Fi or app automation runs when something changes, not for how it already was as TwinDesk started.\n- What this computer can't tell (say, the Wi-Fi's name with Location off) never counts as yes.\n- At a time the computer slept through, an automation is skipped, or runs as it wakes if you chose that. A clock changed by hand is\n  noticed within the hour.\n- A web address gets no headers or passwords of yours. 20 text messages an hour is the most, for all automations together.\n\n## Safety\n\n- **Values from outside are only text.** What a message, a file name or a web address says can be shown, copied, stored or\n  sent. It is never put into a program, script, path, key press or typing; in an address only after the `?`, encoded.\n- **Somebody else's automations** are shown in full before they are added, start switched off, and ask before a run's\n  first step that opens, runs, types, sends or contacts something, until you allow that automation. Export leaves your devices out, but\n  not the numbers, addresses and texts in your steps.\n- **Nothing runs wild**: one run at a time (skip, wait or start again), 20 times a minute, 10 minutes, 500 steps, a pause\n  between runs if you want one. One that starts itself is held back for a minute, and switched off the third time. Stop all, and\n  Pause all.\n\n## What it asks for\n\nActions, events and asking you: always used. Phones: messages, replies, calls, media and switches in steps, and battery\nconditions. TwinDesk's settings: the setting step, sending files, copying, mouse and keyboard back here. Shortcuts, windows (choosing\nfrom a list), notifications, clipboard, files (Choose, in the editor), your devices' names. The internet: only for\n\"Call a web address\", to the address in the step.\n\n## Cost\n\nWith everything off: no listener, timer or message, and about 1 MB of memory. On: only the events in use are watched, once each; times share one\ntimer, set for the next one due and looked at once an hour at most until then. Conditions are read when they are asked.",
-      "downloads": 415
+      "downloads": 445
     },
     {
       "id": "pastels",
@@ -1545,7 +1587,7 @@
       ],
       "about": "## What you get\n\n- **Three soft colours** taking turns on the sidebar's icons and the tiles that are on.\n- **Rounded, quiet cards**, near black in dark and warm white in light.\n- **Six accent colours of its own**: mint, peach, lavender, sky, rose and butter, in General › Appearance › Accent colour.\n- **Only colours.** Nothing runs, so it costs nothing.\n\n## Use it\n\nIn TwinDesk 3.4 or later: Plugins › Themes, Install, then Use. Or pick it later in General › Appearance › Style.",
       "theme": true,
-      "downloads": 409
+      "downloads": 433
     },
     {
       "id": "ping",
@@ -1624,52 +1666,7 @@
         }
       ],
       "about": "## What you get\n\n- **Response time** for every connected computer that has Ping, at the press of a button.\n- **Regular checks**, if you want them, as often as you choose.\n- **A notification** when a computer stops answering.\n\n## For plugin developers\n\nThis is the sample to start from: one short file with settings, a page in the sidebar and messages between computers.\nCopy `plugins/ping`, change the id, and read [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md).",
-      "downloads": 365
-    },
-    {
-      "id": "classic-glass",
-      "versions": [
-        {
-          "version": "1.0.0",
-          "src": "b6d8abd6f236891f764a08deb0448fada913f84439c8acc5826efca04fda4146",
-          "twindesk": ">=3.5.0",
-          "api": 1,
-          "must": [],
-          "needs": [],
-          "notes": "## 1.0.0\n\n- The look TwinDesk had until 3.4.2.",
-          "files": [
-            {
-              "os": "any",
-              "arch": "any",
-              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/classic-glass-1.0.0/classic-glass-1.0.0.tdplugin",
-              "sha256": "f70e3483ab9346534901b324d5c7798487bb1fe5ef054b9acb3ce56411274ef3",
-              "size": 1189
-            }
-          ],
-          "date": "2026-12-26"
-        }
-      ],
-      "name": "Classic Glass",
-      "description": "TwinDesk’s look before Aether: frosted panes with a lit edge over a soft gradient of your accent colour. Light and dark.",
-      "author": "inukaasith",
-      "license": "GPL-3.0",
-      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/classic-glass",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzJmOGNmNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZhNGZlMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE1IiBmaWxsPSJ1cmwoI2EpIi8+PHJlY3QgeD0iMTIiIHk9IjEzIiB3aWR0aD0iMjgiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9Ii4zIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNyIvPjxyZWN0IHg9IjI0IiB5PSIyOCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjIyIiByeD0iNiIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuNDUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii45Ii8+PC9zdmc+Cg==",
-      "pictures": [
-        {
-          "file": "media/classic-glass/dark.png",
-          "text": "Classic Glass, dark",
-          "sha256": "a247d5f7ccb6bc6df95d89e54156c292f4abd5cc5891a2cce35a0e2bf53941d9"
-        },
-        {
-          "file": "media/classic-glass/light.png",
-          "text": "Classic Glass, light",
-          "sha256": "10a1b8ee61635228e24c84bf04d1974f56f48ae61db51fb5001c458555379330"
-        }
-      ],
-      "about": "TwinDesk's look before Aether: frosted panes with a lit edge, over a soft gradient of your accent colour, in light and dark.\n\nInstall it, then press **Use** here, or pick it in **General › Appearance › Style**. Accent colour works as it always did.\nAether and Simple stay in Style, and nothing restarts.\n\nIt needs TwinDesk 3.5.0. Before that, this look is the default, called Glass.",
-      "downloads": 363,
-      "theme": true
+      "downloads": 390
     },
     {
       "id": "twindesk-cli",
@@ -1774,7 +1771,52 @@
         }
       ],
       "about": "## What you get\n\n- **Twenty-four commands** for layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n- **Made for scripts.** `--json` with every command, clear exit codes, and `watch` to follow what happens.\n- **Works while TwinDesk is closed** for settings and layouts. They apply when it starts.\n- **Nothing else to install**, and completion for your shell.\n- **Private.** It uses a pipe on this computer, not the network, and never shows keys or passwords.\n\n## In detail\n\nA `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.\n\n## Setup\n\n1. Install the plugin and restart TwinDesk.\n2. TwinDesk CLI in the sidebar: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.\n3. Open a new terminal: `twindesk help`.\n\nOn Windows it writes `twindesk.cmd` in the plugin's data folder and adds that folder to your own PATH, keeping the rest of it and its type as they are; the PATH from before is kept in `path-backup.json`. On Mac and Linux it writes `~/.local/bin/twindesk` and never edits a shell's profile: it shows the line to add if your terminal doesn't find the command. Press Remove before you uninstall the plugin.\n\n## Examples\n\n```\ntwindesk status\ntwindesk layout set \"Work PC\" left            twindesk layout save desk\ntwindesk mouse speed 1.5                      twindesk settings list\ntwindesk kvm to Mac                           twindesk clipboard send \"hello\"\ntwindesk send report.pdf --to \"Work PC\"       twindesk share start --mode extend\ntwindesk watch --json                         twindesk completion powershell\n```\n\n`--json` works with every command. Exit codes: 0 done, 1 refused or failed, 2 wrong command line, 3 needs TwinDesk running, 4 settings file damaged or busy.\n\n## With and without TwinDesk running\n\n- **Running:** the command asks TwinDesk, and changes apply at once.\n- **Not running:** settings, layouts, the paired devices and the last known monitors work on TwinDesk's own files, through its own checks, with a copy in the data folder's `backup`. Changes apply when TwinDesk starts. When another computer connects, values the two share can still come from that one.\n- **Only while it runs:** moving the keyboard and mouse, the pointer lock, connecting, the clipboard, sending files, notifications, phones, actions, plugins, watch and screen sharing. `twindesk start --hidden` starts it in the background; `share start` does so itself.\n\n## Does it start Electron?\n\nIt starts TwinDesk's own program file, which is Electron, with `ELECTRON_RUN_AS_NODE=1`. That makes it a plain Node.js: no window, no Chromium, no graphics process, and it ends with the command. So you need no Node.js of your own. Measured on a Windows 11 PC with Electron 44: `twindesk status` took about 0.1 s and 41 MB while it ran (the first one after a while can take over a second).\n\n## Limits\n\n- Pairing, and switching on what lets another device in, need you at TwinDesk's window. Keys, tokens and passwords are never shown.\n- One-to-one has a side and an offset; the grid, the map and `kvm to` are Multi-device's.\n- TwinDesk has no settings for pointer acceleration or screen corners.\n- cmd replaces `%NAME%` in what you type, and Windows PowerShell drops double quotes inside a word. For such text use `-` and standard input: `Get-Content note.txt | twindesk clipboard set -`.\n- TwinDesk Portable unpacks itself for each run, so its command works only while it runs.\n\n## Private\n\nWhile the plugin is on and the command was added, TwinDesk listens on a pipe of this computer (a Unix socket on Mac and Linux), not on the network. Its key is in a file in your own profile, new at each start, and both ends prove they know it without sending it. Any program that runs as you can read that file, as it can your other files.",
-      "downloads": 360
+      "downloads": 390
+    },
+    {
+      "id": "classic-glass",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "b6d8abd6f236891f764a08deb0448fada913f84439c8acc5826efca04fda4146",
+          "twindesk": ">=3.5.0",
+          "api": 1,
+          "must": [],
+          "needs": [],
+          "notes": "## 1.0.0\n\n- The look TwinDesk had until 3.4.2.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/classic-glass-1.0.0/classic-glass-1.0.0.tdplugin",
+              "sha256": "f70e3483ab9346534901b324d5c7798487bb1fe5ef054b9acb3ce56411274ef3",
+              "size": 1189
+            }
+          ],
+          "date": "2026-12-26"
+        }
+      ],
+      "name": "Classic Glass",
+      "description": "TwinDesk’s look before Aether: frosted panes with a lit edge over a soft gradient of your accent colour. Light and dark.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/classic-glass",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzJmOGNmNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZhNGZlMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE1IiBmaWxsPSJ1cmwoI2EpIi8+PHJlY3QgeD0iMTIiIHk9IjEzIiB3aWR0aD0iMjgiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9Ii4zIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuNyIvPjxyZWN0IHg9IjI0IiB5PSIyOCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjIyIiByeD0iNiIgZmlsbD0iI2ZmZiIgZmlsbC1vcGFjaXR5PSIuNDUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii45Ii8+PC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/classic-glass/dark.png",
+          "text": "Classic Glass, dark",
+          "sha256": "a247d5f7ccb6bc6df95d89e54156c292f4abd5cc5891a2cce35a0e2bf53941d9"
+        },
+        {
+          "file": "media/classic-glass/light.png",
+          "text": "Classic Glass, light",
+          "sha256": "10a1b8ee61635228e24c84bf04d1974f56f48ae61db51fb5001c458555379330"
+        }
+      ],
+      "about": "TwinDesk's look before Aether: frosted panes with a lit edge, over a soft gradient of your accent colour, in light and dark.\n\nInstall it, then press **Use** here, or pick it in **General › Appearance › Style**. Accent colour works as it always did.\nAether and Simple stay in Style, and nothing restarts.\n\nIt needs TwinDesk 3.5.0. Before that, this look is the default, called Glass.",
+      "downloads": 387,
+      "theme": true
     },
     {
       "id": "command-palette",
@@ -1910,7 +1952,7 @@
         }
       ],
       "about": "## What you get\n\n- **Type a few letters.** Find this computer’s apps and files, actions, devices, contacts, phone apps, notifications, settings and pages.\n- **Control what plays.** Play, pause, skip and change the volume, here or on the phone. `volume 40` sets it.\n- **Power and windows.** Lock, sleep, restart, shut down; snap, center, minimize or move the window you were in.\n- **Find the newest.** `screenshots` and `downloads` list the latest first, `;` your recent copies.\n- **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.\n- **It learns.** What you use often comes first, and you can pin the rest.\n- **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.\n- **It asks before it sends or calls**, and forgets contacts and notifications when it closes.\n\n## In detail\n\nA shortcut opens a small window over whatever is open. Type to find something, Enter to run it. It works on Windows, Mac and\nLinux, one-to-one and in Multi-device.\n\n## What it finds\n\n| | |\n|---|---|\n| Actions `>` | what the Deck can do on this computer (sound, media, windows, apps, websites, files, scripts, OBS Studio) and what a phone can be told. What one needs is asked for step by step |\n| Devices `>` | connect one that is near, open a phone's screen, ring, lock, send files or the clipboard, move the keyboard and mouse there (Multi-device) |\n| Layouts `>` | one-to-one: where the other computer is. Multi-device: save the layout under a name, and go back to it |\n| Contacts `@` | message or call |\n| Apps on this computer `/` | open one |\n| Files on this computer `?` | by name: open it, open its folder, send it to a device, copy its path |\n| Newest files | `screenshots` or `downloads`, with more words to narrow them: `downloads invoice` |\n| Power | lock, sleep and displays off, restart, shut down, sign out (not on Linux), hibernate (not on a Mac) |\n| Windows | the one you were in: halves, quarters, thirds, center, full screen, minimize, next display, close |\n| Media | play, pause and skip here and on a phone, volume and brightness up and down, `volume 40`, `brightness 70` |\n| Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |\n| Phone apps `/` | open in a window here |\n| Notifications `!` | copy the code, reply, the app's own buttons, dismiss |\n| Recent copies `;` | put one back on the clipboard, or paste it in the app you were in |\n| Sums | `2*(3+4)`: Enter copies the result |\n\nThe sign in front keeps only that kind. Words can be in any order, without accents, shortened (`clpbrd`) or with one letter\nwrong. What you use often and lately comes first; what you pinned is at the top before you type.\n\n**Keys**: arrows, Enter, Tab for what else can be done with an entry (also to pin it), Esc back and close, Ctrl or Command\nwith 1 to 9 for the first nine. The mouse works too.\n\n**It asks first** before it sends or calls, before an app's own notification button, before running a script or a program found as a file, closing a window\nor sleeping, restarting, shutting down or signing out, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.\n\n## Setup\n\nCommand palette in TwinDesk's sidebar (after the restart it asks for): the\nshortcut, what is searched, the size, and Clear history. The shortcut is Ctrl+Alt+Enter at first, Ctrl+Shift+Space on a Mac.\nIf another app has it, that is said there.\n\n**Wayland** lets no app have a shortcut that works everywhere. The page shows a command instead: add a shortcut of your own that\nruns it in your system's keyboard settings. It takes a moment longer, as the system starts it each time, and some desktops\nopen the window without giving it the keyboard.\n\n## Private\n\nFiles are found by name only, in your home folder and without hidden folders or other apps’ own. Nothing is looked through\nuntil you type three letters (on a Mac, until you type `?` first, as macOS then asks whether TwinDesk may see your folders),\nand the names are dropped when the palette closes. What is in a file is never read.\n\nContacts, notifications, phone apps and copies are read when the palette opens and dropped when it closes; the phone is asked\nfor its contacts only once you type, or when one of them is among what you used or pinned. What you used and\npinned is kept in one file on this computer; devices, contacts and phone apps are in it only as a salted hash, notifications,\ncopies and what you typed never. Only a layout you save has its name and its devices' ids there. Nothing goes to the internet.\n\n## Limits\n\n- File search takes the first 20,000 names, those near the top of your home folder first, and stops after 5 seconds.\n- Contacts, phone apps, reply and the phone's screen need an Android phone and those switches on in TwinDesk. The palette\n  never switches them on.\n- Settings that let another device in can only be switched on in TwinDesk; the palette opens the page.\n- Connecting is for devices that are already paired.\n- A Bluetooth device or sound output is asked for by its id; for an output, empty goes to the next one.\n\n## What it costs\n\nClosed: one shortcut. No timer, no listener, no message, no list of files. The window is made at the first use, hidden after, and let go after\n3 minutes unused.\n\n## Permissions\n\nWindows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, running programs (only the system’s own to\nrestart, shut down, sign out and hibernate, never forced), choosing files and a\nnotification when something didn't work after the palette closed.",
-      "downloads": 352
+      "downloads": 377
     },
     {
       "id": "flick",
@@ -2044,7 +2086,7 @@
         }
       ],
       "about": "Here is what it looks like:\n\n## What you get\n\n- **Nine scenes**, over the whole screen, with your file in them: its own picture, or how many there are. *Surprise me* takes another one each time.\n- **Its own light and sky for each:** the edge glows and bends in its colour, and the file comes through a portal, a whirlpool, a storm, ice, water or parting clouds.\n- **For dragged files too.** Files you drag across without flicking them can have any of the nine as well, chosen apart: it plays at the edge while the file stays with your pointer.\n- **On your phones too** : the phones connected to this computer show the same animation, with nothing to install on them.\n- **From any side.** They come in where the file does, at any edge or corner, and leave the same way.\n- **Your colour, size and speed**, and how much smoke and how many sparks.\n- **Nothing running between two flicks.** The page that draws is made for a flick and gone a moment after it.\n\n## Use it\n\nFile Sharing › Settings › Flick animations: pick one, then press *Sending*, *Receiving* or *Dragging* to see it at the nearest side of the screen.\n*TwinDesk's own* brings the usual light back. To have none at all, set *Animation* to *None* in the card under it.\n\n## Limits\n\n- On Linux it needs X11 with compositing: Wayland lets no app draw over the screen.\n- With animations turned off in Windows or macOS, the file only fades in and out.",
-      "downloads": 347
+      "downloads": 376
     },
     {
       "id": "shared-notepad",
@@ -2254,11 +2296,38 @@
         }
       ],
       "about": "## What you get\n\n- **The same notes on every computer** that has the plugin. A change shows on the others about a second after you stop typing.\n- **It saves as you type**, and works while the other computers are away. They catch up when they are back.\n- **Pictures in the text**: paste them, drop them where they go, or use the paper clip. They are cut, copied and deleted\n  with the text; a double click shows one large.\n- **Other files** too, listed under the note.\n- **On your phone too**: read, write, speak and share notes, and add pictures, under Plugins in TwinDesk 3.6 or later there and on the computer.\n- **Search** in all your notes, and **find** in the open one.\n- **Copy**, **duplicate** or **export** a note as a `.txt` file.\n- **Undo** after clearing or deleting a note.\n- **In TwinDesk's own look**, light or dark, whatever its style or theme.\n- **In [Notchie](https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie) too**: its Note page has the same notes.\n- Font, text size, line wrap and the list's order, kept for each computer.\n\n## Where your notes are\n\nIn a file on each of your computers, with the pictures and files next to it. They go from one to another through TwinDesk's own connection, and nowhere else. The file\nisn't encrypted, so it's no place for passwords.\n\nEvery computer connected to yours that has the plugin gets all the notes. To keep one out, choose *Not allowed* for it in the\nplugin's rows in the Plugins window, on each of your other computers. Notes it already has stay there.\n\n## Limits\n\n- Text without formatting, up to about 240 KB a note.\n- 20 pictures or files in a note, 100 MB each. They need TwinDesk 3.6 or later on both computers. With an\n  earlier one, the text is still shared.\n- If two computers change the same note at the same time, the last change wins, for its text and for its list of files.\n- On a phone the notes open while it is connected to a computer over Wi-Fi. The phone keeps no copy, and shows the 500 newest.\n- Removing the plugin deletes the notes on that computer. The others keep theirs.\n\n## Permissions\n\n- **Other computers**: the notes.\n- **Clipboard**, if there: *Copy text*. It never reads it.\n- **Links and files**, if there: the folder of an exported note.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk).",
-      "downloads": 346
+      "downloads": 373
     },
     {
       "id": "neko",
       "versions": [
+        {
+          "version": "1.9.0",
+          "src": "f495dba97ebf1b5ccabe2b57a6780d119a6fe9d3f532bcf97ddd4d432b48cd5a",
+          "twindesk": ">=4.0.0",
+          "api": 1,
+          "must": [
+            "peer",
+            "window",
+            "exec"
+          ],
+          "needs": [
+            "peer",
+            "window",
+            "exec"
+          ],
+          "notes": "- For TwinDesk 4 only, without the PowerShell and osascript programs that drew the cat before. On a Wayland desktop it is drawn as before. An older TwinDesk keeps the version it has.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/neko-1.9.0/neko-1.9.0.tdplugin",
+              "sha256": "17896adc7bffafa62bf189230d9984da0fbcc6637c9c7a7fd9a92d3782da014b",
+              "size": 60075
+            }
+          ],
+          "date": "2027-01-02"
+        },
         {
           "version": "1.8.0",
           "src": "bffb8389c4f2d3ab47b4fbb3defe538c3d24d04d233ef80ef4f4aa601be987b1",
@@ -2346,7 +2415,7 @@
         }
       ],
       "name": "Neko",
-      "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. TwinDesk 4 draws it by itself; before that a small program does: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
+      "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. On a Wayland desktop it needs python3 with GTK 3.",
       "author": "icariantk",
       "license": "GPL-3.0",
       "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko",
@@ -2363,12 +2432,41 @@
           "sha256": "29fb38ae1bc56e13a0adac734caf3e05245052249f021aba59e055927adbafb6"
         }
       ],
-      "about": "## What you get\n\n- **A cat that follows your pointer.** It runs after it, sits when it stops, washes itself, yawns and falls asleep.\n- **It changes computers with you.** When your pointer goes to another computer, the cat runs to that edge of the screen, scratches it, and comes in on the next one.\n- **Four looks**: Neko, Tabby, Dog and a cat drawn for this plugin, or your own sprite sheet.\n- **Zoomies.** One button, and it runs laps around the screen for 10 seconds.\n- **Out of the way when you want.** *Only on the desktop* keeps it on your wallpaper, behind every window.\n\n## On its page\n\n- **Call the cat** brings it to this computer.\n- **Look, Size and Speed** are the same on every computer.\n- **Your computers** says where Neko is on, and why if it isn't running there.\n- **Paths between screens** are learned as your pointer moves from one computer to another. *Forget paths* starts over.\n\n## How it works\n\nIn TwinDesk 4 the cat is a small window of TwinDesk's own. In TwinDesk 3, and on a Wayland desktop, it is drawn from the readable\nfiles in `helper/`: PowerShell on Windows, `osascript` on the Mac, and `python3` with GTK 3 on Linux. Nothing is downloaded, and\nnothing goes to the internet.\n\n## Limits\n\n- On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.\n- In TwinDesk 3, and on Wayland, Linux needs `python3` with GTK 3.\n\n## Permissions\n\n- **Other computers**: the cat's place, its look and the paths between your screens.\n- **Open its own windows**: the cat, in TwinDesk 4.\n- **Run programs**: the window that draws the cat, in TwinDesk 3 and on Wayland.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk). Neko, Tabby and Dog are classic sheets that\n[The Neko Archive](https://bomvel.neocities.org/neko/) lists as public domain.",
-      "downloads": 342
+      "about": "## What you get\n\n- **A cat that follows your pointer.** It runs after it, sits when it stops, washes itself, yawns and falls asleep.\n- **It changes computers with you.** When your pointer goes to another computer, the cat runs to that edge of the screen, scratches it, and comes in on the next one.\n- **Four looks**: Neko, Tabby, Dog and a cat drawn for this plugin, or your own sprite sheet.\n- **Zoomies.** One button, and it runs laps around the screen for 10 seconds.\n- **Out of the way when you want.** *Only on the desktop* keeps it on your wallpaper, behind every window.\n\n## On its page\n\n- **Call the cat** brings it to this computer.\n- **Look, Size and Speed** are the same on every computer.\n- **Your computers** says where Neko is on, and why if it isn't running there.\n- **Paths between screens** are learned as your pointer moves from one computer to another. *Forget paths* starts over.\n\n## How it works\n\nThe cat is a small window of TwinDesk's own. On a Wayland desktop it is drawn by the readable file in `helper/`, with `python3` and\nGTK 3. Nothing is downloaded, and nothing goes to the internet.\n\n## Limits\n\n- On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.\n- On Wayland it needs `python3` with GTK 3.\n\n## Permissions\n\n- **Other computers**: the cat's place, its look and the paths between your screens.\n- **Open its own windows**: the cat.\n- **Run programs**: the window that draws the cat on Wayland.\n\n## Credits\n\nMade by [icariantk](https://github.com/icariantk). Neko, Tabby and Dog are classic sheets that\n[The Neko Archive](https://bomvel.neocities.org/neko/) lists as public domain.",
+      "downloads": 369
     },
     {
       "id": "mesh-library",
       "versions": [
+        {
+          "version": "3.1.3",
+          "src": "20090cc96d1fb94132287bef86b2ed7ed48c077a4bc8f3f83a7bd15a80eaee95",
+          "twindesk": ">=4.0.0",
+          "api": 1,
+          "must": [
+            "peer",
+            "window",
+            "files"
+          ],
+          "needs": [
+            "peer",
+            "window",
+            "files",
+            "net",
+            "exec"
+          ],
+          "notes": "- **On your phone:** what plays stays open when the next song begins on another computer, or when you move the music there. It closed by itself before.\n- **Menus you can read:** with the glass look, the list of computers under Play on, the other menus, the dialogs and the messages were see-through. They are solid now.\n- For TwinDesk 4 only. An older TwinDesk keeps the version it has.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/mesh-library-3.1.3/mesh-library-3.1.3.tdplugin",
+              "sha256": "7aadb893ee1e1a1c081bd63c073c0ed3f3dbc83d3bb33f268e70375e42ce3426",
+              "size": 137997
+            }
+          ],
+          "date": "2027-01-02"
+        },
         {
           "version": "3.1.2",
           "src": "873bb7bf08dce0c663ff555b2af61a2b9fb6752efb17c28035beb5837841684e",
@@ -2530,7 +2628,7 @@
         }
       ],
       "about": "## What you get\n\n- **One library** of the folders you choose on each computer. The files stay where they are.\n- **New files are added by themselves**, a few seconds after they are copied into a folder. Only the folders that changed are read.\n- **Search as you type** in titles, artists, albums and folders. Accents don't matter. 30,000 songs are fine.\n- **Browse** by artist, album, genre, year, or your own folders.\n- **Play from anywhere to anywhere**: a song on one computer plays on another at once, and what plays can move to another\n  computer at the same moment of the song. Each computer's page controls what plays on the others.\n- **Playlists**, the same on every computer.\n- **Videos** with a picture of each: films, series with their episodes in order, clips. They play in a window of their own, full screen if you\n  like, with subtitles and the file's other languages, and go on where you left off, on any of your computers.\n- **On your phone**: open *Media Library* under Plugins in TwinDesk on Android, iPhone or iPad. Search and browse, choose which computer plays,\n  and control it.\n- **Downloads**: keep a song, an album, a video or a playlist here for when the other computer is off. The next songs to play are fetched ahead.\n- **Putting details right**: what the files don't say is guessed from the names of files and folders. Correct one song or many\n  at once, or look up what is missing in [MusicBrainz](https://musicbrainz.org), covers too.\n- **Finds** songs that are there twice, whatever they are called, and damaged files.\n- The keyboard's media keys, and the system's media controls.\n\nMP3, FLAC, M4A, AAC, Ogg, Opus and WAV. WMA too, if the computer that has the file has [ffmpeg](https://ffmpeg.org).\n\nMP4 and WebM videos play as they are. The rest (MKV, AVI, WMV, MPG, MOV, FLV…) are converted while you watch, which needs ffmpeg on the\ncomputer that has the file. So do the pictures and the subtitles inside a file.\n\n## Your files\n\nThey are only read: never changed, moved or deleted. What you correct is kept in the library.\n\nA folder on a cloud drive is a poor choice: reading its songs downloads part of every file. You are asked first.\n\n## What goes where\n\n- Your computers tell each other what they have, over TwinDesk's own connection. Every connected computer with this plugin can see\n  and play everything in the library. To keep one out, set it to *Not allowed* in the plugin's rows in the Plugins window.\n- Only if you ask for details from the internet: titles and artists of the songs without them go to MusicBrainz, one a second. No\n  file names, and nothing about you. Covers come from the Cover Art Archive.\n\n## Limits\n\n- A playlist, or the queue, holds 5,000 songs at most.\n- At most three videos at once are converted by one computer. Subtitles that are pictures (Blu-ray, DVD) aren't shown.\n- One computer plays its own queue: the same song in several rooms at once isn't possible.\n- The phone's page is for finding music and controlling what your computers play. It doesn't play on the phone itself.\n- Your home network, as far as TwinDesk's connection reaches.\n- The mouse and keyboard come first: on a slow Wi-Fi a big download takes longer, and a film in high quality may have to wait.\n\n## Permissions\n\n- **Other computers**: the library, and the songs and videos that are played or downloaded from them.\n- **Windows**: what plays, and the videos' own window.\n- **Files**: to choose the folders of the library.\n- **Internet**: only when you ask it to look up details. **Programs**: ffmpeg, if it is installed.",
-      "downloads": 207
+      "downloads": 236
     },
     {
       "id": "shared-canvas",
@@ -2602,7 +2700,7 @@
         }
       ],
       "about": "An idea of [rahulpxl6](https://github.com/rahulpxl6) (#22). Drawn with [Excalidraw](https://github.com/excalidraw/excalidraw)'s own code.\n\n## What you get\n\n- **Draw**: pen, marker, eraser, rectangles, ellipses, diamonds, arrows, lines and text, in Excalidraw's hand-drawn look.\n- **Images**: paste, drop or pick one, then draw on it. Or add a picture of your screen; TwinDesk asks you first.\n- **Hide part of an image**, such as a key or a name. What you copy, save or send as a picture after that holds no trace of it.\n- **On every computer** with the plugin, as you draw. One that was away catches up when it is back.\n- **On your phone too**, Android or iPhone, over Wi-Fi: Plugins, then Shared canvas, in TwinDesk 3.5.2 or later on both.\n- **Copy as a picture**, or save as PNG, SVG or an Excalidraw file. Excalidraw files open here too.\n- Several boards, undo, light and dark.\n\n## Where your boards are\n\nIn files on each of your computers, not encrypted. They go from one to another through TwinDesk's own connection, and nowhere else.\nEvery computer connected to yours that has the plugin gets all the boards, and a connected phone can open them. To keep one\nout, choose *Not allowed* for it in the plugin's rows in the Plugins window.\n\n## Limits\n\n- Up to 200 boards, and 4,000 things on each. Large images are made smaller, to 2,600 pixels at most.\n- Hiding makes a new image. The one before it stays on your own computers for a while: Undo brings it back while the board is open, and each computer deletes its file at a start of TwinDesk at least a day later.\n- Two people changing the same thing at the same moment: the last change wins.\n- Groups and links in an Excalidraw file aren't kept.\n\nIts parts and their licenses are in [LICENSES.md](LICENSES.md).",
-      "downloads": 176
+      "downloads": 201
     },
     {
       "id": "classic-simple",
@@ -2646,8 +2744,157 @@
         }
       ],
       "about": "TwinDesk's flat look before the redesign: plain cards, coloured tiles and no gradient, in light and dark.\n\nInstall it, then press **Use** here, or pick it in **General › Appearance › Style**. Accent colour works as it always did.\nAether and Simple stay in Style, and nothing restarts.\n\nIt needs TwinDesk 3.5.0. Before that, this look is called Simple.",
-      "downloads": 151,
+      "downloads": 173,
       "theme": true
+    },
+    {
+      "id": "cast-tv",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "c7ca6a9992f20253db4692a876edfee9318672414400d1bd09d0d28336ad22ce",
+          "twindesk": ">=4.0.0",
+          "api": 1,
+          "must": [
+            "net",
+            "files"
+          ],
+          "needs": [
+            "net",
+            "files"
+          ],
+          "notes": "- The first version: files and links on Google Cast and DLNA TVs and speakers, with pause, seek and volume.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/cast-tv-1.0.0/cast-tv-1.0.0.tdplugin",
+              "sha256": "14e497c00e62c61515eb9e2cda84381afdd4f7277e14c33d07b7cba829ab0db8",
+              "size": 16680
+            }
+          ],
+          "date": "2027-01-02"
+        }
+      ],
+      "name": "Cast to TV",
+      "description": "Play videos and music of this computer, or a link, on Google Cast and DLNA TVs and speakers on your network, and control them from TwinDesk. The TV needs no app.",
+      "author": "hardiksethi22",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/cast-tv",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZjhjNDIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlNTUwMWUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHBhdGggZD0iTTEyIDE2aDQwYTQgNCAwIDAgMSA0IDR2MjRhNCA0IDAgMCAxLTQgNEgzNCIvPgogICAgPHBhdGggZD0iTTggMjh2LThhNCA0IDAgMCAxIDQtNCIvPgogICAgPHBhdGggZD0iTTggNDhoLjAxIi8+CiAgICA8cGF0aCBkPSJNOCAzOWE5IDkgMCAwIDEgOSA5Ii8+CiAgICA8cGF0aCBkPSJNOCAzMGExOCAxOCAwIDAgMSAxOCAxOCIvPgogIDwvZz4KPC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/cast-tv/overview.png",
+          "text": "A film playing on a TV, with its controls in TwinDesk",
+          "sha256": "c50c5ecce2b6cc4c73c3ca39db7ac2d12b76114aaf8452835ffef447a64f00c0"
+        }
+      ],
+      "about": "Play videos and music of this computer, or a link, on a TV or speaker on your network. The TV needs no app.\n\nBy [hardiksethi22](https://github.com/hardiksethi22).\n\n## How it works\n\n1. Press **Find TVs**. Google Cast and DLNA TVs and speakers show up.\n2. Choose a file, or type a link to a video or song.\n3. Press **Play here** on a TV. Pause, seek, volume and Stop are on the same page.\n\nIf a Google Cast TV isn't found, add it by its IP address.\n\nThe TV fetches the file from this computer, at an address with a random key that's there only while you cast. Keep TwinDesk open meanwhile.\n\n## Limits\n\n- The TV plays the file itself, and nothing is converted. MP4 with H.264 and AAC works on nearly all. MKV, AC-3 and DTS work on some.\n- No subtitles from a file of their own.\n- On a Mac, allow TwinDesk in System Settings › Privacy & Security › Local Network.\n\n## Permissions\n\n- **Network**: to find and control the TVs, and give them the file. Nothing is sent until you press Find TVs or play something, and nothing outside your own network.\n- **Files**: the file you choose.",
+      "downloads": 0
+    },
+    {
+      "id": "openskydive-control",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "56d1477d135736dca5be7cbcdbf19be788f697e5e32d145218d080e64c39d58f",
+          "twindesk": ">=4.0.0",
+          "api": 1,
+          "must": [
+            "events",
+            "net",
+            "exec"
+          ],
+          "needs": [
+            "events",
+            "net",
+            "exec"
+          ],
+          "notes": "- The first version: give your Mac a job from your phone, and allow or deny every step.",
+          "files": [
+            {
+              "os": "mac",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/openskydive-control-1.0.0/openskydive-control-1.0.0.tdplugin",
+              "sha256": "3352143c1ef4937c9adeb7891f5f69b591f2a3d3e6a5a1ab6efb0e6a8e3b9b0c",
+              "size": 27668
+            }
+          ],
+          "date": "2027-01-02"
+        }
+      ],
+      "name": "OpenSkydive Control",
+      "description": "Needs OpenSkydive, installed separately. Give your Mac a job from your phone and allow or deny each step that does something, or allow the whole job, or switch apps on to run without asking. Off until you turn it on. What is on the screen goes to the AI model chosen in OpenSkydive, which may cost mo",
+      "author": "nxbeeeel",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/openskydive-control",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMzYjliZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYTZjZDYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiA4aDIwYTQgNCAwIDAgMSA0IDR2NDBhNCA0IDAgMCAxLTQgNEgyMmE0IDQgMCAwIDEtNC00VjEyYTQgNCAwIDAgMSA0LTR6TTI0IDMybDYgNiAxMS0xMiIvPjwvZz4KPC9zdmc+Cg==",
+      "pictures": [
+        {
+          "file": "media/openskydive-control/start.png",
+          "text": "Typing a job and picking the apps on the phone",
+          "sha256": "1531880dd834fe4fd3d004c8cb9a7d8391ebadf1a1d90d776a56c50c194aa6b4"
+        },
+        {
+          "file": "media/openskydive-control/ask.png",
+          "text": "A step waiting for Allow or Deny",
+          "sha256": "614fecf5be38b72f344de404f2bb58b183e5089708c560bd2631a77a27cd2617"
+        },
+        {
+          "file": "media/openskydive-control/done.png",
+          "text": "A finished job",
+          "sha256": "f4ddd28cf763745524a8423fa2fb916b8b0deb52499e5289f946c0c7fb2c93bb"
+        }
+      ],
+      "about": "Give your Mac a job from your phone, and allow or deny each step that does something, or allow the whole job. OpenSkydive Control works with\n[OpenSkydive](https://github.com/Mars-CRM-Agent/OpenSkydive), which you install yourself. It is not an official\nOpenSkydive plugin. By [nxbeeeel](https://github.com/nxbeeeel).\n\n**What is on your Mac's screen in the apps you pick goes to the AI model chosen in OpenSkydive. A cloud model may\ncost money.** OpenSkydive Control is off until you turn it on.\n\n## Set up\n\nIt needs TwinDesk 4 or later on a Mac, and the TwinDesk app on the phone.\n\n**Set the key even if OpenSkydive already works for you.** As it comes, OpenSkydive takes jobs without a key: any\nprogram running on the Mac can start one, and no phone is asked. Installing this plugin does not change that. The\nplugin does not run jobs until OpenSkydive has a key and the plugin has read it.\n\n1. In Terminal on the Mac, make a key and give it to OpenSkydive. Then quit OpenSkydive and open it again.\n\n   ```bash\n   launchctl setenv OPENSKYDIVE_TOKEN \"$(openssl rand -hex 24)\"\n   ```\n\n2. In TwinDesk on the Mac, open OpenSkydive Control, turn it on, and press *Read the key from this Mac*.\n\nThe key is never copied, so clipboard sharing can't send it to your phone. It lasts until the Mac restarts. After that,\nOpenSkydive is open again until you do both steps again. Other tools that use OpenSkydive will need the same key.\n\n## How it works\n\n1. On the phone: type or say the job (see Talk below), tap **Pick** for up to 8 apps, press Start.\n2. Before each click, typing, key press, scroll or app opening, the phone asks **Deny**, **Allow once** or **Allow all\n   for this job**. **Reading the screen does not ask.**\n   Apps switched to **Do without asking** can skip this (see below).\n3. You see the steps and the answer. Stop ends the job. When it has ended, **New job** starts another.\n\n## Do without asking\n\nIn the app list (tap **Pick**), each app has a **Do without asking** switch. It is off until you tap it. The Mac keeps\nit, for each paired phone on its own, and remembers your last pick of apps.\n\nWhen **every** picked app is switched on, a job runs without asking:\n\n- It starts when you press Start, as always, and then its steps are allowed by themselves.\n- The page says the job is running without asking, and Stop stays on screen.\n- **Typing and clicks run without asking**, Enter and Tab in typed text included, and clicks the AI only describes in\n  words. Still asked: opening a link, a file or a search, and key\n  presses with a warning (paste, typing by keys, Command+Return, Command+Delete). Refused steps stay refused.\n\n**It can press Send, Delete or Buy by mistake, and that may not be undone.** A misheard word, or words on the screen\nsuch as an email or a web page, can steer the AI. It can also type into a box that turns out to be a password box,\nbecause the plugin cannot always tell. Switch on only apps where a mistake would not hurt.\n\nIf one picked app is switched off, every step asks as before.\n\n## Talk (works with FluidVoice, optional)\n\n[FluidVoice](https://github.com/altic-dev/FluidVoice) is a free voice-to-text app for the Mac, installed separately.\nThis plugin is not an official FluidVoice plugin. With FluidVoice's Local API turned on, the phone page has a **Talk**\nbutton: tap it, speak, tap again. While you speak, the words so far show under the button, where the TwinDesk app on the phone\ncan do that (the sound so far goes to FluidVoice about every 2 seconds). When you stop, the words appear in the job\nbox for you to read and fix. **The Talk button never\nstarts a job.** A recording is 45 seconds at most.\n\nFluidVoice has no switch for its Local API on screen (checked in its code, 30 Dec 2026). Turn it on in Terminal, then\nquit FluidVoice and open it again:\n\n```bash\ndefaults write com.FluidApp.app LocalAPIEnabled -bool true\n```\n\nTo turn it off, run the same line with `false` and reopen FluidVoice.\n\n- The sound goes from your phone to your Mac, then to FluidVoice on that same Mac, where the voice model chosen in\n  FluidVoice turns it into words. This plugin and TwinDesk keep no copy.\n- **FluidVoice's Local API asks for no password.** While it is on, any program on your Mac can use it. And if\n  FluidVoice is closed, another program could take its place and receive your recording. Turn the Local API off if\n  you don't want that.\n- Talk needs a TwinDesk that can record on a plugin's page, on the Mac and on the phone (Android; not iPhone yet).\n  Without it, or without FluidVoice, you get the **Speak** button (the phone's own speech service) or the mic on your\n  keyboard.\n- Talk was tried with FluidVoice 1.6.16 on a Mac and a Samsung S26 Ultra (30 Dec 2026). Not tried with an iPhone.\n\n## Rules it keeps\n\n- Only the phone that started a job can allow its steps. Any phone you let use the plugin can stop it.\n- Only a clear Allow counts. No answer in 2 minutes means no. A job ends after 15 minutes or 40 turns,\n  the most OpenSkydive allows. A locked Mac stops it at\n  once.\n- **Allow all for this job** needs two taps. From then on the job does not ask again until it ends. Password boxes\n  and apps you did not pick are still refused, and Stop still works.\n- **A phone that drops has 30 seconds to come back.** Meanwhile no step is allowed, but the job can still read the\n  screen of the apps you picked, and send it to the AI model. After 30 seconds the job stops.\n- Only the apps you picked, by their Mac bundle ID. Common password apps, terminals, screen sharing, iPhone\n  Mirroring, Automator, Shortcuts, System Settings, TwinDesk and OpenSkydive can't be picked.\n- Typing is refused when OpenSkydive says the box is a password box.\n- History keeps the kind of step and the length of typed text, never the text.\n\n## What it can't protect you from\n\n- **Do without asking.** Typing and clicks run without asking in switched-on apps. It can send or delete by mistake, and a misheard word or words on the screen can steer it.\n- **Allow all.** Text on the screen can steer the AI into something you did not want, such as sending or deleting,\n  and you only see it after it happened. Use it for jobs and apps where that would not hurt.\n- **Other programs running as you.** They can read the same key with `launchctl`, and then use OpenSkydive without\n  asking your phone. The key stops web pages and other users' programs that don't have it, not software you run.\n- **Password boxes it can't see.** OpenSkydive can't always tell, and says nothing about them for key presses. The\n  question warns you; look at the Mac if you are not sure.\n- **Apps that can run commands.** Editors with a built-in terminal, Shortcuts, Finder and browsers can be picked.\n  Read every question before you allow it.\n- **A click the AI describes in words.** The exact spot is chosen after you allow. The question says so.\n- **The screen itself.** Text on screen can try to steer the AI. The questions are your check.\n- The list of apps on your Mac is visible to the phones you let use the plugin.\n\nTried with OpenSkydive 0.1.68 on a Mac and a Samsung S26 Ultra. Not tried with an iPhone.",
+      "downloads": 0
+    },
+    {
+      "id": "trackpad-edges",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "src": "9e7abee443e977c37ac5cb963faf3bf4447665ea76275a216ab91c062743b387",
+          "twindesk": ">=4.0.0",
+          "api": 1,
+          "must": [
+            "trackpad",
+            "computer",
+            "window"
+          ],
+          "needs": [
+            "trackpad",
+            "computer",
+            "window"
+          ],
+          "notes": "- The first version: volume, brightness, keyboard light, microphone, seek, and next or previous at each edge of the trackpad.",
+          "files": [
+            {
+              "os": "any",
+              "arch": "any",
+              "url": "https://github.com/InukaAsith/twindesk-plugins/releases/download/trackpad-edges-1.0.0/trackpad-edges-1.0.0.tdplugin",
+              "sha256": "d648f924ddcc778867c5fcba3216aaeefdb42bd9f263cc51f26fc9c278b08ec9",
+              "size": 7296
+            }
+          ],
+          "date": "2027-01-02"
+        }
+      ],
+      "name": "Trackpad edges",
+      "description": "Slide one finger along an edge of your trackpad to change the volume, the brightness, the light under the keys, the microphone, or to move through a song or film.",
+      "author": "inukaasith",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/trackpad-edges",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM3YWE1ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzZjYzZTAiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0idXJsKCNnKSIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHJlY3QgeD0iOSIgeT0iMTQiIHdpZHRoPSI0NiIgaGVpZ2h0PSIzNiIgcng9IjciLz4KICAgIDxwYXRoIGQ9Ik00NCAyM3YxOE0zOS41MDAgMjcuNTAwTDQ0IDIzbDQuNTAwIDQuNTAwTTM5LjUwMCAzNi41MDBMNDQgNDFsNC41MDAtNC41MDAiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "pictures": [
+        {
+          "file": "media/trackpad-edges/overview.png",
+          "text": "The edges and what each one does, and the level on the screen",
+          "sha256": "911edc52f2611dffaa77bab18f6cf4c59727874c7c89a1006accb916a90c8f73"
+        }
+      ],
+      "about": "Slide one finger along an edge of your trackpad to change the volume, the brightness and more.\n\n## What an edge can do\n\nEach of the four edges does one of these, or nothing:\n\n| | |\n|---|---|\n| Volume | of this computer. Turning it up also takes it out of mute |\n| Brightness | of the built-in display, else of the first one |\n| Keyboard light | on a Mac, and on a Linux laptop with `brightnessctl` |\n| Microphone | how loud it records |\n| Seek | 2 minutes of a song or film for the whole edge. It jumps when you lift the finger |\n| Next and previous | a slide to the right or up is the next one |\n\nAt first the left edge is brightness, the right one volume, the top one seek, and the bottom one nothing.\n\nStart with the finger in the edge itself, and go along it. The pointer stays where it is meanwhile. Two fingers, a click and a finger that\ncomes from the middle do what they always did.\n\n## Limits\n\n- Windows: needs a precision touchpad (Settings › Bluetooth & devices › Touchpad says so).\n- The Mac and Linux: TwinDesk needs its usual access to the mouse and keyboard.\n- Seek needs a player that says where it is. A live stream has no place to go to.\n\n## Permissions\n\n- **Trackpad**: a slide along an edge, and nothing else you do on it. It's read only while this plugin is on.\n- **This computer's sound, screen and media**: to change them.\n- **Window**: the small level on the screen. You can switch it off.\n\nIt uses nothing while no finger slides.",
+      "downloads": 0
     }
   ]
 }
