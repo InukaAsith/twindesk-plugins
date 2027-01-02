@@ -2241,6 +2241,7 @@ const HEAR = {
     for (const k of Object.keys(m.v || {})) { move.v[k] = m.v[k]; move.speed[k] = m.speed[k]; } // on from there
     if (o && o.reply) { popNow(o.reply); const box = $('pop-box'); if (box) { type(true); box.focus(); } } else if (o) { // from a pop-up: what it is about, or an answer to it
       if (o.tab === 'notifs') told = o.id || ''; if (o.part) { want = o.part; wantId = o.one; } open(o.tab); if (o.tab === 'notifs') saw();
+      if (o.was && mode === 'tray') { const now = reach('tray', true); if (o.was.w > now.w || o.was.h > now.h) { roomy = { w: Math.max(o.was.w, now.w), h: Math.max(o.was.h, now.h) }; roomTo(roomy); } }
       if (o.day) { dayOn = o.day; drawToday(); }
       // What is typed there goes on in its field, once that is there.
       const field = () => {

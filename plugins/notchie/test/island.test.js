@@ -278,7 +278,7 @@ test('the menu: drawn, with no page; its tabs, its sliders, and one that is type
   const day = menu.dayKey(Date.now()); i.hear({ t: 'today', events: [], tasks: [{ id: 't', text: 'Buy milk', day, time: '', done: false }], linked: true, why: '' }); await wait(20);
   await click('t0 tick'); assert.deepStrictEqual(sends('task').pop(), { a: 'done', id: 't', on: true });
   assert.ok(!o.names().includes('give') && !o.names().includes('fetch'), 'no page for any of it');
-  await click('t0 name'); assert.deepStrictEqual([i.onCard.opens, !!i.grown], [{ tab: 'today', box: 'add', day, edit: 't' }, true]); assert.ok(o.names().includes('give'));
+  await click('t0 name'); const { was, ...opens } = i.onCard.opens; assert.deepStrictEqual([opens, !!i.grown, was.h > 300], [{ tab: 'today', box: 'add', day, edit: 't' }, true, true]); assert.ok(o.names().includes('give'));
   o.end();
   // Left, it closes and says so.
   const p = one({ tabs: ['music', 'note'], last: 'music', peek: '' }); press(p, 20, 17); await wait(30); assert.strictEqual(p.i.mode, 'tray');

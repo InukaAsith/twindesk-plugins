@@ -489,7 +489,11 @@ class Island {
     return there || this.tray(id, { part, one: which });
   }
   // A page that is typed in: the real one goes on from there. what: {tab, id, part, one, box}
-  hand(what, size) { this.opens = what; this.row = null; this.want = 'click'; this.inside = true; this.grow('tray', size); this.menu.close(); this.does.give(); }
+  hand(what, size) {
+    const was = this.mode === 'tray' && this.inside ? this.reach('tray') : null; // (the page may be smaller than what shows, with the pointer then beside it: all of this counts till it has been on the new one)
+    this.opens = was ? { ...what, was: { w: was.w, h: was.h } } : what; this.row = null; this.want = 'click'; this.inside = true; this.grow('tray', size); if (was && this.grown) this.grown = { w: Math.max(was.w, this.grown.w), h: Math.max(was.h, this.grown.h) };
+    this.menu.close(); this.does.give();
+  }
   grow(to, size) {
     const music = !!C.song(this), had = this.sizes[to], face = this.L.face === 'none' ? 0 : 1;
     const at = size ? { ...size, r: 30, fx: size.w / 2 - 46, fy: 21.2, fs: 1.1, art: 0, face } : had && had.music === music ? had : this.L.aside ? null : to === 'tray' ? { w: 464, h: 260, r: 30, fx: 186, fy: 21.2, fs: 1.1, art: 0, face } : music ? { w: 270, h: 118, r: 26, ax: 12, ay: 12, as: 52 / 84, fx: 0, fy: 38, fs: 1.5, art: 1, face } : { w: 206, h: 72, r: 26, fx: 59, fy: 36, fs: 1.5, art: 0, face };
