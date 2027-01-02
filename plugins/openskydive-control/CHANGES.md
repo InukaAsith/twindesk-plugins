@@ -1,0 +1,1 @@
+- The first version: give your Mac a job from your phone, and allow or deny every step.
