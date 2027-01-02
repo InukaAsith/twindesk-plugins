@@ -1,0 +1,1 @@
+- The first version: files and links on Google Cast and DLNA TVs and speakers, with pause, seek and volume.

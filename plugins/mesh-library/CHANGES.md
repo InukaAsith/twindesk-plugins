@@ -1,1 +1,3 @@
-- In TwinDesk 4 on Linux and the Mac, films that have to be converted play.
+- **On your phone:** what plays stays open when the next song begins on another computer, or when you move the music there. It closed by itself before.
+- **Menus you can read:** with the glass look, the list of computers under Play on, the other menus, the dialogs and the messages were see-through. They are solid now.
+- For TwinDesk 4 only. An older TwinDesk keeps the version it has.

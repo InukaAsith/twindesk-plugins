@@ -22,9 +22,11 @@ const WINS = () => ({ front: 11, windows: [
   { wid: 11, exe: 'C:\\web.exe', app: 'Web', title: 'Trail maps', x: 0, y: 0, w: 960, h: 1040 }, { wid: 21, exe: 'C:\\code.exe', app: 'Code', title: 'main.js', x: 960, y: 0, w: 960, h: 1040 },
   { wid: 12, exe: 'C:\\web.exe', app: 'Web', title: 'Train times', x: 2100, y: 100, w: 1100, h: 700 }, { wid: 31, exe: 'C:\\mail.exe', app: 'Mail', title: 'Inbox', x: 2600, y: 300, w: 900, h: 600 }],
 minimized: [{ wid: 41, exe: 'C:\\draw.exe', app: 'Draw', title: 'Poster' }] });
+// What TwinDesk 4's own windows have beside that.
+const FOUR = () => ({ materials: () => [], pill: (fn) => (fn ? () => {} : false), pid: () => 0, lens: false });
 const tick = (ms = 20) => new Promise((r) => { setTimeout(r, ms); });
 
-function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}, fresh = false } = {}) {
+function setup({ system = 'win', windows, version = '4.0.0', settings: mine = {}, fresh = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-'));
   fs.mkdirSync(path.join(dir, 'plugins'));
   fs.cpSync(path.join(__dirname, '..'), path.join(dir, 'plugins/notchie'), { recursive: true });
@@ -69,7 +71,7 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
   const { PluginHost } = shared('plugin-host.js');
   const host = w.host = new PluginHost({
     system, version, dir: path.join(dir, 'plugins'), dataDir: path.join(dir, 'data'), log: (...s) => w.logs.push(s.join(" ")),
-    services: { v2: (c, h) => services.v2(c, h), stopped: (id) => { const x = windows(() => host); if (x.stop) x.stop(id); }, notify() {}, pick: async () => [], open: async (x) => { w.opened.push(x); return true; } },
+    services: { v2: (c, h) => { const x = services.v2(c, h); return c === 'window' && x ? { ...FOUR(), ...x } : x; }, stopped: (id) => { const x = windows(() => host); if (x.stop) x.stop(id); }, notify() {}, pick: async () => [], open: async (x) => { w.opened.push(x); return true; } },
     store: { settings: () => w.settings, saveSettings: (_id, v) => { w.settings = v; }, secret: () => '', saveSecret() {} },
   });
   host.attach({ hub: { bus, peers: () => Object.entries(peers).map(([id, p]) => ({ id, ...p })) } });

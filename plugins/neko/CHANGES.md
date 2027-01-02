@@ -1,2 +1,1 @@
-- **For TwinDesk 4:** the cat is drawn in TwinDesk's own window on Windows, the Mac and Linux, without PowerShell, osascript or Python. On a Wayland desktop it is drawn as before.
-- It asks for one more permission for that, *Open its own windows*.
+- For TwinDesk 4 only, without the PowerShell and osascript programs that drew the cat before. On a Wayland desktop it is drawn as before. An older TwinDesk keeps the version it has.

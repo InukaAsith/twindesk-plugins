@@ -30,7 +30,7 @@ computer that has the file. So do the pictures and the subtitles inside a file.
 
 ## Install
 
-In TwinDesk 3.6 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+In TwinDesk 4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
 
 Install it on each computer that has music, or should play it. Then open *Media Library* and choose *Add a folder*.
 

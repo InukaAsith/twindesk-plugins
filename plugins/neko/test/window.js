@@ -19,7 +19,7 @@ const ctx = { system: { os: 'win' }, window: {
 } };
 
 (async () => {
-  assert.ok(can(ctx) && !can({ system: { os: 'win' } }) && !can({ system: { os: 'win' }, window: {} }), 'only where TwinDesk draws it');
+  assert.ok(can(ctx), 'on every system but Wayland');
   const c = new Cat(ctx, () => 0.5), said = [];
   let code = null;
   c.stdout.on('data', (s) => said.push(JSON.parse(s)));
