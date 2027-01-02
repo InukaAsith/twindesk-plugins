@@ -30,7 +30,7 @@ OpenSkydive is open again until you do both steps again. Other tools that use Op
 
 ## How it works
 
-1. On the phone: type or speak the job, tap **Pick** for up to 8 apps, press Start.
+1. On the phone: type or say the job (see Talk below), tap **Pick** for up to 8 apps, press Start.
 2. Before each click, typing, key press, scroll or app opening, the phone asks **Deny**, **Allow once** or **Allow all
    for this job**. **Reading the screen does not ask.**
    Apps switched to **Do without asking** can skip this (see below).
@@ -58,6 +58,34 @@ such as an email or a web page, can steer the AI. It can also type into a box th
 because the plugin cannot always tell. Switch on only apps where a mistake would not hurt.
 
 If one picked app is switched off, every step asks as before.
+
+## Talk (works with FluidVoice, optional)
+
+[FluidVoice](https://github.com/altic-dev/FluidVoice) is a free voice-to-text app for the Mac, installed separately.
+This plugin is not an official FluidVoice plugin. With FluidVoice's Local API turned on, the phone page has a **Talk**
+button: tap it, speak, tap again. While you speak, the words so far show under the button, where the TwinDesk app on the phone
+can do that (the sound so far goes to FluidVoice about every 2 seconds). When you stop, the words appear in the job
+box for you to read and fix. **The Talk button never
+starts a job.** A recording is 45 seconds at most.
+
+FluidVoice has no switch for its Local API on screen (checked in its code, 30 Dec 2026). Turn it on in Terminal, then
+quit FluidVoice and open it again:
+
+```bash
+defaults write com.FluidApp.app LocalAPIEnabled -bool true
+```
+
+To turn it off, run the same line with `false` and reopen FluidVoice.
+
+- The sound goes from your phone to your Mac, then to FluidVoice on that same Mac, where the voice model chosen in
+  FluidVoice turns it into words. This plugin and TwinDesk keep no copy.
+- **FluidVoice's Local API asks for no password.** While it is on, any program on your Mac can use it. And if
+  FluidVoice is closed, another program could take its place and receive your recording. Turn the Local API off if
+  you don't want that.
+- Talk needs a TwinDesk that can record on a plugin's page, on the Mac and on the phone (Android; not iPhone yet).
+  Without it, or without FluidVoice, you get the **Speak** button (the phone's own speech service) or the mic on your
+  keyboard.
+- Talk was tried with FluidVoice 1.6.16 on a Mac and a Samsung S26 Ultra (30 Dec 2026). Not tried with an iPhone.
 
 ## Rules it keeps
 

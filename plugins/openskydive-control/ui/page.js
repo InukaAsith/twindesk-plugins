@@ -6,7 +6,9 @@ const phone = TwinDesk.phone;
 const picked = new Set();
 const quiet = new Set(); // apps switched to "Do without asking", as the Mac has them
 let touched = false; // picks were tapped
+const canRecord = !!(phone && phone.can('record')), canSpeak = !!(phone && phone.can('voice'));
 let apps = [], loaded = false, question = '', arming = 0, sure = false;
+let fluid = false, talking = false, unheard = false; // FluidVoice is there; recording; the last Talk gave no words
 let last = null, away = false, open = false; // the last state; the finished job is put away; its steps are shown
 
 // TwinDesk's look: light or dark, and the accent with what reads on it (as the app does).
@@ -28,6 +30,56 @@ const call = (op, args) => TwinDesk.call(op, args).catch((e) => { fail(e); throw
 
 const NAMES = { running: 'Working', done: 'Done', error: 'Ended with a problem', stopped: 'Stopped', timeout: 'Out of time' };
 const STEPS = { observe: 'Looked', wait_for: 'Waited', click: 'Click', type_text: 'Typing', press_key: 'Key press', scroll: 'Scroll', open_app: 'Open app' };
+
+// Talk when this phone can record and FluidVoice is on the Mac; else, or once it failed, the phone's own Speak.
+function voiceButtons() {
+  $('talk').hidden = !(canRecord && fluid);
+  $('voice').hidden = !(canSpeak && ($('talk').hidden || unheard));
+  $('talkRow').hidden = $('talk').hidden && $('voice').hidden;
+}
+const add = (words) => { $('task').value = `${$('task').value} ${words}`.trim(); }; // read it before pressing Start
+
+// The words while still speaking, to read only: the box gets the final ones.
+let take = 0, looking = false;
+function heard(words) { $('heard').textContent = words; $('heard').hidden = !words; }
+async function soFar(sound, mine) {
+  if (looking || mine !== take) return;
+  looking = true;
+  try {
+    const { text } = await TwinDesk.call('hear', { audio: sound.audio, live: true });
+    if (mine === take && text) heard(text);
+  } catch (e) { /* the final ones say what went wrong */ }
+  looking = false;
+}
+
+async function talk() {
+  if (talking) return phone.stopRecord().catch(fail);
+  talking = true;
+  fail();
+  $('talk').textContent = 'Stop and show the words';
+  $('start').disabled = true;
+  try {
+    const mine = ++take;
+    const sound = await phone.record((s) => soFar(s, mine));
+    if (sound && sound.audio) {
+      $('talk').disabled = true;
+      $('talk').textContent = 'Turning it into words';
+      const { text } = await TwinDesk.call('hear', { audio: sound.audio });
+      unheard = !text;
+      if (text) add(text); else fail('No words were heard. Try again, or use the mic on your keyboard.');
+    }
+  } catch (e) {
+    unheard = true;
+    const why = String((e && e.message) || e);
+    fail(why.includes('keyboard') ? why : `${why} You can use the mic on your keyboard.`);
+  }
+  take++;
+  heard('');
+  talking = false;
+  $('talk').disabled = $('start').disabled = false;
+  $('talk').textContent = 'Talk';
+  voiceButtons();
+}
 
 async function setQuiet(id, box) {
   try {
@@ -71,6 +123,7 @@ const drawPicked = () => {
 
 async function load() {
   loaded = true;
+  TwinDesk.call('voice').then((v) => { fluid = !!(v && v.ready); voiceButtons(); }, () => {});
   try {
     apps = await call('apps');
     const kept = (await call('prefs')) || {};
@@ -176,13 +229,12 @@ async function start() {
   if (last) draw();
 }
 $('new').onsubmit = (e) => { e.preventDefault(); return start(); };
-// The words go in the box, to be read before Start.
-$('voice').hidden = !(phone && phone.can('voice'));
-$('talkRow').hidden = $('voice').hidden;
+$('talk').onclick = talk;
 $('voice').onclick = async () => {
   try {
     const said = await phone.voice();
-    if (said) $('task').value = `${$('task').value} ${said}`.trim();
+    if (said) add(said);
   } catch (e) { fail(e); }
 };
+voiceButtons();
 TwinDesk.onState(show);

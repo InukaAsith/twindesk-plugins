@@ -36,6 +36,7 @@ button:disabled { opacity: .45; }
 .pair button { flex: 1; min-height: 52px; }
 form, #job { flex: 1; display: flex; flex-direction: column; }
 .bottom { margin-top: auto; padding-top: 6px; }
+.heard { margin: 0; padding: 4px 14px 12px; color: var(--muted); }
 .note { font-size: 13px; color: var(--muted); text-align: center; padding: 0 12px; margin: 0 0 12px; }
 textarea, input[type=search] { width: 100%; font: inherit; color: inherit; border: 0; }
 textarea { background: none; padding: 0; resize: vertical; display: block; }

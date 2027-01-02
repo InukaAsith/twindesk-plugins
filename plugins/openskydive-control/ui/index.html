@@ -58,9 +58,11 @@
     <div class="card list">
       <div class="item" id="talkRow">
         <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="19" r="11" fill="#d93a63"/><rect x="13" y="3" width="13" height="19" rx="6.500" fill="#ff8fab" fill-opacity=".88" stroke="#fff" stroke-opacity=".7"/><path d="M10 16a9.500 9.500 0 0 0 19 0M19.500 26v4" fill="none" stroke="#f0567f" stroke-width="2.400" stroke-linecap="round"/></svg>
-        <div class="grow"><b>Speak</b><span class="muted">Say the job</span></div>
+        <div class="grow"><b>Talk</b><span class="muted">Speak the job</span></div>
+        <button type="button" id="talk" class="pill" hidden>Talk</button>
         <button type="button" id="voice" class="pill" hidden>Speak</button>
       </div>
+      <p id="heard" class="heard" aria-live="polite" hidden></p>
       <div class="item">
         <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="17" height="17" rx="5" fill="#2468d8"/><rect x="12" y="12" width="17" height="17" rx="5" fill="#6fb6ff" fill-opacity=".85" stroke="#fff" stroke-opacity=".7"/><g fill="#fff"><circle cx="17.500" cy="17.500" r="2"/><circle cx="23.500" cy="17.500" r="2"/><circle cx="17.500" cy="23.500" r="2"/><circle cx="23.500" cy="23.500" r="2"/></g></svg>
         <div class="grow"><b>Apps</b><span class="muted" id="picked">None picked</span></div>

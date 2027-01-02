@@ -7,6 +7,7 @@ const path = require('path');
 const { createEngine } = require('./lib/engine.js');
 const { listApps } = require('./lib/apps.js');
 const { Job } = require('./lib/job.js');
+const { createVoice, recording } = require('./lib/voice.js');
 const { createPrefs } = require('./lib/prefs.js');
 
 const START_ERRORS = {
@@ -19,14 +20,21 @@ const START_ERRORS = {
   bad_reply: 'OpenSkydive said something unexpected. Nothing was started, or check OpenSkydive on the Mac.',
 };
 
+const NO_WORDS = {
+  no_voice: 'FluidVoice is not answering on the Mac. Use the mic on your keyboard.',
+  bad_reply: 'FluidVoice could not turn that into words. Use the mic on your keyboard.',
+};
+
 // deps: for the tests only; TwinDesk passes none.
 exports.activate = (ctx, deps = {}) => {
   const settings = () => ctx.settings();
   const engine = createEngine({ port: () => settings().port, key: () => ctx.secret.get('key'), exec: deps.exec, timeout: deps.timeout });
   const appsNow = deps.listApps || listApps;
+  const voice = createVoice(deps.voicePort ? { port: () => deps.voicePort } : {});
   const prefs = createPrefs(() => ctx.dataDir());
   let saving = Promise.resolve(); // switch and pick changes are kept in the order they were tapped
   const inTurn = (fn) => { const next = saving.then(fn); saving = next.catch(() => {}); return next; };
+  let hearing = null; // the recording FluidVoice has in hand: {live, done}
   let job = null, starting = false, model = null, keyNote = '';
 
   const history = (entry) => {
@@ -116,6 +124,26 @@ exports.activate = (ctx, deps = {}) => {
       const picked = (Array.isArray(args.apps) ? args.apps : []).filter((id) => ids.includes(id)).slice(0, 8);
       return prefs.set(device, { picked });
     }));
+    // Talk: the phone's recording becomes words on this Mac. They go back to the phone to be read; nothing is started.
+    phone.handle('voice', async () => ({ ready: !!settings().on && await voice.ready() }));
+    phone.handle('hear', async (args) => {
+      if (!settings().on) throw new Error('Turn OpenSkydive Control on in TwinDesk on the Mac first.');
+      const filename = recording(args.audio);
+      if (!filename) throw new Error('That was not a recording, or it was too long.');
+      // A look at the words so far (live) is skipped while another is in hand; the final ones wait for such a look.
+      const live = args.live === true;
+      if (live && hearing) return { text: '' };
+      while (hearing && hearing.live) await hearing.done;
+      if (hearing) throw new Error('Still working on the last one. Try again in a moment.');
+      let free;
+      hearing = { live, done: new Promise((r) => { free = r; }) };
+      try {
+        return { text: await voice.transcribe(args.audio, filename, live ? 10000 : undefined) };
+      } catch (e) {
+        if (live) return { text: '' };
+        throw new Error(NO_WORDS[e.code] || NO_WORDS.bad_reply);
+      } finally { hearing = null; free(); }
+    });
     // Only the phone that started the job answers for it.
     phone.handle('answer', async (args, device) => {
       if (!job || job.device !== device) return { taken: false };
