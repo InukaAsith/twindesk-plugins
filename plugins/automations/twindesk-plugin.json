@@ -1,7 +1,7 @@
 {
   "id": "automations",
   "name": "Automations",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Automate your computers and phones with triggers, conditions and actions. Includes twelve ready-made automations. The internet is used only for web addresses you enter in a step.",
   "author": "inukaasith",
   "license": "GPL-3.0",

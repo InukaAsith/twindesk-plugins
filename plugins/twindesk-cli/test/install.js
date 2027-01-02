@@ -126,5 +126,15 @@ Add-Type -TypeDefinition 'using System; using Microsoft.Win32; public class Fake
     const n = await ps({ has: false }, { op: 'write', expect: { value: null, kind: 'None' }, value: 'C:\\q', kind: 'ExpandString' });
     assert.ok(n.a.ok && n.value === 'C:\\q' && n.kind === 'ExpandString');
   }
+  // ---- what it starts and runs with, in TwinDesk 3 and 4 ----
+  const { programs, code } = require('../main.js'), at = path.join(tmp, 'four'), shell = path.join(at, 'bin', 'twindesk'), res = path.join(at, 'bin', 'resources', 'app');
+  assert.deepStrictEqual(programs('linux', '', { TWINDESK_SHELL: shell, TWINDESK_SHELL_APP: '/a/linux', TWINDESK_SHELL_ENGINE: '/e' }), { start: shell, args: ['--app=/a/linux', '--engine=/e'], exe: process.execPath });
+  assert.deepStrictEqual(programs('win', '', { TWINDESK_SHELL: shell }), { start: shell, args: [], exe: process.execPath });
+  assert.strictEqual(programs('linux', '', { TWINDESK_SHELL: shell, APPIMAGE: '/x.AppImage' }).start, '/x.AppImage');
+  assert.strictEqual(programs('mac', '', {}).start, process.execPath);
+  assert.strictEqual(code('/app/shared/plugin-host.js', {}), '/app'); assert.strictEqual(code('', {}), ''); assert.strictEqual(code('', { TWINDESK_SHELL: shell }), '');
+  for (const d of [res, path.join(at, 'dev')]) { fs.mkdirSync(path.join(d, 'shared'), { recursive: true }); fs.writeFileSync(path.join(d, 'shared', 'plugin-control.js'), ''); }
+  assert.strictEqual(code('', { TWINDESK_SHELL: shell }), res);
+  assert.strictEqual(code('', { TWINDESK_SHELL: shell, TWINDESK_SHELL_APP: path.join(at, 'dev', 'linux') }), path.join(at, 'dev'));
   console.log('install: ok');
 })().catch((e) => { console.error(e); process.exit(1); });

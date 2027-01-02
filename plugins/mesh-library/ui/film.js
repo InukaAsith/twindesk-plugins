@@ -85,7 +85,7 @@
         await settled(); if (mine !== run) return;
         if (v.error) throw new Error(v.error.message || 'This player can’t show it.');
         const r = v.buffered;
-        if (!shown && r.length && r.end(r.length - 1) > Math.max(at, r.start(0)) + 0.3) { shown = true; v.currentTime = Math.max(at, r.start(0) + 0.01); if (want) play(); }
+        if (!shown && v.readyState && r.length && r.end(r.length - 1) > Math.max(at, r.start(0)) + 0.3) { shown = true; v.currentTime = Math.max(at, r.start(0) + 0.01); if (want) play(); }
         if (v.currentTime > BEHIND + 10 && r.length && r.start(0) < v.currentTime - BEHIND - 10 && !sb.updating) { sb.remove(0, v.currentTime - BEHIND); await settled(); }
         while (mine === run && shown && ahead() > AHEAD) await wait(400);
         if (shown && ahead() > 8) await wait(Math.min(1500, Math.max(0, ahead() - was8) * 600)); // the line is everybody's: a little faster than it's watched
@@ -101,7 +101,8 @@
     }
   }
   let lost = false;
-  const ahead = () => { const t = v.currentTime, r = v.buffered; for (let i = 0; i < r.length; i++) if (r.start(i) <= t + 0.3 && r.end(i) > t) return r.end(i) - t; return 0; };
+  // WebKit says it has everything, to Infinity, until it knows what the film is (readyState 0).
+  const ahead = () => { if (!v.readyState) return 0; const t = v.currentTime, r = v.buffered; for (let i = 0; i < r.length; i++) if (r.start(i) <= t + 0.3 && r.end(i) > t) return r.end(i) - t; return 0; };
   function jump(t) {
     if (!info) return;
     t = Math.max(0, Math.min(t, Math.max(0, len - 1)));

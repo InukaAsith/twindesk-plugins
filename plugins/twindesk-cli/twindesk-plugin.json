@@ -1,7 +1,7 @@
 {
   "id": "twindesk-cli",
   "name": "TwinDesk CLI",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Control TwinDesk from your terminal: layouts, mouse and keyboard, sound, clipboard, files, screen sharing and settings. Includes JSON output for scripts. The command is added to your PATH only when you choose.",
   "author": "inukaasith",
   "license": "GPL-3.0",

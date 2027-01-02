@@ -202,6 +202,8 @@ async function inApp() {
   assert.ok(services.heard.size === 0 && !fs.existsSync(path.join(tmp, 'data/automations/automations.json.new')));
   assert.strictEqual(JSON.parse(fs.readFileSync(path.join(tmp, 'data/automations/automations.json'), 'utf8')).automations.length, 4, 'saved as it stops');
   assert.ok(!Object.keys(require.cache).some((f) => f.startsWith(plugins)), 'none of its code stays');
+  const css = fs.readFileSync(path.join(__dirname, '../ui/style.css'), 'utf8');
+  assert.ok(/@supports \(hanging-punctuation: first\) \{\s*select \{[^}]*appearance: none/.test(css), 'TwinDesk 3 (Chromium) keeps its own drop-downs');
   console.log('automations plugin: ok');
 }
 inApp().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => { fs.rmSync(tmp, { recursive: true, force: true }); setTimeout(() => process.exit(), 50); });
